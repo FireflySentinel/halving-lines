@@ -1,0 +1,63 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}[scale=0.74]
+\begin{scope}[xshift=0cm]
+\begin{scope}
+\clip (-2.5,-2.9) rectangle (3.3,3.5);
+\draw[thin] (-6.000,4.392) -- (6.000,-4.838);
+\draw[thin] (-6.000,1.546) -- (6.000,-3.069);
+\draw[thin] (-6.000,-2.630) -- (6.000,0.970);
+\draw[thin] (-6.000,-7.771) -- (6.000,5.943);
+\draw[thin] (-6.000,-17.533) -- (6.000,11.800);
+\draw[thin] (-6.000,-156.700) -- (6.000,95.300);
+\fill (1.4,-1.3) circle (2.4pt);
+\fill (-1.9,-1.4) circle (2.4pt);
+\fill (1.5,0.8) circle (2.4pt);
+\fill (2.4,3) circle (2.4pt);
+\fill (2.7,-2.3) circle (2.4pt);
+\fill (0.1,-0.8) circle (2.4pt);
+\end{scope}
+\draw[gray!60] (-2.5,-2.9) rectangle (3.3,3.5);
+\node[below] at (0.40,-2.9) {(a)};
+\end{scope}
+\begin{scope}[xshift=6.4cm]
+\begin{scope}
+\clip (-2.5,-2.9) rectangle (3.3,3.5);
+\draw[gray] (-1.9,-1.4) -- (0.1,-0.8);
+\draw[thick, dashed] (-6.000,-1.340) -- (6.000,-0.775);
+\fill (1.4,-1.3) circle (2.4pt);
+\fill (-1.9,-1.4) circle (2.4pt);
+\filldraw[fill=white] (1.5,0.8) circle (2.4pt);
+\filldraw[fill=white] (2.4,3) circle (2.4pt);
+\fill (2.7,-2.3) circle (2.4pt);
+\filldraw[fill=white] (0.1,-0.8) circle (2.4pt);
+\node[below=1pt] at (-1.9,-1.4) {$P$};
+\node[above=1pt] at (0.1,-0.8) {$Q$};
+\node[font=\small] at (-1.400,-0.704) {slope $s$};
+\end{scope}
+\draw[gray!60] (-2.5,-2.9) rectangle (3.3,3.5);
+\node[below] at (0.40,-2.9) {(b)};
+\end{scope}
+\begin{scope}[xshift=12.8cm]
+\begin{scope}
+\clip (-2.5,-2.9) rectangle (3.3,3.5);
+\draw[gray] (-1.9,-1.4) -- (0.1,-0.8);
+\draw[thick, dashed] (-6.000,-4.128) -- (6.000,2.997);
+\fill (1.4,-1.3) circle (2.4pt);
+\filldraw[fill=white] (-1.9,-1.4) circle (2.4pt);
+\filldraw[fill=white] (1.5,0.8) circle (2.4pt);
+\filldraw[fill=white] (2.4,3) circle (2.4pt);
+\fill (2.7,-2.3) circle (2.4pt);
+\fill (0.1,-0.8) circle (2.4pt);
+\node[above=1pt] at (-1.9,-1.4) {$P$};
+\node[below=1pt] at (0.1,-0.8) {$Q$};
+\node[font=\small] at (-0.250,-0.150) {slope $s'$};
+\end{scope}
+\draw[gray!60] (-2.5,-2.9) rectangle (3.3,3.5);
+\node[below] at (0.40,-2.9) {(c)};
+\end{scope}
+\end{tikzpicture}
+\end{document}

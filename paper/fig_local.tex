@@ -1,0 +1,35 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}
+\fill[gray!15] (5.705,0.100) rectangle (6.195,5.400);
+\node[below, font=\small] at (5.950,0.100) {$B_1$};
+\fill[gray!15] (1.855,0.100) rectangle (2.345,5.400);
+\node[below, font=\small] at (2.100,0.100) {$B_2$};
+\draw[thick] (0.000,0.100) -- (0.000,5.400);
+\draw[gray] (7.000,0.100) -- (7.000,5.400);
+\node[below, font=\small] at (0.000,0.100) {$b'=0$};
+\node[below, font=\small] at (7.000,0.100) {$b'=1$};
+\draw (5.950,4.500) -- (0.000,0.675);
+\draw[dashed] (5.950,4.500) -- (0.000,3.650);
+\draw (2.100,4.500) -- (0.000,3.150);
+\draw[dashed] (2.100,4.500) -- (0.000,4.200);
+\fill (5.950,4.500) circle (2pt);
+\fill (2.100,4.500) circle (2pt);
+\node[above, font=\small] at (5.950,4.500) {$(b_1,z)$};
+\node[above, font=\small] at (2.100,4.500) {$(b_2,z)$};
+\draw (-0.084,0.675) -- (0.084,0.675);
+\draw (-0.084,3.150) -- (0.084,3.150);
+\draw (-0.084,3.650) -- (0.084,3.650);
+\draw (-0.084,4.200) -- (0.084,4.200);
+\draw[|-|] (-0.350,0.675) -- (-0.350,3.150);
+\node[left, font=\small] at (-0.350,1.912) {$d_1$};
+\draw[|-|] (-0.350,3.650) -- (-0.350,4.200);
+\node[left, font=\small] at (-0.350,3.925) {$d_2$};
+\draw (2.940,1.000) -- (3.500,1.000); \node[right, font=\small] at (3.500,1.000) {slope $a_1$};
+\draw[dashed] (2.940,0.550) -- (3.500,0.550); \node[right, font=\small] at (3.500,0.550) {slope $a_2$};
+\end{tikzpicture}
+\end{document}

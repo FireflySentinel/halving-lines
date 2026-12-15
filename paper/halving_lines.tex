@@ -13,6 +13,7 @@
 \usepackage{thm-restate}
 \usepackage[nameinlink,noabbrev]{cleveref}
 \usepackage{enumitem}
+\usepackage{graphicx}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -23,6 +24,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{question}[theorem]{Question}
+\newtheorem{example}[theorem]{Example}
 
 \theoremstyle{plain}
 
@@ -34,6 +36,8 @@
 \Crefname{definition}{Definition}{Definitions}
 \Crefname{remark}{Remark}{Remarks}
 \Crefname{question}{Question}{Questions}
+\Crefname{example}{Example}{Examples}
+\Crefname{figure}{Figure}{Figures}
 \Crefname{section}{Section}{Sections}
 
 \newcommand{\R}{\mathbb R}
@@ -75,11 +79,13 @@ For an even integer $n$, let $h(n)$ be the maximum number of halving lines of a 
 
 Let $X$ be a set of $n$ points in the plane in general position, that is, with no three on a line. For $0\le k\le n-2$, a \emph{$k$-edge} of $X$ is a line through two points of $X$ which has exactly $k$ points of $X$ on one side, and a \emph{$k$-set} of $X$ is a set of $k$ points of $X$ which can be separated from the remaining points by a line. If $n$ is even, the $(n/2-1)$-edges are the \emph{halving lines} of $X$; they have exactly $n/2-1$ points of $X$ on each side. Determining the maximum number of $k$-sets, and in particular of halving lines, is one of the central problems of combinatorial geometry. By point--line duality it is equivalent to bounding the complexity of levels in arrangements of lines, and bounds of this kind enter the analysis of many geometric algorithms. For introductions we refer to the monographs~\cite{Ede87,Mat02} and to the survey~\cite{Wag08}.
 
-For even $n$, let $h(n)$ denote the maximum number of halving lines of a set of $n$ points in general position. Lov\'asz~\cite{Lov71} proved $h(n)=O(n^{3/2})$. Erd\H{o}s, Lov\'asz, Simmons and Straus~\cite{ELSS73} extended this to the bound $O(n\sqrt{k+1})$ for the number of $k$-edges, and constructed sets with $\Omega(n\log n)$ halving lines. Pach, Steiger and Szemer\'edi~\cite{PSS92} improved the upper bound by a factor of order $\log^*n$. Dey~\cite[Theorem~3.3]{Dey98} proved that $n$ points have $O(n(k+1)^{1/3})$ $k$-sets, which gives $h(n)=O(n^{4/3})$; his proof is based on the crossing lemma~\cite{ACNS82,Lei83}. Recently, the power saving $h(n)=O(n^{4/3-\varepsilon})$, for an unspecified absolute constant $\varepsilon>0$, was obtained in~\cite{OAI26}. In the other direction, T\'oth~\cite[Theorem~2]{Tot01} constructed sets with $ne^{\Omega(\sqrt{\log n})}$ halving lines, and Nivasch~\cite{Niv08} gave a simpler construction with a larger constant in the exponent. Hence
+For even $n$, let $h(n)$ denote the maximum number of halving lines of a set of $n$ points in general position. Lov\'asz~\cite{Lov71} proved $h(n)=O(n^{3/2})$. Erd\H{o}s, Lov\'asz, Simmons and Straus~\cite{ELSS73} extended this to the bound $O(n\sqrt{k+1})$ for the number of $k$-edges, and constructed sets with $\Omega(n\log n)$ halving lines and, more generally, with $\Omega(n\log(k+1))$ $k$-edges; the latter lower bound was also obtained independently by Edelsbrunner and Welzl~\cite{EW85}. Several other proofs of the upper bound $O(n\sqrt{k+1})$ are known; see, for example,~\cite{Ede87,Wel86}. Pach, Steiger and Szemer\'edi~\cite{PSS92} improved it by a factor of order $\log^*k$. Dey~\cite[Theorem~3.3]{Dey98} proved that $n$ points have $O(n(k+1)^{1/3})$ $k$-sets, which gives $h(n)=O(n^{4/3})$; his proof combines the convex chains of Agarwal, Aronov, Chan and Sharir~\cite{AACS98} with the crossing lemma~\cite{ACNS82,Lei83}, and Tamaki and Tokuyama~\cite{TT03} showed that the same bound holds for the levels of arrangements of pseudolines. Recently, the power saving $h(n)=O(n^{4/3-\varepsilon})$, for an unspecified absolute constant $\varepsilon>0$, was obtained in~\cite{OAI26}. In the other direction, T\'oth~\cite[Theorem~2]{Tot01} constructed sets with $ne^{\Omega(\sqrt{\log n})}$ halving lines, and Nivasch~\cite{Niv08} gave a simpler construction with a larger constant in the exponent. Hence
 \[
  1\le\liminf_{n\to\infty}\frac{\log h(n)}{\log n}\le\limsup_{n\to\infty}\frac{\log h(n)}{\log n}<\frac43 ,
 \]
 the limits being taken over even $n$.
+
+The cumulative quantities are much better understood. For $k<n/2$, a set of $n$ points in general position has at most $kn$ $j$-sets with $j\le k$, and this bound is attained~\cite{Pec85,AG86}; Clarkson and Shor~\cite{CS89} proved the bound $O(n^{\lfloor d/2\rfloor}k^{\lceil d/2\rceil})$ for the corresponding number in $\R^d$. Lower bounds for the number of $(\le k)$-edges, obtained by Lov\'asz, Vesztergombi, Wagner and Welzl~\cite{LVWW04} and by \'Abrego and Fern\'andez-Merchant~\cite{AF05}, give lower bounds for the rectilinear crossing number of complete graphs. Pinchasi~\cite{Pin09} related the numbers of points separating consecutive halving lines, ordered by slope, to measure concentration in the plane.
 
 Erd\H{o}s, Lov\'asz, Simmons and Straus expected that their lower bound is closer to the truth than the upper bound~\cite[Section~5]{ELSS73}, and made the following conjecture.
 
@@ -99,9 +105,9 @@ The proof does not use the middle rank in any special way, and gives the same bo
 For every $\varepsilon>0$ there is a constant $C_\varepsilon$ with the following property. Let $X$ be a set of $n$ points in the plane with no three on a line, and let $0\le k\le n-2$. Then at most $C_\varepsilon n^{1+\varepsilon}$ lines through two points of $X$ have exactly $k$ points of $X$ on one side.
 \end{restatable}
 
-By the correspondence between $(k+1)$-sets and $k$-edges (see~\cite[Section~2]{Dey98}), \Cref{thm:ksets} also shows that, for every $\varepsilon>0$, a set of $n$ points in general position has $O_\varepsilon(n^{1+\varepsilon})$ $k$-sets, uniformly in $k$.
+By the correspondence between $(k+1)$-sets and $k$-edges (see~\cite{AG86} and~\cite[Section~2]{Dey98}), \Cref{thm:ksets} also shows that, for every $\varepsilon>0$, a set of $n$ points in general position has $O_\varepsilon(n^{1+\varepsilon})$ $k$-sets, uniformly in $k$.
 
-Our approach is based on the rotating sweep, which goes back to~\cite{Lov71,ELSS73}. Fix a rank $k$ and, for a slope $s$, let $M(s)$ be the set of the $k$ points with the largest values of $sx-y$. As $s$ increases, $M(s)$ changes by \emph{swaps}, in which one point leaves and one point enters, and the $k$-edges correspond to the swaps at the ranks $k+1$ and $n-1-k$. For an interval of slopes, its \emph{activity} is the proportion of points whose membership in $M$ changes during the interval. Let $A(m)$ be the largest $a$ such that some configuration and some rank admit $m$ pairwise disjoint intervals of activity at least $a$. Restricting the sweep to the points which are active on a union of consecutive intervals shows that $A$ is submultiplicative, so that $A(m)=m^{-d+o(1)}$ for some $d\in[1/2,1]$, and $d=1$ implies \Cref{thm:ksets} (\Cref{sec:exponent}).
+Our approach is based on the rotating sweep, which goes back to~\cite{Lov71,ELSS73}; in the language of Goodman and Pollack~\cite{GP80,GP93}, it follows an allowable sequence of the point set. Fix a rank $k$ and, for a slope $s$, let $M(s)$ be the set of the $k$ points with the largest values of $sx-y$. As $s$ increases, $M(s)$ changes by \emph{swaps}, in which one point leaves and one point enters, and the $k$-edges correspond to the swaps at the ranks $k+1$ and $n-1-k$. For an interval of slopes, its \emph{activity} is the proportion of points whose membership in $M$ changes during the interval. Let $A(m)$ be the largest $a$ such that some configuration and some rank admit $m$ pairwise disjoint intervals of activity at least $a$. Restricting the sweep to the points which are active on a union of consecutive intervals shows that $A$ is submultiplicative, so that $A(m)=m^{-d+o(1)}$ for some $d\in[1/2,1]$, and $d=1$ implies \Cref{thm:ksets} (\Cref{sec:exponent}).
 
 To prove $d=1$, we assume $d<1$ and sample a random point $P$ together with the slope $S$ of a swap at which $P$ leaves $M$. We refine $(P,S)$ simultaneously in a dyadic tree of slope intervals and in rectangles in the plane adapted to the current slope interval, and we measure the refinement by the activity of the sweep restricted to the current rectangle during the current slope interval. By the definition of $d$, on average a bit of information about $S$ decreases the logarithm of this activity by at least about $d$, whereas a bit of information about the sheared height of $P$, at the resolution of the current cells, decreases it by one. On the other hand, the total decrease is at most about $d$ times the information of the refined event. Hence the refinement carries little information about heights, and a definite part of the spatial refinement consists of horizontal branching (\Cref{sec:flags,sec:tree,sec:spatial}). The key point is a local periodicity lemma (\Cref{lem:periodic}): if the conditional distribution of the line through $P$ with slope $S$ is nearly the same for two separated horizontal positions of $P$, and $S$ is nearly independent of the fine position of $P$ given its coarse position, then the height at which this line meets a fixed vertical line is spread out over many cells. The required near independence holds at most places, since the relevant mutual informations along a stretch of the slope tree are small compared with the amount of horizontal branching. Along one horizontal cell, the information of the height of the line therefore grows faster than the information carried by the corresponding stretch of the slope tree permits, a contradiction (\Cref{sec:periodic,sec:lookback,sec:conclusion}).
 
@@ -129,7 +135,18 @@ Let a generic configuration and a rank $k$, $1\le k<N$, be given. A \emph{state}
 \[
  (sx_Q-y_Q)-(sx_P-y_P)=(s-\sigma)(x_Q-x_P),
 \]
-so $Q$ overtakes $P$ when $s$ passes $\sigma$. Hence $M(s)$ changes only at slopes of segments, and if exactly one of $P,Q$ is marked just before $\sigma$, then $P$ is marked just before $\sigma$ and $Q$ just after it. We call this a \emph{swap} from $P$ to $Q$ at the slope $\sigma$. Swaps always move the mark to a larger $x$-coordinate. More generally, if $s<s'$ are states, $P\in M(s)\setminus M(s')$ and $Q\in M(s')\setminus M(s)$, then the order of the affine functions $sx_P-y_P$ and $sx_Q-y_Q$ is reversed between $s$ and $s'$; therefore $x_P<x_Q$ and the slope of $PQ$ lies strictly between $s$ and $s'$.
+so $Q$ overtakes $P$ when $s$ passes $\sigma$. Hence $M(s)$ changes only at slopes of segments, and if exactly one of $P,Q$ is marked just before $\sigma$, then $P$ is marked just before $\sigma$ and $Q$ just after it. We call this a \emph{swap} from $P$ to $Q$ at the slope $\sigma$. Swaps always move the mark to a larger $x$-coordinate. More generally, if $s<s'$ are states, $P\in M(s)\setminus M(s')$ and $Q\in M(s')\setminus M(s)$, then the order of the affine functions $sx_P-y_P$ and $sx_Q-y_Q$ is reversed between $s$ and $s'$; therefore $x_P<x_Q$ and the slope of $PQ$ lies strictly between $s$ and $s'$. The orders of the values $sx-y$, as $s$ increases, form an allowable sequence of the configuration in the sense of Goodman and Pollack~\cite{GP80,GP93}, and the swaps at rank $k$ are the transpositions of its entries in the positions $k$ and $k+1$.
+
+\begin{example}[Halving lines and swaps]\label{ex:sweep}
+\Cref{fig:sweep}(a) shows a set of six points in general position together with its six halving lines. \Cref{fig:sweep}(b) and~(c) show the sweep at rank $3$ at two consecutive states $s<s'$; the only segment whose slope lies between $s$ and $s'$ is $PQ$, and we denote its slope by $\sigma$. At the state $s$ the marked points are the three points below the dashed line of slope $s$, among them $P$. When $\sigma$ is passed, the mark moves from $P$ to $Q$, the point with the larger $x$-coordinate. The line through $P$ and $Q$ has two points on each side, so it is a halving line; in the proof of \Cref{thm:main,thm:ksets} below, the swaps at rank $n/2$ correspond in this way to the halving lines.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{fig_sweep.pdf}
+  \caption{(a) Six points in general position and their six halving lines. (b), (c) The sweep at rank~$3$ at two consecutive states $s<\sigma<s'$, where $\sigma$ is the slope of $PQ$. The marked points (filled) are the three points below the dashed line of slope $s$, respectively $s'$.}
+  \label{fig:sweep}
+\end{figure}
+\end{example}
 
 \begin{theorem}\label{thm:swaps}
 For every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that, for every generic configuration of $N$ points and every rank, the number of swaps is at most $C_\varepsilon N^{1+\varepsilon}$.
@@ -712,7 +729,14 @@ Here $\cL$ denotes a distribution, and an interval in a condition means that the
 \end{equation}
 \end{lemma}
 
-The variable $b'$ is a horizontal coordinate; it has nothing to do with the endpoint distance $b$ of \eqref{eq:6}.
+The variable $b'$ is a horizontal coordinate; it has nothing to do with the endpoint distance $b$ of \eqref{eq:6}. \Cref{fig:local} shows the geometric meaning of the variables in \eqref{eq:33} and of the translation used in Step~3 of the proof.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{fig_local.pdf}
+  \caption{The variables of \Cref{lem:periodic}: the line of local slope $a$ through the point with horizontal coordinate $b'$ and height $z$ meets the line $b'=0$ at height $w=z-ab'$. For two slopes $a_1>a_2$, the lines of slope $a_\ell$ through $(b_1,z)$ and $(b_2,z)$ meet the line $b'=0$ at heights which differ by $d_\ell=a_\ell(b_1-b_2)$. In Step~3 of the proof this shows that the distribution of $z$ given $H$ and $B_1$ is nearly invariant under translation by $t=d_1-d_2$.}
+  \label{fig:local}
+\end{figure}
 
 \begin{proof}
 Put $R_0=\epsilon_02^B/4$ and $\eta=2^{-r}$, and translate $w$ and $z$ simultaneously so that $w(f)=0$; then $|z(f)|\le1$. Since $w(f)\in H$ and $z(f)\in T$ are at distance at least $4R_0$ from the endpoints, $H$ contains $(-4R_0,4R_0)$ and $T$ contains $(-4R_0+1,4R_0-1)$. Choose $b_\nu\in B_\nu$, so that $|b_1-b_2|\ge\kappa_0$, and let $\sigma_\nu$ be the distribution of $z$ given $H$ and $B_\nu$. The constant $C_0$ below is absolute, and $B$ is taken so large that $R_0>2^{c+4}$.
@@ -728,7 +752,7 @@ Replacing $w$ by the representative of its cell changes the first integral by at
  \Bigl|\int\psi(z-a_\ell b_1)\,d\sigma_1(z)-\int\psi(z-a_\ell b_2)\,d\sigma_2(z)\Bigr|\le e_0,\qquad e_0=6h+\frac{4C_0(\sqrt\chi+\eta)}{\omega h}.
 \end{equation}
 
-\emph{Step 3.} Put $d_\ell=a_\ell(b_1-b_2)$ and $t=d_1-d_2$; after exchanging the indices, $t\in[\gamma\kappa_0,1]$. Let $\phi$ be supported in $(-R_0+3,R_0-3)$, with $|\phi|\le1$ and Lipschitz constant at most $1$. Applying \eqref{eq:periodic-step2} to $\psi(x)=\phi(x+a_\ell b_1)$ gives
+\emph{Step 3.} Put $d_\ell=a_\ell(b_1-b_2)$ and $t=d_1-d_2$ (see \Cref{fig:local}); after exchanging the indices, $t\in[\gamma\kappa_0,1]$. Let $\phi$ be supported in $(-R_0+3,R_0-3)$, with $|\phi|\le1$ and Lipschitz constant at most $1$. Applying \eqref{eq:periodic-step2} to $\psi(x)=\phi(x+a_\ell b_1)$ gives
 \[
  \Bigl|\int\phi(z)\,d\sigma_1(z)-\int\phi(z+d_\ell)\,d\sigma_2(z)\Bigr|\le e_0 .
 \]
@@ -987,8 +1011,8 @@ For definiteness we record the order in which the parameters are chosen. First, 
 The contradiction excludes \eqref{eq:3}. Hence $d=1$, and \Cref{thm:swaps} follows from \Cref{lem:exponent}.
 \end{proof}
 
-\subsection*{Use of AI-assisted tools}
-The results of this paper were obtained with OpenAI's GPT-6.3 Astra and Anthropic's Claude Opus~5.5. The author takes full responsibility for the content.
+\subsection*{AI Declaration}
+The proof was discovered by OpenAI's GPT-6.3 Astra under the substantial direction of the author. The manuscript and the Lean formalization were written by Anthropic's Claude Opus~5.5. The author takes full responsibility for the content.
 
 \begingroup
 \small
