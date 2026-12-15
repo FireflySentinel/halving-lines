@@ -92,16 +92,16 @@ theorem lin_n {c n Cs L2 K t ρ : ℝ} (hc : 0 ≤ c) (hn : n ≤ Cs * (L2 / K))
   have h4 : t * ρ * K * (L2 / K) = t * (ρ * K * (L2 / K)) := by ring
   linarith
 
-/-- The number of segments `n`: every path ends before unit `b_n`, and `n ≤ C_s L₂/K`. -/
-theorem exists_n (M : TreeModel) (σ : SegPar) (hm2 : 2 ≤ M.F.m) (hlam0 : 0 < σ.lam0)
-    (hlam01 : σ.lam0 < 1) (hK : 1 ≤ σ.K) (hL1 : 1 ≤ M.L2) (hLK : (σ.K : ℝ) ≤ M.L2) :
-    ∃ n : ℕ, 1 ≤ n ∧ (∀ g, (pth M σ g).nU ≤ bU σ.o σ.K n) ∧
-      (n : ℝ) ≤ (2 / min 1 (-Real.logb 2 (1 - σ.lam0)) + 4) * (M.L2 / σ.K) := by
-  set ct := min 1 (-Real.logb 2 (1 - σ.lam0)) with hct
-  have hct0 : 0 < ct := lt_min one_pos
-    (neg_pos.2 (Real.logb_neg one_lt_two (by linarith) (by linarith)))
+/-- The number of segments `n`: every path has fewer than `b_n` major positions, and
+`n ≤ C_s L₂/K`, `C_s = 1/c_t + 3`. -/
+theorem exists_n (M : TreeModel) (σ : SegPar) (hlam0 : 0 < σ.lam0) (hlam01 : σ.lam0 < 1)
+    (hK : 1 ≤ σ.K) (hL1 : 1 ≤ M.L2) (hLK : (σ.K : ℝ) ≤ M.L2) :
+    ∃ n : ℕ, 1 ≤ n ∧ (∀ g, (pth M σ g).nM < bM σ.o σ.K n) ∧
+      (n : ℝ) ≤ (1 / (-Real.logb 2 (1 - σ.lam0)) + 3) * (M.L2 / σ.K) := by
+  set ct := -Real.logb 2 (1 - σ.lam0) with hct
+  have hct0 : 0 < ct := neg_pos.2 (Real.logb_neg one_lt_two (by linarith) (by linarith))
   have hKr : (0 : ℝ) < σ.K := by exact_mod_cast hK
-  set X := (2 * M.Θ / ct + 2) / σ.K with hX
+  set X := (M.Θ / ct + 1) / σ.K with hX
   have hΘ : M.Θ ≤ M.L2 := by
     show (1 + dExp) / 2 * M.L2 ≤ M.L2
     have := dExp_le_one
@@ -109,32 +109,27 @@ theorem exists_n (M : TreeModel) (σ : SegPar) (hm2 : 2 ≤ M.F.m) (hlam0 : 0 < 
   have hΘ0 : 0 ≤ M.Θ := M.Θ_nonneg
   have hX0 : 0 ≤ X := by positivity
   refine ⟨⌈X⌉₊ + 1, by omega, fun g => ?_, ?_⟩
-  · have h1 := M.nU_le hm2 (lam := σ.lam) (α := σ.α) (γ := σ.γ) (r := σ.r0) hlam0 hlam01 g
-    have h2 : ((pth M σ g).nU : ℝ) ≤ X * σ.K := by
+  · have h1 := M.nM_le (α := σ.α) (γ := σ.γ) (r := σ.r0) hlam0 hlam01 g
+    have h2 : ((pth M σ g).nM : ℝ) ≤ X * σ.K := by
       rw [hX, div_mul_cancel₀ _ hKr.ne']
       exact h1
     have h3 : X * σ.K ≤ (⌈X⌉₊ : ℝ) * σ.K := mul_le_mul_of_nonneg_right (Nat.le_ceil X) hKr.le
-    have h4 : (pth M σ g).nU ≤ ⌈X⌉₊ * σ.K := by exact_mod_cast h2.trans h3
-    rw [bU_succ]
-    calc (pth M σ g).nU ≤ ⌈X⌉₊ * σ.K := h4
-      _ ≤ σ.o + 1 + ⌈X⌉₊ * σ.K := by omega
+    have h4 : (pth M σ g).nM ≤ ⌈X⌉₊ * σ.K := by exact_mod_cast h2.trans h3
+    rw [bM_succ]
+    omega
   · have h1 : ((⌈X⌉₊ + 1 : ℕ) : ℝ) ≤ X + 2 := by
       push_cast
       linarith [Nat.ceil_lt_add_one hX0]
     refine h1.trans ?_
     rw [hX]
-    have e : (2 / ct + 4) * (M.L2 / σ.K) = (2 * M.L2 / ct + 2 * M.L2 + 2 * M.L2) / σ.K := by
+    have e : (1 / ct + 3) * (M.L2 / σ.K) = (M.L2 / ct + M.L2 + 2 * M.L2) / σ.K := by
       field_simp; ring
     rw [e]
-    have h2 : 2 * M.Θ / ct ≤ 2 * M.L2 / ct := by
-      apply div_le_div_of_nonneg_right _ hct0.le; linarith
-    have h3 : (2 : ℝ) ≤ 2 * M.L2 / σ.K * 1 := by
-      rw [mul_one, le_div_iff₀ hKr]; linarith
-    have h4 : (2 * M.Θ / ct + 2) / σ.K + 2 =
-        (2 * M.Θ / ct + 2 + 2 * σ.K) / σ.K := by field_simp
+    have h2 : M.Θ / ct ≤ M.L2 / ct := div_le_div_of_nonneg_right hΘ hct0.le
+    have h4 : (M.Θ / ct + 1) / σ.K + 2 = (M.Θ / ct + 1 + 2 * σ.K) / σ.K := by field_simp
     rw [h4]
     apply div_le_div_of_nonneg_right _ hKr.le
-    nlinarith
+    linarith
 
 /-- The point masses (hypothesis `hpt` of Theorem 2.2): `c ≥ m^8`. -/
 theorem hpt0_of (M : TreeModel) (hm2 : 2 ≤ M.F.m) (hN : M.F.m ^ 10 ≤ M.N)
@@ -204,13 +199,6 @@ theorem Dsc_ge {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] (π
     have : (2 : ℝ) ^ ((π.θ l (π.hist l g)).2.2 : ℕ) ≤ 2 ^ π.nR :=
       pow_le_pow_right₀ (by norm_num) hh.le
     nlinarith
-
-/-! ## The choice of the parameters -/
-
-theorem half_nat_ge {K : ℕ} (hK : 2 ≤ K) : (K : ℝ) / 4 ≤ ((K / 2 : ℕ) : ℝ) := by
-  have h : K ≤ 4 * (K / 2) := by omega
-  have h' : (K : ℝ) ≤ 4 * ((K / 2 : ℕ) : ℝ) := by exact_mod_cast h
-  linarith
 
 end Thm2_2
 end Halving

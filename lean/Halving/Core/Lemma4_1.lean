@@ -3,7 +3,8 @@ import Halving.Core.Lemma4_1Proof
 /-!
 # Lemma 4.1 (sparse sampling)
 
-The definitions `BandMult`, `TSys.adjDistSum` and the proof (following the paper) are in
+The definitions `BandMult`, `TSys.adjDistSum` and the proof (following the paper: the first
+alternative is reduced to the second, which is then proved) are in
 `Halving/Core/Lemma4_1Proof.lean`.
 -/
 

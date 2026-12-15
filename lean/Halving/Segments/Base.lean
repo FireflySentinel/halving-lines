@@ -337,14 +337,6 @@ theorem J_ge_of_sb {i : ℕ} {ω : Ω} {lam : ℝ} (h : lam ≤ T.sb i ω) :
     logb_le_logb_of_le (by norm_num) h2 h1
   linarith
 
-/-- ... and at most `log(1/lam)`. -/
-theorem J_le_of_sb {i : ℕ} {ω : Ω} {lam : ℝ} (h : lam ≤ T.sb i ω) (hl : 0 < lam) :
-    T.J i ω ≤ -logb 2 lam := by
-  unfold J infoP
-  have h1 : lam ≤ T.p i ω := le_trans h (T.sb_le_p i ω)
-  have : logb 2 lam ≤ logb 2 (T.p i ω) := logb_le_logb_of_le (by norm_num) hl h1
-  linarith
-
 /-- `J i` depends only on the level-`(i+1)` key. -/
 theorem J_congr {i : ℕ} {ω ω' : Ω} (h : T.key (i + 1) ω' = T.key (i + 1) ω) :
     T.J i ω' = T.J i ω := by

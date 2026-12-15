@@ -7,7 +7,7 @@ import Halving.SlopeTree
 The input of the process (`Process.Input`) for a tree model `M : SlopeTree.TreeModel`: the
 points and coordinates of the setup `M.F`, equally likely flags `M.Φ`, the point `M.pt` and the
 slope `flagSlope` of a flag, the local mass `M.F.r` of the flag setup; the end angle cells, their
-parents and intervals, and the selection of the segments are arguments (from the units and
+parents and intervals, and the selection of the segments are arguments (from the
 segments of the tree model).
 
 * `inputOf`: this input.

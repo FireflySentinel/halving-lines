@@ -5,7 +5,8 @@ import Halving.Thm2_2.ChoiceNum
 
 Each lemma is one numerical hypothesis of `Thm2_2.contra_inst`, derived from the choice of the
 parameters in `dExp_eq_one_of` (`Halving/Thm2_2/Choice.lean`).  Pure real arithmetic; the
-quantities are generic (`L = L₂` of the model, `K` the number of units of a segment, `n` the
+quantities are generic (`L = L₂` of the model, `K` the number of major positions of a complete
+segment, `n` the
 number of segments, `d = dExp`).
 -/
 
@@ -32,39 +33,7 @@ theorem c_F3' {d L n Lc : ℝ} (hn : 0 ≤ n) (F3 : |Lc| * n ≤ (1 - d) ^ 2 / 4
   have h1 := mul_le_mul_of_nonneg_left (le_abs_self Lc) hn
   linarith only [h1, F3]
 
-theorem c_hctK {K ct : ℝ} {Kh : ℝ} (hK : 0 < K) (hct : 0 < ct) (hKh : 0 < Kh) (hK4 : K / 4 ≤ Kh) :
-    6 / (3 * (Kh * ct)) ≤ 8 / (K * ct) := by
-  rw [div_le_div_iff₀ (by positivity) (by positivity)]
-  have h1 := mul_le_mul_of_nonneg_left hK4 (show 0 ≤ 24 * ct by positivity)
-  linarith only [h1]
-
 /-! ## The numerical hypotheses of `contra_inst` -/
-
-theorem c_he {e ν : ℝ} (he : e = ν / 8) : 2 * e ≤ ν / 4 := by
-  rw [he]; linarith only []
-
-theorem c_he' {Cl ν e' : ℝ} (hCl0 : 0 ≤ Cl) (hν : 0 < ν) (he' : e' = ν / (4 * (Cl + 1))) :
-    Cl * e' ≤ ν / 4 := by
-  rw [he']
-  have e1 : Cl * (ν / (4 * (Cl + 1))) = ν / 4 * (Cl / (Cl + 1)) := by field_simp
-  rw [e1]
-  exact mul_le_of_le_one_right (by positivity) (by rw [div_le_one (by positivity)]; linarith only [])
-
-theorem c_hBK {Cl e ν : ℝ} {Q B K : ℕ} (hCl0 : 0 ≤ Cl) (hν : 0 < ν) (hB1 : 1 ≤ B)
-    (hKr : (0 : ℝ) < K) (hBc : 4 * Cl * ((Q : ℝ) + 2) * (Cl + e) / ν ≤ B)
-    (kK13 : 8 * Cl * ((Q : ℝ) + 2) ≤ ν * K) :
-    Cl * ((Q : ℝ) + 2) * ((Cl + e) * K / B + 2) ≤ ν * K / 2 := by
-  have hBr : (0 : ℝ) < B := by exact_mod_cast (show 0 < B by omega)
-  have h1 : Cl * ((Q : ℝ) + 2) * (Cl + e) / B ≤ ν / 4 := by
-    rw [div_le_iff₀ hBr]
-    rw [div_le_iff₀ hν] at hBc
-    linarith only [hBc]
-  have e1 : Cl * ((Q : ℝ) + 2) * ((Cl + e) * K / B + 2) =
-      Cl * ((Q : ℝ) + 2) * (Cl + e) / B * K + 2 * (Cl * ((Q : ℝ) + 2)) := by
-    field_simp
-  rw [e1]
-  have h2 := mul_le_mul_of_nonneg_right h1 hKr.le
-  linarith only [h2, kK13]
 
 theorem c_hΛ0 {L0 ν Cc Λ : ℝ} (hΛ : Λ = L0 + ν + Cc + 1) (hν : 0 < ν) (hCc0 : 0 < Cc) :
     L0 ≤ Λ := by
@@ -115,20 +84,17 @@ theorem c_hc2 {d L s n Cc δ K q ϑ ε52 Cq Cv C8 : ℝ} {b0 : ℕ} (hd : d < 1)
   rw [h5]
   linarith only [h1, h2, h3, h4, F1, F2, F3', hs3]
 
-theorem c_hthr {c2 Cc δ K ct Kh : ℝ} (hc2 : 0 < c2) (hCc0 : 0 < Cc) (hct0 : 0 < ct) (hKr : 0 < K)
-    (hδb : δ ≤ ct / (8 * c2 * Cc)) (hK4 : K / 4 ≤ Kh) :
-    c2 * (Cc * (δ * K) / 2) < 3 * (Kh * ct) / 6 := by
-  have h1 : c2 * Cc * δ ≤ ct / 8 := by
+theorem c_hthr {c2 Cc δ K ct : ℝ} (hc2 : 0 < c2) (hCc0 : 0 < Cc) (hct0 : 0 < ct) (hKr : 0 < K)
+    (hδb : δ ≤ ct / (4 * c2 * Cc)) : c2 * (Cc * (δ * K) / 2) < ct * K / 6 := by
+  have h1 : c2 * Cc * δ ≤ ct / 4 := by
     have := mul_le_mul_of_nonneg_left hδb (show 0 ≤ c2 * Cc by positivity)
-    have e : c2 * Cc * (ct / (8 * c2 * Cc)) = ct / 8 := by field_simp
+    have e : c2 * Cc * (ct / (4 * c2 * Cc)) = ct / 4 := by field_simp
     linarith only [this, e]
-  have h2 := mul_le_mul_of_nonneg_left hK4 (show 0 ≤ ct by positivity)
-  have h3 := mul_le_mul_of_nonneg_right h1 hKr.le
-  have h4 : 0 < ct * K := by positivity
+  have h2 := mul_le_mul_of_nonneg_right h1 hKr.le
+  have h3 : 0 < ct * K := by positivity
   have e1 : c2 * (Cc * (δ * K) / 2) = c2 * Cc * δ * K / 2 := by ring
-  have e2 : 3 * (Kh * ct) / 6 = ct * Kh / 2 := by ring
-  rw [e1, e2]
-  linarith only [h2, h3, h4]
+  rw [e1]
+  linarith only [h2, h3]
 
 theorem c_hq' {d L K η η1 ϑ q ρD Db : ℝ} (hd : d < 1) (hL : 0 ≤ L) (hϑ0 : 0 < ϑ)
     (hWeq : Db * (L / K) = ρD * L) (hq1q : 1 / q = d - ϑ) (hη2 : η ≤ 1 / 2)
@@ -226,30 +192,25 @@ theorem c_he4a {L K n Cs τ ρD Db Q1 : ℝ} (hQ10 : 0 ≤ Q1) (hn : n ≤ Cs * 
   rw [hWeq, mul_comm, ← mul_assoc]
   exact lin_nL hQ10 hn hK hL kK6
 
-theorem c_he4b {L K n Cs τ ρD Db c3 Cc δ αE ct Kh c'' : ℝ} (hn0 : 0 ≤ n)
+theorem c_he4b {L K n Cs τ ρD Db c3 Cc δ αE ct c'' : ℝ} (hn0 : 0 ≤ n)
     (hn : n ≤ Cs * (L / K)) (hK : 0 < K) (hL : 0 ≤ L) (hWeq : Db * (L / K) = ρD * L)
     (hc3 : 0 < c3) (hCc0 : 0 < Cc) (hδ0 : 0 < δ) (hαE : 0 < αE) (hct0 : 0 < ct) (hτ0 : 0 < τ)
-    (hρD0 : 0 < ρD) (hctK : 6 / (3 * (Kh * ct)) ≤ 8 / (K * ct))
+    (hρD0 : 0 < ρD)
     (hLc3 : 3 * c3 * Cc * δ * K * (1 + 4 / αE) / (2 * τ * ρD) ≤ L)
-    (kK7 : c3 * Cc * Cs ≤ τ / 3 * ρD * K) (hc'' : c'' = 32 * c3 * Cc * δ / (αE * ct))
+    (kK7 : c3 * Cc * Cs ≤ τ / 3 * ρD * K) (hc'' : c'' = 24 * c3 * Cc * δ / (αE * ct))
     (kK8 : c'' * Cs ≤ τ / 3 * ρD * K) :
-    c3 / 2 * Cc * (δ * K + 2 * n + δ * K * ((4 / αE) * (1 + (6 / (3 * (Kh * ct))) *
+    c3 / 2 * Cc * (δ * K + 2 * n + δ * K * ((4 / αE) * (1 + (6 / (ct * K)) *
       (n / Real.log 2)))) ≤ τ * (Db * (L / K)) := by
   rw [hWeq]
   have hl2 : 1 / 2 ≤ Real.log 2 := by have h0 := Real.log_two_gt_d9; linarith only [h0]
-  have hT : δ * K * (4 / αE) * (6 / (3 * (Kh * ct))) * (n / Real.log 2) ≤
-      64 * δ / (αE * ct) * n := by
+  have hT : δ * K * (4 / αE) * (6 / (ct * K)) * (n / Real.log 2) ≤ 48 * δ / (αE * ct) * n := by
     have h1 : n / Real.log 2 ≤ 2 * n := by
       rw [div_le_iff₀ (by linarith only [hl2])]
       have h0 := mul_le_mul_of_nonneg_left hl2 (show (0 : ℝ) ≤ 2 * n by positivity)
       linarith only [h0]
-    have h2 : δ * K * (4 / αE) * (6 / (3 * (Kh * ct))) ≤ δ * K * (4 / αE) * (8 / (K * ct)) :=
-      mul_le_mul_of_nonneg_left hctK (by positivity)
-    have e : δ * K * (4 / αE) * (8 / (K * ct)) * (2 * n) = 64 * δ / (αE * ct) * n := by
+    have e : δ * K * (4 / αE) * (6 / (ct * K)) * (2 * n) = 48 * δ / (αE * ct) * n := by
       field_simp; ring
-    calc _ ≤ δ * K * (4 / αE) * (8 / (K * ct)) * (n / Real.log 2) :=
-          mul_le_mul_of_nonneg_right h2 (by positivity)
-      _ ≤ δ * K * (4 / αE) * (8 / (K * ct)) * (2 * n) :=
+    calc _ ≤ δ * K * (4 / αE) * (6 / (ct * K)) * (2 * n) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = _ := e
   have T1 : c3 / 2 * Cc * (δ * K * (1 + 4 / αE)) ≤ τ / 3 * ρD * L := by
@@ -258,14 +219,14 @@ theorem c_he4b {L K n Cs τ ρD Db c3 Cc δ αE ct Kh c'' : ℝ} (hn0 : 0 ≤ n)
   have T2 : c3 * Cc * n ≤ τ / 3 * ρD * L := by
     have h0 := lin_nL (by positivity) hn hK hL kK7
     linarith only [h0]
-  have T3 : c3 / 2 * Cc * (64 * δ / (αE * ct) * n) ≤ τ / 3 * ρD * L := by
+  have T3 : c3 / 2 * Cc * (48 * δ / (αE * ct) * n) ≤ τ / 3 * ρD * L := by
     have := lin_nL (by rw [hc'']; positivity) hn hK hL kK8
-    have e : c3 / 2 * Cc * (64 * δ / (αE * ct) * n) = c'' * n := by rw [hc'']; field_simp; ring
+    have e : c3 / 2 * Cc * (48 * δ / (αE * ct) * n) = c'' * n := by rw [hc'']; field_simp; ring
     linarith only [this, e]
   have hT' := mul_le_mul_of_nonneg_left hT (show 0 ≤ c3 / 2 * Cc by positivity)
-  have e : c3 / 2 * Cc * (δ * K + 2 * n + δ * K * ((4 / αE) * (1 + (6 / (3 * (Kh * ct))) *
+  have e : c3 / 2 * Cc * (δ * K + 2 * n + δ * K * ((4 / αE) * (1 + (6 / (ct * K)) *
       (n / Real.log 2)))) = c3 / 2 * Cc * (δ * K * (1 + 4 / αE)) + c3 * Cc * n +
-      c3 / 2 * Cc * (δ * K * (4 / αE) * (6 / (3 * (Kh * ct))) * (n / Real.log 2)) := by
+      c3 / 2 * Cc * (δ * K * (4 / αE) * (6 / (ct * K)) * (n / Real.log 2)) := by
     ring
   rw [e]
   linarith only [T1, T2, T3, hT']
@@ -290,23 +251,16 @@ theorem c_he4c {κ c3 Cc Cs τ θκ : ℝ} {kκ Jx ND : ℕ} (hκ : κ = 1 / 2 ^
     rw [div_le_one (by positivity)]; linarith only [])
   linarith only [h2, e, h3]
 
-theorem c_he4d {c3 Cc δ K αE ct Kh Cv τ : ℝ} (hc3 : 0 < c3) (hCc0 : 0 < Cc) (hδ0 : 0 < δ)
-    (hK : 0 < K) (hαE : 0 < αE) (hct0 : 0 < ct) (hCv0 : 0 < Cv)
-    (hctK : 6 / (3 * (Kh * ct)) ≤ 8 / (K * ct)) (hδc : δ ≤ τ * αE * ct / (16 * c3 * Cc * Cv)) :
-    c3 / 2 * Cc * (δ * K) * (4 / αE) * (6 / (3 * (Kh * ct))) * Cv ≤ τ := by
-  have h1 : c3 / 2 * Cc * (δ * K) * (4 / αE) * (6 / (3 * (Kh * ct))) * Cv ≤
-      c3 / 2 * Cc * (δ * K) * (4 / αE) * (8 / (K * ct)) * Cv := by
-    apply mul_le_mul_of_nonneg_right _ hCv0.le
-    exact mul_le_mul_of_nonneg_left hctK (by positivity)
-  have e : c3 / 2 * Cc * (δ * K) * (4 / αE) * (8 / (K * ct)) * Cv =
-      16 * c3 * Cc * Cv * δ / (αE * ct) := by field_simp; ring
-  have h2 : 16 * c3 * Cc * Cv * δ / (αE * ct) ≤ τ := by
-    rw [div_le_iff₀ (by positivity)]
-    have := mul_le_mul_of_nonneg_left hδc (show 0 ≤ 16 * c3 * Cc * Cv by positivity)
-    have e2 : 16 * c3 * Cc * Cv * (τ * αE * ct / (16 * c3 * Cc * Cv)) = τ * (αE * ct) := by
-      field_simp
-    linarith only [this, e2]
-  linarith only [h1, e, h2]
+theorem c_he4d {c3 Cc δ K αE ct Cv τ : ℝ} (hc3 : 0 < c3) (hCc0 : 0 < Cc) (hK : 0 < K)
+    (hαE : 0 < αE) (hct0 : 0 < ct) (hCv0 : 0 < Cv) (hδc : δ ≤ τ * αE * ct / (12 * c3 * Cc * Cv)) :
+    c3 / 2 * Cc * (δ * K) * (4 / αE) * (6 / (ct * K)) * Cv ≤ τ := by
+  have e : c3 / 2 * Cc * (δ * K) * (4 / αE) * (6 / (ct * K)) * Cv =
+      12 * c3 * Cc * Cv * δ / (αE * ct) := by field_simp; ring
+  rw [e, div_le_iff₀ (by positivity)]
+  have := mul_le_mul_of_nonneg_left hδc (show 0 ≤ 12 * c3 * Cc * Cv by positivity)
+  have e2 : 12 * c3 * Cc * Cv * (τ * αE * ct / (12 * c3 * Cc * Cv)) = τ * (αE * ct) := by
+    field_simp
+  linarith only [this, e2]
 
 theorem c_he5 {L K n Cs τ ρD Db Cv : ℝ} (hn0 : 0 ≤ n) (hn : n ≤ Cs * (L / K)) (hK : 0 < K)
     (hL : 0 ≤ L) (hWeq : Db * (L / K) = ρD * L) (kK9 : |Real.logb 2 Cv| * Cs ≤ τ * ρD * K) :
@@ -321,9 +275,9 @@ theorem c_hsmall {d L K n Cs δ s η η1 g0 ρD Db : ℝ} (hβ0 : 0 < 1 - d) (hL
     (hg0 : 0 < g0) (hρD0 : 0 < ρD) (hη0 : 0 < η) (hWeq : Db * (L / K) = ρD * L)
     (hs1 : (2 : ℝ) ^ (-s) ≤ g0 * ρD / (48 * (1 + Cs) * δ))
     (hη4 : η ≤ g0 * ρD * (1 - d) / (384 * (1 + Cs) * δ))
-    (hη1le : η1 ≤ (1 - d) * (g0 / 2) / 12) :
+    (hη1le : η1 ≤ (1 - d) * g0 / 12) :
     (1 - d) * (δ * K * (n * (4 * (2 : ℝ) ^ (-s) + η * L / ((1 - d) * L / 32)))) +
-      (η1 + η1) * (Db * (L / K)) ≤ (1 - d) * (g0 / 2) / 2 * (Db * (L / K)) := by
+      (η1 + η1) * (Db * (L / K)) ≤ (1 - d) * g0 / 2 * (Db * (L / K)) := by
   have hL := hL0.le
   rw [hWeq]
   have e : η * L / ((1 - d) * L / 32) = 32 * η / (1 - d) := by field_simp
@@ -357,15 +311,10 @@ theorem c_hsmall {d L K n Cs δ s η η1 g0 ρD Db : ℝ} (hβ0 : 0 < 1 - d) (hL
     exact mul_le_of_le_one_right (by positivity) (by rw [div_le_one (by positivity)]; linarith only [])
   have h3 := mul_le_mul_of_nonneg_left (h1.trans h2) (show 0 ≤ 1 - d by linarith only [hβ0])
   have e7 := mul_le_mul_of_nonneg_right hη1le (show 0 ≤ ρD * L by positivity)
-  have e8 : (1 - d) * (g0 / 2) / 2 * (ρD * L) - 2 * ((1 - d) * (g0 / 2) / 12 * (ρD * L)) =
-      (1 - d) * (g0 * ρD * L / 6) := by ring
-  linarith only [h3, e7, e8]
-
-theorem c_hselN {g0 L K : ℝ} (hg0 : 0 < g0) (hK : 0 < K) (hLg : 2 * K / g0 ≤ L) :
-    2 ≤ g0 * (L / K) := by
-  rw [div_le_iff₀ hg0] at hLg
-  rw [mul_div_assoc', le_div_iff₀ hK]
-  linarith only [hLg]
+  have e8 : (1 - d) * g0 / 2 * (ρD * L) - 2 * ((1 - d) * g0 / 12 * (ρD * L)) =
+      2 * ((1 - d) * (g0 * ρD * L / 6)) := by ring
+  have h8 : 0 ≤ (1 - d) * (g0 * ρD * L / 6) := by positivity
+  linarith only [h3, e7, e8, h8]
 
 theorem c_hu2 {Cc Cs ζ ν K : ℝ} {kν : ℕ} (hCc0 : 0 < Cc) (hCs0 : 0 < Cs)
     (hkν : (2 : ℝ) ^ (-(kν : ℝ)) ≤ ζ / (18 * Cc * Cs)) (kK10 : (kν : ℝ) ≤ ν / 3 * K) :
@@ -408,9 +357,9 @@ theorem c_hη13 {η1 τ : ℝ} (hτ : τ = η1 / 9) (hη1b : η1 ≤ 1 / 4) : η
 theorem c_hτη {η1 τ : ℝ} (hτ : τ = η1 / 9) : 9 * τ ≤ η1 := by
   rw [hτ]; linarith only []
 
-theorem c_hζ {d g0 ζ : ℝ} (hβ0 : 0 < 1 - d) (hg0 : 0 < g0) (hζ : ζ = (1 - d) * (g0 / 2) / 4) :
-    ζ < (1 - d) * (g0 / 2) / 2 := by
-  rw [hζ]; have h := mul_pos hβ0 (half_pos hg0); linarith only [h]
+theorem c_hζ {d g0 ζ : ℝ} (hβ0 : 0 < 1 - d) (hg0 : 0 < g0) (hζ : ζ = (1 - d) * g0 / 4) :
+    ζ < (1 - d) * g0 / 2 := by
+  rw [hζ]; have h := mul_pos hβ0 hg0; linarith only [h]
 
 end Thm2_2
 end Halving

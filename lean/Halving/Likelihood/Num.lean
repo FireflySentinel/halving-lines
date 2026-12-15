@@ -6,7 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 * `ratioBound B u` is the right side of Lemma 3.4 (ii) for one pair `(k, i)`: `2^{-u} (1 + B ln 2)`.
 * `entropy_term_le`, `entropy_sum_le`: `∑_V m_V (1 + ln(M/m_V)) ≤ M (1 + B ln 2)` over at most `2^B` values.
-* With `u = 10 log₂ B` it is `O(B⁻⁹)`; counted over the `C_λ K` ordinary positions of a segment
+* With `u = 10 log₂ B` it is `O(B⁻⁹)`; counted over the at most `Cl K` major positions of a segment
   and the `B` possible ends it is `O_λ(B⁻⁷ K)`.
 * The number of `W_j`-cells of width `2^{c-n-j}` in a horizontal subcell of `Q_j` is at most
   `C_A = A + 3`.
@@ -96,7 +96,7 @@ theorem ratioBound_tenLog_le (B : ℕ) (hB : 1 ≤ B) :
   rw [e, one_div, inv_mul_eq_div]
   gcongr
 
-/-- Counting over at most `C_λ K` ordinary positions and `B` ends per segment. -/
+/-- Counting over at most `Cl K` major positions and `B` ends per segment. -/
 theorem ratio_segment_count (Cl K : ℝ) (hCl : 0 ≤ Cl) (hK : 0 ≤ K) (B : ℕ) (hB : 1 ≤ B) :
     (Cl * K * B) * ratioBound B (10 * Real.logb 2 B) ≤ 27 * Cl * K / (B:ℝ) ^ 7 := by
   have hB1 : (1:ℝ) ≤ B := by exact_mod_cast hB

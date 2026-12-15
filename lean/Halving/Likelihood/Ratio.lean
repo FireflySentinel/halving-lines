@@ -5,7 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # §3.3: the likelihood ratio of Lemma 3.4 (ii)
 
-Fix an ordinary angle prefix `S_k` and a depth `i` among the next `B` levels.  Write `s = S_i`.  The
+Fix a major angle prefix `S_k` and a depth `i` among the next `B` levels.  Write `s = S_i`.  The
 partitions `G_j = g j` (nested in `j`) are refined by `gF = (P, S_k)`, and given `S_k` the variable
 `s` takes at most `2^B` values.  With `p_j(V) = σ(S_i = V | G_j)`, `p_∞(V) = σ(S_i = V | P, S_k)` and
 `p^*(V) = max_{j ≤ N} p_j(V)`, the exceptional event `RatioExc` is `p_j(S_i) > 2^u p_∞(S_i)` for some

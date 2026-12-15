@@ -27,8 +27,9 @@ Explicit hypotheses (per choice `θ`): `HypL55` (Lemma 5.5 on the history cells,
 `Marks.lemma5_5` and the auxiliary system of Lemma 5.1: `Halving/Lemma6_3/Lemma5_5.lean`), `HypDisp` (§6.4, the hypothesis of
 Lemma 5.5 on far classes of probability `≥ 2^{-2D}`: `Halving/Lemma6_3/Dispersed.lean`), `hNear` and `hSmall`
 (the `D`-weighted mass of the `𝒪`-leaves near a midline, resp. in classes of probability
-`< 2^{-2D}`: `Halving/Lemma6_3/OtherLeaves.lean` and the random choices), `hshort` (§4.3: at most one segment per
-path with `a_l < c_t K/3`, from the tree model), and `c₂ C δK / 2 < c_t K / 6`.
+`< 2^{-2D}`: `Halving/Lemma6_3/OtherLeaves.lean` and the random choices), `hnext` (§4.3: at most one selected
+segment per path is followed by a segment with `a_{l+1} < c_t K/3`, from the tree model: complete
+segments have `a ≥ c_t K`), and `c₂ C δK / 2 < c_t K / 6`.
 -/
 
 set_option linter.unusedSectionVars false
@@ -160,13 +161,16 @@ theorem Dover_le_Osum {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (n : �
         simp only [mul_add, sum_add_distrib, ← sum_mul, π.μ_sum, one_mul]
 
 /-- **(6.8) for one choice of the random data** (Lemma 6.3): with `c₁₀ = c₃/2`,
-  `(1/q) E t + c₁₀ C 𝒟 - err_eq6_8 ≤ E Σ_l log₂ (r(I_l,U_l)/r(I_{l+1},U_l))`. -/
+  `(1/q) E t + c₁₀ C 𝒟 - err_eq6_8 ≤ E Σ_l log₂ (r(I_l,U_l)/r(I_{l+1},U_l))`.
+`hnext`: at most one selected segment per path is followed by a segment with `a_{l+1} < c_t K/3`
+(an `𝒪`-segment is selected, `over_iff_heavy`). -/
 theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.model.RData q Cq Cv C8)
     (hR : R.rr = π.rr) (hq : 0 < q) (hCq : 1 ≤ Cq) (n : ℕ) (c2 c3 c5 α ctK : ℝ)
     (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2) (hC : 0 ≤ π.Cc) (hδ : 0 < π.δK)
     (hctK : 0 < ctK) (hthr : c2 * (π.Cc * π.δK / 2) < ctK / 6)
     (hL55 : HypL55 π q c2 c3 c5 α) (hDisp : HypDisp π hH α)
-    (hshort : ∀ g, ∑ l ∈ range n, (if π.model.al l g < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
+    (hnext : ∀ g, ∑ l ∈ range n, (if π.selected l g ∧ π.model.al (l + 1) g < ctK / 3
+      then (1 : ℝ) else 0) ≤ 1)
     (eNear eSmall : ℝ)
     (hNear : ∑ g, π.μ g * ∑ l ∈ range n,
       (if Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab then π.Dsc l g else 0) ≤ eNear)
@@ -253,9 +257,31 @@ theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
       have := hDsc0 (l - 1) ω
       unfold Dl; positivity
     exact hL55 l ω _ hu hω x0 y0 Fs hD h57
+  have hnextO : ∀ g, ∑ l ∈ range n,
+      (if Oc π l g ∧ π.model.al l g < ctK / 3 then (1 : ℝ) else 0) ≤ 1 := by
+    intro g
+    set f : ℕ → ℝ := fun l => if Oc π l g ∧ π.model.al l g < ctK / 3 then (1 : ℝ) else 0 with hf
+    have hf0 : ∀ l, 0 ≤ f l := fun l => by simp only [hf]; split_ifs <;> norm_num
+    have hstep : ∀ l, f (l + 1) ≤
+        (if π.selected l g ∧ π.model.al (l + 1) g < ctK / 3 then (1 : ℝ) else 0) := by
+      intro l
+      simp only [hf]
+      by_cases h1 : Oc π (l + 1) g ∧ π.model.al (l + 1) g < ctK / 3
+      · have hheavy := h1.1.2
+        simp only [Nat.add_sub_cancel] at hheavy
+        have hsel : π.selected l g := ((over_iff_heavy hH l g).2 hheavy).1
+        rw [if_pos h1, if_pos ⟨hsel, h1.2⟩]
+      · rw [if_neg h1]; split_ifs <;> norm_num
+    calc ∑ l ∈ range n, f l ≤ ∑ l ∈ range (n + 1), f l :=
+          sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (Nat.le_succ n)) fun l _ _ => hf0 l
+      _ = ∑ l ∈ range n, f (l + 1) + f 0 := sum_range_succ' f n
+      _ ≤ 1 := by
+          have e0 : f 0 = 0 := by simp [hf, Oc]
+          rw [e0, add_zero]
+          exact (sum_le_sum fun l _ => hstep l).trans (hnext g)
   have main := eq6_8_seg R hq hCq n c3 c5 α c2 π.Cc π.δK ctK hc5 hc3 hα hc2 hC hδ.le hctK hthr
     (Dl π) (Dl_meas π) (fun l g => hDsc0 _ _) (fun l g => π.Dsc_le hδ _ _)
-    (Oc π) (goodC π α) (Oc_meas π) (good_meas π α) (eNear + eSmall) hNG hshort hgood hL5
+    (Oc π) (goodC π α) (Oc_meas π) (good_meas π α) (eNear + eSmall) hNG hnextO hgood hL5
   rw [hR] at main
   have hO := Dover_le_Osum hH hδ n
   have eOs : (∑ g, π.μ g * ∑ l ∈ range n, (if Oc π l g then Dl π l g else 0)) =
@@ -311,7 +337,8 @@ theorem h_eq6_8_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (c2 c3 c5 α ctK : ℝ) (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2)
     (hctK : 0 < ctK) (hthr : c2 * (Pa.Cc * Pa.δK / 2) < ctK / 6)
     (hL55 : ∀ θ, HypL55 (π θ) q c2 c3 c5 α) (hDisp : ∀ θ, HypDisp (π θ) (H.hH θ) α)
-    (hshort : ∀ θ g, ∑ l ∈ range n, (if (π θ).model.al l g < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
+    (hnext : ∀ θ g, ∑ l ∈ range n, (if (π θ).selected l g ∧ (π θ).model.al (l + 1) g < ctK / 3
+      then (1 : ℝ) else 0) ≤ 1)
     (eNear eSmall : Θ → ℝ)
     (hNear : ∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range n,
       (if Proc.Over (H.hH θ) l g ∧ ¬ farLab ((π θ).recOf l g).lab then (π θ).Dsc l g else 0)
@@ -331,7 +358,7 @@ theorem h_eq6_8_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     have e2 : (π θ).δK = Pa.δK := congrArg Params.δK (H.hPa θ)
     have := eq6_8_proc (H.hH θ) (bumpR (R θ)) (by rw [bumpR_rr]; exact hR θ) H.hq (le_max_right _ _)
       n c2 c3 c5 α ctK hc5 hc3 hα hc2 (by rw [e1]; linarith [H.hC]) (by rw [e2]; exact H.hδ) hctK
-      (by rw [e1, e2]; exact hthr) (hL55 θ) (hDisp θ) (hshort θ) (eNear θ) (eSmall θ) (hNear θ)
+      (by rw [e1, e2]; exact hthr) (hL55 θ) (hDisp θ) (hnext θ) (eNear θ) (eSmall θ) (hNear θ)
       (hSmall θ)
     rw [e1, e2] at this
     exact this
@@ -367,7 +394,8 @@ theorem h_eq6_8_family' (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (c2 c3 c5 α ctK : ℝ) (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2)
     (hctK : 0 < ctK) (hthr : c2 * (Pa.Cc * Pa.δK / 2) < ctK / 6)
     (hL55 : ∀ θ, HypL55 (π θ) q c2 c3 c5 α) (hDisp : ∀ θ, HypDisp (π θ) (H.hH θ) α)
-    (hshort : ∀ θ g, ∑ l ∈ range n, (if (π θ).model.al l g < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
+    (hnext : ∀ θ g, ∑ l ∈ range n, (if (π θ).selected l g ∧ (π θ).model.al (l + 1) g < ctK / 3
+      then (1 : ℝ) else 0) ≤ 1)
     (eNear eSmall : Θ → ℝ)
     (hNear : ∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range n,
       (if Proc.Over (H.hH θ) l g ∧ ¬ farLab ((π θ).recOf l g).lab then (π θ).Dsc l g else 0)
@@ -379,122 +407,13 @@ theorem h_eq6_8_family' (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
         - avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
             (Ev (π θ) n + Ez (π θ) n + n / Real.log 2))
       ≤ avg w (fun θ => Ang (π θ) n) := by
-  have h := h_eq6_8_family hw hw1 H R hR c2 c3 c5 α ctK hc5 hc3 hα hc2 hctK hthr hL55 hDisp hshort
+  have h := h_eq6_8_family hw hw1 H R hR c2 c3 c5 α ctK hc5 hc3 hα hc2 hctK hthr hL55 hDisp hnext
     eNear eSmall hNear hSmall
   have hle : avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
       (Xpos (π θ) n)) ≤ avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ)
         (eSmall θ) (Ev (π θ) n + Ez (π θ) n + n / Real.log 2)) :=
     avg_mono hw fun θ => err_eq6_8_mono hc3 (by linarith [H.hC]) H.hδ.le hα hctK (Xpos_le (π θ) n)
   linarith
-
-
-/-- **Theorem 2.2 (lower bound `ℋ ≥ β g₀ W_*/2`) with `hEq6_8` supplied by (6.8)** (`h_eq6_8_family'`):
-`Packing.thm2_2_lower` with `c₁₀ = c₃/2` and `e_{6.8}` the averaged error of `err_eq6_8`. -/
-theorem thm2_2_lower_h_eq6_8 (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {q Cq Cv C8 d L E52 a0 epsC43 ellMax s x : ℝ}
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
-    (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
-    (c2 c3 c5 α ctK : ℝ) (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2)
-    (hctK : 0 < ctK) (hthr : c2 * (Pa.Cc * Pa.δK / 2) < ctK / 6)
-    (hL55 : ∀ θ, HypL55 (π θ) q c2 c3 c5 α) (hDisp : ∀ θ, HypDisp (π θ) (H.hH θ) α)
-    (hshort : ∀ θ g, ∑ l ∈ range n, (if (π θ).model.al l g < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
-    (eNear eSmall : Θ → ℝ)
-    (hNear : ∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range n,
-      (if Proc.Over (H.hH θ) l g ∧ ¬ farLab ((π θ).recOf l g).lab then (π θ).Dsc l g else 0)
-        ≤ eNear θ)
-    (hSmall : ∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range n,
-      (if Proc.Over (H.hH θ) l g ∧ classMass (π θ) l g < (2 : ℝ) ^ (-(2 * (π θ).Dsc l g))
-        then (π θ).Dsc l g else 0) ≤ eSmall θ)
-    (g0 W eL53 η1 η2 : ℝ)
-    (hL53 : avg w (fun θ => Msum (H.hH θ) n) - avg w (fun θ => Hsum (H.hH θ) n) - eL53 ≤
-      avg w (fun θ => Space (π θ) n))
-    (hsel : g0 * W ≤ avg w (fun θ => Dsel (π θ) n))
-    (hpt : ∀ θ p, (∑ g' ∈ univ.filter (fun g' => (π θ).P g' = p), (π θ).μ g') *
-      2 ^ ((1 - (1 - a0) / 2) * L) ≤ 2 ^ (-Pa.δK))
-    (hCbig : 1 ≤ c3 / 2 * Pa.Cc - d)
-    (hq' : (d - 1 / q) * (a0 * L + epsC43) ≤ η1 * W)
-    (herr : err_eq6_2 d E52 ellMax s x epsC43 + d * err_eq6_1 Pa.b0 n + eL53 +
-      avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
-        (Ev (π θ) n + Ez (π θ) n + n / Real.log 2)) + n * Real.logb 2 Cv ≤ η2 * W)
-    (hsmall : (1 - d) * (Pa.δK * (n * (4 * (2 : ℝ) ^ (-s) + epsC43 / x))) + (η1 + η2) * W ≤
-      (1 - d) * g0 / 2 * W) :
-    (1 - d) * g0 / 2 * W ≤ avg w (fun θ => Hsum (H.hH θ) n) :=
-  thm2_2_lower hw hw1 H R hR (c3 / 2) g0 W eL53 _ η1 η2 hL53
-    (h_eq6_8_family' hw hw1 H R hR c2 c3 c5 α ctK hc5 hc3 hα hc2 hctK hthr hL55 hDisp hshort
-      eNear eSmall hNear hSmall) hsel hpt hCbig hq' herr hsmall
-
-
-/-! ### (6.8) on the concrete model with the hypotheses discharged -/
-
-/-- **(6.8) (Lemma 6.3) on the concrete model, in the form of the hypothesis `hEq6_8` of
-`Packing.thm2_2_lower`**, under `dExp < 1`, for processes built on a `Flags.FlagSetup` `F`:
-`c₁₀ = c₃/2` and `e_{6.8} = avg err_eq6_8 …` with `e_near = K_b/(C-1) · E Σ_sel D`, `e_small = 2n`,
-`X = E(v+z) + n/ln 2`.  Constants: `c₂` (from `p = 1/dExp`), `c₃` (from `p, α`), `c₅` (from `p, α, q`),
-`D₀` (from `A, κ, γ, C`).
-Lemma 5.5 on the history cells: `hypL55_dExp` (`Halving/Lemma6_3/Lemma5_5.lean`); the hypothesis of Lemma 5.5 on
-`𝒪`: `hypDisp_of_scale` (`Halving/Lemma6_3/Dispersed.lean`); the excluded labels: `near_midline_le`,
-`small_classes_le` (`Halving/Lemma6_3/OtherLeaves.lean`).
-Explicit hypotheses (proved elsewhere): the good positions after the selected segments
-(`HypGoodPos`, from the tree model through `TreeInput`), the flags of the process are flags of `F`
-with the coordinates and local mass of `F` (`TreeInput`), all scales `≥ D₀` (parameter choice, `K` large),
-`c₂ C δK/2 < c_t K/6` (parameter choice), at most one segment per path with `a_l < c_t K/3`
-(`hshort`, §4.3, from the tree model), and the bound `hB` of the (2.6) quantity on the near-midline levels by
-`K_b · E Σ_sel D` (the random choices: the shift chosen in every segment, Lemma 2.6). -/
-theorem h_eq6_8_concrete (hd : dExp < 1) :
-    ∃ c2 : ℝ, 0 < c2 ∧ ∀ α : ℝ, 0 < α → α ≤ 1 → ∃ c3 : ℝ, 0 < c3 ∧
-    ∀ q : ℝ, 1 / dExp < q → q ≤ 1 / dExp + 1 → ∃ c5 : ℝ, 0 ≤ c5 ∧
-    ∀ A κ γ Cc : ℝ, 0 < γ → 0 < κ → 4 < Cc → ∃ D0 : ℝ,
-    ∀ {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] {Θ : Type} [Fintype Θ]
-      (w : Θ → ℝ), (∀ θ, 0 ≤ w θ) → ∑ θ, w θ = 1 →
-      ∀ {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {Cq Cv C8 d L E52 a0 epsC43 ellMax s x : ℝ}
-        (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
-        (R : ∀ θ, (π θ).model.RData q Cq Cv C8), (∀ θ, (R θ).rr = (π θ).rr) →
-      ∀ (F : Flags.FlagSetup N), (∀ θ, (π θ).x = F.x) → (∀ θ, (π θ).y = F.y) →
-        (∀ θ, (π θ).r = F.r) →
-        (∀ θ g, ∃ f ∈ F.flags, (π θ).P g = f.2 ∧ (π θ).S g = F.flagSlope f) →
-      Pa.A = A → Pa.κ = κ → Pa.Cc = Cc →
-      (∀ θ, HypGoodPos (π θ).toInput α γ) →
-      (∀ θ l g, D0 ≤ (π θ).Dsc l g) →
-      ∀ ctK : ℝ, 0 < ctK → c2 * (Cc * Pa.δK / 2) < ctK / 6 →
-      (∀ θ g, ∑ l ∈ range n, (if (π θ).model.al l g < ctK / 3 then (1 : ℝ) else 0) ≤ 1) →
-      ∀ Kb : ℝ, (∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range n,
-          (if (π θ).selected l g then bMid (H.hH θ) l g else 0) ≤ Kb * Dsel (π θ) n) →
-      (1 / q) * avg w (fun θ => Et (π θ) n) + (c3 / 2) * Pa.Cc * avg w (fun θ => Dover (H.hH θ) n)
-          - avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n
-              (Kb / (Pa.Cc - 1) * Dsel (π θ) n) (2 * n) (Ev (π θ) n + Ez (π θ) n + n / Real.log 2))
-        ≤ avg w (fun θ => Ang (π θ) n) := by
-  obtain ⟨c2, hc2, hα⟩ := hypL55_dExp hd
-  refine ⟨c2, hc2, fun α hα0 hα1 => ?_⟩
-  obtain ⟨c3, hc3, hq⟩ := hα α hα0 hα1
-  refine ⟨c3, hc3, fun q hq0 hq1 => ?_⟩
-  obtain ⟨c5, hc5, hL⟩ := hq q hq0 hq1
-  refine ⟨c5, hc5, fun A κ γ Cc hγ hκ hC => ?_⟩
-  obtain ⟨D0, hD0⟩ := hypDisp_of_scale (A := A) (κ := κ) (γ := γ) (Cc := Cc) hγ hκ hC
-  refine ⟨D0, ?_⟩
-  intro N Φ _ C _ Θ _ w hw hw1 π Pa n Cq Cv C8 d L E52 a0 epsC43 ellMax s x H R hR F hxF hyF hrF
-    hflag hA hκ' hC' hGP hDs ctK hctK hthr hshort Kb hB
-  have eA : ∀ θ, (π θ).A = Pa.A := fun θ => congrArg Params.A (H.hPa θ)
-  have eκ : ∀ θ, (π θ).κ = Pa.κ := fun θ => congrArg Params.κ (H.hPa θ)
-  have eC : ∀ θ, (π θ).Cc = Pa.Cc := fun θ => congrArg Params.Cc (H.hPa θ)
-  have eδ : ∀ θ, (π θ).δK = Pa.δK := fun θ => congrArg Params.δK (H.hPa θ)
-  have hL55 : ∀ θ, HypL55 (π θ) q c2 c3 c5 α := fun θ =>
-    hL (π θ) F (H.hH θ) (hxF θ) (hyF θ) (hrF θ) (hflag θ)
-  have hDisp : ∀ θ, HypDisp (π θ) (H.hH θ) α := fun θ =>
-    hD0 (π θ) (H.hH θ) α (by rw [eA θ, hA]) (by rw [eκ θ, hκ']) (by rw [eC θ, hC']) (hGP θ) (hDs θ)
-  have hNear : ∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range n,
-      (if Proc.Over (H.hH θ) l g ∧ ¬ farLab ((π θ).recOf l g).lab then (π θ).Dsc l g else 0)
-        ≤ Kb / (Pa.Cc - 1) * Dsel (π θ) n := by
-    intro θ
-    have h1 : 1 < (π θ).Cc := by rw [eC θ, hC']; linarith
-    have := near_midline_le (H.hH θ) (by rw [eδ θ]; exact H.hδ.le) h1 n Kb (hB θ)
-    rwa [eC θ] at this
-  have hSmall : ∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range n,
-      (if Proc.Over (H.hH θ) l g ∧ classMass (π θ) l g < (2 : ℝ) ^ (-(2 * (π θ).Dsc l g))
-        then (π θ).Dsc l g else 0) ≤ 2 * n := fun θ =>
-    small_classes_le (H.hH θ) (by rw [eδ θ]; exact H.hδ.le) n
-  exact h_eq6_8_family' hw hw1 H R hR c2 c3 c5 α ctK hc5 hc3.le hα0 hc2.le hctK
-    (by rw [hC']; exact hthr) hL55 hDisp hshort (fun θ => Kb / (Pa.Cc - 1) * Dsel (π θ) n)
-    (fun _ => 2 * (n : ℝ)) hNear hSmall
 
 end Lemma6_3
 end Halving

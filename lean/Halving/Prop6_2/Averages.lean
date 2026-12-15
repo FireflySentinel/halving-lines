@@ -132,7 +132,7 @@ def θZz {Jmax Imax q p : ℕ} (ζ : Zeta Jmax Imax q p) (i : ℕ) : ℝ :=
 def pζ (Jmax Imax q p : ℕ) : ℝ := 1 / ((2 : ℝ) ^ (q + p)) ^ (Jmax + Imax)
 
 
-/-! ## Main positions, the full sample, the segments of the tree model -/
+/-! ## Main positions, the full sample -/
 
 /-- Relative position `i` of segment `l+1` of `g` is a main angle position (smaller branch at
 least `λ₀`) before the end of the segment. -/
@@ -151,24 +151,6 @@ def Hbad2 (Lmax Jmax : ℕ) {Z : Type} [Fintype Z] (pz : ℝ) (F : Θ → ℕ �
     ∑ g', comp (π θ) l g j g' * ∑ ζ, pz * F θ l g j g' ζ
 
 end Sums2
-
-/-- The unit at which segment `l` of the tree model starts: `b_0 = 0`, `b_l = o + 1 + (l - 1) K`. -/
-def bU (o K : ℕ) (l : ℕ) : ℕ := if l = 0 then 0 else o + 1 + (l - 1) * K
-
-/-- The good positions of the tree model (`Segments.FlagTree.GoodAt` for the points of the process). -/
-def goodA (π : Proc N Φ C) (T : Segments.FlagTree Φ) (lam0 α γ : ℝ) (r0 : ℕ) : ℕ → Φ → Prop :=
-  fun i g => T.GoodAt π.P lam0 α γ r0 i g
-
-/-- **The segments of the process are those of §4.3** (the tree model): the end cell after `l`
-segments lies at the start of unit `b_l` of the path (or at the stopping level `τ`), and segment
-`l+1` is selected iff `l ≥ 1` and the §4.3 segment of units `[b_l, b_{l+1})` is selected. -/
-structure SegLink (π : Proc N Φ C) (T : Segments.FlagTree Φ) (dep : C → ℕ) (τ : Φ → ℕ)
-    (lam0 lam α γ : ℝ) (r0 K Q B : ℕ) (g1 e e' : ℝ) (o : ℕ) : Prop where
-  dep_le : ∀ l g, dep (π.cell l (π.S g)) ≤ τ g
-  dep_iff : ∀ l g i, i < τ g → (dep (π.cell l (π.S g)) ≤ i ↔
-    bU o K l ≤ Segments.U (T.pathOf τ lam0 lam (goodA π T lam0 α γ r0) g).st i)
-  sel_iff : ∀ l g, π.selected l g ↔ 1 ≤ l ∧
-    (T.pathOf τ lam0 lam (goodA π T lam0 α γ r0) g).Sel K Q B g1 e e' (bU o K (l + 1))
 
 end HorizInfo
 end Halving

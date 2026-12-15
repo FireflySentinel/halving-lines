@@ -9,7 +9,8 @@ import Halving.LowerBound.Lemma5_3
   is log₂ (r(I, U) / r(J, U)).
 * eq6_8_cells : summing the per-cell bound given by (5.1) and (2.5) (split_cost), improved by
   c₃ u₀ on the cells where Lemma 5.5 applies, gives the expected angular cost.
-* eq6_8_B : the bound Σ_l Pr(𝓑_l) ≤ (4/α)(1 + (6/(c_t K)) E Σ_l (a_{l+1} - t_{l+1})_+).
+* eq6_8_B : the bound Σ_l Pr(𝓑_l) ≤ (4/α)(1 + (6/(c_t K)) E Σ_l (a_{l+1} - t_{l+1})_+), when on
+  every path at most one O-cell is followed by a segment which is not complete.
 * eq6_8_D : bookkeeping of the scale D over O-segments, giving (6.8).
 * sep_two_cells, identity_eq6_9, band_depth_card, band_mass : the estimates (6.9) and the band
   bound C 2^{-(C-2)D} ≤ 2^{-CD/2} that make Lemma 5.5 applicable.
@@ -245,97 +246,94 @@ theorem eq6_8_cells (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : �
   linarith
 
 open Classical in
-/-- (6.8), the bound on the events 𝓑_l:
-  Σ_l Pr(𝓑_l) ≤ (4/α) (1 + (6/(c_t K)) E Σ_l (a_{l+1} - t_{l+1})_+).
-R l ω : segment l+1 reaches E before completing K units (at most once per path, §4.3);
-on a complete segment a_{l+1} ≥ c_t K / 3; the threshold satisfies c₂ u₀ < c_t K / 6. -/
+/-- (6.8), the bound on the events `𝓑_l` (which are contained in `𝒪`), counted on the cells `Ob` (the
+`𝒪`-cells): if on every path at most one `Ob`-cell is followed by an angular step with original
+information `a < c_t K/3` (the next segment is complete unless it is the last one), and
+`c₂ u₀ < c_t K/6`, then
+  `Σ_l Pr(Ob ∧ 𝓑_l) ≤ (4/α)(1 + (6/(c_t K)) E Σ_l (a_{l+1} - t_{l+1})_+)`. -/
 theorem eq6_8_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (α c2 ctK : ℝ) (hα : 0 < α)
-    (hctK : 0 < ctK) (u0 : ℕ → Hc → ℝ) (a : ℕ → Ω → ℝ) (R : ℕ → Ω → Prop)
-    (hR : ∀ ω, ∑ l ∈ range Lm, (if R l ω then (1 : ℝ) else 0) ≤ 1)
-    (ha : ∀ l ω, ¬ R l ω → ctK / 3 ≤ a l ω)
+    (hctK : 0 < ctK) (u0 : ℕ → Hc → ℝ) (a : ℕ → Ω → ℝ) (Ob : ℕ → Hc → Prop)
+    (hR : ∀ ω, ∑ l ∈ range Lm, (if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
     (hthr : ∀ l h, c2 * u0 l h < ctK / 6) :
-    ∑ l ∈ range Lm, ∑ h, (if Bc p F J α c2 u0 l h then PH p F l h else 0)
+    ∑ l ∈ range Lm, ∑ h, (if Ob l h ∧ Bc p F J α c2 u0 l h then PH p F l h else 0)
       ≤ (4 / α) * (1 + (6 / ctK) *
           ∑ ω, p ω * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0) := by
-  -- pointwise: on the threshold event the indicator of R or the positive part pays one unit
   let Tl : ℕ → Ω → Prop := fun l ω =>
     (2 : ℝ) ^ (-(c2 * u0 l (F l ω))) < cpr p F J l (F l ω) (J l ω)
-  have hpoint : ∀ l ω, Tl l ω →
-      1 ≤ (if R l ω then (1 : ℝ) else 0) + (6 / ctK) * max (a l ω - tinfo p F J l ω) 0 := by
-    intro l ω hT
+  have hpoint : ∀ l ω, Ob l (F l ω) → Tl l ω →
+      1 ≤ (if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0)
+        + (6 / ctK) * max (a l ω - tinfo p F J l ω) 0 := by
+    intro l ω hO hT
     have hcp : 0 < cpr p F J l (F l ω) (J l ω) := lt_trans (by positivity) hT
     have ht : tinfo p F J l ω < c2 * u0 l (F l ω) := by
       unfold tinfo
       have := logb_lt_logb (b := 2) (by norm_num) (by positivity) hT
       rw [logb_rpow (by norm_num) (by norm_num)] at this
       linarith
-    by_cases hRl : R l ω
-    · simp only [hRl, if_true]
+    by_cases hRl : a l ω < ctK / 3
+    · rw [if_pos ⟨hO, hRl⟩]
       have : 0 ≤ (6 / ctK) * max (a l ω - tinfo p F J l ω) 0 := by positivity
       linarith
-    · simp only [hRl, if_false, zero_add]
-      have h1 := ha l ω hRl
+    · rw [if_neg (fun h => hRl h.2), zero_add]
+      have h1 : ctK / 3 ≤ a l ω := not_lt.1 hRl
       have h2 := hthr l (F l ω)
       have hm : ctK / 6 ≤ max (a l ω - tinfo p F J l ω) 0 :=
         le_trans (by linarith) (le_max_left _ _)
       calc (1 : ℝ) = (6 / ctK) * (ctK / 6) := by field_simp
         _ ≤ (6 / ctK) * max (a l ω - tinfo p F J l ω) 0 :=
           mul_le_mul_of_nonneg_left hm (by positivity)
-  -- per segment: (α/4) Pr(𝓑_l) ≤ E[1_{𝓑_l} 1_{T_l}]
-  have hseg : ∀ l, (α / 4) * ∑ h, (if Bc p F J α c2 u0 l h then PH p F l h else 0) ≤
-      ∑ ω, p ω * (if Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω then (1 : ℝ) else 0) := by
+  have hseg : ∀ l, (α / 4) * ∑ h, (if Ob l h ∧ Bc p F J α c2 u0 l h then PH p F l h else 0) ≤
+      ∑ ω, p ω * (if Ob l (F l ω) ∧ Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω then (1 : ℝ) else 0) := by
     intro l
     have hreg := sum_cells F J hp l (fun h j =>
-      if Bc p F J α c2 u0 l h ∧ (2 : ℝ) ^ (-(c2 * u0 l h)) < cpr p F J l h j then (1 : ℝ) else 0)
+      if Ob l h ∧ Bc p F J α c2 u0 l h ∧ (2 : ℝ) ^ (-(c2 * u0 l h)) < cpr p F J l h j
+      then (1 : ℝ) else 0)
     simp only [Tl]
     rw [hreg, mul_sum]
     apply sum_le_sum
     intro h _
-    by_cases hB : Bc p F J α c2 u0 l h
-    · simp only [hB, if_true, true_and]
-      have hB' := hB
-      unfold Bc at hB'
-      rw [sum_filter] at hB'
-      have hPH := PH_nonneg F hp l h
-      have : (α / 4) * PH p F l h ≤
-          PH p F l h * ∑ j, cpr p F J l h j *
-            (if (2 : ℝ) ^ (-(c2 * u0 l h)) < cpr p F J l h j then (1 : ℝ) else 0) := by
+    by_cases hO : Ob l h
+    · by_cases hB : Bc p F J α c2 u0 l h
+      · simp only [hO, hB, true_and, ite_true]
+        have hB' := hB
+        unfold Bc at hB'
+        rw [sum_filter] at hB'
+        have hPH := PH_nonneg F hp l h
         have e : ∑ j, cpr p F J l h j *
             (if (2 : ℝ) ^ (-(c2 * u0 l h)) < cpr p F J l h j then (1 : ℝ) else 0) =
             ∑ j, (if (2 : ℝ) ^ (-(c2 * u0 l h)) < cpr p F J l h j then cpr p F J l h j else 0) :=
           sum_congr rfl fun j _ => by split_ifs <;> simp
         rw [e, mul_comm]
         exact mul_le_mul_of_nonneg_left hB'.le hPH
-      exact this
-    · simp [hB]
+      · simp [hO, hB]
+    · simp [hO]
   have hsumseg := sum_le_sum fun l (_ : l ∈ range Lm) => hseg l
   rw [← mul_sum] at hsumseg
-  -- pointwise domination and summation over segments
   have hdom : ∀ ω, ∑ l ∈ range Lm, p ω *
-      (if Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω then (1 : ℝ) else 0) ≤
+      (if Ob l (F l ω) ∧ Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω then (1 : ℝ) else 0) ≤
       p ω * (1 + (6 / ctK) * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0) := by
     intro ω
     rw [← mul_sum]
     apply mul_le_mul_of_nonneg_left _ (hp ω)
-    calc ∑ l ∈ range Lm, (if Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω then (1 : ℝ) else 0)
-        ≤ ∑ l ∈ range Lm, ((if R l ω then (1 : ℝ) else 0)
+    calc ∑ l ∈ range Lm,
+          (if Ob l (F l ω) ∧ Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω then (1 : ℝ) else 0)
+        ≤ ∑ l ∈ range Lm, ((if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0)
             + (6 / ctK) * max (a l ω - tinfo p F J l ω) 0) := by
           apply sum_le_sum
           intro l _
-          split_ifs with h1 h2 h2
-          · have := hpoint l ω h1.2; simpa [h2] using this
-          · have := hpoint l ω h1.2; simpa [h2] using this
-          · have : 0 ≤ (6 / ctK) * max (a l ω - tinfo p F J l ω) 0 := by positivity
-            linarith
-          · have : 0 ≤ (6 / ctK) * max (a l ω - tinfo p F J l ω) 0 := by positivity
-            linarith
-      _ = ∑ l ∈ range Lm, (if R l ω then (1 : ℝ) else 0)
+          have hnn : 0 ≤ (6 / ctK) * max (a l ω - tinfo p F J l ω) 0 := by positivity
+          have hi : 0 ≤ (if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0) := by
+            split_ifs <;> norm_num
+          by_cases h1 : Ob l (F l ω) ∧ Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω
+          · rw [if_pos h1]; exact hpoint l ω h1.1 h1.2.2
+          · rw [if_neg h1]; linarith
+      _ = ∑ l ∈ range Lm, (if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0)
             + (6 / ctK) * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0 := by
           rw [sum_add_distrib, mul_sum]
       _ ≤ 1 + (6 / ctK) * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0 := by
           linarith [hR ω]
   have hswap : ∑ l ∈ range Lm, ∑ ω, p ω *
-      (if Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω then (1 : ℝ) else 0) ≤
+      (if Ob l (F l ω) ∧ Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω then (1 : ℝ) else 0) ≤
       ∑ ω, p ω * (1 + (6 / ctK) * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0) := by
     rw [sum_comm]; exact sum_le_sum fun ω _ => hdom ω
   have hfin : ∑ ω, p ω * (1 + (6 / ctK) * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0) ≤
@@ -345,27 +343,28 @@ theorem eq6_8_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) 
         (6 / ctK) * ∑ ω, p ω * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0 := by
       rw [mul_sum]; exact sum_congr rfl fun ω _ => by ring
     linarith
-  have key : (α / 4) * ∑ l ∈ range Lm, ∑ h, (if Bc p F J α c2 u0 l h then PH p F l h else 0)
+  have key : (α / 4) * ∑ l ∈ range Lm, ∑ h,
+      (if Ob l h ∧ Bc p F J α c2 u0 l h then PH p F l h else 0)
       ≤ 1 + (6 / ctK) * ∑ ω, p ω * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0 :=
     le_trans hsumseg (le_trans hswap hfin)
   have h4 : (0 : ℝ) < α / 4 := by positivity
-  calc ∑ l ∈ range Lm, ∑ h, (if Bc p F J α c2 u0 l h then PH p F l h else 0)
+  calc ∑ l ∈ range Lm, ∑ h, (if Ob l h ∧ Bc p F J α c2 u0 l h then PH p F l h else 0)
       = (4 / α) * ((α / 4) *
-          ∑ l ∈ range Lm, ∑ h, (if Bc p F J α c2 u0 l h then PH p F l h else 0)) := by
+          ∑ l ∈ range Lm, ∑ h, (if Ob l h ∧ Bc p F J α c2 u0 l h then PH p F l h else 0)) := by
         field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_left key (by positivity)
 
 open Classical in
 /-- (6.8), bookkeeping of the scale D: with u₀ = C D / 2, the gain on the cells where Lemma 5.5
 applies is at least (C/2) (𝒟 - (loss on O-segments that are not good) - D_max Σ_l Pr(𝓑_l)),
-where 𝒟 = E Σ_{O} D. -/
+where 𝒟 = E Σ_{O} D and `PB` bounds `Σ_l Pr(𝒪 ∧ 𝓑_l)`. -/
 theorem eq6_8_D (hp : ∀ ω, 0 ≤ p ω) (Lm : ℕ) (α c2 C Dmax : ℝ) (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax)
     (Dl : ℕ → Hc → ℝ) (hD0 : ∀ l h, 0 ≤ Dl l h) (hDmax : ∀ l h, Dl l h ≤ Dmax)
     (Oc good : ℕ → Hc → Prop) (eNG PB : ℝ)
     (hNG : ∑ l ∈ range Lm, ∑ h,
       (if Oc l h ∧ ¬ good l h then PH p F l h * Dl l h else 0) ≤ eNG)
     (hPB : ∑ l ∈ range Lm, ∑ h,
-      (if Bc p F J α c2 (fun l h => C * Dl l h / 2) l h then PH p F l h else 0) ≤ PB) :
+      (if Oc l h ∧ Bc p F J α c2 (fun l h => C * Dl l h / 2) l h then PH p F l h else 0) ≤ PB) :
     (C / 2) * (∑ l ∈ range Lm, ∑ h, (if Oc l h then PH p F l h * Dl l h else 0) - eNG - Dmax * PB)
       ≤ ∑ l ∈ range Lm, ∑ h, (if good l h ∧ ¬ Bc p F J α c2 (fun l h => C * Dl l h / 2) l h
           then PH p F l h * (C * Dl l h / 2) else 0) := by
@@ -373,7 +372,7 @@ theorem eq6_8_D (hp : ∀ ω, 0 ≤ p ω) (Lm : ℕ) (α c2 C Dmax : ℝ) (hC : 
   have hterm : ∀ l h, (if Oc l h then PH p F l h * Dl l h else 0) ≤
       (if good l h ∧ ¬ B l h then PH p F l h * Dl l h else 0)
         + (if Oc l h ∧ ¬ good l h then PH p F l h * Dl l h else 0)
-        + Dmax * (if B l h then PH p F l h else 0) := by
+        + Dmax * (if Oc l h ∧ B l h then PH p F l h else 0) := by
     intro l h
     have hPH := PH_nonneg F hp l h
     have hPD : 0 ≤ PH p F l h * Dl l h := mul_nonneg hPH (hD0 l h)
@@ -400,7 +399,9 @@ open Classical in
             + c₃ (C/2) (𝒟 - e_NG - D_max (4/α)(1 + (6/(c_t K)) E Σ (a - t)_+)),
 where 𝒟 = E Σ_{O} D.  Hypotheses from other sections: (5.1) on every cell (Lemma 5.1), Lemma 5.5 in
 the form (hL5: DispAt and (5.7) give (5.8)), the hypothesis of Lemma 5.5 on the good cells
-(hgood, supplied by heavy_disp), and the facts of §4.3 on short segments (hR, ha). -/
+(hgood, supplied by heavy_disp), and `hR` (§6.4: at most one next segment on each path, the last one,
+is not complete, and complete ones have `a ≥ c_t K/3`): on every path at most one `𝒪`-cell is
+followed by an angular step with original information `a < c_t K/3`. -/
 theorem eq6_8 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q Cq c3 c5 α c2 C Dmax ctK : ℝ)
     (hq : 0 < q) (hCq : 1 ≤ Cq) (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2)
     (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax) (hctK : 0 < ctK) (hthr : c2 * (C * Dmax / 2) < ctK / 6)
@@ -408,9 +409,8 @@ theorem eq6_8 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q
     (Oc good : ℕ → Hc → Prop) (eNG : ℝ)
     (hNG : ∑ l ∈ range Lm, ∑ h,
       (if Oc l h ∧ ¬ good l h then PH p F l h * Dl l h else 0) ≤ eNG)
-    (a : ℕ → Ω → ℝ) (R : ℕ → Ω → Prop)
-    (hR : ∀ ω, ∑ l ∈ range Lm, (if R l ω then (1 : ℝ) else 0) ≤ 1)
-    (ha : ∀ l ω, ¬ R l ω → ctK / 3 ≤ a l ω)
+    (a : ℕ → Ω → ℝ)
+    (hR : ∀ ω, ∑ l ∈ range Lm, (if Oc l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
     (h10 : ∀ l < Lm, ∀ h, 0 < PH p F l h → 0 < rI l h ∧ (∀ j, 0 ≤ rJ l h j) ∧
       (∀ j, 0 < cpr p F J l h j → 0 < rJ l h j) ∧
       ∑ j with 0 < cpr p F J l h j, rJ l h j ^ q ≤ Cq * rI l h ^ q)
@@ -436,7 +436,7 @@ theorem eq6_8 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q
       have := mul_le_mul_of_nonneg_left (hDmax l h) hC
       linarith
     linarith
-  have hB := eq6_8_B F J hp hp1 Lm α c2 ctK hα hctK u0 a R hR ha hthr'
+  have hB := eq6_8_B F J hp hp1 Lm α c2 ctK hα hctK u0 a Oc hR hthr'
   have hD := eq6_8_D F J hp Lm α c2 C Dmax hC hDm0 Dl hD0 hDmax Oc good eNG _ hNG hB
   have := mul_le_mul_of_nonneg_left hD hc3
   linarith

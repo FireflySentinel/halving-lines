@@ -3,8 +3,11 @@ import Halving.Core.System
 /-!
 # Lemma 4.1 (sparse sampling), proof of the paper
 
-The transfers between consecutive states are coupled proportionally. In coordinates `b, c`
-adapted to the case at hand, the points of mass at least `θ` are split on each axis at a largest
+The first alternative is reduced to the second: for `x₀ = -R`, `y₀ = -R s₀` with `R` a large
+power of two, `a(s) - s x₀ + y₀ = R (s - s₀) + a(s)` has multiplicity at most `3 b₁`
+(`bandMult_of_slope`). Under the second alternative, the transfers between consecutive states
+are coupled proportionally. In the coordinates `b = -1/X`, `c = Y/X` (`X = x - x₀`,
+`Y = y - y₀`), the points of mass at least `θ` are split on each axis at a largest
 gap between successive distinct coordinates, recursively; a point receives a digit when it
 enters a child of relative mass less than `τ`, and its code is the sum of its merged digits
 weighted by `4⁻¹, 4⁻², …`. The code is a bounded potential of bounded variation, and every
@@ -1355,16 +1358,6 @@ lemma part_le (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) (R : 
           simp [hL, hG]
         · by_cases hG : R ∈ GN T t <;> simp [hL, hG, hμ]
 
-lemma step_sum_le (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n)
-    (X : ι → ι → Prop) [∀ P Q, Decidable (X P Q)] :
-    ∑ P, ∑ Q, em T t P Q * (if X P Q then 1 else 0) ≤ T.mass univ := by
-  calc ∑ P, ∑ Q, em T t P Q * (if X P Q then 1 else 0) ≤ ∑ P, ∑ Q, em T t P Q := by
-        apply sum_le_sum; intro P _; apply sum_le_sum; intro Q _
-        have := em_nonneg hv t P Q
-        split_ifs <;> linarith
-    _ = DN T t := em_total hv hr ht
-    _ ≤ T.mass univ := DN_le_mass hv t
-
 lemma sum_zero_of_meets (hv : T.Valid) {t : ℕ} (Y : ι → ι → Prop) [∀ P Q, Decidable (Y P Q)]
     (Z : Prop)
     (h : ∀ P Q, P ∈ LN T t → Q ∈ GN T t → Y P Q → Z) (hZ : ¬ Z) :
@@ -2375,192 +2368,6 @@ lemma card_inB_fin {n : ℕ} (u : Fin n → ℝ) (b₁ : ℕ) (hb : BandMult u b
 
 end Rectangles
 
-section LowerBound
-
-open Classical
-
-
-
-section case1
-
-variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} {T : TSys ι n}
-
-lemma sN_monoOn (hv : T.Valid) (g : ℝ → ℝ) (hg : Monotone g ∨ Antitone g) :
-    MonoOn n (fun t => g (sN T t)) := by
-  rcases hg with hm | hm
-  · exact Or.inl (fun t t' h1 h2 => hm (sN_le hv h1 h2))
-  · exact Or.inr (fun t t' h1 h2 => hm (sN_le hv h1 h2))
-
-lemma count_meets {w : ℕ → ℝ} (hw : MonoOn n w) (B : Set ℝ) (hB : B.OrdConnected) (b₁ : ℕ)
-    (hcnt : ((range n).filter (fun t => w t ∈ B)).card ≤ b₁) :
-    ((range (n-1)).filter (fun t => ∃ z ∈ B, sbetween (w t) (w (t+1)) z)).card ≤ 2 * b₁ + 1 := by
-  have hsub : (range (n-1)).filter (fun t => ∃ z ∈ B, sbetween (w t) (w (t+1)) z) ⊆
-      ((range (n-1)).filter (fun t => w t ∈ B) ∪ (range (n-1)).filter (fun t => w (t+1) ∈ B)) ∪
-        (range (n-1)).filter (fun t => w t ∉ B ∧ ∃ z ∈ B, sbetween (w t) (w (t+1)) z) := by
-    intro t ht
-    simp only [mem_filter, mem_union] at ht ⊢
-    by_cases h1 : w t ∈ B
-    · exact Or.inl (Or.inl ⟨ht.1, h1⟩)
-    · exact Or.inr ⟨ht.1, h1, ht.2⟩
-  have h1 := card_le_card hsub
-  have h2 := card_union_le (((range (n-1)).filter (fun t => w t ∈ B) ∪
-    (range (n-1)).filter (fun t => w (t+1) ∈ B)))
-    ((range (n-1)).filter (fun t => w t ∉ B ∧ ∃ z ∈ B, sbetween (w t) (w (t+1)) z))
-  have h3 := card_union_le ((range (n-1)).filter (fun t => w t ∈ B))
-    ((range (n-1)).filter (fun t => w (t+1) ∈ B))
-  have h4 : ((range (n-1)).filter (fun t => w t ∈ B)).card ≤ b₁ :=
-    le_trans (card_le_card (filter_subset_filter _ (range_subset_range.2 (Nat.sub_le n 1)))) hcnt
-  have h5 : ((range (n-1)).filter (fun t => w (t+1) ∈ B)).card ≤ b₁ :=
-    le_trans (card_shift_le (fun t => w t ∈ B)) hcnt
-  have h6 := card_cross_out_le hw hB
-  omega
-
-lemma count_fin_sN (hv : T.Valid) (g : Fin n → ℝ) (f : ℝ → ℝ)
-    (hfg : ∀ t : Fin n, f (sN T t.val) = g t) (b₁ : ℕ) (hb : BandMult g b₁) (pos : Bool) (k : ℤ) :
-    ((range n).filter (fun t => f (sN T t) ∈ {u | inB u pos k})).card ≤ b₁ := by
-  refine le_trans (card_range_le_fin _) ?_
-  refine le_trans (le_of_eq ?_) (card_inB_fin g b₁ hb pos k)
-  congr 1
-  apply filter_congr
-  intro t _
-  simp only [Set.mem_setOf_eq, hfg]
-
-theorem case1_bound (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ) (K : ℕ) (hK : 1 ≤ K)
-    (hn : 2 ^ K ≤ n) (hsupp : (univ.filter (fun i => T.μ i ≠ 0)).card ≤ 2 * n + 1)
-    (s₀ : ℝ) (b₁ : ℕ) (hB : BandMult (fun t => T.s t - s₀) b₁) :
-    T.adjDistSum ≤ Ccore K (2 * (2 * b₁ + 1)) 1 *
-      (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 *
-      (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) * T.mass univ := by
-  have hmono : ∀ R : ι, Monotone ((fun (_ : ι) (s : ℝ) => s - s₀) R) ∨
-      Antitone ((fun (_ : ι) (s : ℝ) => s - s₀) R) :=
-    fun R => Or.inl (fun a b h => by simp only; linarith)
-  have hvv : ∀ t, t + 1 < n → ∀ P ∈ LN T t, ∀ Q ∈ GN T t,
-      (fun (_ : ι) (s : ℝ) => s - s₀) P (sstar T P Q) =
-        (fun (_ : ι) (s : ℝ) => s - s₀) Q (sstar T P Q) := fun _ _ _ _ _ _ => rfl
-  have hbc : ∀ t, t + 1 < n → ∀ P ∈ LN T t, ∀ Q ∈ GN T t,
-      (fun R => T.y R - s₀ * T.x R) Q - (fun R => T.y R - s₀ * T.x R) P =
-        (fun (_ : ι) (s : ℝ) => s - s₀) P (sstar T P Q) * (T.x Q - T.x P) := by
-    intro t ht P hP Q hQ
-    obtain ⟨hx, -, -⟩ := edge_geom hv ht hP hQ
-    have hdx : T.x Q - T.x P ≠ 0 := by linarith
-    simp only [sstar]
-    field_simp
-    ring
-  have hρ : ∑ R, (fun R => (2 * (2 * (b₁:ℝ) + 1)) * T.μ R) R ≤
-      (2 * (2 * (b₁:ℝ) + 1)) * T.mass univ := by
-    simp only; rw [← mul_sum]; exact le_refl _
-  have hband : ∀ R (k : ℤ), ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
-      (if (P = R ∨ Q = R) ∧ T.x P < T.x Q ∧ sstar T P Q - s₀ ≠ 0 ∧
-        Int.log 2 |sstar T P Q - s₀| = k then 1 else 0) ≤ (2 * (2 * (b₁:ℝ) + 1)) * T.μ R := by
-    intro R k
-    have hw : MonoOn n (fun t => sN T t - s₀) := sN_monoOn hv (fun s => s - s₀)
-      (Or.inl (fun a b h => by simp only; linarith))
-    have hcnt : ∀ pos : Bool, ((range (n-1)).filter
-        (fun t => ∃ z ∈ {u | inB u pos k}, sbetween (sN T t - s₀) (sN T (t+1) - s₀) z)).card ≤
-        2 * b₁ + 1 := by
-      intro pos
-      exact count_meets hw _ (inB_ordConnected pos k) b₁
-        (count_fin_sN hv (fun t => T.s t - s₀) (fun s => s - s₀)
-          (fun t => by simp [sN, t.isLt]) b₁ hB pos k)
-    have hstep : ∀ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
-        (if (P = R ∨ Q = R) ∧ T.x P < T.x Q ∧ sstar T P Q - s₀ ≠ 0 ∧
-          Int.log 2 |sstar T P Q - s₀| = k then 1 else 0) ≤
-        T.μ R * ((if ∃ z ∈ {u | inB u true k}, sbetween (sN T t - s₀) (sN T (t+1) - s₀) z
-          then 1 else 0) + (if ∃ z ∈ {u | inB u false k}, sbetween (sN T t - s₀)
-            (sN T (t+1) - s₀) z then 1 else 0)) := by
-      intro t ht
-      rw [mem_range] at ht
-      have ht1 : t + 1 < n := by omega
-      have hA : (0:ℝ) ≤ (if ∃ z ∈ {u | inB u true k}, sbetween (sN T t - s₀)
-          (sN T (t+1) - s₀) z then 1 else 0) := by split_ifs <;> norm_num
-      have hB' : (0:ℝ) ≤ (if ∃ z ∈ {u | inB u false k}, sbetween (sN T t - s₀)
-          (sN T (t+1) - s₀) z then 1 else 0) := by split_ifs <;> norm_num
-      have hμ := hv.hμ R
-      by_cases hm : (∃ z ∈ {u | inB u true k}, sbetween (sN T t - s₀) (sN T (t+1) - s₀) z) ∨
-          (∃ z ∈ {u | inB u false k}, sbetween (sN T t - s₀) (sN T (t+1) - s₀) z)
-      · have hp := part_le hv hr ht1 R (fun P Q => T.x P < T.x Q ∧ sstar T P Q - s₀ ≠ 0 ∧
-          Int.log 2 |sstar T P Q - s₀| = k)
-        rcases hm with h | h
-        · rw [if_pos h] at hA ⊢
-          nlinarith
-        · rw [if_pos h] at hB' ⊢
-          nlinarith
-      · rw [sum_zero_of_meets hv _ _ ?_ hm]
-        · exact mul_nonneg hμ (by linarith)
-        · intro P Q hP hQ hY
-          obtain ⟨_, h1, h2⟩ := edge_geom hv ht1 hP hQ
-          have hb := inB_of_log hY.2.2.1
-          rw [hY.2.2.2] at hb
-          have hbet : sbetween (sN T t - s₀) (sN T (t+1) - s₀) (sstar T P Q - s₀) :=
-            Or.inl ⟨by linarith, by linarith⟩
-          cases hd : decide (0 < sstar T P Q - s₀)
-          · rw [hd] at hb; exact Or.inr ⟨_, hb, hbet⟩
-          · rw [hd] at hb; exact Or.inl ⟨_, hb, hbet⟩
-    calc _ ≤ ∑ t ∈ range (n-1), T.μ R *
-          ((if ∃ z ∈ {u | inB u true k}, sbetween (sN T t - s₀) (sN T (t+1) - s₀) z
-            then 1 else 0) + (if ∃ z ∈ {u | inB u false k}, sbetween (sN T t - s₀)
-              (sN T (t+1) - s₀) z then 1 else 0)) := sum_le_sum hstep
-      _ = T.μ R * (((range (n-1)).filter (fun t => ∃ z ∈ {u | inB u true k},
-            sbetween (sN T t - s₀) (sN T (t+1) - s₀) z)).card +
-          ((range (n-1)).filter (fun t => ∃ z ∈ {u | inB u false k},
-            sbetween (sN T t - s₀) (sN T (t+1) - s₀) z)).card) := by
-          rw [← mul_sum, sum_add_distrib, sum_boole, sum_boole]
-      _ ≤ T.μ R * ((2 * b₁ + 1 : ℕ) + (2 * b₁ + 1 : ℕ)) := by
-          apply mul_le_mul_of_nonneg_left _ (hv.hμ R)
-          have h1 := hcnt true; have h2 := hcnt false
-          have h1' : (((range (n-1)).filter (fun t => ∃ z ∈ {u | inB u true k},
-            sbetween (sN T t - s₀) (sN T (t+1) - s₀) z)).card : ℝ) ≤ (2 * b₁ + 1 : ℕ) := by
-            exact_mod_cast h1
-          have h2' : (((range (n-1)).filter (fun t => ∃ z ∈ {u | inB u false k},
-            sbetween (sN T t - s₀) (sN T (t+1) - s₀) z)).card : ℝ) ≤ (2 * b₁ + 1 : ℕ) := by
-            exact_mod_cast h2
-          linarith
-      _ = 2 * (2 * b₁ + 1) * T.μ R := by push_cast; ring
-  have hbad0 : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
-      (if T.x P < T.x Q ∧ sstar T P Q - s₀ ≠ 0 then 0 else 1) ≤ 1 * T.mass univ := by
-    have hw : MonoOn n (fun t => sN T t) := sN_monoOn hv id (Or.inl monotone_id)
-    have hc1 := card_cross_out_le hw (Set.ordConnected_singleton (a := s₀))
-    have hstep : ∀ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
-        (if T.x P < T.x Q ∧ sstar T P Q - s₀ ≠ 0 then 0 else 1) ≤
-        T.mass univ * (if sN T t ∉ ({s₀} : Set ℝ) ∧ ∃ z ∈ ({s₀} : Set ℝ),
-          sbetween (sN T t) (sN T (t+1)) z then 1 else 0) := by
-      intro t ht
-      rw [mem_range] at ht
-      have ht1 : t + 1 < n := by omega
-      have e : ∀ P Q, em T t P Q * (if T.x P < T.x Q ∧ sstar T P Q - s₀ ≠ 0 then 0 else 1) =
-          em T t P Q * (if ¬ (T.x P < T.x Q ∧ sstar T P Q - s₀ ≠ 0) then 1 else 0) := by
-        intro P Q; split_ifs <;> simp_all
-      simp only [e]
-      by_cases hm : sN T t ∉ ({s₀} : Set ℝ) ∧ ∃ z ∈ ({s₀} : Set ℝ),
-          sbetween (sN T t) (sN T (t+1)) z
-      · rw [if_pos hm, mul_one]; exact step_sum_le hv hr ht1 _
-      · rw [if_neg hm, mul_zero]
-        apply le_of_eq
-        apply sum_zero_of_meets hv _ _ _ hm
-        intro P Q hP hQ hY
-        obtain ⟨hx, h1, h2⟩ := edge_geom hv ht1 hP hQ
-        have hs : sstar T P Q = s₀ := by
-          by_contra hne; exact hY ⟨hx, sub_ne_zero.2 hne⟩
-        refine ⟨?_, s₀, rfl, Or.inl ⟨by rw [← hs]; exact h1, by rw [← hs]; exact h2⟩⟩
-        intro h; rw [Set.mem_singleton_iff] at h; rw [h] at h1; linarith
-    calc _ ≤ ∑ t ∈ range (n-1), T.mass univ * (if sN T t ∉ ({s₀} : Set ℝ) ∧
-          ∃ z ∈ ({s₀} : Set ℝ), sbetween (sN T t) (sN T (t+1)) z then 1 else 0) := sum_le_sum hstep
-      _ = T.mass univ * ((range (n-1)).filter (fun t => sN T t ∉ ({s₀} : Set ℝ) ∧
-          ∃ z ∈ ({s₀} : Set ℝ), sbetween (sN T t) (sN T (t+1)) z)).card := by
-          rw [← mul_sum, sum_boole]
-      _ ≤ T.mass univ * 1 := by
-          apply mul_le_mul_of_nonneg_left _ hW.le
-          exact_mod_cast hc1
-      _ = 1 * T.mass univ := by ring
-  have := core T hv hr hW K hK hn hsupp T.x (fun R => T.y R - s₀ * T.x R) (fun _ s => s - s₀)
-    hmono hvv hbc (fun R => (2 * (2 * (b₁:ℝ) + 1)) * T.μ R) (2 * (2 * (b₁:ℝ) + 1)) 1
-    (by positivity) (by norm_num) hρ hband hbad0
-  exact this
-
-end case1
-
-end LowerBound
-
 section Covariance
 
 open Classical
@@ -2661,11 +2468,83 @@ lemma card_inB_perturb (u u' : Fin n → ℝ) (b₁ : ℕ) (hu : BandMult u b₁
         (univ.filter (fun t : Fin n => inB (u t) pos k))
   omega
 
+/-- Multiplying by a power of two shifts the dyadic bands. -/
+lemma bandMult_two_zpow_mul {v : Fin n → ℝ} {b₁ : ℕ} (hv : BandMult v b₁) (j : ℤ) :
+    BandMult (fun t => (2:ℝ) ^ j * v t) b₁ := by
+  have h2 := two_zpow_pos j
+  refine ⟨fun t => mul_ne_zero h2.ne' (hv.1 t), fun pos i => ?_⟩
+  refine le_trans (le_of_eq ?_) (hv.2 pos (i - j))
+  congr 1
+  apply filter_congr
+  intro t _
+  have e1 : (2:ℝ) ^ i = 2 ^ j * 2 ^ (i - j) := by
+    rw [← zpow_add₀ two_ne_zero]; congr 1; ring
+  have e2 : (2:ℝ) ^ (i + 1) = 2 ^ j * 2 ^ (i - j + 1) := by
+    rw [← zpow_add₀ two_ne_zero]; congr 1; ring
+  have hs : (0 < (2:ℝ) ^ j * v t ↔ 0 < v t) := by
+    constructor
+    · intro h
+      by_contra h'
+      push Not at h'
+      nlinarith
+    · intro h; exact mul_pos h2 h
+  dsimp only
+  rw [abs_mul, abs_of_pos h2, e1, e2, hs]
+  constructor
+  · rintro ⟨h1, h3, h4⟩
+    exact ⟨h1, le_of_mul_le_mul_left h3 h2, lt_of_mul_lt_mul_left h4 h2.le⟩
+  · rintro ⟨h1, h3, h4⟩
+    exact ⟨h1, mul_le_mul_of_nonneg_left h3 h2.le, mul_lt_mul_of_pos_left h4 h2⟩
+
+/-- **The first alternative implies the second.** If `s - s₀` has dyadic-band multiplicity at
+most `b₁`, take a power of two `R` with `|a(s_t)| ≤ R |s_t - s₀| / 2` for all `t`, and
+`x₀ = -R`, `y₀ = -R s₀`. Then `a(s) - s x₀ + y₀ = R (s - s₀) + a(s)`: each term keeps its sign
+and its band index moves by at most one from that of `R (s - s₀)`, whose bands are those of
+`s - s₀` shifted by `log₂ R`. So the multiplicity is at most `3 b₁`. -/
+lemma bandMult_of_slope (T : TSys ι n) (s₀ : ℝ) (b₁ : ℕ)
+    (hB : BandMult (fun t => T.s t - s₀) b₁) :
+    ∃ x₀ y₀ : ℝ, BandMult (fun t => T.a t - T.s t * x₀ + y₀) (3 * b₁) := by
+  obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt (∑ t, 2 * |T.a t| / |T.s t - s₀|)
+    (by norm_num : (1:ℝ) < 2)
+  have hRpos : (0:ℝ) < (2:ℝ) ^ (m:ℤ) := two_zpow_pos m
+  have hRm : (2:ℝ) ^ (m:ℤ) = (2:ℝ) ^ m := zpow_natCast 2 m
+  have hBu : BandMult (fun t => (2:ℝ) ^ (m:ℤ) * (T.s t - s₀)) b₁ :=
+    bandMult_two_zpow_mul hB m
+  have hclose : ∀ t, |(T.a t - T.s t * (-(2:ℝ) ^ (m:ℤ)) + (-(2:ℝ) ^ (m:ℤ) * s₀)) -
+      (2:ℝ) ^ (m:ℤ) * (T.s t - s₀)| ≤ |(2:ℝ) ^ (m:ℤ) * (T.s t - s₀)| / 2 := by
+    intro t
+    have hst : 0 < |T.s t - s₀| := abs_pos.2 (hB.1 t)
+    have e : T.a t - T.s t * (-(2:ℝ) ^ (m:ℤ)) + (-(2:ℝ) ^ (m:ℤ) * s₀) -
+        (2:ℝ) ^ (m:ℤ) * (T.s t - s₀) = T.a t := by ring
+    rw [e, abs_mul, abs_of_pos hRpos]
+    have h1 : 2 * |T.a t| / |T.s t - s₀| ≤ ∑ t, 2 * |T.a t| / |T.s t - s₀| :=
+      single_le_sum (f := fun t => 2 * |T.a t| / |T.s t - s₀|) (fun t _ => by positivity)
+        (mem_univ t)
+    have h2 : 2 * |T.a t| / |T.s t - s₀| ≤ (2:ℝ) ^ (m:ℤ) := by rw [hRm]; linarith
+    rw [div_le_iff₀ hst] at h2
+    linarith
+  refine ⟨-(2:ℝ) ^ (m:ℤ), -(2:ℝ) ^ (m:ℤ) * s₀, fun t h0 => ?_, fun pos k => ?_⟩
+  · have h := hclose t
+    have h0' : T.a t - T.s t * (-(2:ℝ) ^ (m:ℤ)) + (-(2:ℝ) ^ (m:ℤ) * s₀) = 0 := h0
+    rw [h0', zero_sub, abs_neg] at h
+    have : 0 < |(2:ℝ) ^ (m:ℤ) * (T.s t - s₀)| := abs_pos.2 (hBu.1 t)
+    linarith
+  · have h := card_inB_perturb _
+      (fun t => T.a t - T.s t * (-(2:ℝ) ^ (m:ℤ)) + (-(2:ℝ) ^ (m:ℤ) * s₀)) b₁ hBu hclose pos k
+    convert h using 2
+    exact filter_congr (fun t _ => Iff.rfl)
+
 end perturb
 
 section case2
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} {T : TSys ι n}
+
+lemma sN_monoOn (hv : T.Valid) (g : ℝ → ℝ) (hg : Monotone g ∨ Antitone g) :
+    MonoOn n (fun t => g (sN T t)) := by
+  rcases hg with hm | hm
+  · exact Or.inl (fun t t' h1 h2 => hm (sN_le hv h1 h2))
+  · exact Or.inr (fun t t' h1 h2 => hm (sN_le hv h1 h2))
 
 /-- Parameters of a point relative to the base point (x₁, y₀). -/
 def v2 (T : TSys ι n) (x₁ y₀ : ℝ) (R : ι) (s : ℝ) : ℝ := s * (T.x R - x₁) - (T.y R - y₀)
@@ -3506,12 +3385,6 @@ section PartK
 
 open Classical
 
-lemma Ccore_mono (K : ℕ) {KB KB' K0 K0' : ℝ} (hKB : KB ≤ KB') (hK0 : K0 ≤ K0') :
-    Ccore K KB K0 ≤ Ccore K KB' K0' := by
-  unfold Ccore
-  apply mul_le_mul_of_nonneg_left _ (le_of_lt (one_div_pos.2 (cgap_pos K)))
-  linarith
-
 lemma final_numeric {ξ : ℝ} (hξ : 0 < ξ) {K : ℕ} (hK : 0 < K) (hKξ : ((K:ℝ))⁻¹ ≤ ξ / 8)
     {n : ℕ} (hn : 1 ≤ n) :
     (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 * (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) ≤
@@ -3581,10 +3454,13 @@ lemma final_numeric {ξ : ℝ} (hξ : 0 < ξ) {K : ℕ} (hK : 0 < K) (hKξ : ((K
     _ ≤ (1 + 24/ξ)^2 * (13 + 16/ξ) * (n:ℝ)^ξ :=
         mul_le_mul_of_nonneg_left hP3 (by positivity)
 
-theorem lemma4_1_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
+/-- **Lemma 4.1 under the second alternative**: with dyadic-band multiplicity at most `b₁` of
+`a(s) - s x₀ + y₀`, the consecutive distances sum to at most `C_{ξ,b₁} M^ξ W`; the constant does
+not depend on the reference point `(x₀, y₀)`. -/
+theorem lemma4_1_height {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
-      T.Valid → T.FixedRank → ∀ s₀ x₀ y₀ : ℝ,
-      (BandMult (fun t => T.s t - s₀) b₁ ∨ BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) →
+      T.Valid → T.FixedRank → ∀ x₀ y₀ : ℝ,
+      BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁ →
       T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ := by
   set K : ℕ := ⌈8 / ξ⌉₊ + 1 with hKdef
   have hK : 1 ≤ K := by omega
@@ -3593,18 +3469,16 @@ theorem lemma4_1_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
     have h1 : 8 / ξ ≤ (⌈8/ξ⌉₊ : ℝ) := Nat.le_ceil _
     have h2 : (8/ξ : ℝ) ≤ K := by rw [hKdef]; push_cast; linarith
     rw [inv_le_comm₀ hKpos (by positivity), inv_div]; exact h2
-  set A := Ccore K (2 * (4 * (3 * (b₁:ℝ)) + 3) + 4) 2 with hA
-  have hA1 : Ccore K (2 * (2 * (b₁:ℝ) + 1)) 1 ≤ A :=
-    Ccore_mono K (by have : (0:ℝ) ≤ b₁ := Nat.cast_nonneg _; linarith) (by norm_num)
-  have hA0 : 0 ≤ Ccore K (2 * (2 * (b₁:ℝ) + 1)) 1 := by
+  have hA0 : 0 ≤ Ccore K (2 * (4 * (3 * (b₁:ℝ)) + 3) + 4) 2 := by
     unfold Ccore
     have := cgap_pos K
     have := B0_nonneg K
     positivity
+  set A := Ccore K (2 * (4 * (3 * (b₁:ℝ)) + 3) + 4) 2 with hA
   set Cn := (1 + 24 / ξ) ^ 2 * (13 + 16 / ξ) with hCn
   have hCn0 : 0 < Cn := by positivity
   refine ⟨max (2 ^ K) (A * Cn), lt_max_of_lt_left (by positivity), ?_⟩
-  intro ι _ _ n T hv hr s₀ x₀ y₀ hB
+  intro ι _ _ n T hv hr x₀ y₀ hB
   have hW0 : 0 ≤ T.mass univ := mass_nonneg hv univ
   have hadj : T.adjDistSum ≤ ((n - 1 : ℕ) : ℝ) * T.mass univ := by
     rw [adjDistSum_eq]
@@ -3628,37 +3502,24 @@ theorem lemma4_1_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
         have : 0 ≤ Real.log (n:ℝ) := Real.log_nonneg hn1
         positivity
       have hnum : F ≤ Cn * (n:ℝ) ^ ξ := final_numeric hξ (by omega) hKξ hnpos
-      have key : ∀ C' : ℝ, C' ≤ A →
-          (withMass T μ').adjDistSum ≤ C' * (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 *
-            (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) * (withMass T μ').mass univ →
-          (withMass T μ').adjDistSum ≤ A * F * (withMass T μ').mass univ := by
-        intro C' hC' h
-        calc (withMass T μ').adjDistSum
-            ≤ C' * (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 *
-              (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) * (withMass T μ').mass univ := h
-          _ = C' * F * (withMass T μ').mass univ := by rw [hF]; ring
-          _ ≤ A * F * (withMass T μ').mass univ := by
-              apply mul_le_mul_of_nonneg_right _ hWpos'.le
-              exact mul_le_mul_of_nonneg_right hC' hF0
       have hbound : (withMass T μ').adjDistSum ≤ A * F * (withMass T μ').mass univ := by
-        rcases hB with h1 | h2
-        · apply key _ hA1
-          have := case1_bound hv' hr' hWpos' K hK hnK hsupp' s₀ b₁ h1
-          push_cast at this ⊢; exact this
-        · exact key A le_rfl (case2_bound hv' hr' hWpos' K hK hnK hsupp' x₀ y₀ b₁ h2)
+        calc (withMass T μ').adjDistSum
+            ≤ A * (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 *
+              (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) * (withMass T μ').mass univ :=
+              case2_bound hv' hr' hWpos' K hK hnK hsupp' x₀ y₀ b₁ hB
+          _ = A * F * (withMass T μ').mass univ := by rw [hF]; ring
       rw [hadj', hmass'] at hbound
-      have hA0' : 0 ≤ A := le_trans hA0 hA1
       calc T.adjDistSum ≤ A * F * T.mass univ := hbound
         _ ≤ A * (Cn * (n:ℝ) ^ ξ) * T.mass univ := by
             apply mul_le_mul_of_nonneg_right _ hW0
-            exact mul_le_mul_of_nonneg_left hnum hA0'
+            exact mul_le_mul_of_nonneg_left hnum hA0
         _ = (A * Cn) * (n:ℝ) ^ ξ * T.mass univ := by ring
         _ ≤ max (2 ^ K) (A * Cn) * (n:ℝ) ^ ξ * T.mass univ := by
             apply mul_le_mul_of_nonneg_right _ hW0
             exact mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
     · rw [← hWzero] at hadj ⊢
       simpa using hadj
-  · push_neg at hnK
+  · push Not at hnK
     have h1 : ((n - 1 : ℕ) : ℝ) ≤ 2 ^ K := by
       have : n - 1 ≤ 2 ^ K := by omega
       exact_mod_cast this
@@ -3669,6 +3530,22 @@ theorem lemma4_1_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
           calc (2:ℝ) ^ K = 2 ^ K * 1 := (mul_one _).symm
             _ ≤ max (2 ^ K) (A * Cn) * (n:ℝ) ^ ξ :=
                 mul_le_mul hCmax hnξ (by norm_num) (le_trans (by positivity) hCmax)
+
+/-- **Lemma 4.1.** The first alternative implies the second with multiplicity `3 b₁`
+(`bandMult_of_slope`), and a multiplicity bound `b₁` is also one by `3 b₁`; the constant of
+`lemma4_1_height` for `3 b₁` does not depend on the reference point. -/
+theorem lemma4_1_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
+      T.Valid → T.FixedRank → ∀ s₀ x₀ y₀ : ℝ,
+      (BandMult (fun t => T.s t - s₀) b₁ ∨ BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) →
+      T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ := by
+  obtain ⟨C, hC, h⟩ := lemma4_1_height hξ (3 * b₁)
+  refine ⟨C, hC, ?_⟩
+  intro ι _ _ n T hv hr s₀ x₀ y₀ hB
+  rcases hB with h1 | h2
+  · obtain ⟨x₀', y₀', h1'⟩ := bandMult_of_slope T s₀ b₁ h1
+    exact h T hv hr x₀' y₀' h1'
+  · exact h T hv hr x₀ y₀ ⟨h2.1, fun pos i => (h2.2 pos i).trans (by omega)⟩
 
 end PartK
 

@@ -18,7 +18,7 @@ sample is not near the two cell boundaries named in the proof, then
 
     f_i(j) - f_{i-B}(j) ≥ B - log C₁₂ - log σ(S_i | G).
 
-Without the k (no ordinary position in [i-B, i)) the last term is dropped.
+Without the k (no major position in [i-B, i)) the last term is dropped.
 The probability over the uniform shifts of the exceptions is bounded by
 volume_not_interior_le in Halving.Covariance.Grid.
 -/
@@ -197,7 +197,7 @@ theorem G_sub_F {θW θZ : ℝ} {i j k B c : ℕ} (hBi : B ≤ i) (hik : i ≤ k
     nlinarith
   exact gcell_eq_of_interior (by positivity) hNB2 hW
 
-/-- (S_i, X_j, H) ⊆ F_{i-B}(j) (the case without ordinary positions). -/
+/-- (S_i, X_j, H) ⊆ F_{i-B}(j) (the case without major positions). -/
 theorem H_sub_F {θW : ℝ} {i j B c : ℕ} (hBi : B ≤ i)
     (hNB2 : Interior θW (2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j)) ((2 ^ (c / 2) + 2) / 2 ^ c)
       (Wfun s x y j f)) :

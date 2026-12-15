@@ -1,25 +1,22 @@
-import Halving.Segments.Maximal
+import Halving.Segments.Path
+import Halving.Segments.Descendants
 import Mathlib.Topology.Sequences
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 /-!
-# §4.3: the selected segments
+# §4.3: the selected segments (Proposition 4.5)
 
-For each flag `ω` the path data `pathOf` consists of the stopping level `τ ω`, the actual
-informations `J i ω`, the greedy unit starts built from the major positions
-(`λ₀ ≤ sb`), the ordinary positions (`λ ≤ sb`) and the good positions.
+For each flag `ω` the path data `pathOf` consists of the stopping level `τ ω`, the information
+`J i ω` (`ι_i`), the major positions (`λ₀ ≤ sb`) and the good positions.
 
-* `segments_main`: with offsets `o < K` (first segment of `o+1` units, then segments of `K`
-  units), the sum over the `K` offsets of the expected number of selected complete segments is at
-  least `G₀ - K - (g₁K+1)(M/K+1) - ε₂/e - ζ/e' - 2(Θ/c(λ)+1)/(e B⁴)`.  Here `G₀` bounds the
-  expected number of good positions below (Lemma 4.4), `ε₂` bounds the expected non-ordinary
-  information (from (4.3) at `λ`), `ζ` bounds the expected gap count of the look-ahead requirement, and `M` bounds
-  the number of units on every path.
-* `PathData.nextCount` (`n_t`), `PathData.gapCount_eq_sum` (the gap count is `∑_{Q<t≤K} n_t`) and
-  `exists_subseq_tail`: the look-ahead requirement as in the proof of Proposition 4.5.  Along a
-  subsequence the frequencies of `n_t` converge to `c_t` for every `t`, `∑ c_t` is bounded, and
-  one `Q` (independent of `K`) makes `∑_{Q<t≤K}` of the frequencies small eventually.
+* `segments_main`: the sum over the `K` offsets of the expected number of selected segments is at
+  least `G₀ - (K + 1) - (g K + 1)(M/K + 1) - H/Λ - 2(ε₁ + 2 B^{-2} M)/ν`, where `G₀` bounds the
+  expected number of good positions below (Lemma 4.4), `M = Θ/c₀ + 1` bounds the number of major
+  positions on every path, `H` bounds `E ∑_{i<τ} ι_i`, and `ε₁` bounds the expected information of
+  the levels with `Q < T_i ≤ Λ K`.
+* `exists_offset`: some offset achieves the average.
+* `exists_subseq_tail`: the subsequence on which `F_m(Q)` converges (proof of Proposition 4.5).
 -/
 
 namespace Halving.Segments
@@ -33,153 +30,99 @@ namespace FlagTree
 
 variable {Ω : Type*} [Fintype Ω] (T : FlagTree Ω)
 
-/-- The path data of the flag `ω`. -/
-def pathOf (τ : Ω → ℕ) (lam0 lam : ℝ) (good : ℕ → Ω → Prop) (ω : Ω) : PathData where
+/-- The path data of the flag `ω`: major positions `λ₀ ≤ sb`. -/
+def pathOf (τ : Ω → ℕ) (lam0 : ℝ) (good : ℕ → Ω → Prop) (ω : Ω) : PathData where
   n := τ ω
-  st := IsStart (fun i => T.J i ω) (fun i => lam0 ≤ T.sb i ω)
   J := fun i => T.J i ω
-  ord := fun i => lam ≤ T.sb i ω
+  maj := fun i => lam0 ≤ T.sb i ω
   good := fun i => good i ω
 
-/-- Good units are in bijection with good positions (good positions are major, hence single-position
-units). -/
-theorem card_GU_eq (τ : Ω → ℕ) (lam0 lam : ℝ) (good : ℕ → Ω → Prop)
-    (hgood : ∀ i ω, good i ω → lam0 ≤ T.sb i ω) (ω : Ω) :
-    (((range (T.pathOf τ lam0 lam good ω).nU).filter (T.pathOf τ lam0 lam good ω).GU).card : ℝ) =
-      ∑ i ∈ range (τ ω), if good i ω then 1 else 0 := by
-  set D := T.pathOf τ lam0 lam good ω with hD
-  have h0 : D.st 0 := isStart_zero _ _
-  rw [sum_boole]
-  have himg : (range D.nU).filter D.GU = ((range (τ ω)).filter fun i => good i ω).image (U D.st) := by
-    ext u
-    simp only [mem_filter, mem_range, mem_image]
-    constructor
-    · rintro ⟨-, i, hi, rfl, hg⟩; exact ⟨i, ⟨hi, hg⟩, rfl⟩
-    · rintro ⟨i, ⟨hi, hg⟩, rfl⟩
-      exact ⟨U_lt D.st h0 hi, i, hi, rfl, hg⟩
-  rw [himg, card_image_of_injOn]
-  intro i hi i' hi' he
-  simp only [coe_filter, Set.mem_setOf_eq, mem_range] at hi hi'
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hl | hl
-  · have := U_lt_of_start D.st h0 hl (isStart_of_maj _ _ (hgood i' ω hi'.2))
-    exact absurd he this.ne
-  · have := U_lt_of_start D.st h0 hl (isStart_of_maj _ _ (hgood i ω hi.2))
-    exact absurd he.symm this.ne
-
-theorem two_rpow_neg_cB {B : ℕ} (hB : 1 ≤ B) :
-    (2 : ℝ) ^ (-(PathData.cB B - B)) = 1 / (B : ℝ) ^ 4 := by
-  have hB' : (0 : ℝ) < B := by exact_mod_cast hB
-  unfold PathData.cB
-  rw [show -((B : ℝ) + 4 * logb 2 B - B) = -(logb 2 B * 4) by ring, rpow_neg two_pos.le,
-    rpow_mul two_pos.le, rpow_logb two_pos (by norm_num) hB', one_div]
-  norm_num
-
-/-- **§4.3, selected segments.**  Sum over the `K` offsets of the expected number of selected
-complete segments. -/
+/-- **Proposition 4.5, the expected number of selected segments**, summed over the `K`
+offsets. -/
 theorem segments_main (τ : Ω → ℕ) (hτ : T.IsStop τ) (Θ : ℝ) (hΘ : 0 ≤ Θ)
     (hthr : ∀ ω i, i < τ ω → (2 : ℝ) ^ (-Θ) < T.cm i ω)
-    (lam0 lam : ℝ) (hlam : 0 < lam) (hlam1 : lam < 1)
+    (lam0 : ℝ) (hlam0 : 0 < lam0) (hlam01 : lam0 < 1)
     (good : ℕ → Ω → Prop) (hgood : ∀ i ω, good i ω → lam0 ≤ T.sb i ω)
-    (K Q B M : ℕ) (g1 e e' ε2 ζ G0 : ℝ) (hK : 0 < K) (hB : 1 ≤ B) (hQK : Q ≤ K)
-    (hg1 : 0 ≤ g1) (he : 0 < e) (he' : 0 < e')
-    (hM : ∀ ω, (T.pathOf τ lam0 lam good ω).nU ≤ M)
-    (h2 : T.E (fun ω => ∑ i ∈ range (τ ω), if T.sb i ω < lam then T.J i ω else 0) ≤ ε2)
-    (hz : T.E (fun ω => ((T.pathOf τ lam0 lam good ω).gapCount M Q K : ℝ)) ≤ ζ)
+    (K B Q : ℕ) (g ν Λ ε1 H G0 : ℝ) (hK : 0 < K) (hB : 1 ≤ B) (hg : 0 ≤ g) (hν : 0 < ν)
+    (hΛ : 0 < Λ) (hQB : (Q : ℝ) ≤ 2 * logb 2 B) (hQν : (Q : ℝ) ≤ ν * K / 2) (hQΛ : (Q : ℝ) ≤ Λ)
+    (hT : T.E (fun ω => ∑ i ∈ range (τ ω),
+      if (T.pathOf τ lam0 good ω).HasNext i ∧ (Q : ℝ) < (T.pathOf τ lam0 good ω).Tn i ∧
+        (T.pathOf τ lam0 good ω).Tn i ≤ Λ * K then T.J i ω else 0) ≤ ε1)
+    (hH : T.E (fun ω => ∑ i ∈ range (τ ω), T.J i ω) ≤ H)
     (hG : G0 ≤ T.E (fun ω => ∑ i ∈ range (τ ω), if good i ω then 1 else 0)) :
-    G0 - K - (g1 * K + 1) * ((M : ℝ) / K + 1) - ε2 / e - ζ / e'
-        - 2 * (Θ / (-logb 2 (1 - lam)) + 1) / (e * (B : ℝ) ^ 4) ≤
-      ∑ o ∈ range K, T.E (fun ω => ((((Ico K (T.pathOf τ lam0 lam good ω).nU).filter
-        fun j => (j - 1) % K = o ∧ (T.pathOf τ lam0 lam good ω).Sel K Q B g1 e e' j).card : ℕ)
-          : ℝ)) := by
-  set D := T.pathOf τ lam0 lam good with hD
-  -- the sum over offsets is the number of selected segments
-  have hoff : ∀ ω, (∑ o ∈ range K, ((((Ico K (D ω).nU).filter
-      fun j => (j - 1) % K = o ∧ (D ω).Sel K Q B g1 e e' j).card : ℕ) : ℝ)) =
-      (((Ico K (D ω).nU).filter ((D ω).Sel K Q B g1 e e')).card : ℝ) := by
-    intro ω; rw [← Nat.cast_sum, sum_offsets K hK]
-  have hsumE : ∑ o ∈ range K, T.E (fun ω => ((((Ico K (D ω).nU).filter
-      fun j => (j - 1) % K = o ∧ (D ω).Sel K Q B g1 e e' j).card : ℕ) : ℝ)) =
-      T.E (fun ω => (((Ico K (D ω).nU).filter ((D ω).Sel K Q B g1 e e')).card : ℝ)) := by
-    unfold E
-    rw [sum_comm]
-    refine sum_congr rfl fun ω _ => ?_
-    rw [← mul_sum, hoff ω]
-  rw [hsumE]
-  -- pathwise inequality
-  have hpath : ∀ ω, (∑ i ∈ range (τ ω), if good i ω then (1 : ℝ) else 0) ≤
-      (((Ico K (D ω).nU).filter ((D ω).Sel K Q B g1 e e')).card : ℝ) + K
-        + (g1 * K + 1) * ((M : ℝ) / K + 1)
-        + (∑ i ∈ range (τ ω), if T.sb i ω < lam then T.J i ω else 0) / e
-        + ((D ω).gapCount M Q K : ℝ) / e'
-        + (∑ k ∈ range (τ ω), if lam ≤ T.sb k ω then
-            exc (fun i => T.J i ω) (fun i => lam ≤ T.sb i ω) (τ ω) B (PathData.cB B) k else 0) / e := by
+    G0 - (K + 1) - (g * K + 1) * ((Θ / (-logb 2 (1 - lam0)) + 1) / K + 1) - H / Λ
+        - 2 * (ε1 + 2 / (B : ℝ) ^ 2 * (Θ / (-logb 2 (1 - lam0)) + 1)) / ν ≤
+      ∑ o ∈ range K, T.E (fun ω => ((T.pathOf τ lam0 good ω).nsel K B g ν Λ o : ℝ)) := by
+  set M0 := Θ / (-logb 2 (1 - lam0)) + 1 with hM0
+  have hKR : (0 : ℝ) < K := by exact_mod_cast hK
+  set X : Ω → ℝ := fun ω => ∑ i ∈ range (τ ω),
+      if (T.pathOf τ lam0 good ω).HasNext i ∧ (Q : ℝ) < (T.pathOf τ lam0 good ω).Tn i ∧
+        (T.pathOf τ lam0 good ω).Tn i ≤ Λ * K then T.J i ω else 0 with hXdef
+  set Y : Ω → ℝ := fun ω => ∑ i ∈ range (τ ω), if lam0 ≤ T.sb i ω then T.Dlt B i ω else 0 with hYdef
+  set W : Ω → ℝ := fun ω => ∑ i ∈ range (τ ω), T.J i ω with hWdef
+  -- the pathwise counting
+  have hpt : ∀ ω, (∑ i ∈ range (τ ω), if good i ω then (1 : ℝ) else 0) ≤
+      (∑ o ∈ range K, ((T.pathOf τ lam0 good ω).nsel K B g ν Λ o : ℝ)) +
+        ((K + 1) + (g * K + 1) * (M0 / K + 1)) + (1 / Λ * W ω + 2 / ν * (X ω + Y ω)) := by
     intro ω
-    rw [← T.card_GU_eq τ lam0 lam good hgood ω]
-    have := (D ω).card_good_le (isStart_zero _ _) K Q B M g1 e e' hK hB hQK (hM ω) hg1 he he'
-      (fun i => T.infoP_nonneg triv i ω)
-    have e1 : (∑ i ∈ range (D ω).n, if ¬ (D ω).ord i then (D ω).J i else 0) =
-        ∑ i ∈ range (τ ω), if T.sb i ω < lam then T.J i ω else 0 := by
-      refine sum_congr rfl fun i _ => ?_
-      show (if ¬ lam ≤ T.sb i ω then T.J i ω else 0) = _
-      by_cases h : T.sb i ω < lam
-      · rw [if_pos (not_le.2 h), if_pos h]
-      · rw [if_neg (fun h' => h (not_le.1 h')), if_neg h]
-    rw [e1] at this
-    exact this
-  -- expectation of the excess term
-  have hord : ∀ i ω ω', T.key i ω' = T.key i ω → (lam ≤ T.sb i ω' ↔ lam ≤ T.sb i ω) := by
-    intro i ω ω' h; rw [T.sb_congr h]
-  have hexc := T.E_sum_exc_le (ord := fun i ω => lam ≤ T.sb i ω) hτ hord lam hlam
-    (fun i ω h => h) B (PathData.cB B)
-  rw [two_rpow_neg_cB hB] at hexc
-  have hcount : T.E (fun ω => ∑ k ∈ range (τ ω), if lam ≤ T.sb k ω then (1 : ℝ) else 0) ≤
-      Θ / (-logb 2 (1 - lam)) + 1 := by
-    calc _ ≤ T.E (fun _ => Θ / (-logb 2 (1 - lam)) + 1) :=
-          T.E_mono fun ω => T.count_major_le τ Θ hΘ hthr lam hlam hlam1 ω
-      _ = _ := T.E_const _
-  have hB4 : (0 : ℝ) < (B : ℝ) ^ 4 := by
-    have : (0 : ℝ) < B := by exact_mod_cast hB
-    positivity
-  have hexc' : T.E (fun ω => ∑ k ∈ range (τ ω), if lam ≤ T.sb k ω then
-      exc (fun i => T.J i ω) (fun i => lam ≤ T.sb i ω) (τ ω) B (PathData.cB B) k else 0) ≤
-      2 * (1 / (B : ℝ) ^ 4) * (Θ / (-logb 2 (1 - lam)) + 1) :=
-    hexc.trans (mul_le_mul_of_nonneg_left hcount (by positivity))
-  -- integrate the pathwise inequality
-  have hE := T.E_mono hpath
-  simp only [T.E_add, T.E_const] at hE
-  have ediv : ∀ f : Ω → ℝ, ∀ c : ℝ, T.E (fun ω => f ω / c) = T.E f / c := by
-    intro f c; simp only [div_eq_mul_inv]; rw [show (fun ω => f ω * c⁻¹) = fun ω => c⁻¹ * f ω
-      from funext fun ω => mul_comm _ _, T.E_const_mul]; ring
-  rw [ediv, ediv, ediv] at hE
-  have t2 : T.E (fun ω => ∑ i ∈ range (τ ω), if T.sb i ω < lam then T.J i ω else 0) / e ≤
-      ε2 / e := div_le_div_of_nonneg_right h2 he.le
-  have t3 : T.E (fun ω => ((D ω).gapCount M Q K : ℝ)) / e' ≤ ζ / e' :=
-    div_le_div_of_nonneg_right hz he'.le
-  have t4 : T.E (fun ω => ∑ k ∈ range (τ ω), if lam ≤ T.sb k ω then
-      exc (fun i => T.J i ω) (fun i => lam ≤ T.sb i ω) (τ ω) B (PathData.cB B) k else 0) / e ≤
-      2 * (Θ / (-logb 2 (1 - lam)) + 1) / (e * (B : ℝ) ^ 4) := by
-    rw [div_le_iff₀ he]
-    calc _ ≤ 2 * (1 / (B : ℝ) ^ 4) * (Θ / (-logb 2 (1 - lam)) + 1) := hexc'
-      _ = 2 * (Θ / (-logb 2 (1 - lam)) + 1) / (e * (B : ℝ) ^ 4) * e := by
-          field_simp
+    have hc := (T.pathOf τ lam0 good ω).card_good_le (K := K) (B := B) (Q := Q) (g := g) (ν := ν)
+      (Λ := Λ) (fun i => T.infoP_nonneg triv i ω) (fun i h => hgood i ω h) (fun i => T.Dlt B i ω)
+      (fun i => T.Dlt_nonneg B i ω) (fun i j _ hij hj => T.sum_J_le_Dlt B ω hij hj)
+      hK hB hg hν hΛ hQB hQν hQΛ
+    rw [← PathData.sum_nsel _ hK] at hc
+    have hn : ((T.pathOf τ lam0 good ω).nM : ℝ) ≤ M0 := by
+      have h := T.count_major_le τ Θ hΘ hthr lam0 hlam0 hlam01 ω
+      rw [sum_boole] at h
+      exact h
+    have h1 : (g * K + 1) * (((T.pathOf τ lam0 good ω).nM : ℝ) / K + 1) ≤
+        (g * K + 1) * (M0 / K + 1) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      have := div_le_div_of_nonneg_right hn hKR.le
+      linarith
+    have h2 : (∑ i ∈ range (τ ω), if good i ω then (1 : ℝ) else 0) =
+        (((range (T.pathOf τ lam0 good ω).n).filter (T.pathOf τ lam0 good ω).good).card : ℝ) := by
+      rw [sum_boole]; rfl
+    have h3 : ∑ i ∈ range (T.pathOf τ lam0 good ω).n,
+        ((if (T.pathOf τ lam0 good ω).HasNext i ∧ (Q : ℝ) < (T.pathOf τ lam0 good ω).Tn i ∧
+            (T.pathOf τ lam0 good ω).Tn i ≤ Λ * K then (T.pathOf τ lam0 good ω).J i else 0) +
+          (if (T.pathOf τ lam0 good ω).maj i then T.Dlt B i ω else 0)) = X ω + Y ω := by
+      rw [sum_add_distrib]; rfl
+    have h4 : ∑ i ∈ range (T.pathOf τ lam0 good ω).n, (T.pathOf τ lam0 good ω).J i = W ω := rfl
+    rw [h3, h4] at hc
+    rw [h2]
+    have h5 : W ω / Λ = 1 / Λ * W ω := by ring
+    have h6 : 2 * (X ω + Y ω) / ν = 2 / ν * (X ω + Y ω) := by ring
+    rw [h5, h6] at hc
+    linarith
+  -- the expectation of the excess
+  have hY : T.E Y ≤ 2 / (B : ℝ) ^ 2 * M0 := by
+    refine (T.E_sum_Dlt_le τ hτ (fun i ω => lam0 ≤ T.sb i ω)
+      (fun i ω ω' h => by rw [T.sb_congr h]) B hB).trans ?_
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    calc _ ≤ T.E (fun _ => M0) :=
+          T.E_mono fun ω => T.count_major_le τ Θ hΘ hthr lam0 hlam0 hlam01 ω
+      _ = M0 := T.E_const _
+  have hE := hG.trans (T.E_mono hpt)
+  rw [T.E_add, T.E_add, T.E_const, T.E_add, T.E_const_mul, T.E_const_mul, T.E_add, T.E_sum] at hE
+  have h1 : 1 / Λ * T.E W ≤ H / Λ := by
+    rw [one_div_mul_eq_div]; exact div_le_div_of_nonneg_right hH hΛ.le
+  have h2 : 2 / ν * (T.E X + T.E Y) ≤ 2 * (ε1 + 2 / (B : ℝ) ^ 2 * M0) / ν := by
+    rw [div_mul_eq_mul_div]
+    apply div_le_div_of_nonneg_right _ hν.le
+    linarith
   linarith
 
+
 /-- Some offset achieves the average. -/
-theorem exists_offset (τ : Ω → ℕ) (lam0 lam : ℝ) (good : ℕ → Ω → Prop) (K Q B : ℕ)
-    (g1 e e' : ℝ) (hK : 0 < K) (b : ℝ)
-    (h : b ≤ ∑ o ∈ range K, T.E (fun ω => ((((Ico K (T.pathOf τ lam0 lam good ω).nU).filter
-        fun j => (j - 1) % K = o ∧ (T.pathOf τ lam0 lam good ω).Sel K Q B g1 e e' j).card : ℕ)
-          : ℝ))) :
-    ∃ o < K, b / K ≤ T.E (fun ω => ((((Ico K (T.pathOf τ lam0 lam good ω).nU).filter
-        fun j => (j - 1) % K = o ∧ (T.pathOf τ lam0 lam good ω).Sel K Q B g1 e e' j).card : ℕ)
-          : ℝ)) := by
+theorem exists_offset (τ : Ω → ℕ) (lam0 : ℝ) (good : ℕ → Ω → Prop) (K B : ℕ) (g ν Λ : ℝ)
+    (hK : 0 < K) (b : ℝ)
+    (h : b ≤ ∑ o ∈ range K, T.E (fun ω => ((T.pathOf τ lam0 good ω).nsel K B g ν Λ o : ℝ))) :
+    ∃ o < K, b / K ≤ T.E (fun ω => ((T.pathOf τ lam0 good ω).nsel K B g ν Λ o : ℝ)) := by
   have hK' : (0 : ℝ) < K := by exact_mod_cast hK
   by_contra hne
   push_neg at hne
-  have : ∑ o ∈ range K, T.E (fun ω => ((((Ico K (T.pathOf τ lam0 lam good ω).nU).filter
-        fun j => (j - 1) % K = o ∧ (T.pathOf τ lam0 lam good ω).Sel K Q B g1 e e' j).card : ℕ)
-          : ℝ)) < ∑ o ∈ range K, b / K :=
+  have : ∑ o ∈ range K, T.E (fun ω => ((T.pathOf τ lam0 good ω).nsel K B g ν Λ o : ℝ)) <
+      ∑ o ∈ range K, b / K :=
     sum_lt_sum_of_nonempty ⟨0, mem_range.2 hK⟩ fun o ho => hne o (mem_range.1 ho)
   rw [sum_const, card_range, nsmul_eq_mul] at this
   field_simp at this
@@ -187,107 +130,11 @@ theorem exists_offset (τ : Ω → ℕ) (lam0 lam : ℝ) (good : ℕ → Ω → 
 
 end FlagTree
 
-/-! ## The look-ahead requirement: the counts `n_t` and their limits
-
-Proposition 4.5, first fact.  For each `t` let `n_t` count the units whose next good unit is
-exactly `t` places ahead (a good unit is its own next good unit, `t = 0`).  A unit of a candidate
-segment that violates the look-ahead requirement has its next good unit at a distance `t` with
-`Q < t ≤ K`, since the segment is followed by a good unit; so the gap count of `card_good_le` is
-`∑_{Q<t≤K} n_t` (`gapCount_eq_sum`).  Along a subsequence `E n_t / M → c_t` for every `t`, with
-`∑ c_t ≤ 1`, and `Q` is chosen from the tails of `∑ c_t`, independently of `K`
-(`exists_subseq_tail`). -/
-
-namespace PathData
-
-variable (D : PathData)
-
-/-- The next good unit from `u` on is exactly `t` places ahead. -/
-def NextAt (u t : ℕ) : Prop := D.GU (u + t) ∧ ∀ s < t, ¬ D.GU (u + s)
-
-/-- `n_t`: the number of units `u < M` whose next good unit is exactly `t` places ahead. -/
-def nextCount (M t : ℕ) : ℕ := ((range M).filter fun u => D.NextAt u t).card
-
-theorem nextAt_unique {u t t' : ℕ} (h : D.NextAt u t) (h' : D.NextAt u t') : t = t' := by
-  rcases lt_trichotomy t t' with hlt | heq | hgt
-  · exact absurd h.1 (h'.2 t hlt)
-  · exact heq
-  · exact absurd h'.1 (h.2 t' hgt)
-
-/-- For one unit, the number of `t ∈ (Q, K]` at which its next good unit lies is the indicator
-of "no good unit in `[u, u+Q]` but one in `[u, u+K]`". -/
-theorem card_nextAt_Ioc (u Q K : ℕ) :
-    (((Ioc Q K).filter fun t => D.NextAt u t).card : ℝ) =
-      if D.NoGood Q u ∧ ¬ D.NoGood K u then 1 else 0 := by
-  by_cases hq : D.NoGood Q u ∧ ¬ D.NoGood K u
-  · rw [if_pos hq]
-    obtain ⟨hQ, hK⟩ := hq
-    have hK' : ∃ v ∈ Icc u (u + K), D.GU v := by
-      by_contra hc; push_neg at hc; exact hK hc
-    obtain ⟨v, hv, hgv⟩ := hK'
-    have hv' := mem_Icc.1 hv
-    have hex : ∃ t, D.GU (u + t) := ⟨v - u, by rwa [show u + (v - u) = v by omega]⟩
-    set t0 := Nat.find hex with ht0
-    have hnext : D.NextAt u t0 := ⟨Nat.find_spec hex, fun s hs => Nat.find_min hex hs⟩
-    have hle : t0 ≤ K := by
-      have := Nat.find_min' hex (show D.GU (u + (v - u)) by rwa [show u + (v - u) = v by omega])
-      omega
-    have hgt : Q < t0 := by
-      by_contra hc; push_neg at hc
-      exact hQ (u + t0) (mem_Icc.2 ⟨by omega, by omega⟩) hnext.1
-    have : (Ioc Q K).filter (fun t => D.NextAt u t) = {t0} := by
-      ext t
-      simp only [mem_filter, mem_Ioc, mem_singleton]
-      constructor
-      · rintro ⟨-, ht⟩; exact D.nextAt_unique ht hnext
-      · rintro rfl; exact ⟨⟨hgt, hle⟩, hnext⟩
-    rw [this, card_singleton, Nat.cast_one]
-  · rw [if_neg hq]
-    norm_cast
-    rw [card_eq_zero, filter_eq_empty_iff]
-    intro t ht hn
-    rw [mem_Ioc] at ht
-    apply hq
-    refine ⟨fun v hv hg => ?_, fun hK => hK (u + t) (mem_Icc.2 ⟨by omega, by omega⟩) hn.1⟩
-    have hv' := mem_Icc.1 hv
-    exact hn.2 (v - u) (by omega) (by rwa [show u + (v - u) = v by omega])
-
-/-- The gap count is `∑_{Q<t≤K} n_t`. -/
-theorem gapCount_eq_sum (M Q K : ℕ) :
-    (D.gapCount M Q K : ℝ) = ∑ t ∈ Ioc Q K, (D.nextCount M t : ℝ) := by
-  have h1 : (D.gapCount M Q K : ℝ) =
-      ∑ u ∈ range M, (if D.NoGood Q u ∧ ¬ D.NoGood K u then (1 : ℝ) else 0) := by
-    unfold gapCount; rw [sum_boole]
-  have h2 : ∀ t, (D.nextCount M t : ℝ) =
-      ∑ u ∈ range M, (if D.NextAt u t then (1 : ℝ) else 0) := by
-    intro t; unfold nextCount; rw [sum_boole]
-  rw [h1]
-  simp_rw [h2]
-  rw [sum_comm]
-  refine sum_congr rfl fun u _ => ?_
-  rw [← D.card_nextAt_Ioc u Q K, sum_boole]
-
-/-- Every unit is counted by at most one `n_t`: `∑_{t<T} n_t ≤ M`. -/
-theorem sum_nextCount_le (M T : ℕ) : ∑ t ∈ range T, (D.nextCount M t : ℝ) ≤ M := by
-  have h2 : ∀ t, (D.nextCount M t : ℝ) =
-      ∑ u ∈ range M, (if D.NextAt u t then (1 : ℝ) else 0) := by
-    intro t; unfold nextCount; rw [sum_boole]
-  simp_rw [h2]
-  rw [sum_comm]
-  calc ∑ u ∈ range M, ∑ t ∈ range T, (if D.NextAt u t then (1 : ℝ) else 0)
-      ≤ ∑ _u ∈ range M, (1 : ℝ) := by
-        refine sum_le_sum fun u _ => ?_
-        rw [sum_boole]
-        exact_mod_cast card_le_one.2 fun a ha b hb =>
-          D.nextAt_unique (mem_filter.1 ha).2 (mem_filter.1 hb).2
-    _ = M := by rw [sum_const, card_range, nsmul_eq_mul, mul_one]
-
-end PathData
-
-/-- **The limits `c_t` (Proposition 4.5).**  Let `a m t ≥ 0` (the expected frequency of the
-units whose next good unit is exactly `t` places ahead) have partial sums `∑_{t<T} a m t ≤ C`.
-Along a subsequence `a m t → c_t` for every `t`; then `∑ c_t ≤ C`, so for every `δ > 0` there is
-`Q` with `∑_{t>Q} c_t < δ/2`, and for every `K` eventually `∑_{Q<t≤K} a m t ≤ δ`.  The choice of
-`Q` does not depend on `K`. -/
+/-- **The limits `F(Q)` (proof of Proposition 4.5).**  Let `a m t ≥ 0` (the expected information,
+per `log₂ m`, of the levels `i` with `⌈T_i⌉ = t`) have partial sums `∑_{t<T} a m t ≤ C`.  Along a
+subsequence `a m t` converges for every `t`; then for every `δ > 0` there is `Q` such that for every
+`K` eventually `∑_{Q<t≤K} a m t ≤ δ`, i.e. `F_m(K) - F_m(Q) ≤ δ`.  The choice of `Q` does not depend
+on `K`. -/
 theorem exists_subseq_tail (a : ℕ → ℕ → ℝ) (C : ℝ) (ha0 : ∀ m t, 0 ≤ a m t)
     (hsum : ∀ m T, ∑ t ∈ range T, a m t ≤ C) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ δ : ℝ, 0 < δ → ∃ Q : ℕ, ∀ K : ℕ,
@@ -348,6 +195,7 @@ theorem exists_subseq_tail (a : ℕ → ℕ → ℝ) (C : ℝ) (ha0 : ∀ m t, 0
   · refine ⟨0, fun m _ => ?_⟩
     rw [Finset.Ioc_eq_empty_of_le (show K ≤ Q by omega), sum_empty]
     exact hδ.le
+
 
 end
 

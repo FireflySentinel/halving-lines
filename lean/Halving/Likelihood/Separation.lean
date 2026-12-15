@@ -183,14 +183,14 @@ end Chain
 
 section Eq3_13
 
-/-- (3.13) at one good position `i`, one sample and one level `j`, when `[i - B, i)` contains an
-ordinary position; `k` is the first one.  Hypotheses taken from other sections:
+/-- (3.13) at one good position `i`, one sample and one level `j`, when `[i - B, i)` contains a
+major position; `k` is the first one.  Hypotheses taken from other sections:
 
 * `h39` — (3.12) (§3.3): `f_i(j) - f_{i-B}(j) ≥ B - log C₁₂ - log σ(S_i | G)` with
   `G = g j`;
 * `hsep` — the good positions (Lemma 4.4): at a good position `t ∈ [k, i)` the chosen half has
   conditional probability at most `1 - α` given `P, S_t` (see `pv_le_of_sep`);
-* `hfirst` — every good position in `[i - B, i)` is at least `k` (good positions are ordinary).
+* `hfirst` — every good position in `[i - B, i)` is at least `k` (good positions are major).
 
 The sample lies outside the Lemma 3.4 exceptional set `RatioExc` with `u = 10 log B`. -/
 theorem eq3_13 {γ ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (P : Ω → ρ) (S : ℕ → Ω → κ)
@@ -219,9 +219,9 @@ theorem eq3_13 {γ ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) 
   have := mul_le_mul_of_nonneg_left hcard hc
   linarith
 
-/-- (3.13) when `[i - B, i)` contains no ordinary position: (3.12) without its last term, and no good
+/-- (3.13) when `[i - B, i)` contains no major position: (3.12) without its last term, and no good
 position in `[i - B, i)`. -/
-theorem eq3_13_noOrdinary (B i : ℕ) (hB : 1 ≤ B) (goods : Finset ℕ)
+theorem eq3_13_noMajor (B i : ℕ) (hB : 1 ≤ B) (goods : Finset ℕ)
     (hnone : Ico (i - B) i ∩ goods = ∅) (α : ℝ) {fi fiB C₁₂ : ℝ}
     (h39 : (B:ℝ) - Real.logb 2 C₁₂ ≤ fi - fiB) :
     (B:ℝ) - Real.logb 2 C₁₂ - 10 * Real.logb 2 B +

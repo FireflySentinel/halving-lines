@@ -23,7 +23,7 @@ functions.  Results from other sections enter as explicit hypotheses.
   (`27 C_λ K / B⁷`);
 * Lemma 3.4: `info_of_not_ratioExc`; chain rule and the good-position bound: `info_chain`,
   `pv_le_of_sep`, `info_chain_ge`;
-* (3.13): `eq3_13` (from (3.12)), `eq3_13_noOrdinary`;
+* (3.13): `eq3_13` (from (3.12)), `eq3_13_noMajor`;
 * interior conditions under random shifts: `volume_near_grid_le`; pairing in the same
   `H, T`: `same_cell`; separated fine horizontal cells: `fine_cells_sep`; the first `B`
   positions: `card_goods_lt_le`; the Markov step: `markov_weight`; orders of the constants:
@@ -68,10 +68,10 @@ theorem sep_exceptions_per_segment {ι γ δ : Type*} (I : Finset ι) {μ : Ω �
     _ = (2:ℝ) ^ r₀ * K * (ω₀ / α) * mass μ (fun _ => True) := by ring
 
 open Classical in
-/-- Lemma 3.4 summed over the pairs (ordinary position `k`, end `i ∈ (k, k + B]`) of a segment, with
+/-- Lemma 3.4 summed over the pairs (major position `k`, end `i ∈ (k, k + B]`) of a segment, with
 `u = 10 log B`.  Pair `p ∈ I` has `s p = S_i`, partitions `g p j` (given `S_k`, the `G`-cells)
 refined by `gF p` (given `P, S_k`), at most `2^B` values of `S_i` per `g p 0`-atom (given `S_k`), and the event
-`Pos p` (determined by `g p 0`).  At most `C_λ K` ordinary positions per path and segment, so
+`Pos p` (determined by `g p 0`).  At most `Cl K` major positions per path and segment, so
 at most `C_λ K B` pairs. -/
 theorem ratio_exceptions_per_segment {ι γ δ κ : Type*} (I : Finset ι) {μ : Ω → ℝ}
     (hμ : ∀ ω, 0 ≤ μ ω) (s : ι → Ω → κ) (g : ι → ℕ → Ω → γ)

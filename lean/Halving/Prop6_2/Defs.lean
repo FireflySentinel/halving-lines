@@ -16,8 +16,7 @@ slope keys).
   `sig` (the law `σ` of the flag given the history after `l` segments), the normalised
   coordinates `sN`, `xN`, `yN` of §3 (normalised as in the proof of Proposition 6.2: the start angle cell and the root rectangle of the
   segment become `[0,1)`), the relative depth `nE` of the end cell, `fseq` (`f_i(j)` of §3.3),
-  the labels of (3.7) (`lU`, `lA`, `lV`, `lY`, `lG`, `kl_eq3_7`), the angle-separation exception
-  `SepE`, the ratio exception `RatE` of Lemma 3.4 (ii), the boundary exceptions `IntE`, and `Exc_eq3_13`.
+  the labels of (3.7) (`lU`, `lA`, `lV`, `lY`, `lG`, `kl_eq3_7`), and the angle information `aSeg`.
 * The horizontal weight `hw` (`u_j` on the ancestors of a regular leaf), the second flag law
   `comp` (proof of Proposition 6.2), and the exclusions `NearMid` (the first), `PxBig` (the second),
   `BeBig` (the third, (6.6)) and `WSmall` (the end-of-segment bound) of the proof of Proposition 6.2.
@@ -135,74 +134,16 @@ def kl_eq3_7 (θW θZ : ℕ → ℝ) (B r i j : ℕ) (ω : Φ) : ℝ :=
         MutualInfo.klCond (sig π l g) (Sn π l g (i + r)) (lY π l g θZ r i j) (lV π l g θZ B i j) ω'
       else 0) ω
 
-/-! ### The exceptions of §3.3 -/
-
-/-- The point and the angle cell `S_i`. -/
-def gPS (i : ℕ) (g' : Φ) : Fin N × ℕ := (π.P g', Sn π l g i g')
-
-/-- The candidate fine cells of a good position `i`: the cells of depth `i + 1 + r₀` inside
-`S_i`, by their relative index. -/
-def cand (r0 i : ℕ) (m : Fin (2 ^ (r0 + 1))) (g' : Φ) : Prop :=
-  Sn π l g (i + 1 + r0) g' = 2 ^ (r0 + 1) * Sn π l g i g' + (m : ℕ)
-
-/-- Angle separation exception at position `i` (Lemma 3.4 (i)), along the point
-partition `(S_i, X_j, T_j)`, `j ≤ Nj`. -/
-def SepE (θZ : ℕ → ℝ) (B r0 Nj i : ℕ) (α ω₀ : ℝ) (ω : Φ) : Prop :=
-  Likelihood.SepExc (sig π l g) (lV π l g θZ B i) (gPS π l g i) Nj (2 ^ (r0 + 1))
-    (cand π l g r0 i) α ω₀ ω
-
-/-- `G_j` of (3.12) for the pair `(k, i)`: `(S_k, X_j, Z_k-cell of width 2^{B+c/2-i-j})`. -/
-def lR (θZ : ℕ → ℝ) (B c k i : ℕ) (j : ℕ) (g' : Φ) : ℕ × ℕ × ℤ :=
-  (Sn π l g k g', Xn π l g j g', gc (θZ k) ((B : ℤ) + (c / 2 : ℕ) - i - j) (Zv π l g k g'))
-
-/-- The ratio exception of Lemma 3.4 (ii) for the pair `(k, i)`, `u = 10 log B`. -/
-def RatE (θZ : ℕ → ℝ) (B c Nj k i : ℕ) (ω : Φ) : Prop :=
-  Likelihood.RatioExc (sig π l g) (Sn π l g i) (lR π l g θZ B c k i) (gPS π l g k) Nj
-    (10 * Real.logb 2 B) ω
-
-/-- The boundary exceptions at `(i, j)`: Lemma 3.2's interior conditions for `H`, `T` and the two
-boundary conditions behind (3.12) (with `k` the first ordinary position). -/
-def IntE (θW θZ : ℕ → ℝ) (ε₀ : ℝ) (B c i j k : ℕ) : Prop :=
-  ¬ Covariance.Interior (θW j) (2 ^ ((B : ℤ) - i - j)) ε₀ (Wv π l g j g) ∨
-  ¬ Covariance.Interior (θZ i) (2 ^ ((B : ℤ) - i - j)) ε₀ (Zv π l g i g) ∨
-  ¬ Covariance.Interior (θZ k) (2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j)) (3 / 2 ^ (c / 2))
-      (Zv π l g k g) ∨
-  ¬ Covariance.Interior (θW j) (2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j)) ((2 ^ (c / 2) + 2) / 2 ^ c)
-      (Wv π l g j g)
-
 end Local
 
-/-! ## Positions of the segment (relative depths) -/
+/-! ## The angle information of the segment -/
 
 section Pos
 
 variable (π : Proc N Φ C) (T : Segments.FlagTree Φ) (dep : C → ℕ) (l : ℕ) (g : Φ)
 
-/-- Relative position `i` of segment `l+1` of `g` is good (Lemma 4.4), at absolute depth `d0 + i`. -/
-def goodR (lam0 α γ : ℝ) (r0 : ℕ) (i : ℕ) : Prop :=
-  i < nE π l g dep ∧ T.GoodAt π.P lam0 α γ r0 (d0 π l g dep + i) g
-
-/-- Relative position `i` is ordinary (`λ ≤ sb`). -/
-def ordR (lam : ℝ) (i : ℕ) : Prop := lam ≤ T.sb (d0 π l g dep + i) g
-
-/-- Some position of `[i-B, i)` is ordinary. -/
-def hasOrd (lam : ℝ) (B i : ℕ) : Prop := ∃ k ∈ Ico (i - B) i, ordR π T dep l g lam k
-
-/-- The first ordinary position of `[i-B, i)` (`i` if there is none). -/
-def kOf (lam : ℝ) (B i : ℕ) : ℕ :=
-  if h : ∃ k, k ∈ Ico (i - B) i ∧ ordR π T dep l g lam k then Nat.find h else i
-
 /-- The actual angle information `a_l` of segment `l+1` of `g` (the third exclusion (6.6) in the proof of Proposition 6.2). -/
 def aSeg : ℝ := ∑ p ∈ Ico (d0 π l g dep) (d0 π l g dep + nE π l g dep), T.J p g
-
-/-- **The exceptional positions for (3.13)** at the sample `(g, j, g')` with grid shifts `θW`, `θZ`:
-the first `B` positions, (3.7) failing at either end (Lemma 3.3), angle separation (Lemma 3.4 (i)), the
-ratio exception of Lemma 3.4 (ii) at the first ordinary position, and the boundary exceptions. -/
-def Exc_eq3_13 (θW θZ : ℕ → ℝ) (lam χ α ω₀ ε₀ : ℝ) (B c r r0 Nj j : ℕ) (g' : Φ) (i : ℕ) : Prop :=
-  i < B ∨ χ < kl_eq3_7 π l g θW θZ B r i j g ∨ χ < kl_eq3_7 π l g θW θZ B r i j g' ∨
-    SepE π l g θZ B r0 Nj i α ω₀ g ∨
-    (hasOrd π T dep l g lam B i ∧ RatE π l g θZ B c Nj (kOf π T dep l g lam B i) i g) ∨
-    IntE π l g θW θZ ε₀ B c i j (kOf π T dep l g lam B i)
 
 end Pos
 

@@ -12,9 +12,9 @@ segments (`Hy_A`), through `Hy_of`:
   keys of depth `dpt l + i` (`dcell_sN_key`);
 * `major_lt`: a major cell has a flag of the atom for which it is not terminal, hence (`stop`) it is
   not terminal for any flag in it;
-* `major_K`: a major position is a unit start (`Segments.isStart_of_maj`), the positions of segment
-  `l+1` lie in the units `[b_l, b_{l+1})` (`TreeInput.dpt_le_iff`), and `b_{l+1} - b_l ≤ K`
-  (`b_1 - b_0 = o + 1`).
+* `major_K`: the major positions of segment `l+1` are among the `i_s` with `b_l ≤ s < b_{l+1}`
+  (`TreeInput.dpt_le_iff`), and there are at most `K` of these (`bM_sub_le`; the first segment has
+  `b_1 - 1 = o + 1 ≤ K`).
 -/
 
 set_option linter.unusedSectionVars false
@@ -49,16 +49,15 @@ theorem dcell_sN_key {π : Proc N Φ C} {T : Segments.FlagTree Φ} {θs : ℝ} {
 
 /-! ## The segments of the tree model -/
 
-/-- The units of one segment: `b_{l+1} - b_l ≤ K` when `o < K`. -/
-theorem bU_succ_sub_le {o K : ℕ} (hoK : o < K) (l : ℕ) :
-    TreeInput.bU o K (l + 1) - TreeInput.bU o K l ≤ K := by
+/-- The number of `s ≥ 1` with `b_l ≤ s < b_{l+1}` is at most `K` when `o < K`. -/
+theorem bM_sub_le {o K : ℕ} (hoK : o < K) (l : ℕ) :
+    (TreeInput.bM o K (l + 1) - 1) - (TreeInput.bM o K l - 1) ≤ K := by
   rcases Nat.eq_zero_or_pos l with h | h
   · subst h
-    rw [TreeInput.bU_succ, TreeInput.bU_zero]
+    rw [TreeInput.bM_succ, TreeInput.bM_zero]
     omega
   · obtain ⟨m, rfl⟩ : ∃ m, l = m + 1 := ⟨l - 1, by omega⟩
-    rw [TreeInput.bU_succ, TreeInput.bU_succ]
-    have : (m + 1) * K = m * K + K := by ring
+    rw [TreeInput.bM_succ_succ]
     omega
 
 section Model
@@ -173,43 +172,35 @@ theorem Hy_A (hI : π.toInput = TreeInput.treeInput M σ) (hA : 1 ≤ π.A) (hoK
   have hpos : ∀ i, i < nE π l f.1 Prod.fst →
       (sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g) i (Covariance.dcell i (sN π l f.1 f.1)) →
         TreeInput.dpt M σ l g + i < TreeInput.dpt M σ (l + 1) f.1 ∧
-          (TreeInput.pth M σ f.1).st (TreeInput.dpt M σ l g + i) := by
+          (TreeInput.pth M σ f.1).maj (TreeInput.dpt M σ l g + i) := by
     intro i hi hmj
     have h2 := (hmaj' f i hmj).2
     rw [nE_A hI, hD] at hi
-    exact ⟨by omega, Segments.isStart_of_maj (fun j => M.T.J j f.1)
-      (fun j => σ.lam0 ≤ M.T.sb j f.1) h2⟩
+    exact ⟨by omega, h2⟩
   refine le_trans (Finset.card_le_card_of_injOn
-    (t := Ico (TreeInput.bU σ.o σ.K l) (TreeInput.bU σ.o σ.K (l + 1)))
-    (fun i => Segments.U (TreeInput.pth M σ f.1).st (TreeInput.dpt M σ l g + i)) ?_ ?_) ?_
+    (t := Ico (TreeInput.bM σ.o σ.K l - 1) (TreeInput.bM σ.o σ.K (l + 1) - 1))
+    (fun i => (TreeInput.pth M σ f.1).mc (TreeInput.dpt M σ l g + i)) ?_ ?_) ?_
   · intro i hi
     obtain ⟨hi1, hi2⟩ := mem_filter.1 (Finset.mem_coe.1 hi)
-    obtain ⟨h1, -⟩ := hpos i (mem_range.1 hi1) hi2
+    obtain ⟨h1, hm⟩ := hpos i (mem_range.1 hi1) hi2
     have hs : TreeInput.dpt M σ l g + i < M.stop f.1 :=
       lt_of_lt_of_le h1 (TreeInput.dpt_le_stop (σ := σ) (l + 1) f.1)
-    rw [Finset.mem_coe, mem_Ico]
+    have e1 := (TreeInput.pth M σ f.1).mc_succ_of_maj hm
+    have h3 := (TreeInput.dpt_le_iff (σ := σ) (l := l) hs).1 (by omega)
+    simp only [Finset.mem_coe, mem_Ico]
     constructor
-    · exact (TreeInput.dpt_le_iff (σ := σ) (l := l) hs).1 (by omega)
+    · omega
     · by_contra hc
-      have := (TreeInput.dpt_le_iff (σ := σ) (l := l + 1) hs).2 (not_lt.1 hc)
+      have := (TreeInput.dpt_le_iff (σ := σ) (l := l + 1) hs).2 (by omega)
       omega
   · intro i hi i' hi' he
     obtain ⟨hi1, hi2⟩ := mem_filter.1 (Finset.mem_coe.1 hi)
     obtain ⟨hi1', hi2'⟩ := mem_filter.1 (Finset.mem_coe.1 hi')
-    have hs := (hpos i (mem_range.1 hi1) hi2).2
-    have hs' := (hpos i' (mem_range.1 hi1') hi2').2
-    have he' : Segments.U (TreeInput.pth M σ f.1).st (TreeInput.dpt M σ l g + i) =
-        Segments.U (TreeInput.pth M σ f.1).st (TreeInput.dpt M σ l g + i') := he
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with h | h
-    · have := Segments.U_lt_of_start _ (TreeInput.st0 M σ f.1)
-        (show TreeInput.dpt M σ l g + i < TreeInput.dpt M σ l g + i' by omega) hs'
-      omega
-    · have := Segments.U_lt_of_start _ (TreeInput.st0 M σ f.1)
-        (show TreeInput.dpt M σ l g + i' < TreeInput.dpt M σ l g + i by omega) hs
-      omega
+    have := (TreeInput.pth M σ f.1).eq_of_mc_eq (hpos i (mem_range.1 hi1) hi2).2
+      (hpos i' (mem_range.1 hi1') hi2').2 he
+    omega
   · rw [Nat.card_Ico]
-    exact bU_succ_sub_le hoK l
+    exact bM_sub_le hoK l
 
 end Model
 

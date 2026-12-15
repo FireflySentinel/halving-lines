@@ -19,8 +19,9 @@ field `ang_eq5_1` of `RData` (`h_eq5_1_of_rdata`).
 `eq6_8_seg` is (6.8) in this setting.  Its remaining hypotheses are stated natively on the
 segment model: Lemma 5.5 on the good history cells (`hL5`, in the form (5.7) ⇒ (5.8) per cell,
 multiplied by the cell probability), the hypothesis of Lemma 5.5 on the good cells (`hgood`), the
-`D`-weighted loss on the `𝒪`-cells which are not good (`hNG`), and the short segments of §4.3
-(`hshort`: on every path at most one segment has original angle information `a_l < c_t K/3`).
+`D`-weighted loss on the `𝒪`-cells which are not good (`hNG`), and the next segments which are not
+complete (`hnext`: on every path at most one `𝒪`-cell is followed by a segment of original angle
+information `a < c_t K/3`).
 -/
 
 set_option linter.unusedSectionVars false
@@ -274,8 +275,8 @@ the filtration).  With `u₀ = C D / 2` (`D = Dl l ω`, the scale of the `𝒪`-
 
 Hypotheses: `hL5` (Lemma 5.5 on the good cells: (5.7) ⇒ (5.8), multiplied by the probability of
 the history cell), `hgood` (the hypothesis of Lemma 5.5 on the good cells), `hNG` (`D`-weighted
-loss on the `𝒪`-cells which are not good), `hshort` (§4.3: at most one segment per path with
-original angle information below `c_t K / 3`), measurability of `Oc`, `good`, `Dl` for the
+loss on the `𝒪`-cells which are not good), `hnext` (on every path at most one `𝒪`-cell is followed by
+a segment with original angle information below `c_t K / 3`), measurability of `Oc`, `good`, `Dl` for the
 history, and `c₂ C D_max / 2 < c_t K / 6`. -/
 theorem eq6_8_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax ctK : ℝ)
     (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2) (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax)
@@ -283,7 +284,7 @@ theorem eq6_8_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     (Dl : ℕ → Ω → ℝ) (hDmeas : MeasR M Dl) (hD0 : ∀ l ω, 0 ≤ Dl l ω) (hDmax : ∀ l ω, Dl l ω ≤ Dmax)
     (Oc good : ℕ → Ω → Prop) (hOmeas : MeasP M Oc) (hgmeas : MeasP M good) (eNG : ℝ)
     (hNG : ∑ ω, M.μ ω * ∑ l ∈ range Lm, (if Oc l ω ∧ ¬ good l ω then Dl l ω else 0) ≤ eNG)
-    (hshort : ∀ ω, ∑ l ∈ range Lm, (if M.al l ω < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
+    (hnext : ∀ ω, ∑ l ∈ range Lm, (if Oc l ω ∧ M.al l ω < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
     (hgood : ∀ l < Lm, ∀ ω, 0 < M.μ ω → good l ω →
       ∃ (Fs : Finset Ω) (Y : Ω → ℝ),
         DispHyp (fun ω' => if ω' ∈ hAt M l ω then M.μ ω' / M.toFilt.am (3 * l) ω else 0) Fs Y α
@@ -339,8 +340,14 @@ theorem eq6_8_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     rw [sum_congr rfl fun l _ => e l, sum_comm]
     refine le_trans (le_of_eq ?_) hNG
     exact sum_congr rfl fun ω _ => (mul_sum _ _ _).symm
-  have hR : ∀ ω, ∑ l ∈ range Lm, (if M.al l ω < ctK / 3 then (1 : ℝ) else 0) ≤ 1 := hshort
-  have ha : ∀ l ω, ¬ M.al l ω < ctK / 3 → ctK / 3 ≤ M.al l ω := fun l ω h => not_lt.1 h
+  have hR : ∀ ω, ∑ l ∈ range Lm,
+      (if Oc' l (F l ω) ∧ M.al l ω < ctK / 3 then (1 : ℝ) else 0) ≤ 1 := by
+    intro ω
+    refine le_trans (le_of_eq (sum_congr rfl fun l _ => ?_)) (hnext ω)
+    have e : Oc' l (F l ω) ↔ Oc l ω := liftP_hAt hOmeas l ω
+    by_cases h1 : Oc l ω ∧ M.al l ω < ctK / 3
+    · rw [if_pos ⟨e.2 h1.1, h1.2⟩, if_pos h1]
+    · rw [if_neg (fun h => h1 ⟨e.1 h.1, h.2⟩), if_neg h1]
   have h10 : ∀ l < Lm, ∀ h, 0 < PH M.μ F l h → 0 < rI R l h ∧ (∀ j, 0 ≤ rJ R l h j) ∧
       (∀ j, 0 < cpr M.μ F J l h j → 0 < rJ R l h j) ∧
       ∑ j with 0 < cpr M.μ F J l h j, rJ R l h j ^ q ≤ Cq * rI R l h ^ q :=
@@ -430,9 +437,9 @@ theorem eq6_8_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
         M.toFilt.am (3 * l) ω * ∑ j, cpr M.μ F J l (F l ω) j * cst (rI R) (rJ R) l (F l ω) j := by
       nlinarith
     exact le_of_mul_le_mul_left this hPpos
-  have main := eq6_8 F J (rI R) (rJ R) hp hp1 Lm q Cq c3 c5 α c2 C Dmax ctK hq hCq hc5 hc3 hα hc2
-    hC hDm0 hctK hthr Dl' hD0' hDmax' Oc' good' eNG hNG' (fun l ω => M.al l ω)
-    (fun l ω => M.al l ω < ctK / 3) hR ha h10 hgood2 hL52
+  have main := eq6_8 F J (rI R) (rJ R) hp hp1 Lm q Cq c3 c5 α c2 C Dmax ctK hq hCq hc5 hc3 hα
+    hc2 hC hDm0 hctK hthr Dl' hD0' hDmax' Oc' good' eNG hNG' (fun l ω => M.al l ω) hR h10 hgood2
+    hL52
   rw [hF, hJ, Etot_eq, AngCost_eq] at main
   have eO : ∑ l ∈ range Lm, ∑ h, (if Oc' l h then PH M.μ (hAt M) l h * Dl' l h else 0) =
       ∑ ω, M.μ ω * ∑ l ∈ range Lm, (if Oc l ω then Dl l ω else 0) := by

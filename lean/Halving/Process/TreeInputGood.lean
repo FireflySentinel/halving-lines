@@ -6,8 +6,7 @@ import Halving.Thm2_2.Hyp
 
 On the inputs `TreeInput.treeInput M σ` of the tree models, if segment `l+1` is selected at the point `p` and the
 end cell `c`, then `c` is the slope cell at a good position `d` of a flag `g` with point `p`
-(`good_at_dpt`: the selected §4.3 segment ends before a unit containing a good position, good
-positions are major, hence unit starts, hence the boundary `dpt`).  The conditioning event
+(`good_at_dpt`: a selected segment is immediately followed by a good position, Proposition 4.5).  The conditioning event
 `{P = p, end cell = c}` is the cell `cellP pt d g` of `Segments` (`cF_eq_iff_key`), and the two fine
 cells `kL`, `kR` of `GoodAt` (depth `d + 1 + r₀`) are, in the normalised slope
 `u = (S - s_c)/|c|`, the intervals `[kL/2^{r₀+1} - k, (kL+1)/2^{r₀+1} - k]` and the same for `kR`
@@ -50,19 +49,11 @@ theorem cF_eq_iff_key (n : ℕ) (g f : M.Φ) :
     unfold cF
     rw [hd, h]
 
-/-- **At a selected segment the end cell lies at a good position**: the selected §4.3 segment
-ends before a unit containing a good position; good positions are major, hence unit starts, hence
-the boundary `dpt`. -/
+/-- **At a selected segment the end cell lies at a good position**: a selected segment is immediately
+followed by a good position (Proposition 4.5, `Segments.PathData.Sel`). -/
 theorem good_at_dpt {l : ℕ} {g : M.Φ}
-    (hS : (pth M σ g).Sel σ.K σ.Q σ.B σ.g1 σ.e σ.e' (bU σ.o σ.K (l + 1))) :
-    M.T.GoodAt M.pt σ.lam0 σ.α σ.γ σ.r0 (dpt M σ (l + 1) g) g := by
-  obtain ⟨p, hp, hUp, hgp⟩ := hS.2.2.1
-  have hp' : p < M.stop g := hp
-  have hmaj : σ.lam0 ≤ M.T.sb p g := hgp.1
-  have hst : (pth M σ g).st p :=
-    Segments.isStart_of_maj (fun i => M.T.J i g) (fun i => σ.lam0 ≤ M.T.sb i g) hmaj
-  rw [dpt_eq_of_start hp' hUp hst]
-  exact hgp
+    (hS : (pth M σ g).Sel σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam (dpt M σ (l + 1) g)) :
+    M.T.GoodAt M.pt σ.lam0 σ.α σ.γ σ.r0 (dpt M σ (l + 1) g) g := hS.2.1
 
 /-- The fine cell of depth `d + 1 + r` of a flag in terms of the normalised slope
 `u = (S - s_c)/|c|` relative to the cell `c = (d, k)`: `kF ≤ (u + k) 2^{r+1} < kF + 1`. -/

@@ -7,9 +7,10 @@ import Halving.Prop6_2.Statement
 
 `contra_inst`: for a tree model `M`, the segment parameters `σ`, the
 parameters `Pa` of the process and the random-choice family `fam` on the input `treeInput M σ`, the lower
-bound `ℋ ≥ β (g₀/2) W_*/2` (`Packing.thm2_2_lower` with Lemma 5.3 = `Lemma5_3.hL53`, (6.8) = `H_eq6_8`)
-and the upper bound `ℋ ≤ ζ W_*` (Proposition 6.2, `Prop6_2.prop6_2_choiceFam`) contradict each other once
-`ζ < β (g₀/2)/2` and the numerical conditions of the parameters hold.
+bound `ℋ ≥ β g₀ W_*/2` (`Packing.thm2_2_lower` with Lemma 5.3 = `Lemma5_3.hL53`,
+(6.8) = `Lemma6_3.h_eq6_8_family'`) and the upper bound `ℋ ≤ ζ W_*` (Proposition 6.2,
+`Prop6_2.prop6_2_final`) contradict each other once `ζ < β g₀/2` and the numerical conditions of the
+parameters hold.
 -/
 
 set_option linter.unusedSectionVars false
@@ -82,8 +83,8 @@ theorem avg_le_const {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw : ∀ θ, 0 �
 
 set_option maxHeartbeats 4000000 in
 /-- **The contradiction for one model and one choice of the parameters.** -/
-theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrposS : RposStmt)
-    (hnearS : NearStmt) (hevS : EvStmt) (hEq6_8 : H_eq6_8)
+theorem contra_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : RposStmt)
+    (hnearS : NearStmt) (hevS : EvStmt)
     (M : TreeModel) (σ : SegPar) (Pa : Params) (κx : ℝ) (Jt n : ℕ) [NeZero n]
     -- the model
     (hm2 : 2 ≤ M.F.m) (hNup : M.N ≤ 2 * M.F.m ^ 10) (hL2 : 0 < M.L2)
@@ -97,8 +98,8 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
     (hJE : M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) ≤ M.Θ + η * M.L2)
     {g0 : ℝ} (hg0 : 0 < g0)
     (hsel0 : g0 * (M.L2 / σ.K) ≤
-      M.T.E (M.nsel σ.lam0 σ.lam σ.α σ.γ σ.r0 σ.K σ.Q σ.B σ.g1 σ.e σ.e' σ.o))
-    (hK : 2 ≤ σ.K) (hnU : ∀ g, (pth M σ g).nU ≤ bU σ.o σ.K n)
+      M.T.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o))
+    (hnM : ∀ g, (pth M σ g).nM < bM σ.o σ.K n)
     {Cs : ℝ} (hCs : 0 ≤ Cs) (hnCs : (n : ℝ) ≤ Cs * (M.L2 / σ.K))
     -- the parameters
     (hA : 4 ≤ Pa.A) (hb0 : 4 * Pa.A ≤ 2 ^ Pa.b0) (hb1 : 1 ≤ Pa.b0) (hC : 7 ≤ Pa.Cc)
@@ -117,15 +118,10 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
     (hL55 : ∀ ω, (fam M σ Pa κx Jt n ω).Hyp → Lemma6_3.HypL55 (fam M σ Pa κx Jt n ω) q c2 c3 c5 αE)
     (hDisp : ∀ ω (hH : (fam M σ Pa κx Jt n ω).Hyp), Lemma6_3.HypDisp (fam M σ Pa κx Jt n ω) hH αE)
     -- Propositions 3.1 and 4.5
-    {gg Cl Λ ε31 CB : ℝ} (hoK : σ.o < σ.K) (hα0 : 0 < σ.α) (hα1 : σ.α < 1) (hgg0 : 0 < gg)
-    (hgg : gg ≤ σ.g1) (hlam : 0 < σ.lam) (hlam' : σ.lam < 1)
-    (hCl : (1 / (-Real.logb 2 (1 - σ.lam)) + 1) * (-Real.logb 2 σ.lam) ≤ Cl) (hB : 1 ≤ σ.B)
-    (he : 2 * σ.e ≤ Prop3_1.nu σ.α gg / 4) (he' : Cl * σ.e' ≤ Prop3_1.nu σ.α gg / 4)
-    (hBK : Cl * ((σ.Q : ℝ) + 2) * ((Cl + σ.e) * σ.K / σ.B + 2) ≤ Prop3_1.nu σ.α gg * σ.K / 2)
-    (hδν : Pa.δK ≤ Prop3_1.nu σ.α gg * σ.K) (hΛ₀Λ : Prop6_2.lam0Cov Cl σ.e σ.Q ≤ Λ)
-    (hΛ : Prop6_2.lam0Cov Cl σ.e σ.Q * σ.K + Prop3_1.nu σ.α gg * σ.K + (Pa.Cc + 1) * Pa.δK ≤
-      Λ * σ.K)
-    (hP : Prop6_2.P31Concl σ.α σ.γ gg κx Pa.A Λ ε31 σ.r0 σ.B CB σ.K) (hε31 : 0 ≤ ε31)
+    {Λ ε31 CB : ℝ} (hoK : σ.o < σ.K) (hα0 : 0 < σ.α) (hα1 : σ.α < 1) (hg10 : 0 < σ.g1)
+    (hLam : 0 ≤ σ.Lam) (hδν : Pa.δK ≤ Prop3_1.nu σ.α σ.g1 * σ.K) (hΛ₀Λ : σ.Lam ≤ Λ)
+    (hΛ : σ.Lam * σ.K + Prop3_1.nu σ.α σ.g1 * σ.K + (Pa.Cc + 1) * Pa.δK ≤ Λ * σ.K)
+    (hP : Prop6_2.P31Concl σ.α σ.γ σ.g1 κx Pa.A Λ ε31 σ.r0 σ.B CB σ.K) (hε31 : 0 ≤ ε31)
     (hCB : 0 ≤ CB)
     -- the numerical conditions
     {s x τ η1 η2 ζ : ℝ} (hx0 : 0 < x) (hτ : 0 ≤ τ) (hη1 : 0 ≤ η1)
@@ -134,9 +130,8 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
       + ε52 * M.L2 + (n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) + (1 + 1 / q) * s)
       ≤ (1 - dExp) * ((1 - (1 + dExp) / 2) * M.L2 / 4))
     (hCbig : 1 ≤ c3 / 2 * Pa.Cc - dExp)
-    (hthr : c2 * (Pa.Cc * Pa.δK / 2) <
-      3 * (((σ.K / 2 : ℕ) : ℝ) * min 1 (-Real.logb 2 (1 - σ.lam0))) / 6)
-    (hct : 0 < 3 * (((σ.K / 2 : ℕ) : ℝ) * min 1 (-Real.logb 2 (1 - σ.lam0))))
+    (hthr : c2 * (Pa.Cc * Pa.δK / 2) < -Real.logb 2 (1 - σ.lam0) * σ.K / 6)
+    (hct : 0 < -Real.logb 2 (1 - σ.lam0) * σ.K)
     (hq' : (dExp - 1 / q) * ((1 + dExp) / 2 * M.L2 + η * M.L2) ≤
       η1 * (Rectangles.Dbar Pa.δK Pa.nR * (M.L2 / σ.K)))
     (he1 : err_eq6_2 dExp (ε52 * M.L2) (12 * M.L2) s x (η * M.L2) ≤
@@ -148,26 +143,25 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
     (he4a : n * ((1 / q) * Real.logb 2 (max Cq 1) + c5) ≤
       τ * (Rectangles.Dbar Pa.δK Pa.nR * (M.L2 / σ.K)))
     (he4b : c3 / 2 * Pa.Cc * (Pa.δK + 2 * n + Pa.δK * ((4 / αE) * (1 + (6 /
-      (3 * (((σ.K / 2 : ℕ) : ℝ) * min 1 (-Real.logb 2 (1 - σ.lam0))))) * (n / Real.log 2)))) ≤
+      (-Real.logb 2 (1 - σ.lam0) * σ.K)) * (n / Real.log 2)))) ≤
       τ * (Rectangles.Dbar Pa.δK Pa.nR * (M.L2 / σ.K)))
     (he4c : c3 / 2 * Pa.Cc * (3 * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1)) * Cs ≤ τ)
     (he4d : c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) *
-      (6 / (3 * (((σ.K / 2 : ℕ) : ℝ) * min 1 (-Real.logb 2 (1 - σ.lam0))))) *
+      (6 / (-Real.logb 2 (1 - σ.lam0) * σ.K)) *
       ((1 + 2 / (1 - dExp)) * (1 + 2 * Cs) * (Pa.Cc + 1)) ≤ τ)
     (he5 : n * Real.logb 2 Cv ≤ τ * (Rectangles.Dbar Pa.δK Pa.nR * (M.L2 / σ.K)))
     (hτη : 9 * τ ≤ η2)
     (hsmall : (1 - dExp) * (Pa.δK * (n * (4 * (2 : ℝ) ^ (-s) + η * M.L2 / x))) +
       (η1 + η2) * (Rectangles.Dbar Pa.δK Pa.nR * (M.L2 / σ.K)) ≤
-      (1 - dExp) * (g0 / 2) / 2 * (Rectangles.Dbar Pa.δK Pa.nR * (M.L2 / σ.K)))
-    (hselN : 2 ≤ g0 * (M.L2 / σ.K))
+      (1 - dExp) * g0 / 2 * (Rectangles.Dbar Pa.δK Pa.nR * (M.L2 / σ.K)))
     (hu1 : 3 * Choices.Kgrid κx Pa.Cc Jt Pa.J * Cs ≤ ζ / 6)
-    (hu2 : 3 * Pa.Cc * Cs * (2 : ℝ) ^ (-(Prop3_1.nu σ.α gg * σ.K / 3)) ≤ ζ / 6)
+    (hu2 : 3 * Pa.Cc * Cs * (2 : ℝ) ^ (-(Prop3_1.nu σ.α σ.g1 * σ.K / 3)) ≤ ζ / 6)
     (hu3 : 3 * Pa.Cc * ((1 + 2 / (1 - dExp)) * (1 + 2 * Cs) * (Pa.Cc + 1)) *
-      Rectangles.Dbar Pa.δK Pa.nR / (Prop3_1.nu σ.α gg * σ.K) ≤ ζ / 6)
+      Rectangles.Dbar Pa.δK Pa.nR / (Prop3_1.nu σ.α σ.g1 * σ.K) ≤ ζ / 6)
     (hu4 : Pa.Cc * Cs * ε31 ≤ ζ / 6) (hu5 : 2 * Pa.Cc * CB * Cs / Pa.nR ≤ ζ / 6)
     (hu6 : Cs * (1 + CB) / (Rectangles.Dbar Pa.δK Pa.nR * Real.log 2) ≤ ζ / 6)
     (hη13 : η1 + 3 * τ ≤ 1)
-    (hζ : ζ < (1 - dExp) * (g0 / 2) / 2) :
+    (hζ : ζ < (1 - dExp) * g0 / 2) :
     False := by
   -- basic quantities
   have hd12 : 1 / 2 ≤ dExp := half_le_dExp
@@ -216,10 +210,10 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
       hC := by linarith
       hb := hb1
       h52 := fun ω => R_eq5_2_A (fam M σ Pa κx Jt n ω) rfl h52
-      hC43a := fun ω g => Theta_le_aSum_A (fam M σ Pa κx Jt n ω) rfl hnU g
+      hC43a := fun ω g => Theta_le_aSum_A (fam M σ Pa κx Jt n ω) rfl hnM g
       hC43b := fun ω => by
         show ∑ g, (fam M σ Pa κx Jt n ω).μ g * (fam M σ Pa κx Jt n ω).model.aSum n g ≤ _
-        rw [EaSum_A (fam M σ Pa κx Jt n ω) rfl hnU]
+        rw [EaSum_A (fam M σ Pa κx Jt n ω) rfl hnM]
         exact hJE
       hellMax := fun ω g => (ell_le_tree M (fam M σ Pa κx Jt n ω) (hμ ω) n g).trans hell12
       hellMax0 := by positivity
@@ -246,13 +240,12 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
       _ = Cs * W := by rw [hW]; ring
   have hNselAvg : avg w (fun ω => Nsel (fam M σ Pa κx Jt n ω) n) ≤ n :=
     avg_le_const hw hw1 fun ω => Nsel_le n _
-  have hsel : g0 / 2 * W ≤ avg w (fun ω => Dsel (fam M σ Pa κx Jt n ω) n) := by
+  have hsel : g0 * W ≤ avg w (fun ω => Dsel (fam M σ Pa κx Jt n ω) n) := by
     rw [hDselEq]
-    have h1 := hsc M σ (fam M σ Pa κx Jt n (fun _ => ⟨0, hR⟩)) rfl (by omega) n hnU
-    have h2 : g0 / 2 * (M.L2 / σ.K) ≤ Nsel (fam M σ Pa κx Jt n (fun _ => ⟨0, hR⟩)) n := by
-      linarith
-    calc g0 / 2 * W = D * (g0 / 2 * (M.L2 / σ.K)) := by rw [hW]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left h2 hD0.le
+    have h1 : g0 * (M.L2 / σ.K) ≤ Nsel (fam M σ Pa κx Jt n (fun _ => ⟨0, hR⟩)) n :=
+      hsel0.trans (Nsel_ge (fam M σ Pa κx Jt n (fun _ => ⟨0, hR⟩)) rfl (by omega) n hnM)
+    calc g0 * W = D * (g0 * (M.L2 / σ.K)) := by rw [hW]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left h1 hD0.le
   -- (6.3): E(v + z) ≤ C_v' W
   set Cv' := (1 + 2 / (1 - dExp)) * (1 + 2 * Cs) * (Pa.Cc + 1) with hCv'
   have hC11 : 0 ≤ (1 + 2 / (1 - dExp)) * (1 + 2 * Cs) := by
@@ -279,20 +272,21 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
   have hL53 := Lemma5_3.hL53 hw H (fun ω => hrposS M σ _ rfl) hC12 hch hb0 Jt
     (fun ω l _ g _ => hdep ω (H.hH ω) l g) _ hbd
   -- (6.8)
-  set ct := min 1 (-Real.logb 2 (1 - σ.lam0)) with hct_def
-  set ctK := 3 * (((σ.K / 2 : ℕ) : ℝ) * ct) with hctK
-  have hshort : ∀ ω g, ∑ l ∈ range n, (if (fam M σ Pa κx Jt n ω).selected l g ∧
+  set ctK := -Real.logb 2 (1 - σ.lam0) * σ.K with hctK
+  have hnext : ∀ ω g, ∑ l ∈ range n, (if (fam M σ Pa κx Jt n ω).selected l g ∧
       (fam M σ Pa κx Jt n ω).model.al (l + 1) g < ctK / 3 then (1 : ℝ) else 0) ≤ 1 := by
     intro ω g
-    have e : ctK / 3 = ((σ.K / 2 : ℕ) : ℝ) * ct := by rw [hctK]; ring
-    rw [e]
-    exact hshS M σ _ rfl (by omega) n g
+    refine le_trans (sum_le_sum fun l _ => ?_) (hnextS M σ (fam M σ Pa κx Jt n ω) rfl n g)
+    by_cases h1 : (fam M σ Pa κx Jt n ω).selected l g ∧
+        (fam M σ Pa κx Jt n ω).model.al (l + 1) g < ctK / 3
+    · rw [if_pos h1, if_pos ⟨h1.1, by linarith [h1.2]⟩]
+    · rw [if_neg h1]; split_ifs <;> norm_num
   set eNear : (Fin n → Fin Pa.nR) → ℝ := fun ω => ∑ g, (fam M σ Pa κx Jt n ω).μ g *
     ∑ l ∈ range n, (if Proc.Over (H.hH ω) l g ∧
       ¬ Lemma6_3.farLab ((fam M σ Pa κx Jt n ω).recOf l g).lab then
         (fam M σ Pa κx Jt n ω).Dsc l g else 0) with heNear
-  have hEq6_8' := hEq6_8 hw hw1 H Rd hRr c2 c3 c5 αE ctK hc5 hc3.le hαE hc2p.le hct hthr
-    (fun ω => hL55 ω (hH ω)) (fun ω => hDisp ω (H.hH ω)) hshort eNear (fun _ => 2 * n)
+  have hEq6_8' := Lemma6_3.h_eq6_8_family' hw hw1 H Rd hRr c2 c3 c5 αE ctK hc5 hc3.le hαE hc2p.le hct
+    hthr (fun ω => hL55 ω (hH ω)) (fun ω => hDisp ω (H.hH ω)) hnext eNear (fun _ => 2 * n)
     (fun ω => le_rfl) (fun ω => Lemma6_3.small_classes_le (H.hH ω) hδK0.le n)
   -- the error of (6.8)
   have hnearAvg : avg w eNear ≤ (3 * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1)) * (Cs * W) := by
@@ -321,10 +315,8 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
         from by ring]
     have k4 : c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / ctK) * (Cv' * W) ≤ τ * W := by
       have := mul_le_mul_of_nonneg_right he4d hW0.le
-      rw [hctK] at this ⊢
-      linarith [show c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / (3 * (((σ.K / 2 : ℕ) : ℝ) * ct))) *
-        (Cv' * W) = c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / (3 * (((σ.K / 2 : ℕ) : ℝ) * ct))) *
-        Cv' * W from by ring]
+      linarith [show c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / ctK) * (Cv' * W) =
+        c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / ctK) * Cv' * W from by ring]
     have hexp : n * ((1 / q) * Real.logb 2 (max Cq 1) + c5) + c3 / 2 * Pa.Cc * (Pa.δK +
         avg w eNear + 2 * n + Pa.δK * ((4 / αE) * (1 + (6 / ctK) *
           (avg w (fun ω => Ev (fam M σ Pa κx Jt n ω) n) +
@@ -377,7 +369,7 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
     have h1 := pt_mass_le M (fam M σ Pa κx Jt n ω) (hμ ω) (hPpt ω) p
     have h2 : (0 : ℝ) ≤ 2 ^ ((1 - (1 - (1 + dExp) / 2) / 2) * M.L2) := by positivity
     exact (mul_le_mul_of_nonneg_right h1 h2).trans hpt0
-  have hlow := thm2_2_lower hw hw1 H Rd hRr (c3 / 2) (g0 / 2) W _ _ η1 η2 hL53 hEq6_8' hsel hpt hCbig
+  have hlow := thm2_2_lower hw hw1 H Rd hRr (c3 / 2) g0 W _ _ η1 η2 hL53 hEq6_8' hsel hpt hCbig
     hq' herr hsmall
   -- Proposition 6.2
   have hrest : (dExp - 1 / q) * ((1 + dExp) / 2 * M.L2 + η * M.L2) + err_eq6_1 Pa.b0 n +
@@ -389,11 +381,11 @@ theorem contra_inst (hd : dExp < 1) (hsc : SelCountStmt) (hshS : ShortStmt) (hrp
     linarith
   have hup := Prop6_2.prop6_2_final M σ Pa (ks Pa κx) Jt n (show 1 ≤ Pa.A by linarith) hδK0 hR
     (show 1 ≤ Pa.Cc by linarith) (n := n) (J := Jt) le_rfl le_rfl hJt
-    (fun ω l g => hdep ω _ l g) 2 hκx0 hκx1 hoK (by omega) hα0 hα1 hgg0 hgg hlam hlam' hCl hB he
-    he' hBK hδν hΛ₀Λ hΛ hP hε31 hCB H Rd hRr hCs hDselCs hrest (W := W) (Ncal := M.L2 / σ.K) rfl
-    (by positivity) hnCs (by rw [ks_two]; push_cast; exact hu1) hu2 hu3 hu4 hu5 hu6
+    (fun ω l g => hdep ω _ l g) 2 hκx0 hκx1 hoK hα0 hα1 hg10 hLam hδν hΛ₀Λ hΛ hP hε31 hCB H Rd hRr hCs
+    hDselCs hrest (W := W) (Ncal := M.L2 / σ.K) rfl (by positivity) hnCs
+    (by rw [ks_two]; push_cast; exact hu1) hu2 hu3 hu4 hu5 hu6
   -- the contradiction
-  have : (1 - dExp) * (g0 / 2) / 2 * W ≤ ζ * W := hlow.trans hup
+  have : (1 - dExp) * g0 / 2 * W ≤ ζ * W := hlow.trans hup
   have := mul_lt_mul_of_pos_right hζ hW0
   linarith
 

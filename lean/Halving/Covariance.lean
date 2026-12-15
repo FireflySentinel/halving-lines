@@ -63,7 +63,7 @@ theorem eq3_12_of_bound (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c
   unfold fval
   linarith
 
-/-- (3.12) when [i-B, i) contains no ordinary position: f_i(j) - f_{i-B}(j) ≥ B - log C₁₂. -/
+/-- (3.12) when [i-B, i) contains no major position: f_i(j) - f_{i-B}(j) ≥ B - log C₁₂. -/
 theorem eq3_12_of_bound_noord (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j B c : ℕ}
     (hBi : B ≤ i) (hcB : c ≤ B) (θW C₁₂ : ℝ) (hC : 0 < C₁₂)
     (hbound : mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
@@ -128,7 +128,7 @@ structure Lemma3_2Local {Ω : Type*} [Fintype Ω] (ε₀ γ κ₀ ω₀ χ : ℝ
 
 /-- **(3.12)** of the paper: for fixed c, ε₀, γ, κ₀ there is C₁₂, and for B large and every
 ω₀ > 0 there are r, χ, such that at every position i ≥ B where Lemma 3.2's conditions hold (with
-the Z_i-grid shift θZi), with k ∈ [i-B, i] (the first ordinary position) and the sample away
+the Z_i-grid shift θZi), with k ∈ [i-B, i] (the first major position) and the sample away
 from the two cell boundaries of the proof, (3.12) holds. -/
 theorem eq3_12 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
     ∃ C₁₂ : ℝ, 0 < C₁₂ ∧ ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∀ ω₀ : ℝ, 0 < ω₀ →

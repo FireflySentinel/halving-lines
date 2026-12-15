@@ -1,5 +1,4 @@
 import Halving.Prop6_2.Prop3_1Concl
-import Halving.Prop6_2.Prop4_5Cover
 import Halving.Process.TreeInputLink
 
 /-!
@@ -8,23 +7,25 @@ import Halving.Process.TreeInputLink
 For a process `π` on the input `TreeInput.treeInput M σ` of a tree model `M` and a selected segment
 `l+1` of the flag `g`, the three facts that Proposition 3.1 uses on the atom of the history
 `h = π.hist l g` (law `σ` given `h`, normalised slope `sN`, relative depth `n = nE`), with
-`Λ₀ = lam0Cov C_λ ε Q` and `a_l = aSeg`:
+`Λ₀ = σ.Lam` and `a_l = aSeg`:
 
-* at least `g K` good positions (`Prop3_1.Gset`), for `g ≤ g₁`;
+* at least `g K` good positions (`Prop3_1.Gset`);
 * `0 ≤ a_l ≤ Λ₀ K`;
 * the covering condition (3.4) with `a_* = a_l` (`Prop3_1.Cover`).
 
 They are `prop4_5_A45`, in the form of the hypothesis `h45` of `prop31At_of` (`h45_A45`).
 
-The positions of segment `l+1` are the absolute depths `[dpt l g, dpt (l+1) g)`, i.e. the positions
-of the §4.3 segment of units `[b_l, b_{l+1})` (`seg_eq_A45`); relative position `p` is absolute
+The positions of segment `l+1` are the absolute depths `[dpt l g, dpt (l+1) g)`; when
+`dpt (l+1) g = i_s` is a major position, they are the positions `[i_{s-K}, i_s)` of the complete
+segment ending before `i_s` (`win_eq_A45`, `Segments.PathData.win`); relative position `p` is absolute
 depth `dpt l g + p`.  The relative slope cells are the keys of the flag tree shifted by the start
 cell (`scell_A45`), and a flag with the point of `g` and the slope cell of `g` at a depth below the
 start of the segment has the history of `g` (`hist_eq_A45`): the history is a function of the point
 and the earlier angle cells.  So under `σ` the conditional masses given the point and a slope cell
 are those of the flag tree divided by the mass of the atom (`mass_atom_A45`), a good position of
 the tree model (`M.good`, `Segments.FlagTree.GoodAt`) at absolute depth `dpt l g + p` is a good position `p` of §3
-(`good_A45`), and Proposition 4.5 for the path (`prop4_5_cover`) gives the three facts.
+(`good_A45`), and the three facts are part of the selection `Segments.PathData.Sel` of
+Proposition 4.5.
 -/
 
 set_option linter.unusedSectionVars false
@@ -169,52 +170,30 @@ theorem scell_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput
 
 /-! ### The positions of a segment -/
 
-/-- Below the stopping level, position `p` lies in the §4.3 segment of units `[b_l, b_{l+1})`
-iff `dpt l g ≤ p < dpt (l+1) g`. -/
-theorem inSeg_iff_A45 {l : ℕ} (hl : 1 ≤ l) {g : M.Φ} {p : ℕ} (hp : p < M.stop g) :
-    (pth M σ g).InSeg σ.K (TreeInput.bU σ.o σ.K (l + 1)) p ↔
-      dpt M σ l g ≤ p ∧ p < dpt M σ (l + 1) g := by
+/-- **The positions of a complete segment.**  For `l ≥ 1`, when segment `l+1` ends before a major
+position `i_s = dpt (l+1) g` below the stopping level, the complete segment `[i_{s-K}, i_s)` is
+`[dpt l g, dpt (l+1) g)`. -/
+theorem win_eq_A45 {l : ℕ} (hl : 1 ≤ l) {g : M.Φ} (hlt : dpt M σ (l + 1) g < M.stop g) :
+    (pth M σ g).win σ.K (dpt M σ (l + 1) g) = Ico (dpt M σ l g) (dpt M σ (l + 1) g) := by
+  obtain ⟨-, hmc⟩ := dpt_maj (σ := σ) (l := l + 1) (by rw [bM_succ]; omega) hlt
   obtain ⟨m, rfl⟩ : ∃ m, l = m + 1 := ⟨l - 1, by omega⟩
-  have h1 := dpt_le_iff (σ := σ) (l := m + 1) hp
-  have h2 := dpt_le_iff (σ := σ) (l := m + 1 + 1) hp
-  rw [TreeInput.bU_succ] at h1 h2
-  rw [← not_le, h1, h2]
-  unfold Segments.PathData.InSeg
-  rw [TreeInput.bU_succ]
-  have e : (m + 1) * σ.K = m * σ.K + σ.K := by ring
-  rw [e]
-  generalize m * σ.K = a
-  generalize Segments.U (pth M σ g).st p = u
+  rw [bM_succ_succ] at hmc
+  ext i
+  rw [Segments.PathData.mem_win, mem_Ico]
   constructor
-  · rintro ⟨h3, h4⟩
-    exact ⟨by omega, by omega⟩
-  · rintro ⟨h3, h4⟩
-    exact ⟨by omega, by omega⟩
-
-/-- **The positions of segment `l+1`** are the absolute depths `[dpt l g, dpt (l+1) g)`. -/
-theorem seg_eq_A45 {l : ℕ} (hl : 1 ≤ l) (g : M.Φ) :
-    (range (pth M σ g).n).filter ((pth M σ g).InSeg σ.K (TreeInput.bU σ.o σ.K (l + 1))) =
-      Ico (dpt M σ l g) (dpt M σ (l + 1) g) := by
-  have hs := dpt_le_stop (σ := σ) (l + 1) g
-  ext p
-  rw [mem_filter, mem_range, mem_Ico]
-  constructor
-  · rintro ⟨hp, hin⟩
-    exact (inSeg_iff_A45 hl (show p < M.stop g from hp)).1 hin
   · rintro ⟨h1, h2⟩
-    have hp : p < M.stop g := by omega
-    exact ⟨hp, (inSeg_iff_A45 hl hp).2 ⟨h1, h2⟩⟩
+    exact ⟨(dpt_le_iff (σ := σ) (l := m + 1) (by omega)).2 (by omega), h1⟩
+  · rintro ⟨h1, h2⟩
+    have := (dpt_le_iff (σ := σ) (l := m + 1) (show i < M.stop g by omega)).1 h1
+    exact ⟨h2, by omega⟩
 
-/-- **`a_l` is the information of the §4.3 segment** of units `[b_l, b_{l+1})`. -/
+/-- **`a_l` is the information of the complete segment** `[i_{s-K}, i_s)`. -/
 theorem aSeg_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} (hl : 1 ≤ l)
-    (g : M.Φ) :
-    aSeg π M.T Prod.fst l g =
-      ∑ i ∈ (range (pth M σ g).n).filter ((pth M σ g).InSeg σ.K (TreeInput.bU σ.o σ.K (l + 1))),
-        (pth M σ g).J i := by
-  rw [seg_eq_A45 hl g]
-  unfold aSeg
-  rw [end_A45 π hI, d0_A45 π hI]
-  try rfl
+    {g : M.Φ} (hlt : dpt M σ (l + 1) g < M.stop g) :
+    aSeg π M.T Prod.fst l g = (pth M σ g).winInfo σ.K (dpt M σ (l + 1) g) := by
+  unfold aSeg Segments.PathData.winInfo
+  rw [win_eq_A45 hl hlt, end_A45 π hI, d0_A45 π hI]
+  rfl
 
 /-! ### Good positions -/
 
@@ -313,14 +292,15 @@ theorem good_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
   · push_cast
     linarith
 
-/-- A good position of the §4.3 segment `[b_l, b_{l+1})` of the path of `g`, shifted by the start
-`dpt l g`, is a good position of §3 on the atom of the history of `g`. -/
+/-- A good position of segment `l+1` of `g`, shifted by the start `dpt l g`, is a good position of §3
+on the atom of the history of `g`. -/
 theorem mem_Gset_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ}
-    (hl : 1 ≤ l) {g : M.Φ} {p : ℕ} (hpn : p < (pth M σ g).n)
-    (hin : (pth M σ g).InSeg σ.K (TreeInput.bU σ.o σ.K (l + 1)) p) (hgood : (pth M σ g).good p) :
-    dpt M σ l g ≤ p ∧ p - dpt M σ l g ∈ Prop3_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩ := by
-  obtain ⟨hd1, hd2⟩ := (inSeg_iff_A45 hl (show p < M.stop g from hpn)).1 hin
-  refine ⟨hd1, ?_⟩
+    {g : M.Φ} {p : ℕ} (hp : p ∈ Ico (dpt M σ l g) (dpt M σ (l + 1) g))
+    (hgood : (pth M σ g).good p) :
+    p - dpt M σ l g ∈ (Prop3_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩) := by
+  obtain ⟨hd1, hd2⟩ := mem_Ico.1 hp
   have hi : p - dpt M σ l g < nE π l g Prod.fst := by
     rw [nE_A45 π hI]
     omega
@@ -333,63 +313,42 @@ theorem mem_Gset_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeIn
 /-! ## Proposition 4.5 on the atom -/
 
 /-- **Proposition 4.5 at the start of a selected segment** `l+1` of `g`, for a process on the input
-of the tree model, on the atom of the history `h = π.hist l g` (law `σ` given `h`): with
-`Λ₀ = lam0Cov C_λ ε Q`, `ν = c_* g/8` (`Prop3_1.nu σ.α gg`), `gg ≤ g₁`,
-1. at least `gg K` good positions (`Prop3_1.Gset`);
+of the tree model, on the atom of the history `h = π.hist l g` (law `σ` given `h`): with `Λ₀ = σ.Lam`
+and `ν = c_* g/8` (`Prop3_1.nu σ.α σ.g1`),
+1. at least `g K` good positions (`Prop3_1.Gset`);
 2. `0 ≤ a_l ≤ Λ₀ K`;
-3. the covering condition (3.4) with `a_* = a_l` and `Λ = Λ₀`.
-
-`C_λ` bounds `(1/c_λ + 1) J_max` with `c_λ = -log₂(1-λ)`, `J_max = -log₂ λ` (as in
-`seg_ord_info_le`); `he`, `he'`, `hBK` are the choices of `ε, ε', B, K` in the proof of
-Proposition 4.5. -/
+3. the covering condition (3.4) with `a_* = a_l` and `Λ = Λ₀`. -/
 theorem prop4_5_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} {g : M.Φ}
-    (hsel : π.selected l g) {gg Cl : ℝ} (hgg : gg ≤ σ.g1) (hlam : 0 < σ.lam)
-    (hlam' : σ.lam < 1)
-    (hCl : (1 / (-Real.logb 2 (1 - σ.lam)) + 1) * (-Real.logb 2 σ.lam) ≤ Cl) (hB : 1 ≤ σ.B)
-    (he : 2 * σ.e ≤ Prop3_1.nu σ.α gg / 4) (he' : Cl * σ.e' ≤ Prop3_1.nu σ.α gg / 4)
-    (hBK : Cl * ((σ.Q : ℝ) + 2) * ((Cl + σ.e) * σ.K / σ.B + 2) ≤
-      Prop3_1.nu σ.α gg * σ.K / 2) :
-    gg * σ.K ≤ ((Prop3_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩).card : ℝ) ∧
-      0 ≤ aSeg π M.T Prod.fst l g ∧ aSeg π M.T Prod.fst l g ≤ lam0Cov Cl σ.e σ.Q * σ.K ∧
-      Prop3_1.Cover ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g))
-        σ.α σ.γ σ.r0 σ.B (Prop3_1.nu σ.α gg) (lam0Cov Cl σ.e σ.Q) σ.K ⟨g, rfl⟩
-        (aSeg π M.T Prod.fst l g) := by
-  obtain ⟨hl, hS⟩ := (sel_iff_A π hI l g).1 hsel
-  have hJ : ∀ i, 0 ≤ (pth M σ g).J i := fun i => by
-    show 0 ≤ M.T.J i g
-    exact M.T.infoP_nonneg _ i g
-  have hcl : 0 < -Real.logb 2 (1 - σ.lam) := Segments.neg_logb_one_sub_pos hlam hlam'
-  have hJm : 0 ≤ -Real.logb 2 σ.lam := by
-    have := Real.logb_nonpos (b := 2) one_lt_two hlam.le hlam'.le
-    linarith
-  have hord : ∀ i, (pth M σ g).ord i →
-      -Real.logb 2 (1 - σ.lam) ≤ (pth M σ g).J i ∧ (pth M σ g).J i ≤ -Real.logb 2 σ.lam := by
-    intro i h
-    have h' : σ.lam ≤ M.T.sb i g := h
-    exact ⟨M.T.J_ge_of_sb h', M.T.J_le_of_sb h' hlam⟩
-  obtain ⟨ha, hb, hc⟩ := prop4_5_cover (pth M σ g) (fun i => σ.lam0 ≤ M.T.sb i g) rfl hJ hcl hJm
-    hord hCl (ν := Prop3_1.nu σ.α gg) hS hB he he' hBK
-  have hΛ0 : 0 ≤ lam0Cov Cl σ.e σ.Q := le_trans zero_le_one (one_le_lam0Cov _ _ _)
+    (hsel : π.selected l g) (hΛ : 0 ≤ σ.Lam) :
+    σ.g1 * σ.K ≤ ((Prop3_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩).card : ℝ) ∧
+      0 ≤ aSeg π M.T Prod.fst l g ∧ aSeg π M.T Prod.fst l g ≤ σ.Lam * σ.K ∧
+      Prop3_1.Cover ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g))
+        σ.α σ.γ σ.r0 σ.B (Prop3_1.nu σ.α σ.g1) σ.Lam σ.K ⟨g, rfl⟩ (aSeg π M.T Prod.fst l g) := by
+  obtain ⟨hl, hlt0, -, -, hg, ha, hc⟩ := (sel_iff_A π hI l g).1 hsel
+  have hlt : dpt M σ (l + 1) g < M.stop g := hlt0
+  have hwin := win_eq_A45 hl hlt
+  have haS := aSeg_A45 π hI hl hlt
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- (1) the good positions
-    refine le_trans (mul_le_mul_of_nonneg_right hgg (Nat.cast_nonneg _)) (le_trans hc ?_)
-    refine Nat.cast_le.2 ?_
+    refine hg.trans (Nat.cast_le.2 ?_)
     apply Finset.card_le_card_of_injOn (fun p => p - dpt M σ l g)
     · intro p hp0
-      simp only [Finset.mem_coe, mem_filter, mem_range] at hp0
-      exact (mem_Gset_A45 π hI hl hp0.1 hp0.2.1 hp0.2.2).2
+      rw [Finset.mem_coe, mem_filter, hwin] at hp0
+      exact mem_Gset_A45 π hI hp0.1 hp0.2
     · intro p hp0 p' hp0' he0
-      simp only [Finset.mem_coe, mem_filter, mem_range] at hp0 hp0'
-      obtain ⟨h1, -⟩ := (inSeg_iff_A45 hl (show p < M.stop g from hp0.1)).1 hp0.2.1
-      obtain ⟨h2, -⟩ := (inSeg_iff_A45 hl (show p' < M.stop g from hp0'.1)).1 hp0'.2.1
+      rw [Finset.mem_coe, mem_filter, hwin, mem_Ico] at hp0 hp0'
       have he1 : p - dpt M σ l g = p' - dpt M σ l g := he0
       omega
   · -- (2) `0 ≤ a_l`
     unfold aSeg
     exact sum_nonneg fun p _ => M.T.infoP_nonneg _ p g
   · -- (2) `a_l ≤ Λ₀ K`
-    rw [aSeg_A45 π hI hl g]
-    exact hb
+    rw [haS]
+    exact ha
   · -- (3) the covering condition (3.4)
     unfold Prop3_1.Cover
     intro E hE1 hE2
@@ -400,59 +359,56 @@ theorem prop4_5_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
       have := dpt_mono (σ := σ) l g
       omega
     have hF1 : ∀ t ∈ E.image (fun p => p + dpt M σ l g), ∀ i ∈ Ico t (t + σ.B),
-        i < (pth M σ g).n ∧ (pth M σ g).InSeg σ.K (TreeInput.bU σ.o σ.K (l + 1)) i := by
+        i ∈ (pth M σ g).win σ.K (dpt M σ (l + 1) g) := by
       intro t ht i hi
       obtain ⟨p, hp, hpt⟩ := mem_image.1 ht
       have hpt' : p + dpt M σ l g = t := hpt
       have h1 := hEn p hp
       have hi' := mem_Ico.1 hi
-      have hmem : i ∈ Ico (dpt M σ l g) (dpt M σ (l + 1) g) := mem_Ico.2 ⟨by omega, by omega⟩
-      rw [← seg_eq_A45 hl g, mem_filter, mem_range] at hmem
-      exact hmem
+      rw [hwin, mem_Ico]
+      omega
     have hF2 : ∀ t ∈ E.image (fun p => p + dpt M σ l g),
         ∀ t' ∈ E.image (fun p => p + dpt M σ l g), t < t' → t + σ.B ≤ t' := by
-      intro t ht t' ht' hlt
+      intro t ht t' ht' hlt'
       obtain ⟨p, hp, hpt⟩ := mem_image.1 ht
       obtain ⟨p', hp', hpt'⟩ := mem_image.1 ht'
       have e1 : p + dpt M σ l g = t := hpt
       have e2 : p' + dpt M σ l g = t' := hpt'
       have := hE2 p hp p' hp' (by omega)
       omega
-    have ha' := ha (E.image fun p => p + dpt M σ l g) hF1 hF2
-    rw [← aSeg_A45 π hI hl g, card_image_of_injective _ (add_left_injective _)] at ha'
-    refine le_trans ha' (add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ hΛ0))
+    have h := hc (E.image fun p => p + dpt M σ l g) hF1 hF2
+    rw [← haS, card_image_of_injective _ (add_left_injective _)] at h
+    refine le_trans h (add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ hΛ))
     refine Nat.cast_le.2 ?_
     apply Finset.card_le_card_of_injOn (fun p => p - dpt M σ l g)
     · intro p hp0
-      simp only [Finset.mem_coe, mem_filter, mem_range] at hp0
-      obtain ⟨hpn, hin, hgd, hW⟩ := hp0
-      obtain ⟨hdp, hG⟩ := mem_Gset_A45 π hI hl hpn hin hgd
-      simp only [Finset.mem_coe, mem_filter]
-      refine ⟨hG, fun q hq hqp => hW ?_⟩
-      exact mem_biUnion.2 ⟨q + dpt M σ l g, mem_image.2 ⟨q, hq, rfl⟩,
-        mem_Ico.2 ⟨by omega, by omega⟩⟩
+      unfold Segments.PathData.uncov at hp0
+      rw [Finset.mem_coe, mem_filter, hwin] at hp0
+      obtain ⟨hin, hgd, hW⟩ := hp0
+      have hdp := (mem_Ico.1 hin).1
+      rw [Finset.mem_coe, mem_filter]
+      refine ⟨mem_Gset_A45 π hI hin hgd, fun q hq
+        (hqp : q ≤ p - dpt M σ l g ∧ p - dpt M σ l g < q + σ.B) => ?_⟩
+      exact hW (q + dpt M σ l g) (mem_image.2 ⟨q, hq, rfl⟩) ⟨by omega, by omega⟩
     · intro p hp0 p' hp0' he0
-      simp only [Finset.mem_coe, mem_filter, mem_range] at hp0 hp0'
-      obtain ⟨h1, -⟩ := (inSeg_iff_A45 hl (show p < M.stop g from hp0.1)).1 hp0.2.1
-      obtain ⟨h2, -⟩ := (inSeg_iff_A45 hl (show p' < M.stop g from hp0'.1)).1 hp0'.2.1
+      unfold Segments.PathData.uncov at hp0 hp0'
+      rw [Finset.mem_coe, mem_filter, hwin, mem_Ico] at hp0 hp0'
       have he1 : p - dpt M σ l g = p' - dpt M σ l g := he0
       omega
 
 /-- **The hypothesis `h45` of `prop31At_of`** for a process on the input of a tree model (with
-`K = σ.K`, `Λ = Λ₀ = lam0Cov C_λ ε Q`). -/
-theorem h45_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {gg Cl : ℝ}
-    (hgg : gg ≤ σ.g1) (hlam : 0 < σ.lam) (hlam' : σ.lam < 1)
-    (hCl : (1 / (-Real.logb 2 (1 - σ.lam)) + 1) * (-Real.logb 2 σ.lam) ≤ Cl) (hB : 1 ≤ σ.B)
-    (he : 2 * σ.e ≤ Prop3_1.nu σ.α gg / 4) (he' : Cl * σ.e' ≤ Prop3_1.nu σ.α gg / 4)
-    (hBK : Cl * ((σ.Q : ℝ) + 2) * ((Cl + σ.e) * σ.K / σ.B + 2) ≤
-      Prop3_1.nu σ.α gg * σ.K / 2) :
+`K = σ.K`, `Λ = Λ₀ = σ.Lam`). -/
+theorem h45_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (hΛ : 0 ≤ σ.Lam) :
     ∀ l g, π.selected l g →
-      gg * σ.K ≤ ((Prop3_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩).card : ℝ) ∧
-      0 ≤ aSeg π M.T Prod.fst l g ∧ aSeg π M.T Prod.fst l g ≤ lam0Cov Cl σ.e σ.Q * σ.K ∧
-      Prop3_1.Cover ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g))
-        σ.α σ.γ σ.r0 σ.B (Prop3_1.nu σ.α gg) (lam0Cov Cl σ.e σ.Q) σ.K ⟨g, rfl⟩
-        (aSeg π M.T Prod.fst l g) :=
-  fun l g hs => prop4_5_A45 π hI hs hgg hlam hlam' hCl hB he he' hBK
+      σ.g1 * σ.K ≤ ((Prop3_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩).card : ℝ) ∧
+      0 ≤ aSeg π M.T Prod.fst l g ∧ aSeg π M.T Prod.fst l g ≤ σ.Lam * σ.K ∧
+      Prop3_1.Cover ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g))
+        σ.α σ.γ σ.r0 σ.B (Prop3_1.nu σ.α σ.g1) σ.Lam σ.K ⟨g, rfl⟩ (aSeg π M.T Prod.fst l g) :=
+  fun l g hs => prop4_5_A45 π hI hs hΛ
 
 end A
 

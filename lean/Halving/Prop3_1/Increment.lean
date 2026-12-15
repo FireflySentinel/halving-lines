@@ -252,7 +252,7 @@ theorem eq3_13_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
       intro t ht
       obtain ⟨htI, htm, -⟩ := hgoods_mem t ht
       exact hex ⟨t, htI, htm⟩
-    have h47 := Likelihood.eq3_13_noOrdinary B i hB goods hnone α (C₁₂ := C12)
+    have h47 := Likelihood.eq3_13_noMajor B i hB goods hnone α (C₁₂ := C12)
       (fi := fij x y S σ (θW j) c j i f) (fiB := fij x y S σ (θW j) c j (i - B) f)
       (by unfold fij; linarith)
     rw [hinter] at h47

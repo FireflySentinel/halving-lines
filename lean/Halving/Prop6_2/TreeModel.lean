@@ -47,7 +47,7 @@ variable (M : TreeModel) (σp : SegPar) (Pa : Params) {m : ℕ} (κs : Fin m →
   [NeZero L]
 
 /-- **Proposition 6.2** (prop:upper) on the tree model with the random choices:
-`ℋ ≤ ζ W_*`.  `K_ℕ` is the number of units per segment used in Proposition 3.1 (`P31Concl`, given by
+`ℋ ≤ ζ W_*`.  `K_ℕ` is the bound `K` for the number of major positions of a segment in Proposition 3.1 (`P31Concl`, given by
 `exists_P31Concl` for large `B` and `K`), `Λ₀` that of Proposition 4.5, `Λ ≥ Λ₀` that of
 Proposition 3.1 (`Λ = Λ₀ + C + 3` in the paper). -/
 theorem prop6_2_A (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC1 : 1 ≤ Pa.Cc)
