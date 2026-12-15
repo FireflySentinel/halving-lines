@@ -10,17 +10,19 @@
 \usepackage{mathrsfs}
 \usepackage{cite}
 \usepackage{url}
+\usepackage{thm-restate}
 \usepackage[nameinlink,noabbrev]{cleveref}
 \usepackage{enumitem}
-\usepackage{thm-restate}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
 
 \theoremstyle{plain}
 
@@ -28,11 +30,11 @@
 \Crefname{lemma}{Lemma}{Lemmas}
 \Crefname{proposition}{Proposition}{Propositions}
 \Crefname{corollary}{Corollary}{Corollaries}
+\Crefname{conjecture}{Conjecture}{Conjectures}
 \Crefname{definition}{Definition}{Definitions}
 \Crefname{remark}{Remark}{Remarks}
+\Crefname{question}{Question}{Questions}
 \Crefname{section}{Section}{Sections}
-
-\numberwithin{equation}{section}
 
 \newcommand{\R}{\mathbb R}
 \newcommand{\E}{\mathbb E}
@@ -55,7 +57,7 @@
 \newcommand{\sgn}{\operatorname{sgn}}
 \newcommand{\one}{\mathbf 1}
 
-\title{Planar point sets have $n^{1+o(1)}$ halving lines}
+\title{Planar point sets have $n^{1+o(1)}$ halving lines:\\ a proof of the Erd\H{o}s--Lov\'asz--Simmons--Straus conjecture}
 \author{Qiyuan (Alex) Gu\thanks{%
 University of Chicago,
 Chicago, IL, USA.
@@ -66,38 +68,58 @@ Email: \texttt{phoenix1203@uchicago.edu}.}
 \maketitle
 
 \begin{abstract}
-For an even integer $n$, let $h(n)$ be the maximum number of halving lines of a set of $n$ points in the plane with no three on a line. The classical bounds are $n e^{\Omega(\sqrt{\log n})}\le h(n)=O(n^{4/3})$, and the upper bound was recently improved to $O(n^{4/3-\varepsilon})$ for some $\varepsilon>0$. We prove that $h(n)=n^{1+o(1)}$; thus $\log h(n)/\log n$ converges to $1$. More generally, for every $\varepsilon>0$, the number of lines spanned by $n$ points in general position which have exactly $k$ of the points on one side is $O_\varepsilon(n^{1+\varepsilon})$, uniformly in $k$. The proof introduces the critical exponent of a submultiplicative activity function of the rotating sweep and shows that an exponent smaller than one is incompatible with an entropy count for a random point together with a slope at which it leaves the swept set. The count is carried out simultaneously in a dyadic tree of slopes and in spatial cells adapted to the point; its decisive ingredient is a local periodicity argument which forces the line through the point to have nearly full entropy inside a fixed vertical strip.
+For an even integer $n$, let $h(n)$ be the maximum number of halving lines of a set of $n$ points in the plane with no three on a line. Erd\H{o}s, Lov\'asz, Simmons and Straus conjectured in 1973 that $h(n)=o(n^{1+\varepsilon})$ for every $\varepsilon>0$. The classical upper bound $h(n)=O(n^{4/3})$ of Dey was recently improved to $O(n^{4/3-\varepsilon_0})$ for some $\varepsilon_0>0$, while the best lower bound, $ne^{\Omega(\sqrt{\log n})}$, is due to T\'oth. We prove the conjecture: $h(n)=n^{1+o(1)}$. More generally, for every $\varepsilon>0$, the number of lines spanned by $n$ points in general position that have exactly $k$ of the points on one side is $O_\varepsilon(n^{1+\varepsilon})$, uniformly in $k$; consequently the number of $k$-sets is $O_\varepsilon(n^{1+\varepsilon})$ for every $k$. The proof shows that the exponent governing packings of disjoint slope intervals in the rotating sweep of a point set equals one, by comparing two entropy counts for a random point together with a slope at which it leaves the swept set.
 \end{abstract}
 
 \section{Introduction}
 
-Let $X$ be a set of $n$ points in the plane, where $n$ is even, with no three points on a line. A \emph{halving line} of $X$ is a line through two points of $X$ which has exactly $n/2-1$ points of $X$ on each side. Let $h(n)$ denote the maximum number of halving lines of such a set. By point--line duality, the problem is equivalent to bounding the complexity of the middle level of an arrangement of $n$ lines. The question of the order of magnitude of $h(n)$ goes back to Lov\'asz~\cite{Lov71}, who proved $h(n)=O(n^{3/2})$, and to Erd\H{o}s, Lov\'asz, Simmons and Straus~\cite{ELSS73}, who studied the analogous question for lines with $k$ points on one side and constructed sets with $\Omega(n\log n)$ halving lines. Dey~\cite[Theorem~3.3]{Dey98} proved that $n$ points have $O(n(k+1)^{1/3})$ $k$-sets, which gives $h(n)=O(n^{4/3})$, and a power saving $h(n)=O(n^{4/3-\varepsilon})$, with an unspecified $\varepsilon>0$, was obtained in~\cite{OAI26}. In the other direction, T\'oth~\cite[Theorem~2]{Tot01} constructed sets with $n e^{\Omega(\sqrt{\log n})}$ halving lines, and Nivasch~\cite{Niv08} gave a simpler construction with a larger constant in the exponent. Hence
+Let $X$ be a set of $n$ points in the plane in general position, that is, with no three on a line. For $0\le k\le n-2$, a \emph{$k$-edge} of $X$ is a line through two points of $X$ which has exactly $k$ points of $X$ on one side, and a \emph{$k$-set} of $X$ is a set of $k$ points of $X$ which can be separated from the remaining points by a line. If $n$ is even, the $(n/2-1)$-edges are the \emph{halving lines} of $X$; they have exactly $n/2-1$ points of $X$ on each side. Determining the maximum number of $k$-sets, and in particular of halving lines, is one of the central problems of combinatorial geometry. By point--line duality it is equivalent to bounding the complexity of levels in arrangements of lines, and bounds of this kind enter the analysis of many geometric algorithms. For introductions we refer to the monographs~\cite{Ede87,Mat02} and to the survey~\cite{Wag08}.
+
+For even $n$, let $h(n)$ denote the maximum number of halving lines of a set of $n$ points in general position. Lov\'asz~\cite{Lov71} proved $h(n)=O(n^{3/2})$. Erd\H{o}s, Lov\'asz, Simmons and Straus~\cite{ELSS73} extended this to the bound $O(n\sqrt{k+1})$ for the number of $k$-edges, and constructed sets with $\Omega(n\log n)$ halving lines. Pach, Steiger and Szemer\'edi~\cite{PSS92} improved the upper bound by a factor of order $\log^*n$. Dey~\cite[Theorem~3.3]{Dey98} proved that $n$ points have $O(n(k+1)^{1/3})$ $k$-sets, which gives $h(n)=O(n^{4/3})$; his proof is based on the crossing lemma~\cite{ACNS82,Lei83}. Recently, the power saving $h(n)=O(n^{4/3-\varepsilon})$, for an unspecified absolute constant $\varepsilon>0$, was obtained in~\cite{OAI26}. In the other direction, T\'oth~\cite[Theorem~2]{Tot01} constructed sets with $ne^{\Omega(\sqrt{\log n})}$ halving lines, and Nivasch~\cite{Niv08} gave a simpler construction with a larger constant in the exponent. Hence
 \[
  1\le\liminf_{n\to\infty}\frac{\log h(n)}{\log n}\le\limsup_{n\to\infty}\frac{\log h(n)}{\log n}<\frac43 ,
 \]
-the limits being taken over even $n$, and it remained open whether the limit exists and what its value is. We prove:
+the limits being taken over even $n$.
 
-\begin{theorem}\label{thm:main}
+Erd\H{o}s, Lov\'asz, Simmons and Straus expected that their lower bound is closer to the truth than the upper bound~\cite[Section~5]{ELSS73}, and made the following conjecture.
+
+\begin{conjecture}[Erd\H{o}s, Lov\'asz, Simmons and Straus~{\cite[Conjecture~5.2]{ELSS73}}]\label{conj:ELSS}
+For every $\varepsilon>0$, the maximum number of halving lines of a set of $n$ points in general position in the plane is $o(n^{1+\varepsilon})$.
+\end{conjecture}
+
+We prove \Cref{conj:ELSS}:
+
+\begin{restatable}{theorem}{mainThm}\label{thm:main}
 As $n\to\infty$ through the even integers, $h(n)=n^{1+o(1)}$. That is, for every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that every set of $n$ points in the plane with no three on a line has at most $C_\varepsilon n^{1+\varepsilon}$ halving lines. In particular, $\lim_{n\to\infty}\log h(n)/\log n=1$.
-\end{theorem}
+\end{restatable}
 
-The proof does not use the middle rank in any special way, and gives the same bound at every rank.
+The proof does not use the middle rank in any special way, and gives the same bound for $k$-edges, uniformly in $k$.
 
-\begin{theorem}\label{thm:ksets}
+\begin{restatable}{theorem}{kSets}\label{thm:ksets}
 For every $\varepsilon>0$ there is a constant $C_\varepsilon$ with the following property. Let $X$ be a set of $n$ points in the plane with no three on a line, and let $0\le k\le n-2$. Then at most $C_\varepsilon n^{1+\varepsilon}$ lines through two points of $X$ have exactly $k$ points of $X$ on one side.
-\end{theorem}
+\end{restatable}
 
-\subsection*{Outline of the proof}
+By the correspondence between $(k+1)$-sets and $k$-edges (see~\cite[Section~2]{Dey98}), \Cref{thm:ksets} also shows that, for every $\varepsilon>0$, a set of $n$ points in general position has $O_\varepsilon(n^{1+\varepsilon})$ $k$-sets, uniformly in $k$.
 
-Fix a rank $k$. For a slope $s$ let $M(s)$ be the set of the $k$ points with the largest values of $sx-y$. As $s$ increases, $M(s)$ changes by \emph{swaps}: a point $P$ leaves $M(s)$ and a point $Q$ with larger $x$-coordinate enters, at the slope of the segment $PQ$. At rank $n/2$ the swaps are in bijection with the halving lines. Give every point mass $1/N$. For a slope interval, its \emph{activity} is the mass of the points whose membership in $M$ changes inside the interval, and its \emph{endpoint distance} is the mass of the points that belong to $M$ at its left end but not at its right end. Let $A(m)$ be the largest value $a$ such that some configuration and some rank admit $m$ pairwise disjoint slope intervals, each of activity at least $a$. Grouping consecutive intervals shows that $A$ is submultiplicative, so $A(m)=m^{-d+o(1)}$ for a \emph{critical exponent} $d\in[1/2,1]$. Since single swaps are intervals of activity $2/n$, it suffices to prove $d=1$ (\Cref{sec:sweeps}).
+Our approach is based on the rotating sweep, which goes back to~\cite{Lov71,ELSS73}. Fix a rank $k$ and, for a slope $s$, let $M(s)$ be the set of the $k$ points with the largest values of $sx-y$. As $s$ increases, $M(s)$ changes by \emph{swaps}, in which one point leaves and one point enters, and the $k$-edges correspond to the swaps at the ranks $k+1$ and $n-1-k$. For an interval of slopes, its \emph{activity} is the proportion of points whose membership in $M$ changes during the interval. Let $A(m)$ be the largest $a$ such that some configuration and some rank admit $m$ pairwise disjoint intervals of activity at least $a$. Restricting the sweep to the points which are active on a union of consecutive intervals shows that $A$ is submultiplicative, so that $A(m)=m^{-d+o(1)}$ for some $d\in[1/2,1]$, and $d=1$ implies \Cref{thm:ksets} (\Cref{sec:exponent}).
 
-Assume $d<1$. We take $m$ disjoint slope windows of endpoint distance $b=m^{-d+o(1)}$ and sample a \emph{flag} $(P,S)$: a uniformly random window, a point $P$ lost in this window, and the slope $S$ of a swap at which $P$ leaves $M$. We follow the flag down a dyadic tree of slope cells and through rectangles in the plane adapted to it. To a slope interval $I$ and a region $U$ we attach a \emph{local mass} $r(I,U)$, which measures the activity of the sweep restricted to $U$ during $I$. Two inequalities drive the first half of the proof. The definition of $d$ gives a packing inequality for the local masses of disjoint subintervals (\Cref{lem:local}), so that on average each bit of slope information about the flag decreases $\log r$ by at least about $d$; by a mark path decomposition of the transfers of the sweep, a bit of information about the sheared height of the flag, at the resolution given by the widths of the current cells, decreases $\log r$ by a full bit (\Cref{lem:chains}). On the other hand, if an event of probability $2^{-\ell}$ involves only flags with $S\in I$ and $P\in U$, then $-\log r(I,U)\le d\ell+(1-d)(\ell-L)_++o(L)$, where $L=\log m$; in particular $r(I,U)\ge2^{-d\ell-o(L)}$ when $\ell\le L$ (\Cref{lem:local}). Comparing the two, the flag can carry only little information about heights, and an adaptive spatial refinement of the cells must produce a definite amount of \emph{horizontal} branching information (\Cref{prop:horizontal}). In this comparison rare spatial jumps are charged to the next stretch of the slope tree, by means of an estimate for the endpoint distances of sparsely sampled states (\Cref{lem:sparse,lem:dispersed}).
+To prove $d=1$, we assume $d<1$ and sample a random point $P$ together with the slope $S$ of a swap at which $P$ leaves $M$. We refine $(P,S)$ simultaneously in a dyadic tree of slope intervals and in rectangles in the plane adapted to the current slope interval, and we measure the refinement by the activity of the sweep restricted to the current rectangle during the current slope interval. By the definition of $d$, on average a bit of information about $S$ decreases the logarithm of this activity by at least about $d$, whereas a bit of information about the sheared height of $P$, at the resolution of the current cells, decreases it by one. On the other hand, the total decrease is at most about $d$ times the information of the refined event. Hence the refinement carries little information about heights, and a definite part of the spatial refinement consists of horizontal branching (\Cref{sec:flags,sec:tree,sec:spatial}). The key point is a local periodicity lemma (\Cref{lem:periodic}): if the conditional distribution of the line through $P$ with slope $S$ is nearly the same for two separated horizontal positions of $P$, and $S$ is nearly independent of the fine position of $P$ given its coarse position, then the height at which this line meets a fixed vertical line is spread out over many cells. The required near independence holds at most places, since the relevant mutual informations along a stretch of the slope tree are small compared with the amount of horizontal branching. Along one horizontal cell, the information of the height of the line therefore grows faster than the information carried by the corresponding stretch of the slope tree permits, a contradiction (\Cref{sec:periodic,sec:lookback,sec:conclusion}).
 
-The second half of the proof shows that horizontal branching is impossible. Inside a vertical strip $X_j$ with left edge $x=x_j$, the line of slope $S$ through $P$ meets the left edge at height $W_j=y_P-S(x_P-x_j)$, which depends only on the line, whereas the sheared height $Z_i=y_P-s_ix_P$ depends only on the point. \Cref{lem:periodic} shows that if the conditional distribution of the line is nearly the same for two separated horizontal positions of the point, and the slope is nearly independent of the fine position of the point given its coarse position, then the distribution of $W_j$ is locally periodic, hence spread out on the scale of the cell. The required near independence holds at most places, because the relevant mutual informations sum to $O(K)$ along a segment of $K$ blocks of the slope tree, which is small compared with the horizontal branching weight. Consequently, along such a segment the information of $W_j$ grows by one bit per level of the slope tree, and by a fixed additional amount at the good positions, the levels at which the slope still branches after $P$ is known (\Cref{lem:shift-step} and \eqref{eq:47}). Summed over the segment this exceeds the upper bound \eqref{eq:48} for the information which the segment can carry, a contradiction.
+\Cref{thm:main} determines the exponent of $h(n)$, but not its order of magnitude.
 
-\Cref{sec:sweeps} reduces the theorems to $d=1$ and collects the facts on information that we use. \Cref{sec:subintervals} proves two estimates for families of subintervals. \Cref{sec:flags} introduces flags and local masses. In \Cref{sec:tree} we study the slope tree and cut it into segments, and in \Cref{sec:spatial} we add the spatial refinement and prove the lower bound for horizontal branching. \Cref{sec:periodic} contains the local periodicity lemma, \Cref{sec:lookback} applies it along a horizontal cell, and \Cref{sec:conclusion} completes the proof.
+\begin{question}
+What is the order of magnitude of $h(n)$? In particular, is $h(n)=ne^{O(\sqrt{\log n})}$?
+\end{question}
 
-\section{Sweeps, activity and the critical exponent}\label{sec:sweeps}
+Erd\H{o}s, Lov\'asz, Simmons and Straus also considered the analogous problem for point sets in higher dimensions~\cite[Section~5]{ELSS73}. In three dimensions, Sharir, Smorodinsky and Tardos~\cite{SST01} proved that $n$ points in general position have $O(nk^{3/2})$ $k$-sets, and hence $O(n^{5/2})$ halving planes.
+
+\begin{question}
+Do $n$ points in general position in $\R^3$ have at most $n^{2+o(1)}$ halving planes?
+\end{question}
+
+\section{Preliminaries}\label{sec:prelim}
+
+We use the rotating sweep of a planar point set, which goes back to~\cite{Lov71,ELSS73}, and a few elementary facts about entropy; see~\cite{CT06} for background on information theory.
 
 \subsection{Sweeps and swaps}
 
@@ -113,11 +135,34 @@ so $Q$ overtakes $P$ when $s$ passes $\sigma$. Hence $M(s)$ changes only at slop
 For every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that, for every generic configuration of $N$ points and every rank, the number of swaps is at most $C_\varepsilon N^{1+\varepsilon}$.
 \end{theorem}
 
+\kSets*
+
 \begin{proof}[Proof of \Cref{thm:main,thm:ksets}, assuming \Cref{thm:swaps}]
 Let $X$ be a set of $n$ points with no three on a line, and let $0\le k\le n-2$. A sufficiently small perturbation of $X$ does not change the orientation of any triple of points, and hence does not change the number of points on each side of any line through two points of $X$. After such a perturbation and a rotation we may therefore assume that $X$ is generic and that no line through two points of $X$ is vertical. Let $\ell$ be the line through $P,Q\in X$, $x_P<x_Q$, and let $\sigma$ be its slope. The points below $\ell$ are those with $\sigma x-y$ larger than the common value of $P$ and $Q$. If exactly $k$ points lie below $\ell$, then at a state $s$ slightly smaller than $\sigma$ the $k+1$ points with the largest values of $sx-y$ are these $k$ points and $P$, and slightly after $\sigma$ they are these $k$ points and $Q$. Thus $\ell$ gives a swap of rank $k+1$, and conversely every swap of rank $k+1$ arises in this way. If exactly $k$ points lie above $\ell$, then $n-2-k$ points lie below it, and $\ell$ gives a swap of rank $n-1-k$. By \Cref{thm:swaps} the number of lines in question is at most $2C_\varepsilon n^{1+\varepsilon}$, which proves \Cref{thm:ksets}. The case $k=n/2-1$ gives the upper bound of \Cref{thm:main}. For the lower bound, if $n$ points are in convex position, a line through two of them has $n/2-1$ points on each side exactly when the two points are opposite in the cyclic order, so there are $n/2$ halving lines. Hence $n/2\le h(n)\le C_\varepsilon n^{1+\varepsilon}$ for every $\varepsilon>0$.
 \end{proof}
 
-\subsection{Activity and the critical exponent}
+\subsection{Information}\label{sec:information}
+
+All logarithms are to base $2$. We use the entropy $H$ of finite probability distributions, conditional entropy and mutual information, together with their standard properties, in particular the chain rule and the concavity of entropy; see~\cite[Chapter~2]{CT06}. The \emph{information} of an outcome is the negative logarithm of its probability, and conditional information is defined in the same way. A semicolon, as in $I(\,\cdot\,;\cdot\,)$, denotes mutual information. For distributions $\sigma,\tau$ on a finite set we write $\DKL(\sigma\|\tau)=\sum_j\sigma_j\log(\sigma_j/\tau_j)$ for the relative entropy. We use two properties of it: the average of the relative entropies of the conditional distributions with respect to a coarser conditional distribution is the corresponding conditional mutual information; and, by Pinsker's inequality~\cite[Lemma~11.6.1]{CT06}, the averages of a function bounded by $1$ under $\sigma$ and under $\tau$ differ by at most $C_0\DKL(\sigma\|\tau)^{1/2}$, where $C_0$ is an absolute constant. Besides these facts we use the following elementary comparison.
+
+\begin{lemma}\label{lem:gibbs}
+Let $(p_i)$ be a probability distribution and let $q_i\ge0$ with $\sum_iq_i\le1$. Then, with $i$ distributed according to $(p_i)$,
+\begin{equation}\label{eq:8}
+ \E\log(p_i/q_i)\ge0,\qquad \Prob\{\log(q_i/p_i)>t\}\le 2^{-t}\quad(t\ge0).
+\end{equation}
+Moreover, let $(\mathcal Q_j)_{j\ge0}$ be a nested sequence of finite partitions of a finite probability space, let $g\ge0$ and $\lambda>0$. Then
+\[
+ \Prob\{\E[g\mid\mathcal Q_j]\ge\lambda\text{ for some }j\}\le \E g/\lambda .
+\]
+\end{lemma}
+
+\begin{proof}
+Both inequalities in \eqref{eq:8} follow from $\E(q_i/p_i)\le1$, by Jensen's inequality and by Markov's inequality. For the last assertion, the cells of the partitions on which the conditional average first reaches $\lambda$ are pairwise disjoint, and on each of them the integral of $g$ is at least $\lambda$ times the probability of the cell.
+\end{proof}
+
+The first part of \Cref{lem:gibbs} is applied to products of conditional probabilities chosen successively, or of weights with sum at most one chosen successively; sometimes such weights are used only at some steps of a tree and the true conditional probabilities at the others. For nested partitions, the conditional probability of a fixed event given the cell of the $j$-th partition is a conditional average of the same indicator, and the second part of \Cref{lem:gibbs} bounds the probability that it ever crosses a given level. All maximal inequalities below are of this form.
+
+\section{Activity and the critical exponent}\label{sec:exponent}
 
 A \emph{sweep} of a generic configuration at a fixed rank is a finite increasing sequence of states. We may insert any number of states between two swaps, and we also allow sequences which omit some swaps; all notions below refer only to the states of the sweep. A \emph{step} is a pair of consecutive states, and an \emph{interval} is a set of consecutive steps. Two intervals are \emph{disjoint} if they have no step in common; they may share an endpoint. The \emph{activity} of an interval is the total mass of the points whose membership in $M$ is not constant on the states of the interval, and its \emph{endpoint distance} is $\mu(M(s)\setminus M(s'))=\mu(M(s')\setminus M(s))$, where $s<s'$ are its end states.
 
@@ -174,27 +219,6 @@ Restrict the configuration to the points which are active on the parent interval
 \end{proof}
 
 Since \Cref{def:A} allows sweeps with omitted states, \Cref{lem:packing} also applies when only some states are retained: after deleting the points which are inactive on the retained states, the remaining points still form a sweep of fixed rank on these states. The results of this subsection extend to configurations with rational masses, by splitting each point into points of equal mass and perturbing them slightly so that all comparisons at the finitely many states used are preserved.
-
-\subsection{Information}\label{sec:information}
-
-All logarithms are to base $2$. We use the entropy $H$ of finite probability distributions; the \emph{information} of an outcome is the negative logarithm of its probability, and conditional information is defined in the same way. A semicolon, as in $I(\,\cdot\,;\cdot\,)$, denotes mutual information. Besides the chain rule and the concavity of entropy we use the following elementary comparison.
-
-\begin{lemma}\label{lem:gibbs}
-Let $(p_i)$ be a probability distribution and let $q_i\ge0$ with $\sum_iq_i\le1$. Then, with $i$ distributed according to $(p_i)$,
-\begin{equation}\label{eq:8}
- \E\log(p_i/q_i)\ge0,\qquad \Prob\{\log(q_i/p_i)>t\}\le 2^{-t}\quad(t\ge0).
-\end{equation}
-Moreover, let $(\mathcal Q_j)_{j\ge0}$ be a nested sequence of finite partitions of a finite probability space, let $g\ge0$ and $\lambda>0$. Then
-\[
- \Prob\{\E[g\mid\mathcal Q_j]\ge\lambda\text{ for some }j\}\le \E g/\lambda .
-\]
-\end{lemma}
-
-\begin{proof}
-Both inequalities in \eqref{eq:8} follow from $\E(q_i/p_i)\le1$, by Jensen's inequality and by Markov's inequality. For the last assertion, the cells of the partitions on which the conditional average first reaches $\lambda$ are pairwise disjoint, and on each of them the integral of $g$ is at least $\lambda$ times the probability of the cell.
-\end{proof}
-
-The first part of \Cref{lem:gibbs} is applied to products of conditional probabilities chosen successively, or of weights with sum at most one chosen successively; sometimes such weights are used only at some steps of a tree and the true conditional probabilities at the others. For nested partitions, the conditional probability of a fixed event given the cell of the $j$-th partition is a conditional average of the same indicator, and the second part of \Cref{lem:gibbs} bounds the probability that it ever crosses a given level. All maximal inequalities below are of this form.
 
 \section{Two estimates for families of subintervals}\label{sec:subintervals}
 
@@ -662,9 +686,9 @@ and this holds for every fixed $R$, however large.
 The total cost $\E[-\log r_f]$ is at least the sum of the costs of the slope refinements, bounded below by \eqref{eq:28}, of the strips, which cost one bit of $\log r$ per bit of information by \eqref{eq:13}, and of the spatial refinements, bounded below by \eqref{eq:27}. By \eqref{eq:24} and \eqref{eq:26} it is at most $d(\E t+\E v+\cM+\cD)+O(\cN)+o(L)$. Comparing gives \eqref{eq:31}. To make $\err$ small, take first $C$ with $c_{10}C-d\ge1$, then $A$ large and $\kappa$ small to control the terms near grid lines in \eqref{eq:27} and \eqref{eq:28}, and $\delta$ small. For the given finite $R$, take $q$ close enough to $p$ that $(d-d_q)L$ is arbitrarily small compared with $W_*$, which is possible since $\bar D/K$ is a fixed positive number. Then take $K$ large to absorb $O_{q,A,\kappa,C}(\cN)$, and finally $m$ large. We have $\E t\le H(E)$ by the monotonicity of conditional entropy. Selected segments occur at least $g_0\cN$ times in expectation, and $D$ is independent of the selection, so $\cM+\cD\ge g_0W_*-o(W_*)$. Since $c_{10}C-d\ge1\ge\beta$, \eqref{eq:31} gives \eqref{eq:32}.
 \end{proof}
 
-\section{Local compatibility of two conditional distributions}\label{sec:periodic}
+\section{A local periodicity lemma}\label{sec:periodic}
 
-We first prove a local lemma which does not refer to the sampling. Write $\DKL(\sigma\|\tau)=\sum_j\sigma_j\log(\sigma_j/\tau_j)$. We only use two properties of this quantity: the average of the relative entropies of the conditional distributions with respect to a coarser conditional distribution is the corresponding conditional mutual information; and Pinsker's inequality, by which the averages of a function bounded by $1$ under $\sigma$ and under $\tau$ differ by at most $C_0\DKL(\sigma\|\tau)^{1/2}$, where $C_0$ is an absolute constant.
+We first prove a local lemma which does not refer to the sampling. Relative entropy enters only through the two properties recalled in \Cref{sec:information}, and $C_0$ denotes the absolute constant in Pinsker's inequality.
 
 \begin{lemma}\label{lem:periodic}
 Let $c\ge1$, $0<\epsilon_0<1/2$, $0<\gamma,\kappa_0\le1$ and $\omega>0$ be fixed. There is a constant $C_{12}$, depending only on $c,\epsilon_0,\gamma,\kappa_0$, with the following property. For every sufficiently large integer $B$ there are an integer $r$ and a number $\chi>0$, which may depend on all these parameters, on $B$ and on $\omega$, such that the following holds for every probability space and all data satisfying the assumptions below.
@@ -730,6 +754,10 @@ Every point lies in the supports of at most $1+(2^{c+1}+6)/t$ of these translate
 which is \eqref{eq:35} with $C_{12}=4(C'+C_0)/\epsilon_0$.
 \end{proof}
 
+\section{Looking back along one horizontal cell}\label{sec:lookback}
+
+In this section and the next we show that \eqref{eq:32} contradicts the selection of segments in \Cref{lem:segments}. All comparisons of information are made on the actual flags, and we explain how horizontal depths depending on the sample are handled.
+
 \subsection{Two nested partitions within a segment}\label{sec:nested}
 
 From now on we work, within a segment, with the distribution $\sigma$ of flags given the history at the start of the segment. Normalize the width of the first slope cell of the segment to $1$ and translate the slopes to $[0,1]$. As horizontal unit we use twice the width of the horizontal cell at the start of the segment; we shear away the left end of the first slope cell, and use as vertical unit the horizontal unit times the original slope width. Then the slope cell $S_i$, counted from the start of the segment, has width $2^{-i}$, and the horizontal cell $X_j$ of the new spatial tree has width $2^{-j}$. Let $i=n$ be the depth of the final cell of the segment, which may depend on the path. Conditional distributions are not computed conditionally on $n$; we only use $n$ at nodes where it is determined by the corresponding prefix. For a selected segment, $\sigma_e$ is obtained from $\sigma$ by conditioning on $S_n$, on the strip of the old horizontal cell and on the selection.
@@ -774,10 +802,6 @@ Each of the two conditions only excludes a neighbourhood of the boundary of rela
 If there is no ordinary position, we use $(S_i,X_j,H)\subset F_{i-B}(j)$ instead.
 \end{proof}
 
-\section{Looking back along one horizontal cell}\label{sec:lookback}
-
-In this section we show that \eqref{eq:32} contradicts the selection of segments in \Cref{lem:segments}. All comparisons of information are made on the actual flags, and we explain how horizontal depths depending on the sample are handled.
-
 \subsection{Horizontal weight and pairing}
 
 In the expectation on the left-hand side of \eqref{eq:32}, assign to every ancestor of every regular leaf the mass $u_j$, multiplied by its sampling probability and averaged over all random choices. We call this the \emph{horizontal weight}. Its total is at least $h_*W_*$. We fix a positive number $\eta_0$ much smaller than $h_*$; each of the discards below removes horizontal weight at most $\eta_0W_*$, or an amount tending to zero. For one segment and one flag, the total horizontal weight is at most $CD$. Hence a bad event which does not depend on the scale $D$ of the segment, and whose expected number of occurrences over all segments is $b_*$, carries horizontal weight at most $C\bar Db_*$. The same estimate applies to numbers of bad positions, the indicator of the event being replaced by the number.
@@ -795,13 +819,24 @@ So we first take $\delta$ small and then $K$ large. Only \eqref{eq:29} is used h
 
 To each remaining horizontal position we attach a \emph{second flag}, drawn from $\sigma_e$ conditioned on the event that it lies in the same parent cell $Q_j$ and in the other horizontal child of $Q_j$. Thus the second flag is sampled conditionally on lying in the other child, and it does not have the distribution of the original flag. Since it lies in the other horizontal child, by the discard (1) the coordinates $b'_1,b'_2$ of \eqref{eq:37} of the point of the original flag and of the point of the second flag satisfy $|b'_1-b'_2|\ge\kappa_x$. At every slope cell $S_i$ of the segment, their values of $z$ and of $w$ differ by at most $A+3$, since they lie in the same cell $Q_j$ below the final cell $S_n$. The second flag only has to lie in this parent cell; it need not lie in a regular leaf itself.
 
-We need two bounds on sampling densities. First, under the distribution $\sigma$ at the start of the segment, both horizontal children of the cell $X_j$ used have probability at least
-\begin{equation}\label{eq:40}
- 2^{-C_{13}K}.
-\end{equation}
-Indeed, under $\sigma_e$ the chosen child contains a regular leaf of mass at least $2^{-CD}$, and the other child has conditional mass at least $\lambda_x$ in a parent of mass at least $2^{-D}$; it remains to use the discard (3) above and $a_l\le(C_\lambda+e)K$, from \Cref{lem:segments}. The constant $C_{13}$ may be taken independent of $R$ and $K$.
+We need two bounds on sampling densities.
 
-Second, fix the history of a segment, the grids, the flag and $j$, and average first over the scale $D$ of the segment. The value $u_j$ is determined by $\sigma_e$ and does not depend on $D$, and it is counted only when $u_j\le CD$. So the density of the weight at the original end, relative to the sampling of the original flag, is at most
+\begin{lemma}\label{lem:densities}
+At every remaining horizontal position the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item Under the distribution $\sigma$ at the start of the segment, both horizontal children of the cell $X_j$ used have probability at least
+\begin{equation}\label{eq:40}
+ 2^{-C_{13}K},
+\end{equation}
+where the constant $C_{13}$ does not depend on $R$ and $K$.
+\item Relative to $\sigma$, the horizontal weight at the original end has density at most $2C/Z$, and the horizontal weight sent to the ends of the second flags has density at most $1/\ln2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Under $\sigma_e$ the chosen child contains a regular leaf of mass at least $2^{-CD}$, and the other child has conditional mass at least $\lambda_x$ in a parent of mass at least $2^{-D}$; it remains to use the discard (3) above and $a_l\le(C_\lambda+e)K$, from \Cref{lem:segments}.
+
+(ii) Fix the history of a segment, the grids, the flag and $j$, and average first over the scale $D$ of the segment. The value $u_j$ is determined by $\sigma_e$ and does not depend on $D$, and it is counted only when $u_j\le CD$. So the density of the weight at the original end, relative to the sampling of the original flag, is at most
 \begin{equation}\label{eq:41}
  \sum_{D_h\ge u_j/C}\frac{u_j}{ZD_h}\le 2C/Z :
 \end{equation}
@@ -810,11 +845,21 @@ the last value $1/D_h$ counted is at most $C/u_j$, and the geometric sum is at m
  \sigma(e)\sigma_e(Q_j)\,p_x\log(1/p_x)\,\frac{\sigma_e(V)}{\sigma_e(Q_j)(1-p_x)}
  =\frac{p_x\log(1/p_x)}{1-p_x}\,\sigma(V\cap\{e\})\le\frac1{\ln2}\,\sigma(V\cap\{e\}),
 \]
-where the horizontal children are regarded as events in the parent cell; if $p_x\in\{0,1\}$, no weight is sent. The discards at the original end only decrease the weight sent, and the second flag is sampled from the whole other child. For fixed $j$, every end of a second flag belongs to a unique value of $e$, a unique parent cell and a unique horizontal child. Adding over cells and values of $e$, and averaging over $D$, we obtain the bound $1/\ln2$ relative to $\sigma$, without any factor involving the inverse probability of the label. The bound \eqref{eq:41} is likewise multiplied by $\sigma(e)$ and added over the labels. The sampling weight is to be compared with $\bar D=R/Z$, so \eqref{eq:41} is useful for large $R$, even if the branching is very sparse. Here and below, the same random shifts are used for all possible scales $D_h$ of a segment.
+where the horizontal children are regarded as events in the parent cell; if $p_x\in\{0,1\}$, no weight is sent. The discards at the original end only decrease the weight sent, and the second flag is sampled from the whole other child. For fixed $j$, every end of a second flag belongs to a unique value of $e$, a unique parent cell and a unique horizontal child. Adding over cells and values of $e$, and averaging over $D$, we obtain the bound $1/\ln2$ relative to $\sigma$, without any factor involving the inverse probability of the label. The bound \eqref{eq:41} is likewise multiplied by $\sigma(e)$ and added over the labels.
+\end{proof}
+
+The sampling weight is to be compared with $\bar D=R/Z$, so \eqref{eq:41} is useful for large $R$, even if the branching is very sparse. Here and below, the same random shifts are used for all possible scales $D_h$ of a segment.
 
 \subsection{Mutual information for local conditional independence}
 
-We now show that, for the horizontal weight and the pairing above, the conditions \eqref{eq:34} of \Cref{lem:periodic} fail only rarely at the good positions $i$ of a segment. Fix $B$, $r$ and $\chi>0$, with integer depths. We first estimate the averages of the two terms of \eqref{eq:34} without the sampling weights; all conditional distributions refer to $\sigma$. In the first relative entropy we take as $B_\nu$ the fine horizontal cell $X_{j+r}$ of the flag. For fixed $i,j$, its average over the flag is
+We now show that, for the horizontal weight and the pairing above, the conditions \eqref{eq:34} of \Cref{lem:periodic} fail only rarely at the good positions of a segment.
+
+\begin{lemma}\label{lem:mutual}
+Fix $B$, $r$ and $\chi>0$, with integer depths, and let $\epsilon_2>0$. If $R$ and then $K$ are sufficiently large, then the number of major positions $i$ in selected segments at which some term of \eqref{eq:34}, at one of the two ends of a pair, exceeds $\chi$, counted with the horizontal weight, is at most $\epsilon_2W_*K$.
+\end{lemma}
+
+\begin{proof}
+We first estimate the averages of the two terms of \eqref{eq:34} without the sampling weights; all conditional distributions refer to $\sigma$. In the first relative entropy we take as $B_\nu$ the fine horizontal cell $X_{j+r}$ of the flag. For fixed $i,j$, its average over the flag is
 \begin{equation}\label{eq:42}
  I\bigl(X_{j+r}\,;\,S_{i+r},\ \text{the cell of width }2^{-i-j-r}\text{ of }W_j\ \big|\ X_j,S_i,H\bigr).
 \end{equation}
@@ -847,10 +892,22 @@ By \eqref{eq:41}--\eqref{eq:44}, the left-hand sides of \eqref{eq:34} at both en
 \[
  C_{B,r,C,C_{13}}\,(1+1/Z)K .
 \]
-Here $H$ and $T$ are the coarse cells containing both points; if the two points are not in common coarse cells, this is treated as an exception near grid lines in the next subsection. In the conditional averages we use \eqref{eq:34} for each end with its own fine horizontal cell, so the bound applies to the end of the second flag as well. Dividing by $\bar DK$, the bound becomes a constant times $1/\bar D+1/R$. Therefore, for every fixed tolerance $\chi$ and every $\epsilon_2>0$, we can take first $R$ and then $K$ so large that the number of positions in segments at which some term of \eqref{eq:34} exceeds $\chi$, counted with the horizontal weight, is at most $\epsilon_2W_*K$. Here only major positions $i$ are used, and the estimates of the decrease of conditional entropy for each $i$ may be taken over the whole tree, without conditioning on the final cell of the selected segment.
+Here $H$ and $T$ are the coarse cells containing both points; if the two points are not in common coarse cells, this is treated as an exception near grid lines in the next subsection. In the conditional averages we use \eqref{eq:34} for each end with its own fine horizontal cell, so the bound applies to the end of the second flag as well. Dividing by $\bar DK$, the bound becomes a constant times $1/\bar D+1/R$. Therefore, taking first $R$ and then $K$ large, the number of positions in segments at which some term of \eqref{eq:34} exceeds $\chi$, counted with the horizontal weight, is at most $\epsilon_2W_*K$. Here only major positions $i$ are used, and the estimates of the decrease of conditional entropy for each $i$ may be taken over the whole tree, without conditioning on the final cell of the selected segment.
+\end{proof}
 
 \subsection{Angular separation and likelihood ratios}
 
+We now show that the estimate \eqref{eq:39} of \Cref{lem:shift-step} is available at almost all good positions, with the last term of \eqref{eq:39} bounded below by the slope information given the point.
+
+\begin{lemma}\label{lem:lookback}
+Let $\epsilon_4>0$. For suitable choices of the parameters, after discarding an arbitrarily small proportion of the horizontal weight, the following holds for every selected segment, every pair of samples and every chosen $j$: all good positions $i$ of the segment except at most $\epsilon_4K$ of them satisfy
+\begin{equation}\label{eq:47}
+ f_i(j)-f_{i-B}(j)\ge B-C_{14}-10\log B+c_*\,\#\{\text{good positions in }[i-B,i)\},
+\end{equation}
+where the constant $C_{14}$ does not depend on $B$.
+\end{lemma}
+
+\begin{proof}
 At a good position $i$, the conditional distribution of the slope given the point of the original flag has mass at least $\alpha$ in each of two separated fine cells. Given $S_i$, follow the conditional probability of each such candidate cell along the tree of point cells formed by $(X_j,T)$. If the conditional probability given the full point is at least $\alpha$ but at some level the conditional probability is less than $\omega$, then the probability of such samples is at most $\omega/\alpha$; it suffices to add over the cells where the probability first drops below $\omega$, on which the average of the conditional probability given the full point is less than $\omega$. Adding over the $2^{r_0}$ candidate cells, we see that the angular separation required in \Cref{lem:periodic} holds for all $j$ simultaneously, with an expected number of exceptional positions at most $2^{r_0}K\omega/\alpha$ per segment. This maximal inequality can be applied separately at every major prefix of slopes. Given $P$ and $S_i$, the earlier choices have no further influence on the distribution of the slope.
 
 Next we compare $\sigma(S_i\mid G)$ in \eqref{eq:39} with $\sigma(S_i\mid P,S_k)$. Fix an ordinary prefix $S_k$ and a depth $i$ among the next $B$ levels. The partitions $G$ are nested in $j$. Write $p_j(V)=\sigma(S_i=V\mid G)$ and $p_\infty(V)=\sigma(S_i=V\mid P,S_k)$. The probability that the actual $S_i$ has $p_\infty(S_i)<2^{-B-u}$ is at most $2^{-u}$, since there are at most $2^B$ outcomes. For the other outcomes we work with probabilities conditional on $S_k$. For a cell $V$ of depth $i$ and $0\le h\le B+\lceil u\rceil$ let $\cB_h(V)=\{2^{-h-1}<p_\infty(V)\le2^{-h}\}$, and let $A_h(V)$ be the event that $p_j(V)>2^{u-h-1}$ for some $j$; both events are determined by $P$. If $S_i=V$, $\cB_h(V)$ holds and $p_j(V)>2^up_\infty(V)$ for some $j$, then $A_h(V)$ holds. Since $A_h(V)$ and $\cB_h(V)$ are determined by $P$,
@@ -870,27 +927,34 @@ We take $u=10\log B$. Counting over the ordinary positions and the $B$ possible 
 \end{equation}
 The conditional slope information on the right-hand side receives at least $c_*$ from every good position in $[i-B,i)$, because $k$ is the first ordinary position there; if there is no ordinary position, this part is zero.
 
-Both kinds of exceptions are handled for all $j$ simultaneously, so multiplying by $C\bar D$ bounds their numbers counted with the horizontal weight. The interior conditions for $H$ and $T$ in \Cref{lem:periodic} and the conditions near grid lines in \Cref{lem:shift-step} are averaged over the independent shifts for fixed $i,j$; at each good position they fail with probability $O(\epsilon_0+2^{-c/2})$. We take $B$ so large that $\epsilon_02^B>A+4$; then the two points of a pair lie in the same cells $H$ and $T$. We take $r$ with $2^{1-r}<\kappa_x/2$; since $|b'_1-b'_2|\ge\kappa_x$, the two fine horizontal cells $X_{j+r}$ of a pair are then at distance at least $\kappa_x/2$, which serves as $\kappa_0$ in \Cref{lem:periodic}. Choosing first $\omega$ and $\epsilon_0$ small and $c$ large, then $B$ large, then $r$ and $\chi$ by \Cref{lem:periodic}, and finally $R$ and $K$, we can make the number of good positions at which \eqref{eq:39} or \eqref{eq:46} fails, counted with the horizontal weight, smaller than any prescribed $\epsilon_3W_*K$. The part of a segment before its first $B$ levels is discarded, losing at most $B$ good positions. In conclusion, after discarding an arbitrarily small proportion of the horizontal weight, for every selected segment, every pair of samples and every chosen $j$, all good positions except at most $\epsilon_4K$ of them satisfy
-\begin{equation}\label{eq:47}
- f_i(j)-f_{i-B}(j)\ge B-C_{14}-10\log B+c_*\,\#\{\text{good positions in }[i-B,i)\}.
-\end{equation}
-Here $\epsilon_4>0$ can be prescribed in advance and $C_{14}$ does not depend on $B$; it suffices to take $\epsilon_3$ smaller than $\epsilon_4$ times the admissible proportion of discarded weight and to apply Markov's inequality. The shifts of the grids are used only in these comparisons; the horizontal sampling and the pairing do not depend on them.
+Both kinds of exceptions are handled for all $j$ simultaneously, so multiplying by $C\bar D$ bounds their numbers counted with the horizontal weight. The interior conditions for $H$ and $T$ in \Cref{lem:periodic} and the conditions near grid lines in \Cref{lem:shift-step} are averaged over the independent shifts for fixed $i,j$; at each good position they fail with probability $O(\epsilon_0+2^{-c/2})$. We take $B$ so large that $\epsilon_02^B>A+4$; then the two points of a pair lie in the same cells $H$ and $T$. We take $r$ with $2^{1-r}<\kappa_x/2$; since $|b'_1-b'_2|\ge\kappa_x$, the two fine horizontal cells $X_{j+r}$ of a pair are then at distance at least $\kappa_x/2$, which serves as $\kappa_0$ in \Cref{lem:periodic}. Choosing first $\omega$ and $\epsilon_0$ small and $c$ large, then $B$ large, then $r$ and $\chi$ by \Cref{lem:periodic}, and finally $R$ and $K$, we can make the number of good positions at which \eqref{eq:39} or \eqref{eq:46} fails, counted with the horizontal weight, smaller than any prescribed $\epsilon_3W_*K$. The part of a segment before its first $B$ levels is discarded, losing at most $B$ good positions. At the remaining good positions, \eqref{eq:39}, \eqref{eq:46} and the lower bound $c_*$ for the contribution of every good position in $[i-B,i)$ give \eqref{eq:47}, with $C_{14}=\log C_{12}$. To obtain the bound $\epsilon_4K$ for every selected segment, every pair and every chosen $j$, after discarding an arbitrarily small proportion of the horizontal weight, it suffices to take $\epsilon_3$ smaller than $\epsilon_4$ times the admissible proportion of discarded weight and to apply Markov's inequality. The shifts of the grids are used only in these comparisons; the horizontal sampling and the pairing do not depend on them.
+\end{proof}
 
 \subsection{An upper bound at the end of the segment}
 
-At the chosen $j$ we also need an upper bound at the end of the segment. Fix the final slope cell, the old strip and the selection. Within one horizontal child of $Q_j$, the number of cells of width $2^{c-n-j}$ of $W_j$ is at most $C_A$, since $W_j-s_nx_j$ and $y-s_nx$ differ by at most $2^{-n-j}$. Within this conditional child, the cells of $W_j$ of probability less than $2^{-\epsilon_1K}$ have total relative mass at most $C_A2^{-\epsilon_1K}$, and $u_j$ is constant in the child. When summing over nodes which may be ancestors of regular leaves we only need $\sigma_e(Q_j)>2^{-D}$ and $u_j\le CD$, and these truncated horizontal informations add up to at most $(C+1)D$ along every path. So the weight discarded here is $o_K(1)W_*$. Outside these exceptions,
+At the chosen $j$ we also need an upper bound at the end of the segment.
+
+\begin{lemma}\label{lem:upper}
+After discarding horizontal weight $o_K(1)W_*$, at the chosen $j$,
 \begin{equation}\label{eq:48}
  f_n(j)\le a_l+2\epsilon_1K+CD .
 \end{equation}
-To make the multiplication of conditional probabilities explicit, let $e$ be the joint label above, $V$ the horizontal child of $Q_j$ chosen, and $W$ the cell of \eqref{eq:38} for $i=n$. Then $\{e\}\cap V\cap W\subset F_n(j)$, and hence
+\end{lemma}
+
+\begin{proof}
+Fix the final slope cell, the old strip and the selection. Within one horizontal child of $Q_j$, the number of cells of width $2^{c-n-j}$ of $W_j$ is at most $C_A$, since $W_j-s_nx_j$ and $y-s_nx$ differ by at most $2^{-n-j}$. Within this conditional child, the cells of $W_j$ of probability less than $2^{-\epsilon_1K}$ have total relative mass at most $C_A2^{-\epsilon_1K}$, and $u_j$ is constant in the child. When summing over nodes which may be ancestors of regular leaves we only need $\sigma_e(Q_j)>2^{-D}$ and $u_j\le CD$, and these truncated horizontal informations add up to at most $(C+1)D$ along every path. So the weight discarded here is $o_K(1)W_*$. Outside these exceptions we obtain \eqref{eq:48} as follows. To make the multiplication of conditional probabilities explicit, let $e$ be the joint label above, $V$ the horizontal child of $Q_j$ chosen, and $W$ the cell of \eqref{eq:38} for $i=n$. Then $\{e\}\cap V\cap W\subset F_n(j)$, and hence
 \[
  \sigma(F_n(j))\ge\sigma(e)\,\sigma_e(V)\,\sigma_e(W\mid V)\ge2^{-(a_l+\epsilon_1K)}\,2^{-CD}\,2^{-\epsilon_1K},
 \]
 where for the middle factor we used that $V$ contains the regular leaf. This is \eqref{eq:48}; the randomly chosen $j$ is not used as information known at the start of the segment.
+\end{proof}
 
-\section{Completion of the proof}\label{sec:conclusion}
+\section{Proof of \Cref{thm:swaps}}\label{sec:conclusion}
 
-We compare the information along one horizontal cell with the information carried by the segment. By \eqref{eq:32}, if each of the amounts of total weight discarded in \Cref{sec:lookback} is taken smaller than $h_*W_*/20$, there are a selected segment, a flag and an associated horizontal depth $j$ such that \eqref{eq:48} holds and \eqref{eq:47} holds at all but at most $\epsilon_4K$ good positions. The segment contains at least $g_1K$ good positions.
+We compare the information along one horizontal cell with the information carried by the segment.
+
+\begin{proof}[Proof of \Cref{thm:swaps}]
+Suppose that \eqref{eq:3} holds. By \eqref{eq:32} and \Cref{lem:lookback,lem:upper}, if each of the amounts of total weight discarded in \Cref{sec:lookback} is taken smaller than $h_*W_*/20$, there are a selected segment, a flag and an associated horizontal depth $j$ such that \eqref{eq:48} holds and \eqref{eq:47} holds at all but at most $\epsilon_4K$ good positions. The segment contains at least $g_1K$ good positions.
 
 Starting from the last good position $i$ at which \eqref{eq:47} holds, take the interval $[i-B,i)$; remove this good position and the good positions in the interval at which \eqref{eq:47} holds, and repeat with the earlier ones. Let $J_*$ be the number of the pairwise disjoint intervals obtained. Since $f_i(j)$ is nondecreasing in $i$, \eqref{eq:47} and \eqref{eq:48} give, for large $B$,
 \begin{equation}\label{eq:49}
@@ -920,51 +984,16 @@ This contradicts \eqref{eq:48}.
 
 For definiteness we record the order in which the parameters are chosen. First, \eqref{eq:17} and the major positions give $\lambda_0,\alpha,\gamma,r_0,c_*,g_0,g_1$. Take $e$ and $\epsilon_1$ sufficiently small compared with $c_*g_1$, and then $\lambda$ such that condition (ii) of \Cref{lem:segments} holds. Take $e'$ such that $C'_\lambda e'$ is small, then $Q$, and then $\epsilon_4$ such that $(1+C'_\lambda)(Q+2)\epsilon_4$ is small; all comparisons of this kind can be made with the corresponding term smaller than $c_*g_1/40$. The constant $C$ is chosen according to \Cref{lem:dispersed} and \eqref{eq:31}, and $h_*$ is then fixed. Choose $A,\kappa,\kappa_x,\lambda_x$ to control the terms near grid lines and the horizontal errors in \eqref{eq:27}, \eqref{eq:28} and in \Cref{sec:lookback}. Choose $\omega,\epsilon_0,c$ to make the maximal inequalities and the exceptions near grid lines in \Cref{sec:lookback} small; then $C_{12}$ in \Cref{lem:periodic} and the bound for $C_{14}$ are fixed. Take $B$ large, so that the exceptions to \eqref{eq:19} and \eqref{eq:45} are as required, and so that, after inserting \eqref{eq:49} into \eqref{eq:51} and \eqref{eq:52}, all losses involving $J_*$ are small compared with $K$. \Cref{lem:periodic} gives $r$ and $\chi$. Take $\delta$ small enough for \eqref{eq:22}--\eqref{eq:29}, for \Cref{sec:lookback}, and for $2\epsilon_1+C\delta<c_*g_1/2$. Then take $R$ large, so that the term $1/R$ in the estimate of mutual information is small. Finally, with $\bar D/K$ fixed, choose $q>p$ close enough to $p$, then $K$ large, and $m$ large along the sequence of \Cref{lem:segments}. The additional random shifts and the finitely many choices of scales are only used to take expectations of inequalities already established, so the positive remaining weight indeed yields a sample satisfying all requirements simultaneously.
 
-The contradiction excludes \eqref{eq:3}. Hence $d=1$, and \Cref{thm:swaps} follows from \Cref{lem:exponent}. \qed
+The contradiction excludes \eqref{eq:3}. Hence $d=1$, and \Cref{thm:swaps} follows from \Cref{lem:exponent}.
+\end{proof}
 
 \subsection*{Use of AI-assisted tools}
 The results of this paper were obtained with OpenAI's GPT-6.3 Astra and Anthropic's Claude Opus~5.5. The author takes full responsibility for the content.
 
 \begingroup
 \small
-\begin{thebibliography}{ELSS73}
-
-\bibitem[Dey98]{Dey98}
-Tamal~K. Dey.
-\newblock Improved bounds for planar $k$-sets and related problems.
-\newblock {\em Discrete \& Computational Geometry}, 19(3):373--382, 1998.
-
-\bibitem[ELSS73]{ELSS73}
-Paul Erd{\H{o}}s, L{\'a}szl{\'o} Lov{\'a}sz, A.~Simmons, and Ernst~G. Straus.
-\newblock Dissection graphs of planar point sets.
-\newblock In {\em A Survey of Combinatorial Theory}, pages 139--149.
-  North-Holland, Amsterdam, 1973.
-
-\bibitem[Lov71]{Lov71}
-L{\'a}szl{\'o} Lov{\'a}sz.
-\newblock On the number of halving lines.
-\newblock {\em Annales Universitatis Scientiarum Budapestinensis de Rolando
-  E{\"o}tv{\"o}s Nominatae, Sectio Mathematica}, 14:107--108, 1971.
-
-\bibitem[Niv08]{Niv08}
-Gabriel Nivasch.
-\newblock An improved, simple construction of many halving edges.
-\newblock In {\em Surveys on Discrete and Computational Geometry: Twenty Years
-  Later}, volume 453 of {\em Contemporary Mathematics}, pages 299--305.
-  American Mathematical Society, Providence, RI, 2008.
-
-\bibitem[Ope26]{OAI26}
-OpenAI.
-\newblock A power saving for planar halving lines.
-\newblock Preprint, September 25, 2026.
-\newblock \url{https://github.com/openai/math/blob/main/preprints/A-power-saving-for-planar-halving-lines-September-25-2026/main.pdf}.
-
-\bibitem[T{\'o}t01]{Tot01}
-G{\'e}za T{\'o}th.
-\newblock Point sets with many $k$-sets.
-\newblock {\em Discrete \& Computational Geometry}, 26(2):187--194, 2001.
-
-\end{thebibliography}
+\bibliographystyle{alpha}
+\bibliography{halving_lines}
 \endgroup
 
 \end{document}
