@@ -1,4 +1,6 @@
-import Halving.Flags.Defs
+module
+
+public import Halving.Flags.Defs
 
 /-!
 # §2.1, Lemma 2.4: rank-`k` top sets at a slope
@@ -6,6 +8,8 @@ import Halving.Flags.Defs
 `topSet x y k s` is the set of points with fewer than `k` points strictly above at slope `s`
 (the marked set `Sweep.marked` of `Halving/Sweep.lean`).
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

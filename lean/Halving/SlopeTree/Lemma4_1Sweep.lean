@@ -1,5 +1,7 @@
-import Halving.Core.Critical
-import Halving.Forks.Bands
+module
+
+public import Halving.Core.Critical
+public import Halving.Forks.Bands
 
 /-!
 # `SlopeTree.GeomHyp`: Lemma 4.1 for rank-`R` systems of a sweep at given slopes
@@ -10,6 +12,8 @@ rank-`R` set `C.marked R (σ e)` has fixed rank; by Lemma 4.1 (`lemma4_1_sparse`
 multiplicity of `σ e - s₀`), the distances across any family of consecutive pairs of `E` sum to at
 most `C_{ξ,b₁} |E|^ξ` times the total mass (`rk_bound`).
 -/
+
+@[expose] public section
 
 namespace Halving.SlopeTreeGeom
 

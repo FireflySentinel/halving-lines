@@ -1,4 +1,6 @@
-import Halving.Prop3_1.Defs
+module
+
+public import Halving.Prop3_1.Defs
 
 /-!
 # Lemma 3.3 (`lem:mutual`): the mutual informations of (3.7)
@@ -8,6 +10,8 @@ The first terms of (3.7), on the admissible horizontal cells (both children of m
 cells (at most `K` along every path), by `MutualInfo.second_terms_le` ((3.11)).  Auxiliary statements are
 in the namespace `Halving.Prop3_1.L33`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,4 +1,6 @@
-import Halving.Prop3_1.Defs
+module
+
+public import Halving.Prop3_1.Defs
 
 /-!
 # Lemma 3.4 (`lem:likelihood`)
@@ -9,6 +11,8 @@ Both parts are the per-segment exception counts of `Likelihood` (`Likelihood.sep
 `(P, S_k)`.  The positions are counted through the major cells (at most `K` along every path).
 Auxiliary statements are in the namespace `Halving.Prop3_1.L34`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

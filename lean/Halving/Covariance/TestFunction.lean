@@ -1,4 +1,6 @@
-import Halving.Covariance.Finite
+module
+
+public import Halving.Covariance.Finite
 
 /-!
 # §3 of the paper, Lemma 3.2: the test function and the covariance
@@ -11,6 +13,8 @@ C(t) = 𝔼_τ[(a - ā) φ(t + a Δ)] equals Δ V when |t| ≤ h - 1 and is at l
 (covf_center, covf_lower); for Δ = 0 it vanishes (covf_zero).  Two slope sets of τ-mass at
 least ω at distance at least γ give V ≥ ω γ²/4 (var_lower).
 -/
+
+@[expose] public section
 
 namespace Halving.Covariance
 

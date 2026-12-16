@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # §3.3: numerical facts for the order of the constants
@@ -7,6 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 The exceptional weights of §3.3 are `O(ω/α)`, `O_λ(B⁻⁷)`, `O(ε₀ + 2^{-c/2})` and `O(B / K)`
 relative to `W_* K`; each can be made small in the order of choices of the proof.
 -/
+
+@[expose] public section
 
 namespace Halving.Likelihood
 

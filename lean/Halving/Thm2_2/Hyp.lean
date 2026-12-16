@@ -1,11 +1,13 @@
-import Halving.Process.TreeInputLink
-import Halving.Lemma5_3.RandomChoices
-import Halving.Lemma5_3
-import Halving.Lemma6_3
-import Halving.Lemma6_3.OtherLeaves
-import Halving.Lemma6_3.Dispersed
-import Halving.Lemma6_3.Lemma5_5
-import Halving.Prop6_2.RandomChoices
+module
+
+public import Halving.Process.TreeInputLink
+public import Halving.Lemma5_3.RandomChoices
+public import Halving.Lemma5_3
+public import Halving.Lemma6_3
+public import Halving.Lemma6_3.OtherLeaves
+public import Halving.Lemma6_3.Dispersed
+public import Halving.Lemma6_3.Lemma5_5
+public import Halving.Prop6_2.RandomChoices
 
 /-!
 # Proof of Theorem 2.2: the statements used by the final contradiction
@@ -19,6 +21,8 @@ This file only contains definitions (propositions).
   `Halving/Thm2_2/*.lean` (`DepthStmt`, `NextSegStmt`, `RposStmt`, `PathsStmt`, `L55Stmt`, `NearStmt`,
   `EvStmt`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,4 +1,6 @@
-import Halving.Process
+module
+
+public import Halving.Process
 
 /-!
 # The process of §6.1: the hypotheses of `rdata` for the local mass of a flag setup
@@ -9,6 +11,8 @@ the extra refinement (`R_eq5_3`, `Marks.Chain.chains_eq5_3`), positivity at flag
 points.  With a `Proc` whose points, coordinates and local mass are those of `F` and whose flags
 are flags of `F`, these give all hypotheses of `Proc.rdata` except `Proc.Hyp`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

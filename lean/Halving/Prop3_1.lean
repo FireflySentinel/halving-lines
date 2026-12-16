@@ -1,15 +1,19 @@
-import Halving.Prop3_1.Lemma3_3
-import Halving.Prop3_1.Lemma3_4
-import Halving.Prop3_1.GridShifts
-import Halving.Prop3_1.Monotone
-import Halving.Prop3_1.Increment
-import Halving.Prop3_1.Constants
-import Halving.Prop3_1.Exceptions
-import Halving.Prop3_1.Covering
+module
+
+public import Halving.Prop3_1.Lemma3_3
+public import Halving.Prop3_1.Lemma3_4
+public import Halving.Prop3_1.GridShifts
+public import Halving.Prop3_1.Monotone
+public import Halving.Prop3_1.Increment
+public import Halving.Prop3_1.Constants
+public import Halving.Prop3_1.Exceptions
+public import Halving.Prop3_1.Covering
 
 /-!
 # Proposition 3.1 (`prop:incidence`)
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,4 +1,6 @@
-import Halving.Prop3_1.Defs
+module
+
+public import Halving.Prop3_1.Defs
 
 /-!
 # (3.13) for Proposition 3.1: auxiliary lemmas
@@ -7,6 +9,8 @@ Bridges between the finite-measure languages of `Covariance`, `MutualInfo`, `Lik
 good position; the pair `f, f' ∈ R_j(f)` (same `S_i` for `i ≤ n`, same `X_j`, close `Z_i, W_j`); the
 labels of (3.7) as events of `Covariance`; the two terms `D_{ij}` in the form of Lemma 3.2.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,5 +1,7 @@
-import Halving.Core.Critical
-import Halving.Flags
+module
+
+public import Halving.Core.Critical
+public import Halving.Flags
 
 /-!
 # The hypotheses of `Flags` at the critical exponent
@@ -9,6 +11,8 @@ import Halving.Flags
   `SIntervals`).
 * `hlow_dExp`, `hup_dExp`: Lemma 2.3 for `D`, from `Dfun_lower` and `Dfun_le_A`, `A_le_rpow_of_lt_dExp`.
 -/
+
+@[expose] public section
 
 namespace Halving
 

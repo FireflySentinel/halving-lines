@@ -1,4 +1,6 @@
-import Halving.Forks.Transfer
+module
+
+public import Halving.Forks.Transfer
 
 /-!
 # §4.2: transfer by a random choice of representatives
@@ -7,6 +9,8 @@ In each window choose a representative at random according to the flag distribut
 window.  At a rare split of the real slope tree before stopping, the expected rare information
 of the representative tree at the same cell controls the real rare information.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

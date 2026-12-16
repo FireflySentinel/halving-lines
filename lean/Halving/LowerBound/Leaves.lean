@@ -1,4 +1,6 @@
-import Halving.LowerBound.Lemma5_3
+module
+
+public import Halving.LowerBound.Lemma5_3
 
 /-!
 # §6.4: leaves of information above C D, (6.8), (6.3)
@@ -28,6 +30,8 @@ import Halving.LowerBound.Lemma5_3
 
 Numbering: equation, lemma and section numbers are those of the paper (`halving_lines.tex`).
 -/
+
+@[expose] public section
 
 namespace Halving.LowerBound
 

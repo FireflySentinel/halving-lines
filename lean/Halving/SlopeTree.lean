@@ -1,7 +1,9 @@
-import Halving.Flags.Critical
-import Halving.BoundaryDiscrete
-import Halving.SlopeTree.Config
-import Halving.Forks
+module
+
+public import Halving.Flags.Critical
+public import Halving.BoundaryDiscrete
+public import Halving.SlopeTree.Config
+public import Halving.Forks
 
 /-!
 # The tree models: flags, slope tree, good positions and segments (§2.1, §4)
@@ -23,6 +25,8 @@ Explicit hypothesis: `GeomHyp` (the inputs `ActData`, `Lemma4_1Win`, `Lemma4_1In
 `cor4_3_geom` for the configuration of a setup).  (2.6) for discrete shifts is `eq2_6_untrunc_disc` of
 `Halving/BoundaryDiscrete` (`eq2_6DiscHyp_holds`).
 -/
+
+@[expose] public section
 
 namespace Halving.SlopeTree
 

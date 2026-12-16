@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Rotating sweeps and the activity exponent
@@ -11,6 +13,8 @@ generic slope is the set of `k` points of largest value.
 `m` pairwise disjoint slope intervals with generic endpoints, of the minimal activity of the
 intervals.  The activity of an interval is the mass of the points whose marking changes inside it.
 -/
+
+@[expose] public section
 
 namespace Halving
 

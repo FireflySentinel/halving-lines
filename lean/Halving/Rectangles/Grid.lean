@@ -1,4 +1,6 @@
-import Halving.Rectangles.Prob
+module
+
+public import Halving.Rectangles.Prob
 
 /-!
 # §6.1: the spatial grid of a selected segment
@@ -24,6 +26,8 @@ dyadic grid in the sheared coordinates `(x, y - s_J x)`):
   such leaves;
 * `categories_le`: the number of records of a selected segment is at most `2^{CD + 2(b₀+1)}`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

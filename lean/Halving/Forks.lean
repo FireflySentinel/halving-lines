@@ -1,4 +1,6 @@
-import Halving.Forks.Siblings
+module
+
+public import Halving.Forks.Siblings
 
 /-!
 # §4.2: Lemma 4.2 and Corollary 4.3 from the activity, (2.1) and Lemma 4.1
@@ -8,6 +10,8 @@ activity of slope intervals with (2.1) (ActData) and from the neighbouring-rank 
 followed by Lemma 4.1 on disjoint subintervals (Lemma4_1Int).  The hypothesis Lemma4_1Win is
 kept in the statements; the present proof does not use it.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

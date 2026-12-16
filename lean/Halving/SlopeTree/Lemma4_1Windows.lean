@@ -1,5 +1,7 @@
-import Halving.SlopeTree.Lemma4_1Sweep
-import Halving.SlopeTree.Activity
+module
+
+public import Halving.SlopeTree.Lemma4_1Sweep
+public import Halving.SlopeTree.Activity
 
 /-!
 # `SlopeTree.GeomHyp`: Lemma 4.1 on the active points of a slope interval
@@ -16,6 +18,8 @@ rank-`R₀` sets (`marked_St`), and their total mass is the activity of `[α, β
   interval endpoints (`band_count`).
 * `actData`: `Forks.ActData` for `cfg F hm θ hθ`.
 -/
+
+@[expose] public section
 
 namespace Halving.SlopeTreeGeom
 

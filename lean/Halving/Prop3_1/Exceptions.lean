@@ -1,8 +1,12 @@
-import Halving.Prop3_1.Defs
+module
+
+public import Halving.Prop3_1.Defs
 
 /-!
 # Proposition 3.1: the exceptional sets `ℰ` and `𝒳(f)` ((3.2))
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

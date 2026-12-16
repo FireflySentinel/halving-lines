@@ -1,8 +1,12 @@
-import Halving.Prop3_1.IncrementAux
+module
+
+public import Halving.Prop3_1.IncrementAux
 
 /-!
 # (3.13): the increment of `f_i(j)` at a good position without failures
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

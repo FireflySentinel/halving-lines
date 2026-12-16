@@ -1,5 +1,7 @@
-import Halving.SlopeTree.FlagTree
-import Halving.Flags
+module
+
+public import Halving.SlopeTree.FlagTree
+public import Halving.Flags
 
 /-!
 # The tree model: the slope configuration of a setup and the choice of the grid shift
@@ -11,6 +13,8 @@ configuration `cfg F hm θ hθ` (`Forks.FlagConfig`) (windows `[σ(u t), σ(v t)
 discrete shifts, some shift makes the expected information at positions near the midline at most
 `2 + 36 κ (1 + log(1/κ)) log m`, for every stopping threshold.
 -/
+
+@[expose] public section
 
 namespace Halving.SlopeTree
 

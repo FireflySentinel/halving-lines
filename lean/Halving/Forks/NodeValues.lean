@@ -1,4 +1,6 @@
-import Halving.Forks.Cor4_3
+module
+
+public import Halving.Forks.Cor4_3
 
 /-!
 # §4.2: node values from the activity of slope intervals
@@ -8,6 +10,8 @@ window start to the last window end among its representatives.  From the monoton
 activity, the activity of the windows (at least 2b) and (2.1) for disjoint subintervals we
 obtain the bounds on s and (A), for every choice of representatives.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

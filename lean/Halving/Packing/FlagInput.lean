@@ -1,5 +1,7 @@
-import Halving.Packing
-import Halving.SlopeTree
+module
+
+public import Halving.Packing
+public import Halving.SlopeTree
 
 /-!
 # The process on the tree models
@@ -18,6 +20,8 @@ segments of the tree model).
   `thm2_2_lower` with Lemma 2.4 and `N ≥ m^{10}`).
 * `ell_le_tree`: `ℓ ≤ log₂ (m c)` (the bound `ℓ_max` of (6.2)).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

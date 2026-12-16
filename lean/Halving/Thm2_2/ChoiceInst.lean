@@ -1,4 +1,6 @@
-import Halving.Thm2_2.ChoiceCases
+module
+
+public import Halving.Thm2_2.ChoiceCases
 
 /-!
 # Proof of Theorem 2.2: the contradiction for the chosen parameters
@@ -8,6 +10,8 @@ model `MM` far enough along the sequence, the number of segments `n` (`exists_n`
 bound of the leaf depths (`DepthStmt`) and the numerical conditions of `Halving.Thm2_2.ChoiceCases` give the
 hypotheses of `contra_inst`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,4 +1,6 @@
-import Halving.Exponent
+module
+
+public import Halving.Exponent
 
 /-!
 # Swaps at a fixed rank
@@ -16,6 +18,8 @@ points have a strictly larger value than `i`.
   rank-`k` marked sets at generic slopes are at most one more than these tie slopes
   (`exists_markedSets`).
 -/
+
+@[expose] public section
 
 namespace Halving
 

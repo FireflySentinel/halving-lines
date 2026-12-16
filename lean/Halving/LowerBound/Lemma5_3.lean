@@ -1,4 +1,6 @@
-import Halving.LowerBound.Info
+module
+
+public import Halving.LowerBound.Info
 
 /-!
 # Lemma 5.3: the cost of the spatial refinement, (5.5), (6.1), Lemma 5.3
@@ -19,6 +21,8 @@ leaf depth τ ω is a stopping time.  The ordinary-leaf event is N0.
   and the sample is within O(1/A) of it in units of the parent height.
 * lemma5_3_local : the per-segment form of Lemma 5.3; lemma5_3 : its sum over segments.
 -/
+
+@[expose] public section
 
 namespace Halving.LowerBound
 

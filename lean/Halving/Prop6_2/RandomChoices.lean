@@ -1,5 +1,7 @@
-import Halving.Prop6_2
-import Halving.Process.RandomChoices
+module
+
+public import Halving.Prop6_2
+public import Halving.Process.RandomChoices
 
 /-!
 # Proposition 6.2 for the random choices
@@ -11,6 +13,8 @@ scale of a segment is resampled; `avg_choiceFam`), and the first exclusion of th
 (`Choices.bnd_total` with `nearBdry_of_xmid`): `hNear_choiceFam`.  `prop6_2_choiceFam` is Proposition 6.2 for
 this family.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

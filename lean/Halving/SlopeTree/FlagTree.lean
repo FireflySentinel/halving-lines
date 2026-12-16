@@ -1,6 +1,8 @@
-import Halving.Forks.Cor4_3
-import Halving.Segments
-import Halving.Boundary
+module
+
+public import Halving.Forks.Cor4_3
+public import Halving.Segments
+public import Halving.Boundary
 
 /-!
 # The tree model: the uniform flag tree of a `FlagConfig`
@@ -11,6 +13,8 @@ For a configuration `C : Forks.FlagConfig Φ` (designated windows, flags, slopes
 (`RR`, `SE`, `SEP`, `stopD`) with the expectations of `Segments.FlagTree`, and compares its term `Near`
 with the term `countedFull` of (2.6).
 -/
+
+@[expose] public section
 
 namespace Halving.SlopeTree
 

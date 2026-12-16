@@ -1,6 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Algebra.Order.Chebyshev
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Group.Indicator
 
 /-!
 # Finite weighted sample spaces (for §3 of the paper)
@@ -16,6 +20,8 @@ The two properties of the relative entropy used in §3 are proved here: it is no
 it controls the difference of conditional averages of bounded functions
 (abs_avg_sub_le_kl_of_near).
 -/
+
+@[expose] public section
 
 namespace Halving.Covariance
 

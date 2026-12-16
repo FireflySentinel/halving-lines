@@ -1,6 +1,8 @@
-import Halving.Prop6_2.TreeModel
-import Halving.Prop6_2.TreeHyp
-import Halving.Prop6_2.Prop4_5
+module
+
+public import Halving.Prop6_2.TreeModel
+public import Halving.Prop6_2.TreeHyp
+public import Halving.Prop6_2.Prop4_5
 
 /-!
 # Proposition 6.2: the final form
@@ -11,6 +13,8 @@ random choices (`Choices.choiceFam`).  Proposition 3.1 enters through `P31Concl`
 Proposition 4.5 on the selected segments is `h45_A45` (from the selection `Sel` of the tree model).  Only numerical conditions on the parameters remain, together with the data of
 (6.2)–(6.3) (`Packing.HypEq6_2`, `RData`) used for `E v ≤ C_v W_*`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

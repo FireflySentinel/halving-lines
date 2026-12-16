@@ -1,5 +1,7 @@
-import Halving.Process.RandomChoices
-import Halving.Lemma5_3
+module
+
+public import Halving.Process.RandomChoices
+public import Halving.Lemma5_3
 
 /-!
 # The random choices and Lemma 5.3: the hypothesis `hbd` of `Lemma5_3.hL53`
@@ -10,6 +12,8 @@ the point of each flag are at most the boundary term `Choices.bnd` with `κ = 2/
 the family `Choices.choiceFam` with `κs i = 2/A` the bound `bnd_total` gives
 `E E_∂ ≤ K_{2.6} E Σ_sel D`, `K_{2.6} = m · Kgrid (2/A) C nd' J` (`hbd_L53`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

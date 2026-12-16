@@ -1,5 +1,7 @@
-import Halving.Lemma6_3.SegModel
-import Halving.Process
+module
+
+public import Halving.Lemma6_3.SegModel
+public import Halving.Process
 
 /-!
 # Lemma 6.3: definitions on the process of §6.1
@@ -19,6 +21,8 @@ Objects of (6.8) (Lemma 6.3, `lem:heavyleaves`) on the process of
 * `HypDisp`: on `𝒪`, for a far class of probability `≥ 2^{-2D}` the hypothesis of Lemma 5.5 holds
   with `u₀ = CD/2` for the next angular step (§6.4).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

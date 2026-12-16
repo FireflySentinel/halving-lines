@@ -1,6 +1,6 @@
 {
   "challenge_module": "Challenge",
-  "solution_module": "Halving",
+  "solution_module": "Solution",
   "theorem_names": [
     "Halving.dExp_eq_one",
     "Halving.h_lower",

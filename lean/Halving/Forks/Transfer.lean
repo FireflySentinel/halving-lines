@@ -1,5 +1,7 @@
-import Halving.Forks.Cells
-import Halving.Forks.SegmentStarts
+module
+
+public import Halving.Forks.Cells
+public import Halving.Forks.SegmentStarts
 
 /-!
 # §4.2: rare bifurcations of the real tree; flag and representative masses of a cell
@@ -8,6 +10,8 @@ RR is the information of the rare bifurcations of the real slope tree before sto
 the flags).  The flag and representative masses of a slope cell differ by at most 2/m, since only
 the two end windows can be cut.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

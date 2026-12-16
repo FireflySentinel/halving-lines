@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Lemma 5.5 (§5.2): elementary tools
@@ -10,6 +12,8 @@ import Mathlib
 * `Lemma5_5.sum_range_even_odd` : splitting a sum by parity of the index.
 * `Lemma5_5.le_of_rpow_le` : `X^q ≤ C Y^q`, `q ≥ 1` ⇒ `X ≤ (1 + C) Y` (used after Hölder).
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Lemma5_5

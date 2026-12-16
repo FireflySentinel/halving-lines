@@ -1,4 +1,6 @@
-import Halving.Forks.Transfer
+module
+
+public import Halving.Forks.Transfer
 
 /-!
 # §4.2: the terminal cell
@@ -8,6 +10,8 @@ written as sums over the equally likely flags (N times the entropy): SE = N H(E)
 SEP = N H(E | P).  For Corollary 4.3: H(E | P) ≥ H(t | P) - H(t | E), and every terminal cell
 meets at most τ m + 2 windows.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

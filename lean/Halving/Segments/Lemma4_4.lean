@@ -1,4 +1,6 @@
-import Halving.Segments.Base
+module
+
+public import Halving.Segments.Base
 
 /-!
 # Lemma 4.4: positions with repeated contact
@@ -20,6 +22,8 @@ The inputs from other sections are taken as explicit hypotheses in pathwise form
 
 The conclusion `good_positions` is the lower bound for the expected number of good positions.
 -/
+
+@[expose] public section
 
 namespace Halving.Segments
 
@@ -49,7 +53,7 @@ theorem binEntropy_le_cross {q r : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hr0 : 0
   have e2 := key (1 - q) (1 - r) (by linarith) (by linarith)
     (fun h => by have := h2 (by linarith); linarith)
   have hb : binEntropy q = -(q * log q) - (1 - q) * log (1 - q) := by
-    unfold binEntropy; rw [log_inv, log_inv]; ring
+    rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub]; simp only [negMulLog_def]; ring
   rw [hb]
   simp only [mul_neg]
   linarith

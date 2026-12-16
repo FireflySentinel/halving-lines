@@ -1,4 +1,6 @@
-import Halving.Covariance.Comparisons
+module
+
+public import Halving.Covariance.Comparisons
 
 /-!
 # §3 of the paper, Lemma 3.2
@@ -33,6 +35,8 @@ within 4R√χ + (2R + 5)2^{-r} of 𝔼[C_ν(z - w₀) | H, B_ν], where C_ν(t)
 of τ, which is at least ω γ²/4.  This bounds σ₂{|z - w₀| ≤ h - 1} (lemma3_2_core), and the
 first line of (3.7) carries the bound to ρ₀{|w - w₀| ≤ 2^c} (lemma3_2_final).
 -/
+
+@[expose] public section
 
 namespace Halving.Covariance
 

@@ -1,4 +1,6 @@
-import Halving.Rectangles.PathInfo
+module
+
+public import Halving.Rectangles.PathInfo
 
 /-!
 # §6.2: the bound for `z` in the proof of Lemma 6.1, the path end and (6.2)
@@ -17,6 +19,8 @@ import Halving.Rectangles.PathInfo
   point has conditional mass at most `2^{a₂L}/(bN) ≤ m^{a₂+e-10} < 2^{-D}`, so there is no
   indivisible heavy atom there.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

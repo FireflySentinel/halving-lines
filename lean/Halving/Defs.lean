@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Halving lines: the statement
@@ -7,6 +9,8 @@ A finite planar point set `S` with no three collinear points, `|S| = n` even.
 A *halving line* is a line through two points of `S` with exactly `(n-2)/2` points
 of `S` strictly on each side.  `h n` is the maximum number of halving lines.
 -/
+
+@[expose] public section
 
 namespace Halving
 

@@ -1,8 +1,12 @@
-import Halving.Defs
+module
+
+public import Halving.Defs
 
 /-!
 # The convex-position lower bound and well-definedness of `h`
 -/
+
+@[expose] public section
 
 namespace Halving
 

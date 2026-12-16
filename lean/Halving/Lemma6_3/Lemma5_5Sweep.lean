@@ -1,4 +1,6 @@
-import Halving.Flags
+module
+
+public import Halving.Flags
 
 /-!
 # Lemma 5.5 for the flags of a `FlagSetup`: states close to the swaps
@@ -18,6 +20,8 @@ threshold, and `|a - s x₀ + y₀ - Y| ≤ |Y|/2` for `Y = a(S_α) - S_α x₀ 
 ones, the states `2α+1` the new ones); its swaps are the steps `2α+1`, so its active sets and its
 crossing steps are those of `S` (`refine_active`, `refine_Xc`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

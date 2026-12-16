@@ -1,4 +1,6 @@
-import Halving.Likelihood.Separation
+module
+
+public import Halving.Likelihood.Separation
 
 /-!
 # §3.3: localisation to a prefix, expected numbers of exceptional positions, Markov
@@ -18,6 +20,8 @@ import Halving.Likelihood.Separation
   `ε₀ 2^B > A + 4`; fine horizontal cells of width `≤ κ_x / 4` around points `κ_x` apart are
   `κ_x / 2` apart.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

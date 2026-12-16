@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # §5.1: chains, the combinatorial part
@@ -14,6 +16,8 @@ import Mathlib
   marker moves inside `U` form successor chains, whose number is at most the number of gaining
   points of `U` plus the number of moves leaving `U`.
 -/
+
+@[expose] public section
 
 namespace Halving.Marks.Chain
 

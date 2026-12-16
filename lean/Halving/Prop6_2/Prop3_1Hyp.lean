@@ -1,4 +1,6 @@
-import Halving.Prop6_2.Prop3_1Start
+module
+
+public import Halving.Prop6_2.Prop3_1Start
 
 /-!
 # Proposition 6.2: Proposition 3.1 at the start of the segments, the translation
@@ -12,6 +14,8 @@ For the atom of the history `h = hist l g` (law `σ`, normalised coordinates of 
 * `prop31At_of`: Proposition 3.1 (`P31Concl`) gives `Prop31At` with `Eset62`, `Xset62`, given
   Proposition 4.5 on the selected segments in the form of `Prop3_1.Gset` and `Prop3_1.Cover`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

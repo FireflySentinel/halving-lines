@@ -1,4 +1,6 @@
-import Halving.Likelihood.Count
+module
+
+public import Halving.Likelihood.Count
 
 /-!
 # Proposition 6.2: the end-of-segment information bound (counterpart of (6.7))
@@ -19,6 +21,8 @@ Fix the end angle cell `S_n`, the old vertical cell and the selection outcome (t
   `σ(F_n(j)) ≥ σ(e) σ_e(V) σ_e(W | V) ≥ 2^{-(a_l + ε₁ K)} 2^{-C D} 2^{-ε₁ K}`, i.e.
   `f_n(j) ≤ a_l + 2 ε₁ K + C D`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

@@ -1,5 +1,7 @@
-import Halving.Thm2_2.Hyp
-import Halving.Prop6_2.VerticalInfo
+module
+
+public import Halving.Thm2_2.Hyp
+public import Halving.Prop6_2.VerticalInfo
 
 /-!
 # Proof of Theorem 2.2: the statements on the processes of the random choices and on the inputs `treeInput`
@@ -22,6 +24,8 @@ Proofs of the statements `RposStmt`, `PathsStmt`, `L55Stmt`, `NearStmt`,
   `Choices.nearBdry_of_farB`); Lemma 2.6 for the chosen shifts (`Choices.bnd_total`) bounds the average.
 * `ev_holds`: `Prop6_2.vInfo_eq_vl`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,8 +1,10 @@
-import Halving.MutualInfo.Info
-import Halving.MutualInfo.Numeric
-import Halving.MutualInfo.Tree
-import Halving.MutualInfo.Weights
-import Halving.MutualInfo.Lemma3_3
+module
+
+public import Halving.MutualInfo.Info
+public import Halving.MutualInfo.Numeric
+public import Halving.MutualInfo.Tree
+public import Halving.MutualInfo.Weights
+public import Halving.MutualInfo.Lemma3_3
 
 /-!
 # §6.3, Lemma 3.3 of the paper (horizontal sampling and pairing; the mutual information needed
@@ -35,6 +37,8 @@ This file adds `lemma3_3_relative`: with `c = 2C/Z + 1/ln 2` and `L = B + r`, th
 `lemma3_3_count`, times at most `C₇ 𝒩` segments, is at most `ε₂ W_* K` (`W_* = D̄ 𝒩`) once `R`
 and then `K` are large.
 -/
+
+@[expose] public section
 
 namespace Halving.MutualInfo
 

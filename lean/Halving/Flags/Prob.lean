@@ -1,11 +1,16 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # §2.1, (2.5): elementary probability comparisons
 
 All logarithms are to base 2.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

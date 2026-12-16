@@ -1,5 +1,7 @@
-import Halving.Prop6_2.Pairing
-import Halving.Packing
+module
+
+public import Halving.Prop6_2.Pairing
+public import Halving.Packing
 
 /-!
 # Proposition 6.2 (prop:upper): `ℋ ≤ ζ W_*`
@@ -23,6 +25,8 @@ The horizontal weight is split as in the proof:
 of the final display of the proof are at most `ζ/6` each, `prop6_2_terms` shows that the terms
 depending on `R` and `K` become small for `R` and then `K` large (`δK = δ K`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

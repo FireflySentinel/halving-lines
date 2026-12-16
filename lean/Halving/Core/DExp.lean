@@ -1,9 +1,13 @@
-import Halving.Core.DFun
-import Halving.Fekete
+module
+
+public import Halving.Core.DFun
+public import Halving.Fekete
 
 /-!
 # Lemma 2.3: the critical exponent d
 -/
+
+@[expose] public section
 
 namespace Halving
 

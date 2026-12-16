@@ -1,5 +1,7 @@
-import Halving.Process.TreeInput
-import Halving.Thm2_2.Hyp
+module
+
+public import Halving.Process.TreeInput
+public import Halving.Thm2_2.Hyp
 
 /-!
 # The input of the process from a tree model: the good position after a selected segment (`Thm2_2.HGood`)
@@ -13,6 +15,8 @@ cells `kL`, `kR` of `GoodAt` (depth `d + 1 + r₀`) are, in the normalised slope
 (`u_bounds`), contained in `[0,1]`, at distance at least `γ`, each of conditional probability at
 least `α` (`mass_bound`).  Hence `HypGoodPos (treeInput M σ) (min α 1) γ` (`hGood_holds`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

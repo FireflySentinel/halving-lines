@@ -1,5 +1,9 @@
 -- Copied from github.com/openai/math, lean/OAI/Combinatorics/HalvingLines/Perturbation.lean, adapted to this project's toolchain.
-import Halving.OAI.Projection
+module
+
+public import Halving.OAI.Projection
+
+@[expose] public section
 
 namespace OAI
 

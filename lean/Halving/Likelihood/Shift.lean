@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Data.Int.Interval
+module
+
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Data.Int.Interval
 
 /-!
 # §3.3: interior conditions under a uniform random shift
@@ -13,6 +15,8 @@ within `ε w` of a grid line has Lebesgue measure at most `6 ε · M w`, i.e. pr
 `[0, W/2)` and `W/2 = 2^{j-1} · (W/2^j)`, so `M = 2^{j-1}`.  `interior_of_not_near_grid` turns the
 complement into the interior hypothesis of Lemma 3.2.
 -/
+
+@[expose] public section
 
 namespace Halving.Likelihood
 

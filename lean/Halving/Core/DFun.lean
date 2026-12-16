@@ -1,8 +1,12 @@
-import Halving.Core.System
+module
+
+public import Halving.Core.System
 
 /-!
 # §2: the function D, D ≤ A ≤ 8 D, D(m) ≤ m^{-1/2}, A(m) ≥ 1/(m+1)
 -/
+
+@[expose] public section
 
 namespace Halving
 

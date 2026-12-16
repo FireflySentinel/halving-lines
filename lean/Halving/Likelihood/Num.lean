@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # §3.3, Proposition 6.2: numerical facts
@@ -12,6 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
   `C_A = A + 3`.
 * `Cst · 2^{-ε₁ K} → 0` as `K → ∞` (the discarded weight in Proposition 6.2 is `o_K(1) W_*`).
 -/
+
+@[expose] public section
 
 namespace Halving.Likelihood
 

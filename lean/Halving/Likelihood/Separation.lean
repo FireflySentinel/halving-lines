@@ -1,4 +1,6 @@
-import Halving.Likelihood.Ratio
+module
+
+public import Halving.Likelihood.Ratio
 
 /-!
 # §3.3: angle separation at all levels, the chain rule, and (3.13)
@@ -12,6 +14,8 @@ import Halving.Likelihood.Ratio
   nonnegative, and at least `c_* = -log(1 - α)` at every good position of `[k, i)`.
 * `eq3_13`: (3.12) (an explicit hypothesis), Lemma 3.4 and the chain rule give (3.13).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

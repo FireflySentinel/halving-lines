@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # §2.1, Lemma 2.4: generic perturbation
@@ -8,6 +10,8 @@ separating values `θ s` (no line passes through `θ s` at `s`).  A small pertur
 `x` distinct, the crossing slopes of distinct pairs distinct, no crossing slope in `S`, and keeps
 every line on the same side of every `θ s`.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

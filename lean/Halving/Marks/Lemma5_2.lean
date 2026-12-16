@@ -1,4 +1,6 @@
-import Halving.Marks.ChainsFamilies
+module
+
+public import Halving.Marks.ChainsFamilies
 
 /-!
 # §5.1: chains, (5.3) and (5.4)
@@ -18,6 +20,8 @@ Let `I` be a slope interval contained in `[sI, sI + θ]` and use the sheared coo
 `C = 3`, `C' = 18`.  The chain condition is stated with `List.IsChain` (the current name of
 `List.Chain'`).
 -/
+
+@[expose] public section
 
 namespace Halving.Marks.Chain
 

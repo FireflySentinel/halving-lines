@@ -1,8 +1,10 @@
-import Halving.Lemma6_3.Defs
-import Halving.Packing
-import Halving.Lemma6_3.Lemma5_5
-import Halving.Lemma6_3.Dispersed
-import Halving.Lemma6_3.OtherLeaves
+module
+
+public import Halving.Lemma6_3.Defs
+public import Halving.Packing
+public import Halving.Lemma6_3.Lemma5_5
+public import Halving.Lemma6_3.Dispersed
+public import Halving.Lemma6_3.OtherLeaves
 
 /-!
 # Lemma 6.3, (6.8), for the process of §6.1 — hypothesis `hEq6_8` of
@@ -31,6 +33,8 @@ Lemma 5.5 on far classes of probability `≥ 2^{-2D}`: `Halving/Lemma6_3/Dispers
 segment per path is followed by a segment with `a_{l+1} < c_t K/3`, from the tree model: complete
 segments have `a ≥ c_t K`), and `c₂ C δK / 2 < c_t K / 6`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

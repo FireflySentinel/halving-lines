@@ -1,6 +1,8 @@
-import Halving.Process
-import Halving.BoundaryDiscrete
-import Halving.Packing
+module
+
+public import Halving.Process
+public import Halving.BoundaryDiscrete
+public import Halving.Packing
 
 /-!
 # The random choices of §6.1
@@ -42,6 +44,8 @@ shifts make the sum of the terms, each divided by its average over the shifts, a
 * 10. `tpath`, `cyl_tpath`, **`B_eq2_6_eq_BT`**: `LowerBound.B_eq2_6` on the tree of a segment with
   the path of child choices `tpath` is `BT`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

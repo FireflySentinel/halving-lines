@@ -1,4 +1,6 @@
-import Halving.Marks.ChainsFlows
+module
+
+public import Halving.Marks.ChainsFlows
 
 /-!
 # §5.1: the chain families
@@ -15,6 +17,8 @@ we build five families:
 * `Cm`: the marker paths of the compressed flow inside `U` for the `c`-th cyclic matchings,
   weight `1/(N K)` each, `c < K`.
 -/
+
+@[expose] public section
 
 namespace Halving.Marks.Chain
 

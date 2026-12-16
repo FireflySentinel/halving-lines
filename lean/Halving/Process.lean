@@ -1,6 +1,8 @@
-import Halving.Flags
-import Halving.Marks.Lemma5_2
-import Halving.Rectangles
+module
+
+public import Halving.Flags
+public import Halving.Marks.Lemma5_2
+public import Halving.Rectangles
 
 /-!
 # The process of §6.1 for fixed random choices
@@ -32,6 +34,8 @@ instantiated with the objects of a tree model (`Halving/Process/TreeInput.lean`)
   conditional law of `P` on the atom), `leafDepth`, `leafMass`, `Regular`, `Over`,
   `HeavySingle`, `Xidx`, `Xcell`, `uInfo` ((5.5)).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

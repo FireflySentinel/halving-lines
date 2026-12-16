@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Order.Interval.Set.OrdConnected
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Order.Interval.Set.OrdConnected
 
 /-!
 # §2.1, §5: definitions
@@ -20,6 +22,8 @@ import Mathlib.Order.Interval.Set.OrdConnected
   net-lost point of every window.  Flags, their probability, compressed steps, and the local mass
   `r(I,U)` of §5.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

@@ -1,12 +1,16 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # §2.1, §5: numerical lemmas
 
 All logarithms are to base 2.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

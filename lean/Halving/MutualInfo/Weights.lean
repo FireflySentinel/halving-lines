@@ -1,5 +1,7 @@
-import Halving.MutualInfo.Info
-import Halving.MutualInfo.Numeric
+module
+
+public import Halving.MutualInfo.Info
+public import Halving.MutualInfo.Numeric
 
 /-!
 # §6.3: horizontal sampling and pairing
@@ -25,6 +27,8 @@ attached to the horizontal positions `j` of the spatial tree; `u_j = log₂(1/p_
   `fine_cells_sep` (with `2^{1-r} ≤ κ_x/2` the fine cells are at distance `≥ κ_x/2`), `pair_close`.
 * The lower bound for both horizontal children (proof of Proposition 6.2) is `child_lower`.
 -/
+
+@[expose] public section
 
 namespace Halving.MutualInfo
 

@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.Field.GeomSum
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.Field.GeomSum
 
 /-!
 # §6.3, Lemma 3.3: numerical lemmas
@@ -12,6 +14,8 @@ Lemma 3.3.
 
 Notation: `a` stands for `δK`, so that `D_h = a·2^{-h}` (`h < R`).
 -/
+
+@[expose] public section
 
 namespace Halving.MutualInfo
 

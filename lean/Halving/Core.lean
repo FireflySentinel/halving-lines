@@ -1,7 +1,9 @@
-import Halving.Sweep
-import Halving.Core.Critical
-import Halving.Thm2_2
-import Halving.Process.TreeInputGood
+module
+
+public import Halving.Sweep
+public import Halving.Core.Critical
+public import Halving.Thm2_2
+public import Halving.Process.TreeInputGood
 
 /-!
 # The core: the activity exponent equals one
@@ -9,6 +11,8 @@ import Halving.Process.TreeInputGood
 `dExp_eq_one` is Theorem 2.2: assuming `dExp < 1` ((4.1)), §§2.1–6 of the paper
 derive a contradiction (proof of Theorem 2.2).
 -/
+
+@[expose] public section
 
 namespace Halving
 

@@ -1,6 +1,8 @@
-import Halving.SlopeTree
-import Halving.Process
-import Halving.Process.LocalMass
+module
+
+public import Halving.SlopeTree
+public import Halving.Process
+public import Halving.Process.LocalMass
 
 /-!
 # The input of the process of §6.1 from a tree model
@@ -33,6 +35,8 @@ Results for every process `π` with `π.toInput = treeInput M σ`:
 * `sum_sel_ge`, `Nsel_ge`: the expected number of selected segments of the process is at least the
   expected number `M.nsel` of selected segments of the tree model with the offset `o`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

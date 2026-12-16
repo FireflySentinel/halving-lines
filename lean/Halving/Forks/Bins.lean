@@ -1,4 +1,6 @@
-import Halving.Forks.Tree
+module
+
+public import Halving.Forks.Tree
 
 /-!
 # §4.2: binned sums and value drops
@@ -6,6 +8,8 @@ import Halving.Forks.Tree
 Sums over finite sets bounded through counts in unit bins, and the logarithmic drop of a node
 value.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

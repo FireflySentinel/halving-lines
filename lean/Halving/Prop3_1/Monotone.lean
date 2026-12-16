@@ -1,8 +1,12 @@
-import Halving.Prop3_1.Defs
+module
+
+public import Halving.Prop3_1.Defs
 
 /-!
 # §3.3: `f_i(j)` is nondecreasing, and `R_j(f) ⊂ F_n(j)` away from the grid lines
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

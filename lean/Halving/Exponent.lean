@@ -1,4 +1,6 @@
-import Halving.Sweep
+module
+
+public import Halving.Sweep
 
 /-!
 # Elementary properties of `A`: bounds, monotonicity, submultiplicativity
@@ -6,6 +8,8 @@ import Halving.Sweep
 `A (m * l) ≤ A m * A l`: group `m * l` intervals into `m` blocks of `l` consecutive ones; inside a
 block delete the points that are inactive on the block, which keeps a fixed rank on the block.
 -/
+
+@[expose] public section
 
 namespace Halving
 

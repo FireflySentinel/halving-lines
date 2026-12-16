@@ -1,4 +1,6 @@
-import Halving.Marks.Lemma5_5Batch
+module
+
+public import Halving.Marks.Lemma5_5Batch
 
 /-!
 # Lemma 5.5 of §5.2 (abstract form)
@@ -16,6 +18,8 @@ value `z = Y = a(S) - S x₀ + y₀`, a set `F` of flags with `Y ≠ 0` on `F`, 
 activity `act` and endpoint distance `dst` between the states of two flags in the auxiliary
 system.  The hypotheses (2.1), Lemma 5.4 and Lemma 4.1 are stated for this auxiliary system.
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Lemma5_5

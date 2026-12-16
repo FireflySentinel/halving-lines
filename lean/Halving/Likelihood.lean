@@ -1,11 +1,13 @@
-import Halving.Likelihood.Prob
-import Halving.Likelihood.Num
-import Halving.Likelihood.NumOrder
-import Halving.Likelihood.Ratio
-import Halving.Likelihood.Separation
-import Halving.Likelihood.Count
-import Halving.Likelihood.Shift
-import Halving.Likelihood.SegmentEnd
+module
+
+public import Halving.Likelihood.Prob
+public import Halving.Likelihood.Num
+public import Halving.Likelihood.NumOrder
+public import Halving.Likelihood.Ratio
+public import Halving.Likelihood.Separation
+public import Halving.Likelihood.Count
+public import Halving.Likelihood.Shift
+public import Halving.Likelihood.SegmentEnd
 
 /-!
 # §3.3, Proposition 6.2: angle separation and likelihood ratio; the end-of-segment information bound
@@ -33,6 +35,8 @@ Proposition 6.2
 * `card_W_cells` via `W_range`, `card_grid_cells_le`, `CA_bound`; `mass_small_classes`;
   `path_trunc_sum`, `info_le_of_sub`, `discard_weight_le`, `exp_tail_small`; the end-of-segment bound: `prop6_2_end`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

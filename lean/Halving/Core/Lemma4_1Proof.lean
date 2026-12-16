@@ -1,4 +1,6 @@
-import Halving.Core.System
+module
+
+public import Halving.Core.System
 
 /-!
 # Lemma 4.1 (sparse sampling), proof of the paper
@@ -16,6 +18,8 @@ remaining transfers (bands assigned to the endpoints, light points, crossing or
 zero-parameter transfers) are bounded separately. Before this, the number of points of positive
 mass is reduced to `O(M)`.
 -/
+
+@[expose] public section
 
 namespace Halving
 

@@ -1,4 +1,6 @@
-import Halving.Thm2_2.Hyp
+module
+
+public import Halving.Thm2_2.Hyp
 
 /-!
 # Proof of Theorem 2.2: the depth of the leaves is bounded
@@ -16,6 +18,8 @@ segment has depth at most `ND`, whatever the shifts, the scales and the precisio
   of any two distinct abscissae, so every depth-`ND` cell contains at most one point and the path
   of `P` stops at depth `≤ ND`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

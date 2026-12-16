@@ -1,4 +1,6 @@
-import Halving.Sweep
+module
+
+public import Halving.Sweep
 
 /-!
 # Threshold systems
@@ -8,6 +10,8 @@ A threshold system: finitely many weighted points with distinct `x`, finitely ma
 `i` is marked iff `s t * x i - y i > a t`.  The rank is fixed when the marked mass does not
 depend on the state.
 -/
+
+@[expose] public section
 
 namespace Halving
 

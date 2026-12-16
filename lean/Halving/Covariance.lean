@@ -1,4 +1,6 @@
-import Halving.Covariance.Local
+module
+
+public import Halving.Covariance.Local
 
 /-!
 # §3 of the paper: local compatibility of two conditional distributions, and two nested
@@ -22,6 +24,8 @@ Main statements:
   O(2^{-c/2}) over the uniform shifts (and volume_not_interior_le with δ = ε₀ for the interior
   requirement of Lemma 3.2).
 -/
+
+@[expose] public section
 
 namespace Halving.Covariance
 

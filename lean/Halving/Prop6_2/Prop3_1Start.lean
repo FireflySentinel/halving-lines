@@ -1,5 +1,7 @@
-import Halving.Prop6_2.RandomChoices
-import Halving.Prop3_1
+module
+
+public import Halving.Prop6_2.RandomChoices
+public import Halving.Prop3_1
 
 /-!
 # Proposition 6.2: Proposition 3.1 at the start of the segments
@@ -13,6 +15,8 @@ major cells of the tree model.  The exceptional set `ℰ` and depths `𝒳` are 
 and on the shifts of the segment (`Eset62_ss`, `Xset62_ss`); (3.2) gives `Eset62_mass`,
 `Xset62_mass`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

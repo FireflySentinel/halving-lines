@@ -1,4 +1,6 @@
-import Halving.Prop6_2.Averages
+module
+
+public import Halving.Prop6_2.Averages
 
 /-!
 # Proposition 6.2: the label exclusion (`b_e > a_l + ε₁ K`), and `E Σ D = D̄ E #selected`
@@ -15,6 +17,8 @@ Helpers (namespace `Halving.Prop6_2.LabelExcl`):
   `σ(b_e > a_l + ε₁K) ≤ 3·2^{-ε₁K/3} + (3/(ε₁K)) E v_l` ((2.5) for the end cell, the binary
   selection label, Markov for the strip).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

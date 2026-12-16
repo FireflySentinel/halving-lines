@@ -1,8 +1,12 @@
-import Halving.Core.DExp
+module
+
+public import Halving.Core.DExp
 
 /-!
 # (2.1): restriction to a parent interval and the power bound
 -/
+
+@[expose] public section
 
 namespace Halving
 

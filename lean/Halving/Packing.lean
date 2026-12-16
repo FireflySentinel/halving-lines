@@ -1,5 +1,7 @@
-import Halving.Process.LocalMass
-import Halving.LowerBound
+module
+
+public import Halving.Process.LocalMass
+public import Halving.LowerBound
 
 /-!
 # (6.1)–(6.4), (6.10) and the lower bound of Theorem 2.2 for the process of §6.1
@@ -32,6 +34,8 @@ from the tree model and the flag setups; the stopping information of Corollary 4
 §6.2), `hDsel`/`hsel` (§4.3 with §6.1, see `avg_Dsel_eq`), `hL53` (Lemma 5.3), `hEq6_8` ((6.8)),
 `hpt` (point masses, see `Packing.pt_mass_le` in `Halving/Packing/FlagInput.lean`), and the error budget of Theorem 2.2.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

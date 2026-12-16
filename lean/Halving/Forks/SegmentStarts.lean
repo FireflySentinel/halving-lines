@@ -1,8 +1,12 @@
-import Halving.Forks.Steps
+module
+
+public import Halving.Forks.Steps
 
 /-!
 # §4.2: segment starts along a path, and the rare-bifurcation sum
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

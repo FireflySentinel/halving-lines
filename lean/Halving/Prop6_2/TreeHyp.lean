@@ -1,5 +1,7 @@
-import Halving.Prop6_2.Prop3_1Concl
-import Halving.Process.TreeInputLink
+module
+
+public import Halving.Prop6_2.Prop3_1Concl
+public import Halving.Process.TreeInputLink
 
 /-!
 # Proposition 6.2: the hypotheses of §3 at the start of the segments, from the tree model
@@ -16,6 +18,8 @@ segments (`Hy_A`), through `Hy_of`:
   (`TreeInput.dpt_le_iff`), and there are at most `K` of these (`bM_sub_le`; the first segment has
   `b_1 - 1 = o + 1 ≤ K`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

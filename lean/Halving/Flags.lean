@@ -1,16 +1,18 @@
-import Halving.Flags.Defs
-import Halving.Flags.Prob
-import Halving.Flags.Num
-import Halving.Flags.Basic
-import Halving.Flags.AuxSystem
-import Halving.Flags.Lemma5_1
-import Halving.Flags.Lemma5_1Eq5_2
-import Halving.Flags.TopSets
-import Halving.Flags.Perturb
-import Halving.Flags.Generic
-import Halving.Flags.Windows
-import Halving.Flags.Sampling
-import Halving.Flags.Lemma2_4
+module
+
+public import Halving.Flags.Defs
+public import Halving.Flags.Prob
+public import Halving.Flags.Num
+public import Halving.Flags.Basic
+public import Halving.Flags.AuxSystem
+public import Halving.Flags.Lemma5_1
+public import Halving.Flags.Lemma5_1Eq5_2
+public import Halving.Flags.TopSets
+public import Halving.Flags.Perturb
+public import Halving.Flags.Generic
+public import Halving.Flags.Windows
+public import Halving.Flags.Sampling
+public import Halving.Flags.Lemma2_4
 
 /-!
 # §2.1, §5: flag probability and local mass
@@ -24,6 +26,8 @@ import Halving.Flags.Lemma2_4
 * `Halving.Flags.TopSets`, `Halving.Flags.Perturb`, `Halving.Flags.Generic`, `Halving.Flags.Windows`, `Halving.Flags.Sampling`, `Halving.Flags.Lemma2_4`:
   Lemma 2.4 (`lemma2_4`).
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

@@ -1,8 +1,10 @@
-import Halving.Segments.Path
-import Halving.Segments.Descendants
-import Mathlib.Topology.Sequences
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.Algebra.Order.LiminfLimsup
+module
+
+public import Halving.Segments.Path
+public import Halving.Segments.Descendants
+public import Mathlib.Topology.Sequences
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 /-!
 # §4.3: the selected segments (Proposition 4.5)
@@ -18,6 +20,8 @@ For each flag `ω` the path data `pathOf` consists of the stopping level `τ ω`
 * `exists_offset`: some offset achieves the average.
 * `exists_subseq_tail`: the subsequence on which `F_m(Q)` converges (proof of Proposition 4.5).
 -/
+
+@[expose] public section
 
 namespace Halving.Segments
 

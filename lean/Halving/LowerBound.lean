@@ -1,6 +1,8 @@
-import Halving.LowerBound.Info
-import Halving.LowerBound.Lemma5_3
-import Halving.LowerBound.Leaves
+module
+
+public import Halving.LowerBound.Info
+public import Halving.LowerBound.Lemma5_3
+public import Halving.LowerBound.Leaves
 
 /-!
 # Lemma 5.3, §6.4 of the paper (the cost of the spatial refinement, the leaves above C D,
@@ -10,6 +12,8 @@ This file collects (6.1), (6.3), (6.10), the lower bound for `ℋ` in the proof 
 telescoping of the costs along a path.
 The per-segment arguments are in Halving.LowerBound.Lemma5_3 ((5.5), (6.1), Lemma 5.3) and Halving.LowerBound.Leaves ((6.8)).
 -/
+
+@[expose] public section
 
 namespace Halving.LowerBound
 

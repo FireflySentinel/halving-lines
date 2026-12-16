@@ -1,6 +1,8 @@
-import Halving.OAI.Perturbation
-import Halving.Fekete
-import Halving.Core
+module
+
+public import Halving.OAI.Perturbation
+public import Halving.Fekete
+public import Halving.Core
 
 /-!
 # The main theorem in the form of OpenAI's comparator statement
@@ -9,6 +11,8 @@ Definitions `GeneralPosition`, `halvingCount`, `Generic`, `switchCount` are thos
 github.com/openai/math, lean/ComparatorChallenges/HalvingLines.lean (copied in `Halving/OAI`).
 The exponent `4/3 - ε` of `OAI.PlanarHalving.power_bounds` becomes `1 + δ` for every `δ > 0`.
 -/
+
+@[expose] public section
 
 namespace Halving
 

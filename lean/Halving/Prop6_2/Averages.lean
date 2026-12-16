@@ -1,4 +1,6 @@
-import Halving.Prop6_2.Defs
+module
+
+public import Halving.Prop6_2.Defs
 
 /-!
 # Proposition 6.2: the averages over the random choices, and the global sums
@@ -14,6 +16,8 @@ import Halving.Prop6_2.Defs
   `vInfo`, `Ev` (the `E v` of (6.3)).
 * The grid shifts of §3.2 for `W_j` and `Z_i`: `Zeta`, uniform, `θWz`, `θZz`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

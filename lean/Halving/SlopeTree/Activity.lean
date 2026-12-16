@@ -1,6 +1,8 @@
-import Halving.Flags.Critical
-import Halving.SlopeTree.Config
-import Halving.Forks
+module
+
+public import Halving.Flags.Critical
+public import Halving.SlopeTree.Config
+public import Halving.Forks
 
 /-!
 # `SlopeTree.GeomHyp`: the activity of slope intervals and (2.1)
@@ -11,6 +13,8 @@ on these states, and `actF F x y = |actSet F x y| / N` the activity of the slope
 `actData` is `Forks.ActData` for the configuration `cfg F hm θ hθ` of every shift `θ`, with
 (2.1) from `prop_eq2_1_dExp` (`sum_act_rpow_le`), constant `CA`.
 -/
+
+@[expose] public section
 
 namespace Halving.SlopeTreeGeom
 

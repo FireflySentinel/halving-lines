@@ -1,8 +1,12 @@
-import Halving.Flags.Windows
+module
+
+public import Halving.Flags.Windows
 
 /-!
 # §2.1, Lemma 2.4: sampling, perturbation, normalisation, common rank
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

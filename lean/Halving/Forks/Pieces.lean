@@ -1,4 +1,6 @@
-import Halving.Forks.SegmentStarts
+module
+
+public import Halving.Forks.SegmentStarts
 
 /-!
 # §4.2: the representative tree, divided into pieces of bounded probability drop
@@ -12,6 +14,8 @@ put x_W = s(W)/s(V) and π_W = |W|/|V|.  Then Σ x_W^q ≤ C_q by (A), and Σ x_
 π_W < l form the class 𝒜, the others the class ℬ; the comparison (2.5) is applied within each
 class, with the weights x^r on 𝒜 and x^q on ℬ.  The rare forks are charged to the exits of 𝒜.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

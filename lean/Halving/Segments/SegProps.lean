@@ -1,4 +1,6 @@
-import Halving.Segments.Selection
+module
+
+public import Halving.Segments.Selection
 
 /-!
 # §4.3: properties of the segments on the flag tree
@@ -10,6 +12,8 @@ import Halving.Segments.Selection
   through the end of the segment).
 * `nM_le`: every path has at most `Θ/c₀ + 1` major positions, `c₀ = -log₂(1 - λ₀)`.
 -/
+
+@[expose] public section
 
 namespace Halving.Segments
 

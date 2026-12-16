@@ -1,6 +1,8 @@
-import Halving.KSetsGeom
-import Halving.Fekete
-import Halving.Core
+module
+
+public import Halving.KSetsGeom
+public import Halving.Fekete
+public import Halving.Core
 
 /-!
 # `k`-sets and `k`-edges
@@ -19,6 +21,8 @@ bounds `X`.
 `kSets_kEdges_of_core` the statement of `core`, `kSets_kEdges_of_dExp_eq_one` the equation
 `dExp = 1`; `kSets_kEdges_upper` uses `core`.
 -/
+
+@[expose] public section
 
 namespace Halving
 

@@ -1,5 +1,7 @@
-import Halving.Covariance.Lemma3_2
-import Halving.Covariance.Nested
+module
+
+public import Halving.Covariance.Lemma3_2
+public import Halving.Covariance.Nested
 
 /-!
 # §3.2 of the paper: Lemma 3.2 in the coordinates (3.6), and (3.12)
@@ -17,6 +19,8 @@ conditional laws on the events P ∩ ⋯ with P = S_i ∩ X_j.
 
 eq3_12 then gives (3.12).
 -/
+
+@[expose] public section
 
 namespace Halving.Covariance
 

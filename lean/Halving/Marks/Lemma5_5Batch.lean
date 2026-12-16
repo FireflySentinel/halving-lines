@@ -1,4 +1,6 @@
-import Halving.Marks.Lemma5_5Basic
+module
+
+public import Halving.Marks.Lemma5_5Basic
 
 /-!
 # Lemma 5.5 (§5.2): the combinatorial core
@@ -11,6 +13,8 @@ the large cells, groups of retained mass `≍ 2^{-u₀}`, representatives with d
 `w_g > 2^{-a₀u₀}`, Hölder over the at most `2^{u₀}` groups and Lemma 5.4 in each remaining group,
 with `a₀ = (1+d)/2`, `d = 1/p`, `ξ = (1-a₀)/2`, `c₄ = (p-1)(a₀-d)`.
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Lemma5_5

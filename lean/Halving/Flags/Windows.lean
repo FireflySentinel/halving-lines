@@ -1,7 +1,9 @@
-import Halving.Sweep
-import Halving.Flags.Generic
-import Halving.Flags.Perturb
-import Halving.Flags.Num
+module
+
+public import Halving.Sweep
+public import Halving.Flags.Generic
+public import Halving.Flags.Perturb
+public import Halving.Flags.Num
 
 /-!
 # §2.1, Lemma 2.4: the designated windows
@@ -13,6 +15,8 @@ comparisons at the endpoints, normalise `x` and the slopes into `(0,1)`, move al
 same rank, record all exchanges by states, and cut each window when its distance first reaches a
 common integer number `c ≥ β₀N/2` of points.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

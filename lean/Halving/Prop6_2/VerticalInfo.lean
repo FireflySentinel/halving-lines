@@ -1,4 +1,6 @@
-import Halving.Prop6_2
+module
+
+public import Halving.Prop6_2
 
 /-!
 # The vertical information `E v` of (6.3) and its bound
@@ -10,6 +12,8 @@ import Halving.Prop6_2
   `E v ≤ (1 + 2/(1-d)) (1 + 2C₇) (C + 1) W` once the terms of the bracket of (6.3) other than
   `C W` add up to at most `W`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

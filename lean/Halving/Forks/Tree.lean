@@ -1,4 +1,6 @@
-import Halving.Forks.Info
+module
+
+public import Halving.Forks.Info
 
 /-!
 # §4.2: abstract binary trees, segments, exits
@@ -7,6 +9,8 @@ The representative tree of §4.2 is modelled as a family of nested leaf sets
 node n i (the cell of depth n containing the leaf i), each cell splitting into at most two
 cells at the next depth, until depth D where every cell is a single leaf.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

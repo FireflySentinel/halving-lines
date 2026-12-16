@@ -1,4 +1,6 @@
-import Halving.Thm2_2.Hyp
+module
+
+public import Halving.Thm2_2.Hyp
 
 /-!
 # Proof of Theorem 2.2: the segment after a selected segment (`NextSegStmt`)
@@ -13,6 +15,8 @@ See `Halving/Thm2_2/Hyp.lean`.  For every process `π` on the input `TreeInput.t
 * `nextSeg_holds`: on every path at most one selected segment is followed by an incomplete segment:
   an incomplete segment ends at the stopping level, and a selected segment ends before it.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

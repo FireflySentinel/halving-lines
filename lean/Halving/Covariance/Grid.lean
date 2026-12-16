@@ -1,5 +1,7 @@
-import Halving.Covariance.Finite
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+module
+
+public import Halving.Covariance.Finite
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # §3.2 of the paper: dyadic cells and shifted grids
@@ -15,6 +17,8 @@ a value v is ⌊(v - θ)/ℓ⌋; grids of widths ℓ, 2ℓ, 4ℓ, … with the s
 * volume_not_interior_le : for a uniform shift the probability that a fixed value is not
   interior is at most 4δ.
 -/
+
+@[expose] public section
 
 namespace Halving.Covariance
 

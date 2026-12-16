@@ -1,4 +1,6 @@
-import Halving.Covariance.Grid
+module
+
+public import Halving.Covariance.Grid
 
 /-!
 # §3.2 of the paper: two nested partitions in one segment, (3.12)
@@ -22,6 +24,8 @@ Without the k (no major position in [i-B, i)) the last term is dropped.
 The probability over the uniform shifts of the exceptions is bounded by
 volume_not_interior_le in Halving.Covariance.Grid.
 -/
+
+@[expose] public section
 
 namespace Halving.Covariance
 

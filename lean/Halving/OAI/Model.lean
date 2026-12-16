@@ -1,5 +1,9 @@
 -- Copied from github.com/openai/math, lean/OAI/Combinatorics/HalvingLines/Model.lean, adapted to this project's toolchain.
-import Mathlib
+module
+
+public import Mathlib
+
+@[expose] public section
 
 namespace OAI
 

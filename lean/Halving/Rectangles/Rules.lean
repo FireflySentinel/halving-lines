@@ -1,4 +1,6 @@
-import Halving.Rectangles.Prob
+module
+
+public import Halving.Rectangles.Prob
 
 /-!
 # §6.1: the form of the history atoms, and the scales of §6.1
@@ -14,6 +16,8 @@ given the atom and `P` the slope has the law given `P` and `S ∈ I` (`hist_eq_i
 **The scales of §6.1.**  `D_h = δK 2^{-h}` for `h < R`, `ℙ(D = D_h) = 1/(Z D_h)` with `Z = ∑ 1/D_h`;
 this is a probability distribution with mean `D̄ = R/Z`, and `δK 2^{-(R-1)} ≤ D_h ≤ δK`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

@@ -1,5 +1,7 @@
-import Halving.Flags.TopSets
-import Halving.Flags.Basic
+module
+
+public import Halving.Flags.TopSets
+public import Halving.Flags.Basic
 
 /-!
 # §2.1, Lemma 2.4: the states of a generic configuration
@@ -10,6 +12,8 @@ For points with distinct `x` whose pairwise crossing slopes are distinct and avo
 rank-`k` marked set changes by at most one exchange, and nothing else happens to it: a `StepSys`
 whose states include `S`.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

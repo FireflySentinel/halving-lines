@@ -1,5 +1,7 @@
-import Halving.Thm2_2.Contradiction
-import Halving.SlopeTree.Geom
+module
+
+public import Halving.Thm2_2.Contradiction
+public import Halving.SlopeTree.Geom
 
 /-!
 # Proof of Theorem 2.2: numerical lemmas for the choice of the parameters
@@ -7,6 +9,8 @@ import Halving.SlopeTree.Geom
 Used in `Halving/Thm2_2/ChoiceCases.lean`, `Halving/Thm2_2/ChoiceInst.lean` and `Halving/Thm2_2/Choice.lean`
 (`dExp_eq_one_of`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

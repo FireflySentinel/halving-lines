@@ -1,4 +1,6 @@
-import Halving.Flags.Sampling
+module
+
+public import Halving.Flags.Sampling
 
 /-!
 # §2.1, Lemma 2.4
@@ -8,6 +10,8 @@ import Halving.Flags.Sampling
 hypotheses `hlow`, `hup` say `D(m) = m^{-d+o(1)}` (Lemma 2.3), `D(m)` being the supremum of the
 values `DVal m`.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

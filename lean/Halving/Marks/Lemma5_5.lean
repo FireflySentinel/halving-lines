@@ -1,6 +1,8 @@
-import Halving.Marks.Lemma5_5Abstract
-import Halving.Core.Power
-import Halving.Core.Lemma4_1
+module
+
+public import Halving.Marks.Lemma5_5Abstract
+public import Halving.Core.Power
+public import Halving.Core.Lemma4_1
 
 /-!
 # Lemma 5.5 for an auxiliary threshold system
@@ -12,6 +14,8 @@ activity is `a J`.  (2.1), Lemma 5.4 and Lemma 4.1 enter as the hypotheses `Hyp_
 which are the statements of `sum_act_rpow_le`, `lemma5_4_shallow` (with `1/dExp` replaced by `p`)
 and `lemma4_1_sparse`.
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Lemma5_5

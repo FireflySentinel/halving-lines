@@ -1,4 +1,6 @@
-import Halving.Covariance.TestFunction
+module
+
+public import Halving.Covariance.TestFunction
 
 /-!
 # §3 of the paper, Lemma 3.2: the two comparisons and the final step
@@ -16,6 +18,8 @@ of b on B_ν, and Δ = b₁ - b_ν.
 * lemma3_2_core  : subtracting the comparisons for ν = 1 (where C = 0) and ν = 2;
 * lemma3_2_final : the passage from σ₂{|z - w₀| ≤ h - 1} back to ρ₀{|w - w₀| ≤ 2^c}.
 -/
+
+@[expose] public section
 
 namespace Halving.Covariance
 

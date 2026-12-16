@@ -1,4 +1,6 @@
-import Halving.Thm2_2.ChoiceInst
+module
+
+public import Halving.Thm2_2.ChoiceInst
 
 /-!
 # Proof of Theorem 2.2: the choice of the parameters
@@ -10,6 +12,8 @@ and `ε` of Proposition 3.1 chosen with `κ`).  `dExp_eq_one_of`: under the expl
 `Halving.Thm2_2.ChoiceNum` and `Halving.Thm2_2.ChoiceCases`, the contradiction for the chosen parameters is
 `final_step` (`Halving.Thm2_2.ChoiceInst`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,5 +1,5 @@
 name = "Halving"
-defaultTargets = ["Halving", "Challenge"]
+defaultTargets = ["Halving", "Challenge", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -17,4 +17,6 @@ globs = ["Halving", "Halving.+"]
 
 [[lean_lib]]
 name = "Challenge"
-globs = ["Challenge", "Challenge.+"]
+
+[[lean_lib]]
+name = "Solution"

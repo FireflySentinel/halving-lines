@@ -1,6 +1,8 @@
-import Halving.Thm2_2.Hyp
-import Halving.Packing.FlagInput
-import Halving.Prop6_2.Statement
+module
+
+public import Halving.Thm2_2.Hyp
+public import Halving.Packing.FlagInput
+public import Halving.Prop6_2.Statement
 
 /-!
 # Proof of Theorem 2.2: the contradiction for one model and one choice of the parameters
@@ -12,6 +14,8 @@ bound `ℋ ≥ β g₀ W_*/2` (`Packing.thm2_2_lower` with Lemma 5.3 = `Lemma5_3
 `Prop6_2.prop6_2_final`) contradict each other once `ζ < β g₀/2` and the numerical conditions of the
 parameters hold.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,5 +1,9 @@
 -- Copied from github.com/openai/math, lean/OAI/Combinatorics/HalvingLines/Activity.lean (projection) and Greedy.lean (projection_eq_iff_slope, tied_projection), adapted to this project's toolchain.
-import Halving.OAI.Basic
+module
+
+public import Halving.OAI.Basic
+
+@[expose] public section
 
 namespace OAI
 

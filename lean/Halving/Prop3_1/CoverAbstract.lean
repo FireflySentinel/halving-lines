@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Proposition 3.1: the greedy choice of intervals
@@ -8,6 +10,8 @@ Auxiliary lemmas for the covering argument in the proof of Proposition 3.1 (`Pro
 it, and repeat on the earlier ones (`prop3_1_greedy`); the increments of a nondecreasing function over
 the chosen intervals (`prop3_1_telescope`); (3.13) at a position (`Sat_eq3_13`).
 -/
+
+@[expose] public section
 
 namespace Halving
 

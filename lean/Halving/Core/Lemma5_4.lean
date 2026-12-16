@@ -1,4 +1,6 @@
-import Halving.Core.Power
+module
+
+public import Halving.Core.Power
 
 /-!
 # Lemma 5.4 (shallow rank estimate)
@@ -14,6 +16,8 @@ ending each when the mass of first changes in it reaches `T` or the parent ends:
 `1 + s_*/T` pieces, each with first changes of mass at most `T + 4w`, hence activity at most
 `9T`; (2.1) within each piece, and at most one of the disjoint intervals straddles each cut.
 -/
+
+@[expose] public section
 
 namespace Halving
 

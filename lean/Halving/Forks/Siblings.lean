@@ -1,4 +1,6 @@
-import Halving.Forks.WindowEnds
+module
+
+public import Halving.Forks.WindowEnds
 
 /-!
 # §4.2: (B) from Lemma 4.1 and the neighbouring-rank comparison
@@ -9,6 +11,8 @@ path, the end states of these spans have bounded dyadic band multiplicity.  The 
 neighbouring ranks followed by Lemma 4.1 on the points active in the span of V (hypothesis
 Lemma4_1Int) gives l t ≲ l^ξ for l such siblings.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

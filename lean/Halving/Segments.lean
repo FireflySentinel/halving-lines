@@ -1,9 +1,11 @@
-import Halving.Segments.Base
-import Halving.Segments.Lemma4_4
-import Halving.Segments.Path
-import Halving.Segments.Descendants
-import Halving.Segments.Selection
-import Halving.Segments.SegProps
+module
+
+public import Halving.Segments.Base
+public import Halving.Segments.Lemma4_4
+public import Halving.Segments.Path
+public import Halving.Segments.Descendants
+public import Halving.Segments.Selection
+public import Halving.Segments.SegProps
 
 /-!
 # Lemma 4.4, §4.3

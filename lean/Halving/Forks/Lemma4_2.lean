@@ -1,6 +1,8 @@
-import Halving.Forks.Pieces
-import Halving.Forks.Representatives
-import Halving.Forks.Terminal
+module
+
+public import Halving.Forks.Pieces
+public import Halving.Forks.Representatives
+public import Halving.Forks.Terminal
 
 /-!
 # §4.2: Lemma 4.2, equation (4.3)
@@ -18,6 +20,8 @@ Inputs from other sections, as explicit hypotheses (structure Lemma4_2Data), for
 and (B) from Lemma 4.1 and the neighbouring-rank comparison of Lemma 2.3.  Also
 b ≥ m^(-(d+δ)) from Lemma 2.4, and the number of flags is at most m^12.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # §4.3: segments cut at the major positions (pathwise combinatorics)
@@ -22,6 +24,8 @@ Proposition 4.5), and the major and the good positions (good positions are major
 * `card_good_le`: the pathwise counting inequality behind the expectation bound of
   Proposition 4.5; `sum_nsel`: each selected segment is a complete segment for exactly one offset.
 -/
+
+@[expose] public section
 
 namespace Halving.Segments
 

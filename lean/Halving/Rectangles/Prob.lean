@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # §6.1, §6.2: finite probability toolkit
@@ -19,6 +21,8 @@ This file provides
 
 All logarithms are `Real.logb 2`.
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Rectangles

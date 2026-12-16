@@ -1,4 +1,6 @@
-import Halving.Forks.Steps
+module
+
+public import Halving.Forks.Steps
 
 /-!
 # §4.2: dyadic slope cells
@@ -7,6 +9,8 @@ Cells of depth n are the half-open intervals [θ + k 2^(1-n), θ + (k+1) 2^(1-n)
 of width 2 starting at the shift θ.  A finite family of distinct slopes in the root cell
 gives a NodeTree.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

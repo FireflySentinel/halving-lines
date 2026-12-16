@@ -1,6 +1,8 @@
-import Halving.Marks.Lemma5_2
-import Halving.Marks.Lemma5_5
-import Halving.Core.Lemma4_1
+module
+
+public import Halving.Marks.Lemma5_2
+public import Halving.Marks.Lemma5_5
+public import Halving.Core.Lemma4_1
 
 /-!
 # §5.1, §5.2: Lemma 5.2 and Lemma 5.5, with Lemma 4.1
@@ -12,6 +14,8 @@ import Halving.Core.Lemma4_1
 * §5.2, Lemma 5.5: `Halving.Lemma5_5.lemma5_5_abstract`, `Halving.Lemma5_5.lemma5_5_bridge`, and
   `Halving.Marks.lemma5_5` = the bridge with Lemma 4.1 discharged.
 -/
+
+@[expose] public section
 
 namespace Halving.Marks
 

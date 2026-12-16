@@ -1,6 +1,8 @@
-import Halving.Packing
-import Halving.Marks.Lemma5_2
-import Halving.Lemma5_3.Paths
+module
+
+public import Halving.Packing
+public import Halving.Marks.Lemma5_2
+public import Halving.Lemma5_3.Paths
 
 /-!
 # Lemma 5.3 on the process of §6.1 — hypothesis `hL53` of `Packing.thm2_2_lower`
@@ -38,6 +40,8 @@ Explicit hypotheses: `Proc.Hyp`, `Proc.Rpos` (§5), the mark paths `R_paths_eq5_
 regular leaves, and `hbd`: the expectation of `E_∂` over the random choice is at most `K_{2.6}` times
 that of `Σ_sel D` (Lemma 2.6 for the shifts of the random choices).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

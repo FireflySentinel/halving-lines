@@ -1,8 +1,12 @@
-import Halving.Prop3_1.Defs
+module
+
+public import Halving.Prop3_1.Defs
 
 /-!
 # The uniform grid shifts of §3.2–3.3: probabilities of the boundary exceptions
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

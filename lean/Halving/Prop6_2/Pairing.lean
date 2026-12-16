@@ -1,5 +1,7 @@
-import Halving.Prop6_2.Resampling
-import Halving.Prop6_2.LabelExclusion
+module
+
+public import Halving.Prop6_2.Resampling
+public import Halving.Prop6_2.LabelExclusion
 
 /-!
 # Proposition 6.2 (prop:upper), the pairing step
@@ -28,6 +30,8 @@ exclusion, `BeBig` = the second exclusion with `ν` in place of `ε₁`, `aSeg` 
 * `rest_le`: the weight of the remaining samples of one segment index is at most
   `(1/ln 2) Σ_{f'} σ(f') (1{selected} + |𝒳(f')|)`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

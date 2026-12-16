@@ -1,6 +1,8 @@
-import Halving.Likelihood.Prob
-import Halving.Likelihood.Num
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import Halving.Likelihood.Prob
+public import Halving.Likelihood.Num
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # §3.3: the likelihood ratio of Lemma 3.4 (ii)
@@ -22,6 +24,8 @@ So the mass of `RatioExc` is at most `2^{-u} (1 + B ln 2)` times the total
 (`mass_ratioExc_le_of_vals`), and off it `-log σ(S_i | G_j) ≥ -log σ(S_i | P, S_k) - u`
 (`info_of_not_ratioExc`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

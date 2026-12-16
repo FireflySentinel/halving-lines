@@ -1,4 +1,6 @@
-import Halving.Flags.Lemma5_1
+module
+
+public import Halving.Flags.Lemma5_1
 
 /-!
 # §5, Lemma 5.1, (5.2)
@@ -9,6 +11,8 @@ complete windows in which both `L_t ∩ U` and `G_t ∩ U` are at least half, co
 and the other complete windows, counted with `B'`), and hence
 `-log r(I,U) ≤ dℓ + β(ℓ-L)_+ + o(L)` uniformly, `ℓ = -log z`, `L = log m`.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

@@ -1,5 +1,7 @@
-import Halving.Defs
-import Halving.Sweep
+module
+
+public import Halving.Defs
+public import Halving.Sweep
 
 /-!
 # From halving lines to the activity function
@@ -9,6 +11,8 @@ distinct.  Distinct halving lines have distinct slopes; around each such slope a
 interval contains a change of the rank-`n/2` marked set.  Hence `n` points with `X ≥ 1` halving
 lines give `X` disjoint intervals of activity at least one point, i.e. `1/n ≤ A X`.
 -/
+
+@[expose] public section
 
 namespace Halving
 

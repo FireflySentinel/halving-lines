@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # §5.1: cyclic matchings
@@ -8,6 +10,8 @@ For finite sets `L`, `G` of the same size `D > 0`, `shift L G c` sends `L` bijec
 length is a multiple of `D`, the image of a fixed `l ∈ L` is uniform on `G`; hence the uniform
 transfer from `L` to `G` (each pair carrying `1/D`) is the average of these matchings.
 -/
+
+@[expose] public section
 
 namespace Halving.Marks.Chain
 

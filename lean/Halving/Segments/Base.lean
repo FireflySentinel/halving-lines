@@ -1,5 +1,7 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Finite flag spaces and the dyadic slope tree
@@ -11,6 +13,8 @@ index of the level-`i` dyadic slope cell containing the slope of `ω`, so that
 `P`-conditional cell of `ω` at level `i` is the set of flags with the same point and the same
 level-`i` key.  Taking `P` constant gives the unconditional quantities.
 -/
+
+@[expose] public section
 
 namespace Halving.Segments
 
@@ -272,8 +276,8 @@ theorem sum_cellP_infoP (i : ℕ) (ω : Ω) :
     sum_congr rfl fun ω' h => by rw [T.infoP_eq_ite P h]]
   rw [T.sum_cellP_ite P]
   congr 1
-  unfold binEntropy logb
-  rw [log_inv, log_inv]
+  rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub]
+  simp only [negMulLog_def, logb]
   ring
 
 /-- Specialisation of `sum_le_sum_of_fiber` to conditional cells. -/

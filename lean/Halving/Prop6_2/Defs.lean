@@ -1,9 +1,11 @@
-import Halving.Process
-import Halving.Segments
-import Halving.Covariance
-import Halving.MutualInfo
-import Halving.Likelihood
-import Halving.Prop3_1.CoverAbstract
+module
+
+public import Halving.Process
+public import Halving.Segments
+public import Halving.Covariance
+public import Halving.MutualInfo
+public import Halving.Likelihood
+public import Halving.Prop3_1.CoverAbstract
 
 /-!
 # Proposition 6.2: definitions (§3.2, §3.3, Lemma 3.3 and the proof of Proposition 6.2 on the process of §6.1)
@@ -21,6 +23,8 @@ slope keys).
   `comp` (proof of Proposition 6.2), and the exclusions `NearMid` (the first), `PxBig` (the second),
   `BeBig` (the third, (6.6)) and `WSmall` (the end-of-segment bound) of the proof of Proposition 6.2.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

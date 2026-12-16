@@ -1,8 +1,12 @@
-import Halving.Forks.Bins
+module
+
+public import Halving.Forks.Bins
 
 /-!
 # §4.2: information of a step and rare bifurcations
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

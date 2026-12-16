@@ -1,5 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # §6.3, Lemma 3.3: information on a finite measure space
@@ -19,6 +22,8 @@ Main facts: the elementary probability comparison (2.5) (`gibbs`, `tail_bound`),
 mutual information), nonnegativity of `klCond`, the tower property of `condExp`, and the bound
 `H(X | Y) ≤ log₂ N` when `X` has at most `N` values in each atom of `Y`.
 -/
+
+@[expose] public section
 
 namespace Halving.MutualInfo
 

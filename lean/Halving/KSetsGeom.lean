@@ -1,5 +1,7 @@
-import Halving.Defs
-import Halving.KSetsSweep
+module
+
+public import Halving.Defs
+public import Halving.KSetsSweep
 
 /-!
 # `k`-edges and `k`-sets
@@ -13,6 +15,8 @@ After a generic shear, a `k`-edge is a swap pair of the sweep with `k` or `|S| -
 above (`kEdges_card_le`), and a `k`-set is a rank-`k` marked set or the complement of a
 rank-`(|S| - k)` marked set at a generic slope (`kSets_card_le`).
 -/
+
+@[expose] public section
 
 namespace Halving
 

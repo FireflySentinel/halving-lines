@@ -1,4 +1,6 @@
-import Halving.Core.Lemma4_1Proof
+module
+
+public import Halving.Core.Lemma4_1Proof
 
 /-!
 # Lemma 4.1 (sparse sampling)
@@ -7,6 +9,8 @@ The definitions `BandMult`, `TSys.adjDistSum` and the proof (following the paper
 alternative is reduced to the second, which is then proved) are in
 `Halving/Core/Lemma4_1Proof.lean`.
 -/
+
+@[expose] public section
 
 namespace Halving
 

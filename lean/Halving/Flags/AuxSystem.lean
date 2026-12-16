@@ -1,4 +1,6 @@
-import Halving.Flags.Basic
+module
+
+public import Halving.Flags.Basic
 
 /-!
 # §5, proof of (5.1): the auxiliary fixed-rank system
@@ -11,6 +13,8 @@ mark at that step.  The auxiliary points are lines with very negative, resp. ver
 threshold system has fixed rank on the states of `I`, and the activity of the block of any
 `K ⊆ I` is `|A_K ∩ U| + #{exchanges in K with exactly one end in U}`.  Then (2.1) applies.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

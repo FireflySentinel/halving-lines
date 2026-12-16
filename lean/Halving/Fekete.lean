@@ -1,8 +1,12 @@
-import Halving.Exponent
+module
+
+public import Halving.Exponent
 
 /-!
 # Fekete-type propagation of the exponent
 -/
+
+@[expose] public section
 
 namespace Halving
 

@@ -1,4 +1,6 @@
-import Halving.Segments.Lemma4_4
+module
+
+public import Halving.Segments.Lemma4_4
 
 /-!
 # Proposition 4.5: the excess `Δ_i` of the information of `B` levels
@@ -9,6 +11,8 @@ dyadic tree (`Dlt`).  The information of `[i, j)` for `j ≤ i + B` is at most `
 (`mass_small_desc_le`), so `P(Δ_i > t | S_i) ≤ B^{-2} 2^{-t}` and `E[Δ_i | S_i] ≤ 2 B^{-2}`
 (`E_Dlt_le`); summed over the major positions before the stopping level, `E_sum_Dlt_le`.
 -/
+
+@[expose] public section
 
 namespace Halving.Segments
 

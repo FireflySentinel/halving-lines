@@ -1,4 +1,6 @@
-import Halving.MutualInfo.Info
+module
+
+public import Halving.MutualInfo.Info
 
 /-!
 # Lemma 3.3: the entropy of horizontal nodes with two heavy children, the bound in the proof of Lemma 3.3
@@ -18,6 +20,8 @@ most the increment of the truncated potential `m log₂(1 / max(m, θ))` plus `2
 Finally `ofCells` builds the tree from nested dyadic cells `X k : Ω → ℕ` on a finite probability
 space and `sum_restrict_condInfo_eq` identifies the restricted conditional entropies.
 -/
+
+@[expose] public section
 
 namespace Halving.MutualInfo
 

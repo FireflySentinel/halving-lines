@@ -1,4 +1,6 @@
-import Halving.Rectangles.Prob
+module
+
+public import Halving.Rectangles.Prob
 
 /-!
 # §6.1, §6.2: information along a path, (6.5), (6.4), the bound for `z`, the path end and (6.2)
@@ -25,6 +27,8 @@ Main results:
 * `path_end`: the path end statement, the exceptional probability and (6.2);
 * `cond_point_mass_le`, `rpow_neg_lt_two_rpow`: no indivisible heavy atom off the exceptions.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

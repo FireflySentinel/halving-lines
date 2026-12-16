@@ -1,5 +1,7 @@
-import Halving.MutualInfo.Tree
-import Halving.MutualInfo.Numeric
+module
+
+public import Halving.MutualInfo.Tree
+public import Halving.MutualInfo.Numeric
 
 /-!
 # Lemma 3.3: the mutual information needed for local conditional independence
@@ -25,6 +27,8 @@ Fix a segment and its flag distribution `σ` (here `μ` on a finite set `Ω` of 
   positions where a term of (3.7) exceeds `χ` is bounded by Markov's inequality:
   `weighted_count_le` and the assembled `lemma3_3_count`.
 -/
+
+@[expose] public section
 
 namespace Halving.MutualInfo
 

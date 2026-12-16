@@ -1,5 +1,7 @@
-import Halving.Rectangles
-import Halving.LowerBound
+module
+
+public import Halving.Rectangles
+public import Halving.LowerBound
 
 /-!
 # Lemma 6.3, (6.8), on a segment model
@@ -23,6 +25,8 @@ multiplied by the cell probability), the hypothesis of Lemma 5.5 on the good cel
 complete (`hnext`: on every path at most one `𝒪`-cell is followed by a segment of original angle
 information `a < c_t K/3`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

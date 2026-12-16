@@ -1,11 +1,16 @@
-import Halving.Flags.AuxSystem
-import Halving.Flags.Num
+module
+
+public import Halving.Flags.AuxSystem
+public import Halving.Flags.Num
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # §5, Lemma 5.1, (5.1)
 
 `∑_J r(J,U)^q ≤ C_q r(I,U)^q` for pairwise disjoint intervals `J ⊆ I`, `q > p`.
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

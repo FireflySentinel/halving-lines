@@ -1,4 +1,6 @@
-import Halving.Prop6_2.Defs
+module
+
+public import Halving.Prop6_2.Defs
 
 /-!
 # Proposition 6.2: the end-of-segment bound (counterpart of (6.7)), and monotonicity of `f_i(j)`
@@ -6,6 +8,8 @@ import Halving.Prop6_2.Defs
 The end-of-segment bound (proof of Proposition 6.2, counterpart of (6.7)) on the concrete segment-start law `sig`, and the elementary properties of
 `fseq` used in the proof of Proposition 3.1 (nondecreasing in `i`, nonnegative).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

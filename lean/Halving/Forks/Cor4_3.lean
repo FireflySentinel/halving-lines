@@ -1,4 +1,6 @@
-import Halving.Forks.Lemma4_2
+module
+
+public import Halving.Forks.Lemma4_2
 
 /-!
 # §4.2: the terminal cell, Corollary 4.3
@@ -12,6 +14,8 @@ unless it is rare; the rare splits are bounded by Lemma 4.2.  For the second bou
 H(E | P) ≥ H(t | P) - H(t | E), H(t | P) = L - I(t; P) ≥ L - log (1/b), and each terminal
 cell meets at most m^(1 - a_0) + 2 windows, so H(t | E) ≤ (1 - a_0) L + log 3.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

@@ -1,4 +1,6 @@
-import Halving.Forks.Bands
+module
+
+public import Halving.Forks.Bands
 
 /-!
 # §4.2: Lemma 4.1 for window end states
@@ -7,6 +9,8 @@ The form Lemma4_1Win of Lemma 4.1 (end states of windows inside an interval, on 
 active there) and two band lemmas used for (B).  Lemma4_1Win is a hypothesis of
 lemma4_2_geom and cor4_3_geom; the present proof of Lemma 4.2 does not use it.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

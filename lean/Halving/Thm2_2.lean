@@ -1,7 +1,9 @@
-import Halving.Thm2_2.Choice
-import Halving.Thm2_2.Depth
-import Halving.Thm2_2.Segments
-import Halving.Thm2_2.Family
+module
+
+public import Halving.Thm2_2.Choice
+public import Halving.Thm2_2.Depth
+public import Halving.Thm2_2.Segments
+public import Halving.Thm2_2.Family
 
 /-!
 # Proof of Theorem 2.2: the contradiction
@@ -14,6 +16,8 @@ the parameters chosen in the order of the proof of Theorem 2.2 (`Thm2_2.dExp_eq_
 `dExp_eq_one_of_hgood`: `dExp = 1` under the explicit hypothesis `HGood` of `Halving.Thm2_2.Hyp`: the
 good position after a selected segment (`Lemma6_3.HypGoodPos`) on the inputs `TreeInput.treeInput`.
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Thm2_2

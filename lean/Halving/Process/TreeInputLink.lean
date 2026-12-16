@@ -1,5 +1,7 @@
-import Halving.Process.TreeInput
-import Halving.Prop6_2.Averages
+module
+
+public import Halving.Process.TreeInput
+public import Halving.Prop6_2.Averages
 
 /-!
 # The input of the process from a tree model, §6.3: `HorizInfo.Link` on the input `treeInput`
@@ -7,6 +9,8 @@ import Halving.Prop6_2.Averages
 For every process `π` on the input `TreeInput.treeInput M σ` of a tree model `M`: the link `HorizInfo.Link`
 with the flag tree `M.T` (root `M.θ`, depth and key of a cell `Prod.fst`, `Prod.snd`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

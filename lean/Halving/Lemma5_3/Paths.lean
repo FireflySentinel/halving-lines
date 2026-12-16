@@ -1,5 +1,7 @@
-import Halving.LowerBound.Lemma5_3
-import Halving.Rectangles.Grid
+module
+
+public import Halving.LowerBound.Lemma5_3
+public import Halving.Rectangles.Grid
 
 /-!
 # Lemma 5.3 for the process: the dyadic tree as a word of child choices
@@ -14,6 +16,8 @@ the horizontal child mass is that of (5.5) (`cylH_eq`), and the leaf depth of th
 stopping time (`leafLevel_stop`).  `sibling` reads off the cells of a sample whose word
 leaves that of another at depth `j` through the other vertical half.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

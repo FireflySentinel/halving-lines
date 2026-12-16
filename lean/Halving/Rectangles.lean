@@ -1,8 +1,10 @@
-import Halving.Rectangles.Prob
-import Halving.Rectangles.PathInfo
-import Halving.Rectangles.Lemma6_1
-import Halving.Rectangles.Grid
-import Halving.Rectangles.Rules
+module
+
+public import Halving.Rectangles.Prob
+public import Halving.Rectangles.PathInfo
+public import Halving.Rectangles.Lemma6_1
+public import Halving.Rectangles.Grid
+public import Halving.Rectangles.Rules
 
 /-!
 # §6.1, §6.2 of the paper (spatial grid rules and information; the path end)
@@ -25,6 +27,8 @@ Files:
 
 This file adds the choice of `s = x = ηL` in `path_end` and the `o(L)` bound of the error in (6.2).
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Rectangles

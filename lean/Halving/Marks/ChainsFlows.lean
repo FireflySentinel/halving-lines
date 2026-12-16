@@ -1,6 +1,8 @@
-import Halving.Flags.Defs
-import Halving.Marks.ChainsAbstract
-import Halving.Marks.ChainsCyclic
+module
+
+public import Halving.Flags.Defs
+public import Halving.Marks.ChainsAbstract
+public import Halving.Marks.ChainsCyclic
 
 /-!
 # §5.1: the two flows of a `FlagSetup`
@@ -13,6 +15,8 @@ import Halving.Marks.ChainsCyclic
   the lost points are matched to the gained points by the `c`-th cyclic matching.
 * Geometry: every move, actual or compressed, goes to the right with sheared slope in `[0, θ]`.
 -/
+
+@[expose] public section
 
 namespace Halving.Marks.Chain
 

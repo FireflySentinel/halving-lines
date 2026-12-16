@@ -1,13 +1,17 @@
-import Halving.Defs
-import Halving.Lower
-import Halving.Reduction
-import Halving.Exponent
-import Halving.Fekete
-import Halving.Core
+module
+
+public import Halving.Defs
+public import Halving.Lower
+public import Halving.Reduction
+public import Halving.Exponent
+public import Halving.Fekete
+public import Halving.Core
 
 /-!
 # Main theorem: `h(n) = n^{1+o(1)}`
 -/
+
+@[expose] public section
 
 namespace Halving
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Information toolkit for §4.2
@@ -9,6 +11,8 @@ Elementary finite information inequalities used in §4.2 of the proof.
   equally likely outcomes, the information of a variable Y (conditional on X) is at most
   log (1 / q) on average, for any sub-probability weights q.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

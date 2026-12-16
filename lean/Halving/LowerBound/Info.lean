@@ -1,7 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Option
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Finite information inequalities (base-2 logarithms)
@@ -12,6 +15,8 @@ Used in Lemma 5.3, §6.4 of the paper:
 * the Kraft inequality for prefix-free sets of words with sub-stochastic branch weights;
 * the per-split cost bound obtained from a power sum bound such as (5.1) or (5.4).
 -/
+
+@[expose] public section
 
 namespace Halving.LowerBound
 

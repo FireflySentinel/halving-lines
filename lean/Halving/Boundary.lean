@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Lemma 2.6 of the paper: information near cell boundaries, estimate (2.6)
@@ -26,6 +28,8 @@ expectation over the sample `z ∼ σ`) follow, `eq2_6_measure` and `eq2_6_untru
   bound with `(1 + C) D` replaced by an upper bound `D₀` of the information `-log₂ σ{z}` of the atom.
   This is stated for every dimension; the one-dimensional case is `k = 1`.
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Boundary

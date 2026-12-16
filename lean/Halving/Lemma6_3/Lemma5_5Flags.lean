@@ -1,7 +1,9 @@
-import Halving.Lemma6_3.Lemma5_5Sweep
-import Halving.Flags.Critical
-import Halving.Marks
-import Halving.LowerBound.Leaves
+module
+
+public import Halving.Lemma6_3.Lemma5_5Sweep
+public import Halving.Flags.Critical
+public import Halving.Marks
+public import Halving.LowerBound.Leaves
 
 /-!
 # Lemma 5.5 for the flags of a `FlagSetup` (used in Lemma 6.3)
@@ -23,6 +25,8 @@ conclusion (5.8) with the local mass `r` of the flag setup.  This is `Marks.lemm
 (2.1) enters as `Lemma5_5.Hyp_eq2_1 p` (which also gives `Flags.Prop_eq2_1 p`,
 `prop_eq2_1_of`), Lemma 5.4 as `Lemma5_5.Hyp_lemma5_4 p`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

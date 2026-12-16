@@ -1,5 +1,7 @@
-import Halving.Prop6_2.Averages
-import Halving.Prop6_2.SegmentEnd
+module
+
+public import Halving.Prop6_2.Averages
+public import Halving.Prop6_2.SegmentEnd
 
 /-!
 # Proposition 6.2: auxiliary facts
@@ -9,6 +11,8 @@ segments; the segment-local objects of the resampled processes; flag-level formu
 of a selected segment; the two horizontal children; both horizontal children heavy; the two densities (proof of
 Proposition 6.2).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

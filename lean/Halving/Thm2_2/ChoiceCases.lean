@@ -1,4 +1,6 @@
-import Halving.Thm2_2.ChoiceNum
+module
+
+public import Halving.Thm2_2.ChoiceNum
 
 /-!
 # Proof of Theorem 2.2: the numerical conditions of `contra_inst`
@@ -9,6 +11,8 @@ quantities are generic (`L = L₂` of the model, `K` the number of major positio
 segment, `n` the
 number of segments, `d = dExp`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

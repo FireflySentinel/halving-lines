@@ -1,7 +1,9 @@
-import Halving.Covariance
-import Halving.MutualInfo
-import Halving.Likelihood
-import Halving.Prop3_1.CoverAbstract
+module
+
+public import Halving.Covariance
+public import Halving.MutualInfo
+public import Halving.Likelihood
+public import Halving.Prop3_1.CoverAbstract
 
 /-!
 # Proposition 3.1 (`prop:incidence`): the setting
@@ -16,6 +18,8 @@ at distance `≥ γ 2^{-i}`, each of conditional probability `≥ α` given `P, 
 condition (3.4), the two terms `D_{ij}` of (3.7) (Lemma 3.3), the failures of Lemma 3.4, the
 boundary exceptions of §3.3, and the uniform grid shifts.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

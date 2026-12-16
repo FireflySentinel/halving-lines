@@ -1,4 +1,6 @@
-import Halving.Forks.NodeValues
+module
+
+public import Halving.Forks.NodeValues
 
 /-!
 # §4.2: siblings along a path meet each dyadic band boundedly often
@@ -6,6 +8,8 @@ import Halving.Forks.NodeValues
 Along the path of a point s₀ through the dyadic slope cells, the sibling cells on one side
 of s₀ meeting a dyadic band {x : 2^i ≤ ±(x - s₀) < 2^(i+1)} are at most two.
 -/
+
+@[expose] public section
 
 namespace Halving.Forks
 

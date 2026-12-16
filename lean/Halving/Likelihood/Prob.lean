@@ -1,4 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

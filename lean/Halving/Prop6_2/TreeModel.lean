@@ -1,6 +1,8 @@
-import Halving.Prop6_2.Prop3_1Concl
-import Halving.Prop6_2.VerticalInfo
-import Halving.Process.TreeInputLink
+module
+
+public import Halving.Prop6_2.Prop3_1Concl
+public import Halving.Prop6_2.VerticalInfo
+public import Halving.Process.TreeInputLink
 
 /-!
 # Proposition 6.2 on the tree model with the random choices
@@ -11,6 +13,8 @@ link with the flag tree is `TreeInput.link_A`, `Proc.Hyp` is `TreeInput.hyp_A`, 
 (6.3) (`Ev_le`).  The remaining inputs are the hypotheses of §3 on the atoms (`hHy`) and
 Proposition 4.5 on the selected segments (`h45`), stated in the form of `Halving.Prop3_1.Defs`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

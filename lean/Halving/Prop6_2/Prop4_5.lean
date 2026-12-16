@@ -1,5 +1,7 @@
-import Halving.Prop6_2.Prop3_1Concl
-import Halving.Process.TreeInputLink
+module
+
+public import Halving.Prop6_2.Prop3_1Concl
+public import Halving.Process.TreeInputLink
 
 /-!
 # Proposition 4.5 at the start of the segments, on the input of a tree model
@@ -27,6 +29,8 @@ the tree model (`M.good`, `Segments.FlagTree.GoodAt`) at absolute depth `dpt l g
 (`good_A45`), and the three facts are part of the selection `Segments.PathData.Sel` of
 Proposition 4.5.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

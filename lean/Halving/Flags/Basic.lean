@@ -1,8 +1,12 @@
-import Halving.Flags.Defs
+module
+
+public import Halving.Flags.Defs
 
 /-!
 # §2.1: basic facts about state sequences, exchanges and flags
 -/
+
+@[expose] public section
 
 namespace Halving.Flags
 

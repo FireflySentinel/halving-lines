@@ -1,4 +1,6 @@
-import Halving.Lemma6_3.Defs
+module
+
+public import Halving.Lemma6_3.Defs
 
 /-!
 # Lemma 6.3: the hypothesis of Lemma 5.5 on `𝒪` (`HypDisp`)
@@ -27,6 +29,8 @@ given the class, and `LowerBound.heavy_disp` gives the hypothesis of Lemma 5.5 w
 
 Numbering: equation, lemma and section numbers are those of the paper (`halving_lines.tex`).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

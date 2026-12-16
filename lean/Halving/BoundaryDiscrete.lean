@@ -1,4 +1,6 @@
-import Halving.Boundary
+module
+
+public import Halving.Boundary
 
 /-!
 # (2.6) for discrete shifts
@@ -8,6 +10,8 @@ expectations are finite sums.  Same quantities as `Halving.Boundary` (`countedTr
 `countedFull`), levels `j < J'` with `J' ≤ J`; the sample is off the shift lattice.  Compared
 with `Boundary.eq2_6` there is an extra error `8 k (1+C) D 2^{J'} / 2^J`.
 -/
+
+@[expose] public section
 
 namespace Halving
 

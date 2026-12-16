@@ -1,5 +1,7 @@
-import Halving.SlopeTree
-import Halving.SlopeTree.Lemma4_1Windows
+module
+
+public import Halving.SlopeTree
+public import Halving.SlopeTree.Lemma4_1Windows
 
 /-!
 # `SlopeTree.GeomHyp` from (2.1) and Lemma 4.1
@@ -11,6 +13,8 @@ end states on the active points of an interval, and the neighbour-rank compariso
 (`dist_of_manyIn`, `negSweep`) followed by Lemma 4.1 for disjoint subintervals.
 Constants: `CA = CA_eq2_1`, `CI = CI_lemma4_1`, `CL = CL_lemma4_1`.
 -/
+
+@[expose] public section
 
 namespace Halving
 

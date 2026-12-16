@@ -1,8 +1,12 @@
-import Halving.Prop6_2.Prop3_1Hyp
+module
+
+public import Halving.Prop6_2.Prop3_1Hyp
 
 /-!
 # Proposition 6.2: Proposition 3.1 at the start of the segments, `ℛ_j(f)` and the conclusion
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

@@ -1,8 +1,12 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Proposition 3.1: numerical choices of the parameters (`B` large, `c` large, `q` large)
 -/
+
+@[expose] public section
 
 namespace Halving
 namespace Prop3_1

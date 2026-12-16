@@ -1,5 +1,7 @@
-import Halving.Lemma6_3.Lemma5_5Flags
-import Halving.Lemma6_3.Defs
+module
+
+public import Halving.Lemma6_3.Lemma5_5Flags
+public import Halving.Lemma6_3.Defs
 
 /-!
 # Lemma 6.3: Lemma 5.5 on the history cells of the process
@@ -18,6 +20,8 @@ left ends), `I = Icell` of the current cell, `U = Usp` of the history; Lemma 5.5
 `Lemma5_5Flags.lemma5_5_flags`.  Its entropy term is `∑ μ t_l` and its cost term is
 `∑ μ log₂(rr(3l)/rr(3l+1))` (multiplied by the probability of the cell).
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false

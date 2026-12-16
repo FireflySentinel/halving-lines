@@ -1,5 +1,7 @@
-import Halving.Lemma6_3.Defs
-import Halving.Packing
+module
+
+public import Halving.Lemma6_3.Defs
+public import Halving.Packing
 
 /-!
 # Lemma 6.3: the `𝒪`-leaves to which Lemma 5.5 is not applied
@@ -21,6 +23,8 @@ Lemma 6.3:
   choices) is the explicit hypothesis `hB`.
 * `notgood_le`: the two together, the form of the hypothesis `hNG` of `eq6_8_seg`.
 -/
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
