@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Halving",
+  "theorem_names": [
+    "Halving.dExp_eq_one",
+    "Halving.h_lower",
+    "Halving.h_upper",
+    "Halving.h_exponent",
+    "Halving.switch_near_linear",
+    "Halving.halving_near_linear",
+    "Halving.kSets_kEdges_upper"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
