@@ -75,7 +75,7 @@ Email: \texttt{phoenix1203@uchicago.edu}.}
 \maketitle
 
 \begin{abstract}
-Erd\H{o}s, Lov\'asz, Simmons and Straus conjectured in 1973 that for every $\varepsilon>0$ a set of $n$ points in the plane with no three collinear determines $o(n^{1+\varepsilon})$ halving lines. We prove this conjecture. More generally, the number of $k$-sets is $O_\varepsilon(nk^\varepsilon)$ uniformly for $1\le k\le n/2$. Complementation gives the bound for larger $k$. In a rotating line sweep at any fixed rank, we show that among $m$ disjoint intervals of directions there is one in which at most a proportion $m^{-1+o(1)}$ of the points change sides. The proof relates the changes of side to the distribution of the intercepts of lines through two separated sets of points.
+Erd\H{o}s, Lov\'asz, Simmons and Straus conjectured in 1973 that for every $\varepsilon>0$ a set of $n$ points in the plane with no three collinear determines $o(n^{1+\varepsilon})$ halving lines. We prove this conjecture. More generally, the number of $k$-sets is $O_\varepsilon(nk^\varepsilon)$ uniformly for $1\le k\le n/2$. The main estimate concerns a line that rotates through all directions while keeping $k$ points on one side: among any $m$ disjoint intervals of directions there is one during which at most a proportion $m^{-1+o(1)}$ of the points change sides, uniformly in the point set and in $k$.
 \end{abstract}
 
 \section{Introduction}
@@ -114,23 +114,18 @@ For every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that for ever
 \]
 \end{restatable}
 
-The proof concerns the following more general problem. Mark the $k$ points below a line and vary its slope $s$, adjusting its height to keep the number of marked points fixed. For a slope interval $I$, let $b(I)$ be the proportion of points that change their mark at least once during $I$. A point that leaves the marked set and later returns contributes once to $b(I)$. This distinction between the changes during $I$ and the difference of the two end sets is important. Pinchasi~\cite{Pin09} studied the end sets of balanced cuts in connection with measure concentration. A comparison between nearby ranks in~\cite[Lemma~2.2]{OAI26} relates the two quantities.
+The proof concerns the following more general problem. Mark the $k$ points below a line and vary its slope $s$, adjusting its height to keep the number of marked points fixed. For a slope interval $I$, let $b(I)$ be the proportion of points that change their mark at least once during $I$. A point that leaves the marked set and later returns contributes once to $b(I)$, so $b(I)$ can be much larger than the proportion of points in which the marked sets at the two ends of $I$ differ. We work with $b(I)$ because deleting the points whose mark does not change during $I$ leaves a rotating line of the same kind, which makes the problem submultiplicative in the number of intervals. The comparison between nearby ranks in~\cite[Lemma~2.2]{OAI26} relates $b(I)$ to the difference of the two end sets, a quantity that Pinchasi~\cite{Pin09} studied for balanced cuts in connection with measure concentration.
 
-We prove in \Cref{thm:packing} that among $m$ disjoint intervals one has $b(I)\le m^{-1+o(1)}$, uniformly in the point set and the rank. For \Cref{thm:ksets} we take one interval per swap and use \Cref{lem:shallow} to exploit the small difference between the two end sets when $k$ is small. The minimum activity, maximized over all choices of the sweep and the intervals, has the form $m^{-d+o(1)}$. By the comparison between nearby ranks the same holds for the endpoint distance, and \Cref{lem:windows} gives $m$ disjoint intervals, called windows, of common endpoint distance $m^{-d+o(1)}$. To see what would happen if $d<1$, choose one of these windows at random, a point $P$ lost between its ends and a line through $P$ at which it loses its mark. Write $S$ for the slope of this line. There are $\log m$ bits in the choice of the window, of which $P$ accounts for at most $(d+o(1))\log m$. Thus even at a given point many directions must occur.
+We prove in \Cref{thm:packing} that among any $m$ disjoint intervals at least one satisfies $b(I)\le m^{-1+o(1)}$, uniformly in the point set and in $k$. Taking $k=n/2$ and one interval for each change of the marked set gives the upper bound in \Cref{thm:main} directly, since these changes correspond to the halving lines. For \Cref{thm:ksets} we use in addition that the end sets of the whole rotation differ in at most $\min\{k,n-k\}$ points.
 
-Consider a random line of slope $a$, and let $z_1,z_2$ be its heights on the verticals at $b_1,b_2$. Since $z_1-z_2=a(b_1-b_2)$,
-\[
- \operatorname{Cov}(a,z_1)-\operatorname{Cov}(a,z_2)
-    =(b_1-b_2)\operatorname{Var}(a).
-\]
-If the slope varies and the verticals are distinct, the slope cannot be independent of the height on both verticals. In \Cref{sec:incidence} we localize this observation to a short interval of heights. It bounds the number of horizontal scales at which two separated groups of points can support the same narrow family of lines.
-
-For a sweep the opposite bound comes from following the marks. Over a slope interval of width $\theta$, the path of a mark, after a shear, rises by at most $\theta\rho$ in a strip of width $\rho$. Distinguishing the paths by height at this resolution decreases the logarithm of their mass, on average, by at least the information gained, up to an additive error. For slopes the corresponding rate is $d$. The difference $1-d$ forces separation in the horizontal direction. We establish the required distribution of directions in \Cref{sec:directions}, estimate the mass carried by the paths in \Cref{sec:mass}, and compare the two bounds in \Cref{sec:packing}.
+Suppose that the best bound in \Cref{thm:packing} were $m^{-d+o(1)}$ with $d<1$. Choose one of $m$ extremal intervals at random, a point that is marked at its start but not at its end, and the slope at which this point loses its mark. The point carries at most $(d+o(1))\log m$ of the $\log m$ bits that specify the interval, so given the point the slope retains at least $(1-d-o(1))\log m$ bits. \Cref{sec:directions} shows that these bits are spread over many dyadic scales of slopes. \Cref{sec:incidence} uses the covariance of the slope and the intercept to show that, at such scales, two horizontally separated points rarely lie close to a common line of the family. This gives an upper bound for the information about the horizontal position that is gained when the point is localized in thin rectangles along its line. Following the paths of the marked points in \Cref{sec:mass} gives a lower bound for the same quantity, and \Cref{sec:packing} compares the two bounds.
 
 The public repository \url{https://github.com/FireflySentinel/halving-lines} contains a Lean formalization of the proof and the latest version of this manuscript.
 
 \Needspace{8\baselineskip}
 \section{Rotating lines and activity}\label{sec:prelim}
+
+All logarithms are to base two, and dyadic cells are half-open.
 
 Suppose that the $N$ points of a configuration have distinct abscissae and that all the segments joining pairs of them have distinct slopes. We call such a configuration \emph{generic}. For a slope $s$ different from the slopes of these segments, order the points by decreasing value of $sx-y$. The orders obtained as $s$ increases form an allowable sequence in the sense of Goodman and Pollack~\cite{GP80,GP93}. We fix a rank $1\le k<N$ and mark the first $k$ points. If $a(s)$ lies strictly between the values at positions $k$ and $k+1$, the marked set is
 \[
@@ -157,7 +152,7 @@ In \Cref{fig:sweep}(a) the six points determine six halving lines. In particular
 \label{fig:sweep}
 \end{figure}
 
-A \emph{sweep} consists of a finite increasing sequence of slopes, called states, at which all comparisons are strict. Two consecutive states form a \emph{step}. In a full sweep every swap is seen. We also use subsequences, in which several changes may take place between two consecutive states. Give each point mass $1/N$ and write $\mu$ for the mass. In an interval $I$ of consecutive steps, a point is \emph{active} if its membership in $M$ varies among the retained states of $I$. Write $b(I)$ for the mass of these points and $w(I)=\mu(M(s)\setminus M(s'))$ for the \emph{endpoint distance}, where $s,s'$ are the first and last states. Disjoint intervals may share an end state but have no step in common.
+A \emph{sweep} consists of a finite increasing sequence of slopes, called \emph{states}, each with a threshold $a(s)$ as above, at which all comparisons are strict. Two consecutive states form a \emph{step}. A sweep is \emph{full} if every swap lies in some step and no step contains two swaps. We also use subsequences of full sweeps, in which several changes may take place between two consecutive states. Each point has mass $1/N$, and we write $\mu$ for the mass. In an interval $I$ of consecutive steps, a point is \emph{active} if its membership in $M$ varies among the retained states of $I$. Write $b(I)$ for the mass of these points and $w(I)=\mu(M(s)\setminus M(s'))$ for the \emph{endpoint distance}, where $s,s'$ are the first and last states. Disjoint intervals may share an end state but have no step in common. The activity and the endpoint distance are those of~\cite[Section~2]{OAI26}, measured by mass instead of by the number of points.
 
 For $m\ge1$ put
 \[
@@ -165,20 +160,22 @@ For $m\ge1$ put
 \]
 where the suprema range over all generic configurations, ranks, sweeps and $m$ disjoint intervals. Discarding intervals shows that $A$ and $D$ are nonincreasing.
 
+Configurations with rational point masses, with the same marked mass at all retained states, give the same suprema: split every point into points of equal mass and perturb them slightly, preserving all strict comparisons with the thresholds at those states. We use such masses freely below.
+
 \Needspace{4\baselineskip}
 
 \begin{restatable}{theorem}{packThm}\label{thm:packing}
 As $m\to\infty$ we have $A(m)=m^{-1+o(1)}$.
 \end{restatable}
 
-For a single swap the activity is $2/N$. Thus the asserted estimate applies even when each of the intervals consists of just one swap. The freedom to take larger intervals will allow us to vary the number of points without changing the scale of the problem.
+For a single swap the activity is $2/N$. If $N$ is even, a halving line through $P,Q$ has $N/2-1$ points on each side, so at its slope $P$ and $Q$ occupy positions $N/2$ and $N/2+1$ and give a swap at rank $N/2$. Taking one interval for each of these swaps in a full sweep, \Cref{thm:packing} bounds the number of halving lines by $N^{1+o(1)}$. Longer intervals allow us to change the number of points without changing $m$, as in \Cref{lem:windows}.
 
 \begin{lemma}\label{lem:submult}
 There is a number $d\in[1/2,1]$ such that
 \[
  A(m)=m^{-d+o(1)},\qquad D(m)=m^{-d+o(1)}.
 \]
-For every $q>1/d$ and every family of disjoint subintervals $J$ of $I$,
+For every $q>1/d$ there is $C_q$ such that for every interval $I$ of a sweep of a generic configuration and every family of disjoint subintervals $J$ of $I$,
 \begin{equation}\label{eq:powers}
  \sum_J b(J)^q\le C_q b(I)^q .
 \end{equation}
@@ -190,23 +187,40 @@ Deleting the inactive points of $I$ leaves a sweep, with the rank reduced by the
  A(ml)\le A(m)A(l),\qquad D(m)\le A(m)\le8D(\lceil m/2\rceil).
 \end{equation}
 
-Here $D\le A$ follows from the definitions. For the last inequality we recall the neighbouring rank argument of~\cite[Lemma~2.2]{OAI26}. Suppose each interval has at least $b_0$ active points. When $1\le b_0<4$ its two end sets differ, since the sum of the abscissae of the marked points increases strictly at each change. Otherwise put $c=\lfloor b_0/4\rfloor$. In at least half the intervals the same initial status, marked or unmarked, accounts for at least half the active points. By taking complements and negating both coordinates we may assume this status is unmarked.
+Here $D\le A$ follows from the definitions. For the last inequality, consider $m$ disjoint intervals of a sweep at rank $k$, each with at least $n_0$ active points. Refining the sweep to a full sweep containing all its states does not decrease the activities and does not change the end sets at any rank. Hence, by~\cite[Lemma~2.2]{OAI26}, if $1\le n_0<4$ each interval has endpoint distance at least $1/N$, and otherwise, with $c=\lfloor n_0/4\rfloor$, the intervals split into two classes whose members have endpoint distance at least $c/N$ at rank $k+c$ and at rank $k-c$, respectively. One class contains at least $\lceil m/2\rceil$ intervals, and $c/N\ge n_0/(8N)$.
 
-Raise the rank to $k+c$. For each retained interval let $E,E'$ be its end sets at the new rank. At least $c$ initially unmarked active points are outside $E$. When one of these points enters the first $k$ places it has overtaken at least $c+1$ members of $E$, and it stays ahead of them to the end. If it is outside $E'$, those $c+1$ points are also outside $E'$. In the other case, when all the indicated points are in $E'$, we have $|E'\setminus E|\ge c$. Thus in either case the endpoint distance is at least $c/N\ge b_0/(8N)$.
-
-For intervals of endpoint distance at least $w$, the pairs consisting of a lost and a gained point have slopes in the corresponding intervals. Hence $m(wN)^2\le N^2$, giving $D(m)\le m^{-1/2}$. A generic convex $2m$-gon has $m$ halving lines, so $A(m)\ge1/m$. Take $d=\sup_{l\ge2}(-\log A(l))/\log l$. For $l^j\le m<l^{j+1}$ we have $A(m)\le A(l)^j$. Taking first $m\to\infty$ and then the supremum over $l$ gives the limit for $A$, and \eqref{eq:ranks} gives that for $D$. Finally the $l$-th largest $b(J)$ in \eqref{eq:powers} is at most $b(I)A(l)$ by deletion, and $\sum_l A(l)^q<\infty$.
+For intervals of endpoint distance at least $w$, the pairs consisting of a lost and a gained point have slopes in the corresponding intervals. Hence $m(wN)^2\le N^2$, giving $D(m)\le m^{-1/2}$. A generic convex $2m$-gon has $m$ halving lines, so $A(m)\ge1/m$. Take $d=\sup_{l\ge2}(-\log A(l))/\log l$. For $l^j\le m<l^{j+1}$ we have $A(m)\le A(l)^j$. Taking first $m\to\infty$ and then the supremum over $l$ gives the limit for $A$, and \eqref{eq:ranks} gives that for $D$. Since $1/m\le A(m)\le8D(\lceil m/2\rceil)\le8\lceil m/2\rceil^{-1/2}$, we have $d\in[1/2,1]$. Finally the $l$-th largest $b(J)$ in \eqref{eq:powers} is at most $b(I)A(l)$ by deletion, and $\sum_l A(l)^q<\infty$.
 \end{proof}
 
-These comparisons hold for rational masses with fixed marked mass at the retained states. Split every point into points of equal mass and perturb them slightly, preserving all strict comparisons with the separating thresholds at those states.
+We also need the following refinement of \eqref{eq:powers}, in which the endpoint distance of the parent interval enters.
+
+\begin{lemma}\label{lem:shallow}
+Let a parent interval have activity $s_*$ and endpoint distance $w$, and let $J$ range over a family of pairwise disjoint subintervals with activities $s_J\le\bar s$. Then for every $q>1/d$,
+\[
+ \sum_J s_J^q\le C_q\, s_*\max(w,\bar s)^{q-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $M_0$ be the initially marked set and $U_0$ its complement. The mass of $M(s)\cap U_0$ is nondecreasing. A decrease would require losing a point of $U_0$ and gaining one of $M_0$ in the same step. Their order would then have reversed twice. It follows that $M(s)\cap U_0$ and $M_0\setminus M(s)$ each have mass at most $w$ throughout the interval. In particular a single step has activity at most $4w$.
+
+For any subinterval $J$ let $f_J$ be the mass of the points whose first change in the parent interval occurs during a step of $J$. We claim that
+\[
+                       s_J\le f_J+4w .
+\]
+Work in units of equal point mass, splitting rational masses as above. If $P\in U_0$ is active in $J$ and has changed before $J$, it was marked at some state at or before the start of $J$ and is marked at some state of $J$. At each of these two states it is among the first $w$ points of $U_0$. Since the difference of the values $sx-y$ of two points is affine in $s$, any point ahead of $P$ at the start of $J$ must be ahead of it at one of the two states. Thus $P$ is among the first $2w$ points of $U_0$ at the start of $J$. The same argument in the reverse order on $M_0$ gives at most $2w$ more points. Returning to the original mass units proves the claim.
+
+Put $T=\max(w,\bar s)$. If $T\ge s_*$ the result follows from \eqref{eq:powers}, and if $w=0$ there is no activity. Otherwise cut the parent into pieces, ending each when the mass of first changes in it reaches $T$ or the parent ends. There are at most $1+s_*/T$ pieces. Each has first changes of mass at most $T+4w$, hence activity at most $9T$. Within each piece, \eqref{eq:powers} bounds the sum of $s_J^q$ by $C_q(9T)^q$. At most one of the disjoint intervals straddles each cut, and it contributes at most $\bar s^q$. Adding gives the asserted bound.
+\end{proof}
 
 \subsection{A probability distribution on flags}\label{sec:flags}
 
-A point $P$ together with a line of slope $S$ through it will be called a \emph{flag}. We shall use flags at the swaps of a sweep that nearly attains $D(m)$. Write $L=\log m$. All logarithms are to base two.
+A point $P$ together with a line of slope $S$ through it will be called a \emph{flag}. We shall use flags at the swaps of a sweep that nearly attains $D(m)$. Write $L=\log m$.
 
 \begin{lemma}\label{lem:windows}
 For every sufficiently large $m$ there is a generic configuration of $m^{10}\le N\le2m^{10}$ points, each of mass $1/N$, whose full sweep at some rank contains $m$ disjoint intervals, called \emph{windows}, of common endpoint distance
 \[
- b=m^{-d+o(1)} .
+ w_0=m^{-d+o(1)} .
 \]
 \end{lemma}
 
@@ -218,13 +232,13 @@ Let $L_t$ and $G_t$ be the points lost and gained between the ends of window $t$
 \begin{equation}\label{eq:threshold}
  a(S)=Sx_P-y_P .
 \end{equation}
-The $mbN$ flags are equiprobable. Their slopes are ordered by window and each determines its flag. By changing units and applying a shear and a translation we may put all abscissae and slopes in $(0,1)$. We denote this law by $\Prob$.
+The $mw_0N$ flags are equiprobable, and we denote this law on flags by $\Prob$. Their slopes are ordered by window and each determines its flag. By changing units and applying a shear and a translation we may put all abscissae and slopes in $(0,1)$.
 
 The point alone need not identify the window. In fact, in terms of Shannon entropy,
 \begin{equation}\label{eq:uncertainty}
- H(t\mid P)=H(t)+H(P\mid t)-H(P)\ge L+\log(bN)-\log N=(1-d)L+o(L).
+ H(t\mid P)=H(t)+H(P\mid t)-H(P)\ge L+\log(w_0N)-\log N=(1-d)L+o(L).
 \end{equation}
-It is this uncertainty about the direction of a line through a given point that will rule out $d<1$.
+Sections~\ref{sec:incidence}--\ref{sec:packing} show that this uncertainty about the direction of a line through a given point is incompatible with $d<1$.
 
 \subsection{Information and dyadic intervals}\label{sec:information}
 
@@ -233,42 +247,51 @@ The information of an event of probability $p$ is $-\log p$. We use the chain ru
 \begin{lemma}\label{lem:gibbs}
 Let $(p_i)$ be a probability distribution and let $q_i\ge0$ with $\sum_iq_i\le1$. Then, with $i$ distributed according to $(p_i)$,
 \begin{equation}\label{eq:weights}
- \E\log(p_i/q_i)\ge0,\qquad \Prob\{\log(q_i/p_i)>t\}\le 2^{-t}\quad(t\ge0).
+ \E\log(p_i/q_i)\ge0,\qquad \Pr\{\log(q_i/p_i)>t\}\le 2^{-t}\quad(t\ge0).
 \end{equation}
-Moreover, let $(\mathcal Q_j)_{j\ge0}$ be a nested sequence of finite partitions of a finite probability space, let $g\ge0$ and $\lambda>0$. Then
+Moreover, let $(\mathcal Q_j)_{j\ge0}$ be a nested sequence of finite partitions of a finite probability space, let $g\ge0$ and $t>0$. Then
 \[
- \Prob\{\E[g\mid\mathcal Q_j]\ge\lambda\text{ for some }j\}\le \E g/\lambda .
+ \Pr\{\E[g\mid\mathcal Q_j]\ge t\text{ for some }j\}\le \E g/t .
 \]
 \end{lemma}
 
-\begin{proof}
-Both inequalities in \eqref{eq:weights} follow from $\E(q_i/p_i)\le1$, by Jensen's inequality and by Markov's inequality. For the last assertion, the cells of the partitions on which the conditional average first reaches $\lambda$ are pairwise disjoint, and on each of them the integral of $g$ is at least $\lambda$ times the probability of the cell.
-\end{proof}
+The first inequality in \eqref{eq:weights} is Gibbs' inequality~\cite[Section~2.6]{CT06}, applied to the normalized weights $q_i/\sum_jq_j$, and the second follows from $\E(q_i/p_i)\le1$ by Markov's inequality. The last assertion is Doob's maximal inequality~\cite[Theorem~4.4.2]{Dur19} for the martingale $\E[g\mid\mathcal Q_j]$.
 
 
-We often apply \Cref{lem:gibbs} to products of weights along a tree. If the outgoing weights sum to at most one at each vertex, the products on the leaves also sum to at most one. One may use the true conditional probabilities at some vertices and comparison weights at the others.
+We often apply \Cref{lem:gibbs} to products of weights along a tree. If the outgoing weights sum to at most one at each vertex, the products on the leaves also sum to at most one. One may use the true conditional probabilities at some vertices and any other nonnegative weights with sum at most one at the others.
 
-Use half-open dyadic cells throughout. To enclose a specified interval in a random root of twice its width, take the left margin uniform on half the root width. In each subsequent generation the grid is then uniform modulo the cell width. In a rectangle we do this independently in both coordinates. The next observation controls information lost by excluding points near the grid lines.
+To enclose an interval $[x,x+\rho)$ in a random dyadic grid, we take as \emph{root} the interval $[x-U,x-U+2\rho)$, where $U$ is uniform on $[0,\rho)$, and subdivide it dyadically. At every depth $j\ge1$ the grid points are then uniformly distributed modulo the cell width. In a rectangle we do this independently in both coordinates. The next observation controls information lost by excluding points near the grid lines.
 
 \begin{lemma}\label{lem:boundary}
 Let $\sigma$ be a finite probability distribution in a random dyadic grid as above, with the shifts independent of the sample $z$. Write $Q_j(z)$ for its cell of depth $j$. For $D,C>0$ put
 \[
  b_j(z)=\min\left\{CD,\log\frac{\sigma(Q_j(z))}{\sigma(Q_{j+1}(z))}\right\}.
 \]
-Sum $b_j(z)$ over $j$ with $\sigma(Q_j(z))\ge 2^{-D}$ for which $z$ is within $\kappa$ times the corresponding parent side of a boundary of the parent or of a child, in some coordinate. The expectation of this sum is at most
+For $0<\kappa<1/2$ let $\Sigma_\kappa(z)$ be the sum of $b_j(z)$ over those $j$ with $\sigma(Q_j(z))\ge 2^{-D}$ for which, in some coordinate, $z$ lies within $\kappa$ times the side of $Q_j(z)$ of a boundary of $Q_j(z)$ or of one of its children. Then, with an absolute constant $C_{\rm grid}$,
 \begin{equation}\label{eq:grid}
- C_{\rm grid}\kappa(1+\log(1/\kappa))(1+C)D\qquad(0<\kappa<1/2).
+ \E\,\Sigma_\kappa\le C_{\rm grid}\kappa(1+\log(1/\kappa))(1+C)D,
 \end{equation}
-For the untruncated sum in one dimension, over all levels, $(1+C)D$ can be replaced by the largest information of an atom.
+the expectation being over the sample and the shifts. In one dimension the same bound holds for the sum of the untruncated terms $\log(\sigma(Q_j(z))/\sigma(Q_{j+1}(z)))$ over all $j$ satisfying the proximity condition, with $(1+C)D$ replaced by $\max_z(-\log\sigma\{z\})$.
 \end{lemma}
 
 \begin{proof}
-Measure distances in units of the root sides and use the maximum norm. Fix $z$ and let $m_j$ be the mass of the closed ball of radius $2^{-j}$ about $z$, increased to $2^{-(1+C)D}$ if necessary. The parent lies in this ball. If $z$ is at distance greater than $2^{-j-l}$ from the nearest child boundary, the child contains the ball of radius $2^{-j-l}$. The floor on the masses is harmless because the parent has mass at least $2^{-D}$ and the information is truncated at $CD$. Thus the decrement $\log(m_{j+l}/m_{j+l+1})$ is needed in the bound for $b_j$ only with probability $O(\min\{\kappa,2^{-l}\})$ on the event in question. For each $l$ the sum of these decrements over $j$ is at most $(1+C)D$. Summing over $l\ge0$ gives \eqref{eq:grid}. Without truncation use the mass of $z$ as the lower bound instead.
+Measure distances in units of the root sides and use the maximum norm, so that $Q_j(z)$ has side $2^{-j}$. Fix $z$ and let $m_i$ be the larger of $2^{-(1+C)D}$ and the mass of the closed ball of radius $2^{-i}$ about $z$. These numbers do not depend on the shifts, they are nonincreasing in $i$, and $m_0\le1$. Thus the decrements $\delta_i=\log(m_i/m_{i+1})\ge0$ satisfy $\sum_i\delta_i\le(1+C)D$.
+
+Almost surely $z$ is at positive distance from all grid lines. Let $j$ be counted in $\Sigma_\kappa(z)$, and let $l$ be the least integer such that $z$ is at distance greater than $2^{-j-l}$ from every boundary of a child of $Q_j(z)$. The parent $Q_j(z)$ lies in the ball of radius $2^{-j}$ about $z$, and the child containing $z$ contains the ball of radius $2^{-j-l}$. If this smaller ball has mass at least $2^{-(1+C)D}$, then $b_j(z)\le\log(m_j/m_{j+l})$. Otherwise $m_{j+l}=2^{-(1+C)D}$, and since $\sigma(Q_j(z))\ge2^{-D}$ we have $\log(m_j/m_{j+l})\ge CD\ge b_j(z)$. In either case
+\[
+ b_j(z)\le\delta_j+\delta_{j+1}+\dots+\delta_{j+l-1}.
+\]
+Thus $\delta_{j+i}$ occurs here only if $z$ lies within $2^{-j-i}$ of a boundary of a child, which has probability $O(2^{-i})$ over the shifts since the grid is uniform modulo the cell width. Moreover $j$ is counted only if $z$ lies within $\kappa2^{-j}$ of such a boundary, which has probability $O(\kappa)$. Hence, taking the expectation over the shifts,
+\[
+ \E\,\Sigma_\kappa(z)\le\sum_{i\ge0}O(\min\{\kappa,2^{-i}\})\sum_j\delta_{j+i}
+ \le O\bigl(\kappa(1+\log(1/\kappa))\bigr)(1+C)D .
+\]
+Averaging over $z$ proves \eqref{eq:grid}. For the untruncated terms in one dimension, define $m_i$ without the floor. Then $m_i\ge\sigma\{z\}$, the second case does not occur, and $\sum_i\delta_i\le-\log\sigma\{z\}$.
 \end{proof}
 
 \section{Separation of points on nearly parallel lines}\label{sec:incidence}
 
-Let $\sigma$ be any finitely supported probability distribution on flags $f=(P,S)$, where $P=(x,y)$, $0\le x,S<1$. Throughout this section all flags, including $f^\prime$ in \eqref{eq:R}, belong to $\operatorname{supp}\sigma$. The line through $P$ need have no special relation to the other points in the support. For a dyadic interval $S_i$ of slopes of width $2^{-i}$ with left endpoint $s_i$, set
+Let $\sigma$ be any finitely supported probability distribution on flags $f=(P,S)$, where $P=(x,y)$, $0\le x,S<1$. Throughout this section all flags, including $f^\prime$ in \eqref{eq:R}, belong to $\operatorname{supp}\sigma$. In this section $\sigma$ is arbitrary; the flags need not come from a sweep. For a dyadic interval $S_i$ of slopes of width $2^{-i}$ with left endpoint $s_i$, set
 \[
  Z_i=y-s_i x .
 \]
@@ -282,27 +305,33 @@ of the line on the vertical through $x_j$ satisfies
 \end{equation}
 The product on the right has absolute value at most one unit of height.
 
-Stop the tree of slopes at any finite partition into dyadic cells, and write $n=n(f)$ for the stopping depth. Fix $0<\alpha\le1/2$, $0<\gamma<1$ and an integer $r_0\ge1$. Choose a collection of nonterminal cells, called \emph{major} cells, with at most $K$ along any path. A major position $i$ of $f$ is \emph{good} if, conditionally on $P,S_i$, two subintervals of depth $i+r_0$, one in each half of $S_i$ and at distance at least $\gamma 2^{-i}$ from each other, have probability at least $\alpha$ each. The subintervals may extend beyond the stopping partition. Thus a good position contributes at least $c_*=-\log(1-\alpha)$ to the information of the slope given $P$. Let $\cG(f)$ denote the set of good positions.
+Stop the tree of slopes at any finite partition into dyadic cells, and write $\bar n=\bar n(f)$ for the stopping depth. Choose a collection of nonterminal cells, called \emph{major} cells, with at most $K$ along any path. A depth $i$ at which $S_i(f)$ is major is a \emph{major position} of $f$.
+
+Fix $0<\alpha\le1/2$, $0<\gamma<1$ and an integer $r_0\ge1$. A major position $i$ of $f$ is \emph{good} if, conditionally on $P,S_i$, two subintervals of depth $i+r_0$, one in each half of $S_i$ and at distance at least $\gamma 2^{-i}$ from each other, have probability at least $\alpha$ each. The subintervals may extend beyond the stopping partition. Thus a good position contributes at least $c_*=-\log(1-\alpha)$ to the information of the slope given $P$. Let $\cG(f)$ denote the set of good positions.
 
 We are interested in the mass near the line of $f$ at the last slope cell. For $A\ge1$ let
 \begin{equation}\label{eq:R}
- \cR_j(f)=\{f': S_n(f')=S_n(f),\ X_j(f')=X_j(f),\
- |Z_n(f')-Z_n(f)|\le A2^{-n-j}\}.
+ \cR_j(f)=\{f': S_{\bar n}(f')=S_{\bar n}(f),\ X_j(f')=X_j(f),\
+ |Z_{\bar n}(f')-Z_{\bar n}(f)|\le A2^{-\bar n-j}\}.
 \end{equation}
 We shall bound this mass whenever $\cR_j(f)$ contains a second flag whose point is horizontally separated from $P$. We exclude a small set of flags and, for each flag, a set of depths whose mean cardinality is bounded independently of $K$.
 
 \begin{proposition}\label{prop:incidence}
-Fix $\alpha,\gamma,r_0$ as above, $0<g,\kappa_x<1$, $A,\Lambda\ge1$ and $\varepsilon>0$. Put $\nu=c_*g/8$. For every sufficiently large integer $B$ and then every sufficiently large $K$, one can choose a set $\cE$ of flags and sets $\cX(f)$ of horizontal depths such that
+Fix $\alpha,\gamma,r_0$ as above, $0<g,\kappa_x<1$, $A,\Lambda\ge1$ and $\varepsilon_1>0$. Put $\nu=c_*g/8$. For every sufficiently large integer $B$ and then every sufficiently large $K$, one can choose, depending on $\sigma$, the trees and the major cells, a set $\cE$ of flags and sets $\cX(f)$ of horizontal depths such that
 \begin{equation}\label{eq:exception}
- \sigma(\cE)\le\varepsilon,\qquad \int |\cX(f)|\,d\sigma(f)\le C_B .
+ \sigma(\cE)\le\varepsilon_1,\qquad \int |\cX(f)|\,d\sigma(f)\le C_B ,
 \end{equation}
-Here $C_B$ may depend on the fixed parameters and $B$, and is uniform in $\sigma$, the trees and $K$.
-
-Suppose $f\notin\cE$, $|\cG(f)|\ge gK$ and $0\le a_*\le\Lambda K$. Assume that for every family of $J$ disjoint intervals of $B$ consecutive levels in $[0,n)$, with $u$ good positions outside their union,
+where $C_B$ depends only on the fixed parameters and $B$, and such that the following holds. Let $f\notin\cE$, let $j$ be a horizontal depth and let $a_*$ be a number with the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item $|\cG(f)|\ge gK$ and $0\le a_*\le\Lambda K$.
+\item For every family of $J$ disjoint intervals of $B$ consecutive levels in $[0,\bar n)$, with $u$ good positions outside their union,
 \begin{equation}\label{eq:cover}
  a_*\le J(B+4\log B)+\nu K+\Lambda u .
 \end{equation}
-Let both children of $X_j(f)$ have $\sigma$-mass at least $2^{-\Lambda K}$. If there is an $f'\in\cR_j(f)$ with $|x(f)-x(f')|\ge\kappa_x2^{-j}$ and $j\notin\cX(f)\cup\cX(f')$, then
+\item Both children of $X_j(f)$ have $\sigma$-mass at least $2^{-\Lambda K}$.
+\item There is an $f'\in\cR_j(f)$ with $|x(f)-x(f')|\ge\kappa_x2^{-j}$ and $j\notin\cX(f)\cup\cX(f')$.
+\end{enumerate}
+Then
 \begin{equation}\label{eq:incidence}
  -\log\sigma(\cR_j(f))\ge a_*+4\nu K .
 \end{equation}
@@ -319,10 +348,11 @@ In units adapted to $S_i,X_j$, identity \eqref{eq:height} becomes
  z&=2^{i+j}Z_i,& w&=2^{i+j}(W_j-s_ix_j)=z-ab'.
 \end{aligned}
 \end{equation}
-The height of the line at $b_\nu$ is $w+ab_\nu$. For a slope $a_\ell$ the height changes by $d_\ell=a_\ell(b_1-b_2)$ between the two verticals, as in \Cref{fig:local}. We multiply the difference $d_1-d_2=(a_1-a_2)(b_1-b_2)$ by $\frac12(a_1-a_2)$ and average over two independent slopes $a_1,a_2$ with the same law. This gives
+The heights of the line at the verticals $b'=b_1$ and $b'=b_2$ are $w+ab_1$ and $w+ab_2$. For a slope $a_\ell$ the height changes by $d_\ell=a_\ell(b_1-b_2)$ between the two verticals, as in \Cref{fig:local}. We multiply the difference $d_1-d_2=(a_1-a_2)(b_1-b_2)$ by $\frac12(a_1-a_2)$ and average over two independent slopes $a_1,a_2$ with the same law. This gives
 \[
  \frac12\E\bigl[(a_1-a_2)(d_1-d_2)\bigr]=(b_1-b_2)\operatorname{Var}(a_1).
-\] To work inside the given intervals we replace the height by a function that agrees with it near the sample and decreases slowly to zero farther away.
+\]
+If the slope varies and the verticals are distinct, the slope therefore cannot be independent of the height on both verticals. To work inside the given intervals we replace the height by a function that agrees with it near the sample and decreases slowly to zero farther away.
 
 \begin{figure}[htbp]
 \centering
@@ -338,13 +368,13 @@ Let $a,b',z$ be random variables on a probability space with
 \[
  0\le a,b'\le1,\qquad w=z-ab' .
 \]
-Let $H$ be an interval of values of $w$ and $T$ an interval of values of $z$, both of length $2^B$, and let $f$ be a sample with $w(f)\in H$ and $z(f)\in T$, at distance at least $\epsilon_02^B$ from the endpoints of $H$ and $T$, respectively. Let $\rho_0$ be the distribution of $(a,w)$ given $H$, and $\tau$ the distribution of $a$ given $T$. Suppose that $\tau$ gives mass at least $\omega$ to each of two closed intervals at distance at least $\gamma$ from each other.
+Let $\Theta$ be an interval of values of $w$ and $T$ an interval of values of $z$, both of length $2^B$, and let $f$ be a sample with $w(f)\in\Theta$ and $z(f)\in T$, at distance at least $\epsilon_02^B$ from the endpoints of $\Theta$ and $T$, respectively. Let $\rho_0$ be the distribution of $(a,w)$ given $\Theta$, and $\tau$ the distribution of $a$ given $T$. Suppose that $\tau$ gives mass at least $\omega$ to each of two closed intervals at distance at least $\gamma$ from each other.
 
-Subdivide $a,b',w,z$ into cells of width at most $2^{-r}$, and denote the cell variables by hats. Let $B_1,B_2$ be two cells of $b'$ at distance at least $\kappa_0$, each having positive probability together with $H$. Suppose that for $\nu=1,2$
+Subdivide $a,b',w,z$ into cells of width at most $2^{-r}$, and denote the cell variables by hats. Let $Y_1,Y_2$ be two cells of $b'$ at distance at least $\kappa_0$, each having positive probability together with $\Theta$. Suppose that for $l=1,2$
 \begin{equation}\label{eq:divergences}
 \begin{split}
- \DKL\bigl(\cL(\widehat a,\widehat w\mid H,B_\nu)\,\big\|\,\cL(\widehat a,\widehat w\mid H)\bigr)&\le\chi,\\
- \E\Bigl[\one_T\,\DKL\bigl(\cL(\widehat a\mid T,\widehat b',\widehat z)\,\big\|\,\cL(\widehat a\mid T)\bigr)\,\Big|\,H,B_\nu\Bigr]&\le\chi .
+ \DKL\bigl(\cL(\widehat a,\widehat w\mid\Theta,Y_l)\,\big\|\,\cL(\widehat a,\widehat w\mid\Theta)\bigr)&\le\chi,\\
+ \E\Bigl[\one_T\,\DKL\bigl(\cL(\widehat a\mid T,\widehat b',\widehat z)\,\big\|\,\cL(\widehat a\mid T)\bigr)\,\Big|\,\Theta,Y_l\Bigr]&\le\chi .
 \end{split}
 \end{equation}
 Here an interval in a condition means that the corresponding variable lies in it. Then
@@ -354,33 +384,33 @@ Here an interval in a condition means that the corresponding variable lies in it
 \end{lemma}
 
 \begin{proof}
-Translate $w,z$ together so that $w(f)=0$. Put $R=\epsilon_0 2^B/4$, $h=2^c+3$ and take $R>2h+4$. Choose $b_\nu\in B_\nu$, interchanging the two cells so that $\Delta=b_1-b_2\ge\kappa_0$. Write $\sigma_\nu$ for the law of $z$ given $H,B_\nu$ and $\bar a$ for the mean of $\tau$.
+Translate $w,z$ together so that $w(f)=0$. Put $R_0=\epsilon_0 2^B/4$ and $h=2^c+3$, and take $B$ so large that $R_0>2h+4$. Choose $b_l\in Y_l$, interchanging the two cells so that $\Delta=b_1-b_2\ge\kappa_0$. Write $\sigma_l$ for the law of $z$ given $\Theta,Y_l$ and $\bar a$ for the mean of $\tau$.
 
-Let $\phi(t)=t$ on $[-h,h]$, extend it linearly to zero at $\pm R$, and put it equal to zero elsewhere. Its slopes lie between $-h/(R-h)$ and $1$. We compare the same expectation on the two verticals. For $\nu=1,2$ we have
+Let $\phi(t)=t$ on $[-h,h]$, extend it linearly to zero at $\pm R_0$, and put it equal to zero elsewhere. Its slopes lie between $-h/(R_0-h)$ and $1$. We compare the same expectation on the two verticals. For $l=1,2$ we have
 \begin{align*}
  &\int (a-\bar a)\phi(w+ab_1)\,d\rho_0(a,w)\\
- &\qquad=\int\!\!\int (a-\bar a)\phi\bigl(z+a(b_1-b_\nu)\bigr)
-                 \,d\tau(a)\,d\sigma_\nu(z)+O_c(\sqrt\chi+2^{-r}).
+ &\qquad=\int\!\!\int (a-\bar a)\phi\bigl(z+a(b_1-b_l)\bigr)
+                 \,d\tau(a)\,d\sigma_l(z)+O_c(\sqrt\chi+2^{-r}).
 \end{align*}
-Indeed, replacing variables by representatives of their fine cells costs $O_c(2^{-r})$ since the integrands are bounded and Lipschitz. The first inequality in \eqref{eq:divergences} and Pinsker's inequality allow us to condition on $H,B_\nu$ at a cost $O_c(\sqrt\chi)$. Now $w+ab_1=z+a(b_1-b')$, and $|b'-b_\nu|\le 2^{-r}$.
+Indeed, replacing variables by representatives of their fine cells costs $O_c(2^{-r})$ since the integrands are bounded and Lipschitz. The first inequality in \eqref{eq:divergences} and Pinsker's inequality allow us to condition on $\Theta,Y_l$ at a cost $O_c(\sqrt\chi)$. Now $w+ab_1=z+a(b_1-b')$, and $|b'-b_l|\le 2^{-r}$.
 
-For the second replacement, use representatives of the $a$ and $z$ cells in the expression $(a-\bar a)\phi(z+a(b_1-b_\nu))$. Every fine $z$ cell that can contribute lies in $|z|\le R+3$. Throughout these cells both $T$ and $H$ hold, for $|z(f)|\le1$, $|z-w|\le1$ and the two margins at $f$ are at least $4R$. Thus conditioning additionally on $H$ does not change the law of $\widehat a$ given $T,\widehat b',\widehat z$ there. The second inequality in \eqref{eq:divergences}, Pinsker's inequality and Cauchy--Schwarz allow us to replace that law by the discretization of $\tau$ at an average cost $O_c(\sqrt\chi)$. Undoing the discretization costs $O_c(2^{-r})$, proving the comparison.
+For the second replacement, use representatives of the $a$ and $z$ cells in the expression $(a-\bar a)\phi(z+a(b_1-b_l))$. Every fine $z$ cell that can contribute lies in $|z|\le R_0+3$. Throughout these cells both $T$ and $\Theta$ hold, for $|z(f)|\le1$, $|z-w|\le1$ and the two margins at $f$ are at least $4R_0$. Thus conditioning additionally on $\Theta$ does not change the law of $\widehat a$ given $T,\widehat b',\widehat z$ there. The second inequality in \eqref{eq:divergences}, Pinsker's inequality and Cauchy--Schwarz allow us to replace that law by the discretization of $\tau$ at an average cost $O_c(\sqrt\chi)$. Undoing the discretization costs $O_c(2^{-r})$, proving the comparison.
 
-For $\nu=1$ the inner integral vanishes. For $\nu=2$ it is
+For $l=1$ the inner integral vanishes. For $l=2$ it is
 \[
  C(z)=\frac12\E\big[(a-a')\{\phi(z+\Delta a)-\phi(z+\Delta a')\}\big],
 \]
-where $a,a'$ are independent with law $\tau$. Write $V=\operatorname{Var}_\tau(a)$. For $|z|\le h-1$ both arguments lie in the interval where $\phi$ is the identity, so $C(z)=\Delta V$. For all other $z$ the lower bound on the slopes of $\phi$ gives $C(z)\ge-\Delta Vh/(R-h)$. Subtracting the two comparisons therefore gives
+where $a,a'$ are independent with law $\tau$. Write $V=\operatorname{Var}_\tau(a)$. For $|z|\le h-1$ both arguments lie in the interval where $\phi$ is the identity, so $C(z)=\Delta V$. For all other $z$ the lower bound on the slopes of $\phi$ gives $C(z)\ge-\Delta Vh/(R_0-h)$. Subtracting the two comparisons therefore gives
 \[
  \sigma_2\{|z|\le h-1\}\le
- \frac{h}{R-h}+O_c\left(\frac{\sqrt\chi+2^{-r}}{\Delta V}\right).
+ \frac{h}{R_0-h}+O_c\left(\frac{\sqrt\chi+2^{-r}}{\Delta V}\right).
 \]
-The two separated slope intervals give $V=\frac12\E(a-a')^2\ge\omega^2\gamma^2$. Choose $r$ large and $\chi$ small so that $\sqrt\chi+2^{-r}\le\kappa_0\omega^2\gamma^2/R$.
+The two separated slope intervals give $V=\frac12\E(a-a')^2\ge\omega^2\gamma^2$. Choose $r$ large and $\chi$ small so that $\sqrt\chi+2^{-r}\le\kappa_0\omega^2\gamma^2/R_0$.
 
 Every fine cell meeting $|w|\le 2^c$ implies $|z|\le h-1$. Applying the first inequality in \eqref{eq:divergences} to the union of these cells gives
 \[
  \rho_0\{|w|\le2^c\}\le \sigma_2\{|z|\le h-1\}+O(\sqrt\chi)
-       =O_c(R^{-1}).
+       =O_c(R_0^{-1}).
 \]
 This proves \eqref{eq:local-bound} with a constant independent of $B$ and $\omega$.
 \end{proof}
@@ -389,11 +419,11 @@ This proves \eqref{eq:local-bound} with a constant independent of $B$ and $\omeg
 
 For each $X_j$ use a shifted dyadic grid in $W_j$, common to all $i$, and for each $S_i$ a shifted dyadic grid in $Z_i$, common to all $j$. These shifts are independent of the sample, with uniform phase at the coarsest width used and all smaller widths. Write $[v]_h$ for the grid cell of width $h$ containing $v$. With $h=2^{B-i-j}$ use
 \[
- H=[W_j]_h,\qquad T=[Z_i]_h .
+ \Theta=[W_j]_h,\qquad T=[Z_i]_h .
 \]
 After the change of units in \eqref{eq:coordinates} they have length $2^B$ and contain $w(f)$ and $z(f)$, respectively. All fine cells in \Cref{lem:covariance} have width $2^{-r}$ in the local coordinates. In particular the fine horizontal cell is $X_{j+r}$.
 
-For a flag $f$ and indices $i,j$, let $D_{ij}(f)$ be the sum of the two left sides of \eqref{eq:divergences}, computed under $\sigma$ conditioned on $S_i,X_j$, using the cells $H,T,X_{j+r}$ of $f$ for $H,T,B_\nu$. The following bound applies to any fixed shifts. Call $X_j$ admissible if both children have mass at least $2^{-\Lambda K}$.
+For a flag $f$ and indices $i,j$, let $D_{ij}(f)$ be the sum of the two left sides of \eqref{eq:divergences}, computed under $\sigma$ conditioned on $S_i,X_j$, using the cells $\Theta,T,X_{j+r}$ of $f$ for $\Theta,T,Y_l$. The following bound applies to any fixed shifts. Call $X_j$ admissible if both children have mass at least $2^{-\Lambda K}$.
 
 \begin{lemma}\label{lem:mutual}
 We have
@@ -406,27 +436,35 @@ We have
 \begin{proof}
 For the first term the average at $i,j$ is
 \begin{equation}\label{eq:horizontal-entropy}
- I\bigl(X_{j+r}\,;\, S_{i+r},[W_j]_{2^{-i-j-r}}\mid X_j,S_i,H\bigr).
+ I\bigl(X_{j+r}\,;\, S_{i+r},[W_j]_{2^{-i-j-r}}\mid X_j,S_i,\Theta\bigr).
 \end{equation}
 For the second term an upper bound for the average is
 \begin{equation}\label{eq:angular-entropy}
  I\bigl(S_{i+r}\,;\, X_{j+r},[Z_i]_{2^{-i-j-r}}\mid S_i,X_j,T\bigr).
 \end{equation}
-In fact, given $S_i,X_j,H,X_{j+r}$, sum the nonnegative conditional averages in \eqref{eq:divergences} over all values of $T$ before taking expectations. This includes the value of $T$ at the sample and removes the conditioning on $H$ upon averaging. Both computations are valid within any specified $S_i,X_j$.
+In fact, given $S_i,X_j,\Theta,X_{j+r}$, sum the nonnegative conditional averages in \eqref{eq:divergences} over all values of $T$ before taking expectations. This includes the value of $T$ at the sample and removes the conditioning on $\Theta$ upon averaging. Both computations are valid within any specified $S_i,X_j$.
 
-Fix $j$ in \eqref{eq:horizontal-entropy}. The partitions $\cU_i=(X_j,S_i,H)$ are nested in $i$, and $\cU_{i+B+r}$ determines $S_{i+r}$ and $[W_j]_{2^{-i-j-r}}$. Thus the sum over $i$ is at most
+Fix $j$ in \eqref{eq:horizontal-entropy}. The partitions $\cU_i=(X_j,S_i,\Theta)$ are nested in $i$, and $\cU_{i+B+r}$ determines $S_{i+r}$ and $[W_j]_{2^{-i-j-r}}$. Thus the sum over $i$ is at most
 \[
  \sum_i\bigl(H(X_{j+r}\mid\cU_i)-H(X_{j+r}\mid\cU_{i+B+r})\bigr)
  \le (B+r)H(X_{j+r}\mid X_j).
 \]
 This holds within each admissible $X_j$, after dropping the restriction to major positions. In \eqref{eq:angular-entropy} fix $i$ instead. The partitions $\cV_j=(S_i,X_j,T)$ are nested in $j$, so the corresponding sum is at most $(B+r)H(S_{i+r}\mid S_i)$. Within each major $S_i$ the entropy is at most $r$. The masses of all major cells sum to at most $K$.
 
-It remains to sum the first bound over the admissible cells. Put $\theta=2^{-\Lambda K}$. The tree of cells of mass at least $\theta$ has at most $1/\theta$ branching nodes, since its terminal cells are disjoint. Here one can truncate the tree after all distinct abscissae have separated. Let $\mathcal V$ consist of the branching nodes and their descendants at distance less than $r$. Thus $|\mathcal V|\le2^r/\theta$. For each of these nodes in order of increasing depth, record whether the sample is outside it, in its left child or in its right child. Earlier labels are constant within the node. By the chain rule the joint entropy is at least the sum of the one-step entropies weighted by the node masses. The entire record is determined by the deepest visited node of $\mathcal V$ and its chosen child, or by the fact that none was visited. Each one-step entropy is used at most $r$ times, giving
+It remains to sum the first bound over the admissible cells. Put $\theta=2^{-\Lambda K}$. An admissible cell is a branching node of the tree of cells of mass at least $\theta$, that is, a node with two children in this tree. Since the terminal cells of this tree are disjoint, it has at most $1/\theta$ branching nodes; to make the tree finite we stop it once all distinct abscissae have separated. Let $\mathcal V$ consist of the branching nodes and their descendants at distance less than $r$, so that $|\mathcal V|\le2^r/\theta$. For a cell $u$ write $h(u)$ for the entropy of the child of $u$ containing the sample, given that the sample lies in $u$. By the chain rule,
+\[
+ H(X_{j(v)+r}\mid X_{j(v)}=v)=\sum_u\frac{\sigma(u)}{\sigma(v)}\,h(u),
+\]
+where $j(v)$ is the depth of $v$ and the sum runs over the descendants $u$ of $v$ at distance less than $r$. These descendants of an admissible cell lie in $\mathcal V$, and each $u\in\mathcal V$ has at most $r$ ancestors at distance less than $r$, so
+\[
+ \sum_{v\ {\rm admissible}}\sigma(v)H(X_{j(v)+r}\mid X_{j(v)}=v)\le r\sum_{u\in\mathcal V}\sigma(u)h(u).
+\]
+To bound the last sum, record for each node of $\mathcal V$, in order of increasing depth, whether the sample is outside it, in its left child or in its right child. On the event that the sample lies in $u$, the labels of the nodes recorded before $u$ are constant, since each of these nodes either contains $u$ or is disjoint from it. Hence the conditional entropy of the label of $u$ given the earlier labels is at least $\sigma(u)h(u)$, and by the chain rule the sum is at most the entropy of the record. The record is determined by the deepest node of $\mathcal V$ containing the sample together with the child containing it, or by the fact that no node of $\mathcal V$ contains the sample. It therefore takes at most $1+2|\mathcal V|\le1+2^{r+1}/\theta$ values, and
 \[
  \sum_{v\ {\rm admissible}}\sigma(v)H(X_{j(v)+r}\mid X_{j(v)}=v)
- \le r\log(1+2^{r+1}/\theta),
+ \le r\log(1+2^{r+1}/\theta).
 \]
-where $j(v)$ is the depth of $v$. This proves \eqref{eq:mutual}.
+This proves \eqref{eq:mutual}.
 \end{proof}
 
 \subsection{Information in a fixed horizontal interval}
@@ -435,50 +473,55 @@ For fixed $j$ and an even integer $c<B$ put
 \[
  F_i(j)=\bigl(X_j,S_i,[W_j]_{2^{c-i-j}}\bigr),\qquad f_i(j)=-\log\sigma(F_i(j)).
 \]
-These events are nested in $i$ and $f_i(j)$ is nondecreasing. We compare two levels $B$ apart. Fix $i\ge B$ and let $k$ be the first major position in $[i-B,i)$, if there is one. In this case put
+These events are nested in $i$ and $f_i(j)$ is nondecreasing. We compare two levels $B$ apart. Fix $i\ge B$ and let $i'$ be the first major position in $[i-B,i)$, if there is one. In this case put
 \[
- G_j=(S_k,X_j,[Z_k]_{2^{c/2}h}),\qquad h=2^{B-i-j}.
+ G_j=(S_{i'},X_j,[Z_{i'}]_{2^{c/2}h}),\qquad h=2^{B-i-j}.
 \]
+
+\begin{lemma}\label{lem:increment}
 Suppose the hypotheses of \Cref{lem:covariance} hold for the conditional law given $S_i,X_j$ and the local variables \eqref{eq:coordinates}. Except on a set of shifts of probability $O(2^{-c/2})$ for each fixed $f,i,j$, we have
 \begin{equation}\label{eq:increment}
  f_i(j)-f_{i-B}(j)\ge B-\log C_{\rm loc}-\log\sigma(S_i\mid G_j),
 \end{equation}
-where the last term is omitted if there is no such $k$.
+where the last term is omitted if there is no such $i'$.
+\end{lemma}
 
-Indeed, $F_i(j)\subset(S_i,X_j,H)$, and within this last event \Cref{lem:covariance} gives conditional probability at most $C_{\rm loc}2^{-B}$ to $F_i(j)$. By \eqref{eq:height} at level $k$,
+\begin{proof}
+We have $F_i(j)\subset(S_i,X_j,\Theta)$, and within this last event \Cref{lem:covariance} gives conditional probability at most $C_{\rm loc}2^{-B}$ to $F_i(j)$. By \eqref{eq:height} at level $i'$,
 \[
- |W_j-s_kx_j-Z_k|\le2^{-k-j}\le h .
+ |W_j-s_{i'}x_j-Z_{i'}|\le2^{-i'-j}\le h .
 \]
-Thus $(S_i,X_j,H)\subset G_j$ provided $Z_k$ is more than $3h$ from the boundary of its cell in $G_j$. Also $G_j\subset F_{i-B}(j)$ provided $W_j$ is more than $(2^{c/2}+2)h$ from the boundary of its cell there. These exclusions have the stated probabilities and give \eqref{eq:increment} by taking ratios. If there is no such $k$ we just use $(S_i,X_j,H)\subset F_{i-B}(j)$.
+Thus $(S_i,X_j,\Theta)\subset G_j$ provided $Z_{i'}$ is more than $3h$ from the boundary of its cell in $G_j$. Also $G_j\subset F_{i-B}(j)$ provided $W_j$ is more than $(2^{c/2}+2)h$ from the boundary of its cell there. These exclusions have the stated probabilities and give \eqref{eq:increment} by taking ratios. If there is no such $i'$ we just use $(S_i,X_j,\Theta)\subset F_{i-B}(j)$.
+\end{proof}
 
 We next compare conditioning on a point cell with conditioning on $P$ itself. Both estimates below hold simultaneously for all $j$. This uniformity allows a horizontal interval to be chosen after the flag has been sampled.
 
 \begin{lemma}\label{lem:likelihood}
 For any fixed shifts, the following bounds hold.
 \begin{enumerate}[label=(\roman*)]
-\item The expected number of good positions at which, for some $j$, the conditional law of $S$ given $S_i,X_j,T$ gives less than $\omega$ to one of the two subintervals witnessing goodness is at most $2^{r_0}K\omega/\alpha$.
-\item The expected number of positions $i$ with a preceding $k$ as above at which, for some $j$,
+\item The expected number of good positions at which, for some $j$, the conditional law of $S$ given $S_i,X_j,T$ gives less than $\omega$ to some subinterval of depth $i+r_0$ that has conditional probability at least $\alpha$ given $P,S_i$ is at most $2^{r_0}K\omega/\alpha$.
+\item The expected number of positions $i$ with a preceding $i'$ as above at which, for some $j$,
 \[
- -\log\sigma(S_i\mid G_j)<-\log\sigma(S_i\mid P,S_k)-10\log B
+ -\log\sigma(S_i\mid G_j)<-\log\sigma(S_i\mid P,S_{i'})-10\log B
 \]
-is $O(K B^{-7})$.
+is $O(KB^{-8})$.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 For (i) fix a major $S_i$ and one of its $2^{r_0}$ subintervals. The conditional probability of this subinterval given $P,S_i$ has average less than $\omega$ on each point cell $(X_j,T)$ where its average first drops below $\omega$. Those cells are disjoint, so the probability of a drop when the value given $P,S_i$ is at least $\alpha$ is at most $\omega/\alpha$. Sum over the subintervals and the major cells.
 
-For (ii) condition on a major $S_k$ and consider a level $i$ among the next $B$ levels. For a descendant $V$ of depth $i$ put
+For (ii) condition on a major $S_{i'}$ and consider a level $i$ among the next $B$ levels. For a descendant $V$ of depth $i$ put
 \[
  p_j(V)=\sigma(S_i=V\mid G_j),\qquad
- p_\infty(V)=\sigma(S_i=V\mid P,S_k).
+ p_\infty(V)=\sigma(S_i=V\mid P,S_{i'}).
 \]
-Let $m_V=\sigma(S_i=V\mid S_k)$ and $p^*(V)=\sup_j p_j(V)$. The maximal inequality in \Cref{lem:gibbs} gives $\sigma(p^*(V)>t\mid S_k)\le\min(1,m_V/t)$. Integrating over $0<t<1$ and summing over the at most $2^B$ possible descendants gives
+Let $m_V=\sigma(S_i=V\mid S_{i'})$ and $p^*(V)=\sup_j p_j(V)$. The maximal inequality in \Cref{lem:gibbs} gives $\sigma(p^*(V)>t\mid S_{i'})\le\min(1,m_V/t)$. Integrating over $0<t<1$ and summing over the at most $2^B$ possible descendants gives
 \[
- \sum_V \E[p^*(V)\mid S_k]\le\sum_{V:m_V>0} m_V(1+\ln(1/m_V))
+ \sum_V \E[p^*(V)\mid S_{i'}]\le\sum_{V:m_V>0} m_V(1+\ln(1/m_V))
  \le 1+B\ln 2 .
 \]
-Given $P,S_k$, the chance of sampling a $V$ with $p_\infty(V)<B^{-10}p^*(V)$ is at most $B^{-10}\sum_Vp^*(V)$. Averaging and summing over the $B$ choices of $i$ and all major cells gives $O(KB^{-8})$.
+Given $P,S_{i'}$, the chance of sampling a $V$ with $p_\infty(V)<B^{-10}p^*(V)$ is at most $B^{-10}\sum_Vp^*(V)$. Averaging and summing over the $B$ choices of $i$ and all major cells gives $O(KB^{-8})$.
 \end{proof}
 
 \begin{proof}[Proof of \Cref{prop:incidence}]
@@ -486,26 +529,26 @@ Choose $\eta>0$ with $(\Lambda+c_*)\eta<\nu$. We claim that outside the exceptio
 \begin{equation}\label{eq:good-increment}
  f_i(j)-f_{i-B}(j)\ge B-\log C_{\rm loc}-10\log B+c_*|\cG(f)\cap[i-B,i)|
 \end{equation}
-at all but $\eta K$ good positions of $f$, and $\cR_j(f)\subset F_n(j)$.
+at all but $\eta K$ good positions of $f$, and $\cR_j(f)\subset F_{\bar n}(j)$.
 
-Take $\omega,\epsilon_0$ small, $c$ large and even, and $B$ sufficiently large. Use \Cref{lem:covariance} with $\kappa_0=\kappa_x/2$, choosing $r$ sufficiently large that $2^{1-r}<\kappa_x/2$. Write $\E_{\rm grid}$ for the average over the height grids. Exclude in $\cE$ the flags for which the expected number of failures in \Cref{lem:likelihood} exceeds $\eta K/16$. By the lemma and Markov's inequality this set has mass at most $\varepsilon$ if $\omega$ is sufficiently small and $B$ sufficiently large. For admissible $X_j$ put $j$ in $\cX(f)$ if
+Take $\omega,\epsilon_0$ small, $c$ large and even, and $B$ sufficiently large. Use \Cref{lem:covariance} with $\kappa_0=\kappa_x/2$, choosing $r$ sufficiently large that $2^{1-r}<\kappa_x/2$. Write $\E_{\rm grid}$ for the average over the height grids. Exclude in $\cE$ the flags for which the expected number of failures in \Cref{lem:likelihood} exceeds $\eta K/16$. By the lemma and Markov's inequality this set has mass at most $\varepsilon_1$ if $\omega$ is sufficiently small and $B$ sufficiently large. For admissible $X_j$ put $j$ in $\cX(f)$ if
 \[
  \E_{\rm grid}\#\{i:S_i\text{ major},\ D_{ij}(f)>\chi\}>\eta K/16 .
 \]
 By \Cref{lem:mutual} the mean size of $\cX(f)$ is at most $16C_{B,r,\Lambda}/(\chi\eta)$. These exceptions are determined before a second flag is chosen.
 
-Now fix $f,f',j$ as in the proposition. Their slope cells coincide through level $n$. By \eqref{eq:R} and \eqref{eq:height}, their $z$ and $w$ coordinates at every $i\le n$ differ by at most $A+3$. If the first sample is at distance at least $\epsilon_02^B>A+3$ from the endpoints of the two local intervals, the two flags therefore share $H,T$. Their fine horizontal cells are separated by at least $\kappa_x/2$ in local units. At a good position outside the exceptions of \Cref{lem:likelihood} and with both $D_{ij}$ at most $\chi$, all the distributional hypotheses of \Cref{lem:covariance} follow. In \eqref{eq:increment}, the information of $S_i$ given $P,S_k$ is at least $c_*|\cG(f)\cap[i-B,i)|$ by the chain rule for probabilities. This also holds with both quantities zero when $k$ is absent. We obtain \eqref{eq:good-increment}.
+Now fix $f,f',j$ as in the proposition. Their slope cells coincide through level $\bar n$. By \eqref{eq:R} and \eqref{eq:height}, their $z$ and $w$ coordinates at every $i\le\bar n$ differ by at most $A+3$. If the first sample is at distance at least $\epsilon_02^B>A+3$ from the endpoints of the two local intervals, the two flags therefore share $\Theta,T$. Their fine horizontal cells are separated by at least $\kappa_x/2$ in local units. At a good position outside the exceptions of \Cref{lem:likelihood} and with both $D_{ij}$ at most $\chi$, all the distributional hypotheses of \Cref{lem:covariance} follow. In \eqref{eq:increment}, the information of $S_i$ given $P,S_{i'}$ is at least $c_*|\cG(f)\cap[i-B,i)|$ by the chain rule for probabilities. This also holds with both quantities zero when $i'$ is absent. We obtain \eqref{eq:good-increment}.
 
-The two interior conditions and the containments used in \eqref{eq:increment} fail with probability $O(\epsilon_0+2^{-c/2})$ per good position. The first $B$ levels cost at most $B$ positions. Together with the three bounds $\eta K/16$ above, the expected number of failures is less than $\eta K/2$ for our choices and large $K$. Finally $\cR_j(f)\subset F_n(j)$ unless the last intercept lies within $(A+2)2^{-n-j}$ of a grid line of width $2^{c-n-j}$. This has probability $O((A+2)2^{-c})<1/4$. Markov's inequality now gives the claimed simultaneous choice.
+The two interior conditions and the containments used in the proof of \Cref{lem:increment} fail with probability $O(\epsilon_0+2^{-c/2})$ per good position. The first $B$ levels cost at most $B$ positions. Together with the three bounds $\eta K/16$ above (the bound defining $\cE$ for $f$ and the bounds defining $\cX(f)$ and $\cX(f')$), the expected number of failures is less than $\eta K/2$ for our choices and large $K$. Finally $\cR_j(f)\subset F_{\bar n}(j)$ unless the last intercept lies within $(A+2)2^{-\bar n-j}$ of a grid line of width $2^{c-\bar n-j}$. This has probability $O((A+2)2^{-c})<1/4$. Markov's inequality now gives the claimed simultaneous choice.
 
 Starting with the last good $i$ satisfying \eqref{eq:good-increment}, take $[i-B,i)$ and continue with the last such position strictly before $i-B$. The resulting $J$ intervals are disjoint and leave at most $\eta K+J$ good positions uncovered, counting the right endpoints. Let $u$ be the number uncovered. Since $f_i(j)$ is nondecreasing and $f_0(j)\ge0$,
 \begin{equation}\label{eq:sumheight}
- -\log\sigma(\cR_j(f))\ge f_n(j)\ge
+ -\log\sigma(\cR_j(f))\ge f_{\bar n}(j)\ge
  J(B-\log C_{\rm loc}-10\log B)+c_*(gK-u).
 \end{equation}
-If $f_n(j)\ge(\Lambda+4\nu)K$ we are done. Otherwise, since the increment at each chosen position is at least $B/2$, we have $J\le2(\Lambda+4\nu)K/B$. Subtracting \eqref{eq:cover} from \eqref{eq:sumheight} gives
+If $f_{\bar n}(j)\ge(\Lambda+4\nu)K$ we are done. Otherwise, since the increment at each chosen position is at least $B/2$, we have $J\le2(\Lambda+4\nu)K/B$. Subtracting \eqref{eq:cover} from \eqref{eq:sumheight} gives
 \[
- f_n(j)-a_*\ge 7\nu K-(\Lambda+c_*)\eta K
+ f_{\bar n}(j)-a_*\ge 7\nu K-(\Lambda+c_*)\eta K
  -J(\Lambda+c_*+\log C_{\rm loc}+14\log B).
 \]
 Here $C_{\rm loc}$ is independent of $B$. For large $B$ the last term in absolute value is less than $\nu K$, which proves \eqref{eq:incidence}.
@@ -513,11 +556,11 @@ Here $C_{\rm loc}$ is independent of $B$. For large $B$ the last term in absolut
 
 \section{Directions of the separating lines}\label{sec:directions}
 
-Return to the sweep of \Cref{lem:windows}. To prove \Cref{thm:packing} by contradiction, suppose
+We return to the sweep of \Cref{lem:windows}. To prove \Cref{thm:packing} by contradiction, suppose
 \begin{equation}\label{eq:assumption}
  d<1,\qquad p=1/d,\qquad \beta=1-d.
 \end{equation}
-Thus $p>1$ and $\beta>0$. Constants may depend on $d$. We will show that the uncertainty in \eqref{eq:uncertainty} occurs at many different angular scales. For instance, one must exclude the possibility that most of the entropy comes from a long succession of splits in which one child has very small conditional probability. The siblings along such a path lie in a sparse set of directions. We first estimate how much marked mass can move at these directions.
+Thus $p>1$ and $\beta>0$. We assume \eqref{eq:assumption} from now until the end of the proof of \Cref{thm:packing} in \Cref{sec:proofs}, and constants may depend on $d$. We will show that the uncertainty in \eqref{eq:uncertainty} occurs at many different angular scales. For instance, one must exclude the possibility that most of the entropy comes from a long succession of splits in which one child has very small conditional probability. The siblings along such a path lie in a sparse set of directions. We first estimate how much marked mass can move at these directions.
 
 \subsection{Variation of the marked set}
 
@@ -530,11 +573,11 @@ Let a configuration of total mass $W$ be given, with arbitrary positive masses, 
 The two alternatives correspond to sampling the separating lines according to their directions or according to their heights on the vertical through $x_0$. We will use the second alternative in \Cref{sec:mass}. In either case the thresholds need only be specified at the sampled states.
 
 \begin{proof}
-We first show that the first alternative implies the second. Suppose that $(s_t-s_0)_t$ has multiplicity at most $b_1$ in dyadic bands. Take a sufficiently large power of two $R$ and put $x_0=-R$, $y_0=-Rs_0$. Then
+We first show that the first alternative implies the second. Suppose that $(s_t-s_0)_t$ has multiplicity at most $b_1$ in dyadic bands. Take a sufficiently large power of two $T_0$ and put $x_0=-T_0$, $y_0=-T_0s_0$. Then
 \[
- \frac{a(s_t)-s_tx_0+y_0}{R}=s_t-s_0+\frac{a(s_t)}{R}.
+ \frac{a(s_t)-s_tx_0+y_0}{T_0}=s_t-s_0+\frac{a(s_t)}{T_0}.
 \]
-There are finitely many $t$ and all $s_t-s_0$ are nonzero, so we may assume $|a(s_t)|/R<|s_t-s_0|/2$ for every $t$. Then each term keeps its sign and its dyadic band index changes by at most one. Multiplying back by $R$ adds the same integer to all indices. Hence the second alternative holds with multiplicity at most $3b_1$. Since the constant $C_{\xi,b_1}$ does not depend on the reference point, it suffices to prove the lemma under the second alternative.
+There are finitely many $t$ and all $s_t-s_0$ are nonzero, so we may assume $|a(s_t)|/T_0<|s_t-s_0|/2$ for every $t$. Then each term keeps its sign and its dyadic band index changes by at most one. Multiplying back by $T_0$ adds the same integer to all indices. Hence the second alternative holds with multiplicity at most $3b_1$. Since the constant $C_{\xi,b_1}$ does not depend on the reference point, it suffices to prove the lemma under the second alternative.
 
 Normalize $W=1$. We may reduce to $O(M)$ points by preserving the total mass, the marked mass at each state and the lost mass at each step. These are $O(M)$ linear functionals. If their columns are dependent, move in a null direction until some mass vanishes, and repeat. At every step couple the lost mass to the gained mass in any way, directing the edges of the coupling from the lost points to the gained ones. Write $E$ for the total mass transported. For an edge $P\to Q$ write $s_{PQ}$ for the slope of $PQ$. We know that $x_P<x_Q$ and that $s_{PQ}$ lies between the two states.
 
@@ -548,46 +591,54 @@ Write $X=x-x_0$, $Y=y-y_0$ and take
 \]
 We use these coordinates separately on either side of $X=0$. The total mass crossing this vertical is at most one, since it equals the net gain on the right. For edges on the same side, \eqref{eq:projective} follows on writing the quotient as $(X_PY_Q-Y_PX_Q)/(X_Q-X_P)$. The new threshold is $u(s)=a(s)-sx_0+y_0$. An arbitrarily small perturbation of the reference data avoids zero denominators and zero edge slopes while increasing the band multiplicity by at most a constant factor.
 
-Call the value in \eqref{eq:projective} the parameter of the edge. We claim that if we assign at most $l$ signed bands to each point, the mass of edges with parameter in a band assigned to either endpoint is $O_{b_1}(l+1)$. At each step a point participates with at most its own mass.
+Call the value in \eqref{eq:projective} the \emph{parameter} of the edge.
 
-The sampled thresholds $u(s_t)$ need not be monotone. Fix $P$ and a band $D$ assigned to it. Since $v_P$ is monotone, the states with $v_P\in D$ form a run of consecutive states. At most two steps with an edge at $P$ whose parameter lies in $D$ do not have both end states in this run. It therefore suffices to consider the steps with $v_P\in D$ at both ends. At most $2b_1$ of them have an end state with $u\in D$.
+\emph{Claim~1.} If at most $l$ signed bands are assigned to each point, then the edges whose parameter lies in a band assigned to one of their endpoints have total mass $O_{b_1}(l+1)$.
 
-If $P$ changes its mark in one of the remaining steps, then $u$ lies above $D$ at one end and below $D$ at the other. Suppose $X_P>0$. If $P$ gains its mark in such a step, then $u$ passes from above $D$ to below $D$. Since the parameters of all points on the positive side increase, no point of the positive side is lost in this step, and all mass transported to $P$ crosses $X=0$. Similarly, suppose $X_P<0$. If $P$ loses its mark in such a step, then $u$ passes from below $D$ to above $D$. Since the parameters of all points on the negative side decrease, no point of the negative side is gained in this step, and all mass transported from $P$ crosses $X=0$.
+At each step a point participates with at most its own mass.
 
-Over the run, the numbers of gains and losses of $P$ differ by at most one. Therefore the same-side edges at $P$ in the steps of the run, together with the edges of the at most two boundary steps, have mass at most $(4b_1+3)\mu(P)$ plus twice the mass of the crossing edges at $P$ in steps with $v_P\in D$ at both ends. For a fixed $P$ these steps are different for different bands, and every crossing edge is counted at most once at each of its two endpoints. Since the crossing edges have total mass at most $1$, the claim follows.
+The sampled thresholds $u(s_t)$ need not be monotone. Fix $P$ and a band $\Gamma$ assigned to it. Since $v_P$ is monotone, the states with $v_P\in\Gamma$ form a run of consecutive states. At most two steps with an edge at $P$ whose parameter lies in $\Gamma$ do not have both end states in this run. It therefore suffices to consider the steps with $v_P\in\Gamma$ at both ends. At most $2b_1$ of them have an end state with $u\in\Gamma$.
 
-To bound the remaining transport we construct a bounded function at each point whose value usually increases along a transport edge. Its variation as a function of the slope will also be bounded. For this we order the gaps separating points on the two coordinate axes.
+If $P$ changes its mark in one of the remaining steps, then $u$ lies above $\Gamma$ at one end and below $\Gamma$ at the other. Suppose $X_P>0$. If $P$ gains its mark in such a step, then $u$ passes from above $\Gamma$ to below $\Gamma$. Since the parameters of all points on the positive side increase, no point of the positive side is lost in this step, and all mass transported to $P$ crosses $X=0$. Similarly, suppose $X_P<0$. If $P$ loses its mark in such a step, then $u$ passes from below $\Gamma$ to above $\Gamma$. Since the parameters of all points on the negative side decrease, no point of the negative side is gained in this step, and all mass transported from $P$ crosses $X=0$.
 
-Take $0<\nu<\xi/4$ and $\tau=M^{-\nu}<1/2$, as we may assume $M$ large. Points of mass below $M^{-3}$ participate in transports of total mass $O(M^{-1})$, since there are $O(M)$ points and $M-1$ steps. Give them code zero. Let $n$ be the number of remaining points. We may suppose $n\ge2$.
+Over the run, the numbers of gains and losses of $P$ differ by at most one. Therefore the same-side edges at $P$ in the steps of the run, together with the edges of the at most two boundary steps, have mass at most $(4b_1+3)\mu(P)$ plus twice the mass of the crossing edges at $P$ in steps with $v_P\in\Gamma$ at both ends. For a fixed $P$ these steps are different for different bands, and every crossing edge is counted at most once at each of its two endpoints. Since the crossing edges have total mass at most $1$, Claim~1 follows.
+
+To bound the remaining transport we construct a bounded function at each point, its code, whose value increases by a definite amount along every transport edge except the edges with parameter in an assigned band, the edges crossing $X=0$ and the edges at points of mass below $M^{-3}$. Its variation as a function of the slope will also be bounded. For this we order the gaps separating points on the two coordinate axes.
+
+Take $0<\psi<\xi/4$ and $\tau=M^{-\psi}<1/2$, as we may assume $M$ large. Points of mass below $M^{-3}$ participate in transports of total mass $O(M^{-1})$, since there are $O(M)$ points and $M-1$ steps. Give them code zero. Let $N'$ be the number of remaining points. We may suppose $N'\ge2$.
 
 On each axis split the remaining points at a largest gap between successive distinct coordinates and repeat in both children until all coordinates in a node agree. Call $-\log g$ the level of a split across a gap of length $g$. Levels are nondecreasing on every path. When two coordinates at distance $d'$ first separate, the gap used satisfies
 \[
-             d'/n\le g\le d'.
+             d'/N'\le g\le d'.
 \]
 Indeed, it lies between the two coordinates and is at least as large as every other gap between them.
 
-A split is \emph{significant} for a point if the child it enters has relative mass at most $1-\tau$. When this mass is less than $\tau$, give the point a \emph{digit}, $-1$ in the left child and $+1$ in the right child. On each axis a point receives at most $3/\nu$ digits and has $O(\tau^{-1}\log M)$ significant splits, by multiplying the relative masses along its path.
+A split is \emph{significant} for a point if the child it enters has relative mass at most $1-\tau$. When this mass is less than $\tau$, give the point a \emph{digit}, $-1$ in the left child and $+1$ in the right child. On each axis a point receives at most $3/\psi$ digits and has $O(\tau^{-1}\log M)$ significant splits, by multiplying the relative masses along its path.
 
 For $2^i\le|v|<2^{i+1}$ merge the two strings of digits. A split of level $j$ on the $b$-axis has key $j$, and a split of level $l$ on the $c$-axis has key $l+i$. Order the digits by increasing key, preserving their order within each axis and putting $b$ first in a tie between axes. Reverse the signs of the $c$ digits when $v<0$.
-The \emph{code} of the point is the sum of the merged digits multiplied by $4^{-1},4^{-2},\dots$ in this order. As the parameter of a point varies monotonically, the relative order of any two of its digits changes at most once for each sign of $v$, so the code has total variation $O_\nu(1)$. At $v=0$ we take one-sided limits. Let $F_P(s)$ be the code of $P$ computed with its own parameter $v_P(s)$. For an edge $P\to Q$ write $\mu_{PQ}$ for the mass it transports. We claim that
+The \emph{code} of the point is the sum of the merged digits multiplied by $4^{-1},4^{-2},\dots$ in this order. As the parameter of a point varies monotonically, the relative order of any two of its digits changes at most once for each sign of $v$, so the code has total variation $O_\psi(1)$. At $v=0$ we take one-sided limits. Let $F_P(s)$ be the code of $P$ computed with its own parameter $v_P(s)$. For an edge $P\to Q$ write $\mu_{PQ}$ for the mass it transports.
+
+\emph{Claim~2.} We have
 \[
- \sum_{P\to Q}\mu_{PQ}\bigl(F_Q(s_{PQ})-F_P(s_{PQ})\bigr)=O_\nu(1),
+ \sum_{P\to Q}\mu_{PQ}\bigl(F_Q(s_{PQ})-F_P(s_{PQ})\bigr)=O_\psi(1),
 \]
 where the sum runs over all edges. Indeed, consider the differences between consecutive sampled states of
 \[
  \sum_{P\text{ marked}}\mu(P)F_P(s).
 \]
-Within a step, discard the changes of the codes of the points which do not change their mark, and evaluate the codes of the transported points at the corresponding slopes $s_{PQ}$. The change of the sum then becomes the sum of $\mu_{PQ}(F_Q(s_{PQ})-F_P(s_{PQ}))$ over the edges of the step. Since a point takes part in the transports of a step with at most its mass, the error is at most the sum over points of their masses times the variation of their codes during the step. Summing over all steps, the changes of the sum between consecutive states cancel except for its first and last values, which are $O(1)$, and the total error is $O_\nu(1)$. We then drop the terms of the crossing edges, at an additional cost $O(1)$.
+Within a step, discard the changes of the codes of the points which do not change their mark, and evaluate the codes of the transported points at the corresponding slopes $s_{PQ}$. The change of the sum then becomes the sum of $\mu_{PQ}(F_Q(s_{PQ})-F_P(s_{PQ}))$ over the edges of the step. Since a point takes part in the transports of a step with at most its mass, the error is at most the sum over points of their masses times the variation of their codes during the step. Summing over all steps, the changes of the sum between consecutive states cancel except for its first and last values, which are $O(1)$, and the total error is $O_\psi(1)$. We then drop the terms of the crossing edges, at an additional cost $O(1)$.
 
 Consider an edge between two of the remaining points and let $j,l$ be the levels at which they separate on the two axes. Since $|c_Q-c_P|=|v|\,|b_Q-b_P|$, the gap estimate gives
 \[
-             |j-(l+i)|\le 1+\log n .
+             |j-(l+i)|\le 1+\log N' .
 \]
-For each point assign both signed bands of index $i$ whenever some pair of its significant splits, one on each axis, has keys this close. Each pair gives $O(\log n)$ possible indices, so the assigned bands account for total transport $O_{\nu,b_1}(1+M^{2\nu}\log^3 M)$.
+For each point assign both signed bands of index $i$ whenever some pair of its significant splits, one on each axis, has keys this close. Each pair gives $O(\log N')$ possible indices, so by Claim~1 the assigned bands account for total transport $O_{\psi,b_1}(1+M^{2\psi}\log^3 M)$.
 
-On any edge between the remaining points outside these bands, each separating split is significant for at least one endpoint. No endpoint can have both splits significant. Thus the significant endpoints are different, and each enters a child of relative mass less than $\tau$, since its sibling has relative mass greater than $1-\tau$. Each endpoint therefore receives a digit on exactly one of the two separating splits.
+\emph{Claim~3.} Along every edge between remaining points whose parameter lies outside the bands assigned to its endpoints, the code increases by at least a positive constant depending only on $\psi$.
 
-Before separation on either axis the two strings on that axis agree. No common digit can intervene between the separating keys, since it would give one endpoint significant splits with close keys on both axes. For the same reason the endpoint receiving the later digit cannot insert a digit on the other axis before it. This includes ties. Along the edge $b_Q>b_P$ and, by \eqref{eq:projective}, $\sgn(v)c_Q>\sgn(v)c_P$. Since the signs of the $c$ digits are reversed when $v<0$, the first differing digits are $-1$ at $P$ and $+1$ at $Q$. With the base-four weights and the bound on the number of digits, the code increases by at least a positive constant depending only on $\nu$. Comparing with the bound for the sum of code differences gives $E=O_{\nu,b_1}(1+M^{2\nu}\log^3 M)$, as required.
+On such an edge each separating split is significant for at least one endpoint. No endpoint can have both splits significant. Thus the significant endpoints are different, and each enters a child of relative mass less than $\tau$, since its sibling has relative mass greater than $1-\tau$. Each endpoint therefore receives a digit on exactly one of the two separating splits.
+
+Before separation on either axis the two strings on that axis agree. No common digit can intervene between the separating keys, since it would give one endpoint significant splits with close keys on both axes. For the same reason the endpoint receiving the later digit cannot insert a digit on the other axis before it. This includes ties. Along the edge $b_Q>b_P$ and, by \eqref{eq:projective}, $\sgn(v)c_Q>\sgn(v)c_P$. Since the signs of the $c$ digits are reversed when $v<0$, the first differing digits are $-1$ at $P$ and $+1$ at $Q$. With the base-four weights and the bound on the number of digits, this proves Claim~3. Comparing Claim~3 with Claim~2, and using Claim~1 for the edges in the assigned bands, gives $E=O_{\psi,b_1}(1+M^{2\psi}\log^3 M)$, as required.
 \end{proof}
 
 \subsection{Entropy of successive directions}\label{sec:tree}
@@ -608,38 +659,38 @@ The sum includes the split leading to a stopping cell.
 \end{lemma}
 
 \begin{proof}
-First take one representative slope in each window, with the uniform distribution on the $m$ representatives. Continue this tree until each representative is alone. Let $s(V)$ be the activity of the span of all windows represented in $V$. Thus $2b\le s(V)\le1$. Among disjoint descendants of $V$ there are at most $C_qt^{-q}$ with $s\ge ts(V)$ by \Cref{lem:submult}, for every $q>p$. Among siblings of a single descending path the stronger bound $C_\xi t^{-1-\xi}$ holds for any $\xi>0$.
+First take one representative slope in each window, with the uniform distribution on the $m$ representatives. Continue this tree until each representative is alone. Let $s(V)$ be the activity of the span of all windows represented in $V$. Thus $2w_0\le s(V)\le1$. Among disjoint descendants of $V$ there are at most $C_qt^{-q}$ with $s\ge ts(V)$ by \Cref{lem:submult}, for every $q>p$. Among siblings of a single descending path the stronger bound $C_\xi t^{-1-\xi}$ holds for any $\xi>0$.
 
 To prove the latter assertion take $s_0$ in the cell at the end of the path. Each sibling has length at least half its largest distance from $s_0$. Hence each signed band about $s_0$ meets only boundedly many siblings. Extending each to the end states of its first and last represented windows adds at most two further intervals meeting a given band from outside, by disjointness. Restrict to points active on the span of $V$. The neighbouring rank comparison in \Cref{lem:submult} gives a common rank at which at least half the chosen spans have endpoint distance $\gg ts(V)$. Applying \Cref{lem:sparse} to their end states, omitting the possible span containing $s_0$, gives $lt\lesssim_{\xi'} l^{\xi'}$ for $l$ spans. Take $\xi'$ sufficiently small.
 
 The exponent in the sibling estimate is smaller than $p$, whereas the estimate for disjoint descendants uses an exponent larger than $p$. We use the better exponent for the rare choices. To do so we divide the path according to its probability.
 
-Fix $1<r<p<q$ and an integer $k\ge1$. Starting at a node $V$, stop at the first descendant $W$ of probability at most $2^{-k}$ times that of $V$, or at a leaf if it comes first. Repeat from $W$ until the representative is determined. There are at most $1+L/k$ pieces on any path. For an exit $W$ from $V$ write $x_W=s(W)/s(V)$ and let $\pi_W$ be its conditional probability. We have
+Fix $1<q_1<p<q$ and an integer $k_1\ge1$. Starting at a node $V$, stop at the first descendant $W$ of probability at most $2^{-k_1}$ times that of $V$, or at a leaf if it comes first. Repeat from $W$ until the representative is determined. There are at most $1+L/k_1$ pieces on any path. For an exit $W$ from $V$ write $x_W=s(W)/s(V)$ and let $\pi_W$ be its conditional probability. We have
 \[
             \sum_W x_W^q\le C_q,\qquad
-            \sum_W x_W^r\le C_r\,2^k .
+            \sum_W x_W^{q_1}\le C_{q_1}\,2^{k_1} .
 \]
-The first bound is \eqref{eq:powers}. For the second, the nodes before exit can be covered by at most $2^k$ paths, since the terminal nodes of this subtree are disjoint and each has conditional probability greater than $2^{-k}$. Exits are siblings along these paths or children of their last nodes. On each path the sibling estimate with $1+\xi<r$ gives a bounded sum of $r$-th powers by geometric summation.
+The first bound is \eqref{eq:powers}. For the second, the nodes before exit can be covered by at most $2^{k_1}$ paths, since the terminal nodes of this subtree are disjoint and each has conditional probability greater than $2^{-k_1}$. Exits are siblings along these paths or children of their last nodes. On each path the sibling estimate with $1+\xi<q_1$ gives a bounded sum of $q_1$-th powers by geometric summation.
 
-Let $\lambda<2^{-k}$. Taking the smaller child at a node whose smaller conditional child probability is below $\lambda$ always ends a piece. Denote these exits by $\mathcal A$ and the other exits by $\mathcal B$. For either class $\mathcal C$ put
+Let $\lambda<2^{-k_1}$. Taking the smaller child at a node whose smaller conditional child probability is below $\lambda$ always ends a piece. Denote these exits by $\mathcal A$ and the other exits by $\mathcal B$. For either class $\mathcal C$ put
 \[
  H_{\mathcal C}=\sum_{W\in\mathcal C}\pi_W\log(1/\pi_W),\qquad
  U_{\mathcal C}=\sum_{W\in\mathcal C}\pi_W\log(1/x_W).
 \]
 By \Cref{lem:gibbs} applied within each class,
 \[
- H_{\mathcal A}\le r U_{\mathcal A}+k\pi(\mathcal A)+O_r(1),\qquad
+ H_{\mathcal A}\le q_1U_{\mathcal A}+k_1\pi(\mathcal A)+O_{q_1}(1),\qquad
  H_{\mathcal B}\le q U_{\mathcal B}+O_q(1).
 \]
-Indeed, normalize the comparison weights $x_W^r$ or $x_W^q$ on the class and use $\pi(\mathcal C)\log(1/\pi(\mathcal C))\le1$.
+Indeed, normalize the comparison weights $x_W^{q_1}$ or $x_W^q$ on the class and use $\pi(\mathcal C)\log(1/\pi(\mathcal C))\le1$.
 
-Sum over pieces, weighting each by the probability of reaching its start, and let $H_*$ be the resulting sum of $H_{\mathcal A}$. The total entropy is $L$. The logarithms of the activity ratios telescope to at most $\log(1/(2b))=dL+o(L)$ on each path. Since $\pi_W\le\lambda$ on $\mathcal A$, the expected number of these exits is at most $L/\log(1/\lambda)$. Multiply the bound for $H_{\mathcal A}$ by $q/r$ and add the one for $H_{\mathcal B}$ to obtain
+Sum over pieces, weighting each by the probability of reaching its start, and let $H_*$ be the resulting sum of $H_{\mathcal A}$. The total entropy is $L$. The logarithms of the activity ratios telescope to at most $\log(1/(2w_0))=dL+o(L)$ on each path. Since $\pi_W\le\lambda$ on $\mathcal A$, the expected number of these exits is at most $L/\log(1/\lambda)$. Multiply the bound for $H_{\mathcal A}$ by $q/q_1$ and add the one for $H_{\mathcal B}$ to obtain
 \[
- L+(q/r-1)H_*
- \le q(dL+o(L))+\frac{qkL}{r\log(1/\lambda)}
-                 +O_{q,r}(1+L/k).
+ L+(q/q_1-1)H_*
+ \le q(dL+o(L))+\frac{qk_1L}{q_1\log(1/\lambda)}
+                 +O_{q,q_1}(1+L/k_1).
 \]
-For a node with smaller conditional child probability $0<t<\lambda$, we have $H_2(t)\le3t\log(1/t)$ and the smaller exit has $\pi_W\le t$. The probability of reaching this node times $t$ is precisely the probability of taking that exit. Thus the entropy of the splits at these nodes is at most $3H_*$. Divide by $L$, let $m\to\infty$ and $\lambda\downarrow0$, then let $k\to\infty$ and $q\downarrow p$ with $r$ fixed. Since $pd=1$, this proves the bound uniformly for the representatives.
+For a node with smaller conditional child probability $0<t<\lambda$, we have $H_2(t)\le3t\log(1/t)$ and the smaller exit has $\pi_W\le t$. The probability of reaching this node times $t$ is precisely the probability of taking that exit. Thus the entropy of the splits at these nodes is at most $3H_*$. Divide by $L$, let $m\to\infty$ and $\lambda\downarrow0$, then let $k_1\to\infty$ and $q\downarrow p$ with $q_1$ fixed. Since $pd=1$, this proves the bound uniformly for the representatives.
 
 To transfer the estimate to the flags, choose a representative independently in each window according to the flag distribution in that window. Write $\widehat{\mathbb P}$ for the uniform law on the chosen representatives. For every slope cell $V$,
 \[
@@ -674,7 +725,7 @@ The expected excess of $-\log\Prob(E)$ over $a_0L$ is $o(L)$ by \Cref{lem:sparse
 
 \subsection{Intervals with many good positions}
 
-Declare $V$ major when $\lambda(V)\ge\lambda_0$, for a sufficiently small fixed $\lambda_0>0$. Each visit to a major cell gives at least $-\log(1-\lambda_0)$ bits, so there are $O(L)$ such visits on every path. Recall the definition of a good position in \Cref{sec:incidence}, rescaling the root to unit width.
+We call $V$ major when $\lambda(V)\ge\lambda_0$, for a sufficiently small fixed $\lambda_0>0$. Each visit to a major cell gives at least $-\log(1-\lambda_0)$ bits, so there are $O(L)$ such visits on every path. Recall the definition of a good position in \Cref{sec:incidence}, rescaling the root to unit width.
 
 \begin{lemma}\label{lem:good}
 There are $\alpha,\gamma,c_0>0$ and a positive integer $r_0$ such that for every sufficiently large $m$ a shift of the slope grid gives at least $c_0L$ good positions in expectation.
@@ -686,26 +737,26 @@ The contribution to $H(E\mid P)$ from cells which are not major is at most their
 At these positions the information of either outcome given $P,S_i$ is bounded below. Apply the one-dimensional estimate in \Cref{lem:boundary} to the law of $S$ given each point. The maximum information is $O(L)$. Averaging over the shift shows that the expected number of positions where the sample lies within $\kappa$ times the cell width of the midpoint is $O_{\alpha_1}(\kappa(1+\log(1/\kappa))L)$. In particular we may exclude positions where this neighbourhood has conditional mass at least $\alpha_1/2$, losing an arbitrarily small multiple of $L$. In each half the remaining mass is at least $\alpha_1/2$. Take $2^{-r_0}<\kappa/2$. One depth-$r_0$ subinterval in each half contains mass at least $\alpha_1 2^{-r_0-1}$ away from the midpoint, and these intervals are separated by at least $\kappa$ times the parent width. Fix a shift attaining the resulting bound.
 \end{proof}
 
-Write $i_1<\dots<i_M$ for the major positions before $E$. Independently of the flag, choose $h$ uniformly from $\{2,\ldots,K+1\}$. Cut the path just before the splits at $i_h,i_{h+K},\ldots$, ending at $E$. For fixed $h$ these cuts are stopping times for the slope prefix. Call the pieces \emph{segments}, and those between consecutive major cuts \emph{complete}. Each segment contains at most $K$ major positions, with equality for complete segments. Write $a_l$ for the information of the final slope cell of segment $l$ given its initial cell in the original slope law. Then
+Write $i_1<i_2<\dots$ for the major positions before $E$. Independently of the flag, choose $h$ uniformly from $\{2,\ldots,K+1\}$. Cut the path just before the splits at $i_h,i_{h+K},\ldots$, ending at $E$. For fixed $h$ these cuts are stopping times for the slope prefix. Call the pieces \emph{segments}, and those between consecutive major cuts \emph{complete}. Each segment contains at most $K$ major positions, with equality for complete segments. Write $a_l$ for the information of the final slope cell of segment $l$ given its initial cell in the original slope law. Then
 \[
  \sum_l a_l=-\log\Prob(E),\qquad a_l\ge\ct K\quad\text{on complete segments},\qquad \ct=-\log(1-\lambda_0).
 \]
-Since $M\le C_0L$ for some fixed $C_0$, there are at most $C_{\rm s}\cN$ segments, where $\cN=L/K$ and $m$ is sufficiently large in terms of $K$.
+Put $\cN=L/K$. Since there are at most $C_0L$ major positions for some fixed $C_0$, there are at most $C_{\rm s}\cN$ segments when $m$ is sufficiently large in terms of $K$.
 
 \begin{proposition}\label{prop:segments}
-There are $g_0,g>0$ and $\Lambda_0\ge1$ with the following property. Put $\nu=c_*g/8$. For all sufficiently large $B$ and then all sufficiently large $K$, along a sequence $m\to\infty$, one can select at least $g_0\cN$ complete segments in expectation. Each contains at least $gK$ good positions and is immediately followed by a good position. Moreover $a_l\le\Lambda_0 K$ and \eqref{eq:cover} holds with $a_*=a_l$, $\Lambda=\Lambda_0$ and levels counted from the start of the segment. For fixed offset, selection depends only on $P$ and the slope prefix through the end of the segment.
+There are $g_0,g>0$ and $\Lambda_0\ge1$ with the following property. Put $\nu=c_*g/8$. For all sufficiently large $B$ and then all sufficiently large $K$, along a sequence $m\to\infty$ independent of $B$ and $K$, one can select at least $g_0\cN$ complete segments in expectation. Each contains at least $gK$ good positions and is immediately followed by a good position. Moreover $a_l\le\Lambda_0 K$ and \eqref{eq:cover} holds with $a_*=a_l$, $\Lambda=\Lambda_0$ and levels counted from the start of the segment. For fixed offset, selection depends only on $P$ and the slope prefix through the end of the segment.
 \end{proposition}
 
 \begin{proof}
-Consider the good positions $i_s$ with $s\ge K+2$ preceded by at least $gK$ good positions among $i_{s-K},\ldots,i_{s-1}$. In each successive group of $K$ major positions, at most $gK+1$ good positions fail the latter test. By \Cref{lem:good} and $M\le C_0L$, the expected number passing both tests is $\gg L$ for small fixed $g$ and large $K,m$. Each ends a complete segment for exactly one offset. Since $\E\sum_l a_l=H(E)=O(L)$, we may further require $a_l\le\Lambda_1K$ for a fixed large $\Lambda_1$, leaving $\gg L/K$ candidates in expectation.
+Consider the good positions $i_s$ with $s\ge K+2$ preceded by at least $gK$ good positions among $i_{s-K},\ldots,i_{s-1}$. In each successive group of $K$ major positions, at most $gK+1$ good positions fail the latter test. By \Cref{lem:good} and the bound $C_0L$ for the number of major positions, the expected number passing both tests is $\gg L$ for small fixed $g$ and large $K,m$. Each ends a complete segment for exactly one offset. Since $\E\sum_l a_l=H(E)=O(L)$, we may further require $a_l\le\Lambda_1K$ for a fixed large $\Lambda_1$, leaving $\gg L/K$ candidates in expectation.
 
 For each level $i$ before $E$ put $\iota_i=-\log\Prob(S_{i+1}\mid S_i)$. Let $T_i$ be the sum of $\iota_j$ from $i$ up to but excluding the next good position strictly after $i$, or $\infty$ if none exists. Set
 \[
  F_m(Q)=L^{-1}\E\sum_{i:T_i\le Q}\iota_i,\qquad F(Q)=\limsup_{m\to\infty}F_m(Q).
 \]
-Fix $\epsilon>0$. Since $F$ is nondecreasing and bounded by $\limsup H(E)/L$, fix $Q$ with $\sup_{t<\infty}F(t)-F(Q)<\epsilon$, and pass to a subsequence on which $F_m(Q)\to F(Q)$. Every level in a candidate satisfies $T_i\le a_l\le\Lambda_1K$. Hence for each fixed sufficiently large $K$ the expected total information from levels with $T_i>Q$ in all candidates is at most
+Fix $\varepsilon_2>0$. Since $F$ is nondecreasing and bounded by $\limsup H(E)/L$, fix $Q$ with $\sup_{t<\infty}F(t)-F(Q)<\varepsilon_2$, and pass to a subsequence on which $F_m(Q)\to F(Q)$. Every level in a candidate satisfies $T_i\le a_l\le\Lambda_1K$. Hence for each fixed sufficiently large $K$ the expected total information from levels with $T_i>Q$ in all candidates is at most
 \[
- L\bigl(F_m(\Lambda_1K)-F_m(Q)\bigr)\le2\epsilon L
+ L\bigl(F_m(\Lambda_1K)-F_m(Q)\bigr)\le2\varepsilon_2 L
 \]
 for all sufficiently large $m$ in the subsequence.
 
@@ -717,7 +768,7 @@ using the full dyadic tree. There are at most $2^B$ descendants, so $\Prob(\Delt
 \[
  \sum_{i:T_i>Q}\iota_i+\sum_{i\ {\rm major}}\Delta_i>\nu K/2,
 \]
-with both sums restricted to the segment, is $O((\epsilon+B^{-2})L/(\nu K))$.
+with both sums restricted to the segment, is $O((\varepsilon_2+B^{-2})L/(\nu K))$.
 
 In any other candidate, cut at every good position. In each resulting gap the terms with $T_i\le Q$ sum to at most $Q$, by considering the first such term. Given $J$ disjoint intervals of $B$ levels, consider each interval that contains a good position, and let $i,j$ be its first and last good positions. The gaps in $[i,j)$ contribute at most $B+2\log B+\Delta_i$ in total. Each remaining gap ends at an uncovered good position, the first good position of an interval, or the segment end. Thus, with $u$ uncovered good positions,
 \[
@@ -725,54 +776,54 @@ In any other candidate, cut at every good position. In each resulting gap the te
 \]
 This implies \eqref{eq:cover} for $\Lambda_0=\max\{1,Q,\Lambda_1\}$, $2\log B\ge Q$ and $\nu K/2\ge Q$.
 
-Choose $\epsilon$ small and then $B,K$ large. Select all candidates satisfying \eqref{eq:cover}. The estimates above give the required count. The test uses only the segment and goodness at its right endpoint, which is determined by $P$ and the final slope cell. The variables $\Delta_i$ are used only to bound the number of failures.
+Choose $\varepsilon_2$ small and then $B,K$ large. Select all candidates satisfying \eqref{eq:cover}. The estimates above give the required count. The test uses only the segment and goodness at its right endpoint, which is determined by $P$ and the final slope cell. The variables $\Delta_i$ are used only to bound the number of failures.
 \end{proof}
 
 \section{The mass carried by the marks}\label{sec:mass}
 
 For each slope interval $I$ we wish to localize the activity to a set $U$ of points. Simply deleting points outside $U$ changes the rank whenever a mark crosses the boundary. We count the mass crossing the boundary as well. We do this both for the full sweep and for the sweep in which only the end states of the windows are retained. The first will allow us to follow a mark geometrically, the second to relate the mass to the probability of an event in \Cref{sec:flags}.
 
-In the full sweep move a mass $1/N$ at every swap. In the second sweep, including the gaps between consecutive windows, couple the lost and gained points of each step by the product coupling. Thus for endpoint distance $w>0$ each pair $P,Q$ of a lost and a gained point transports mass $\mu(P)\mu(Q)/w$. We call these the compressed steps. Put
+In the full sweep, each swap transports mass $1/N$ from the point that loses its mark to the point that gains it. In the second sweep, including the gaps between consecutive windows, we couple the lost and gained points of each step by the product coupling. Thus in a step of endpoint distance $w>0$ each pair $P,Q$ of a lost and a gained point transports mass $\mu(P)\mu(Q)/w$. We call these steps the \emph{compressed steps}. Put
 \[
- r(I,U)=\mu(A_I\cap U)+B(I,U)+B'(I,U),
+ r(I,U)=\mu(A_I\cap U)+\Phi(I,U)+\Phi'(I,U),
 \]
-where $A_I$ consists of the points active in the full sweep on $I$. The terms $B,B'$ count the transported mass with exactly one endpoint in $U$, for swaps in $I$ and for compressed steps entirely contained in $I$, respectively. Initially, with all slopes and all points, $r\le1$.
+where $A_I$ consists of the points active in the full sweep on $I$. The terms $\Phi,\Phi'$ count the transported mass with exactly one endpoint in $U$, for swaps in $I$ and for compressed steps entirely contained in $I$, respectively. For $I$ the set of all slopes and $U$ the set of all points we have $r(I,U)\le1$.
 
 \begin{lemma}\label{lem:local}
 Let $U$ be fixed and let $J$ range over pairwise disjoint subintervals of a slope interval $I$. Then
 \begin{equation}\label{eq:local-packing}
  \sum_J r(J,U)^q\le C_q\,r(I,U)^q\qquad(q>p).
 \end{equation}
-Moreover, uniformly over all events which only involve flags with $S\in I$ and $P\in U$ and have probability $z>0$,
+Moreover, uniformly over all events contained in $\{S\in I,\ P\in U\}$ with probability $p_*>0$,
 \begin{equation}\label{eq:local-probability}
- -\log r(I,U)\le d\ell+\beta(\ell-L)_++o(L),\qquad \ell=-\log z .
+ -\log r(I,U)\le d\ell+\beta(\ell-L)_++o(L),\qquad \ell=-\log p_* .
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-In the full sweep on $I$ keep the active points in $U$. Whenever a mark enters $U$ add an auxiliary point that loses its mark at this step. For a mark leaving $U$ add one that gains its mark. At any finite list of states these prescriptions can be realized by affine functions with sufficiently large negative and positive slopes, respectively, crossing the given thresholds between the prescribed states. Take states immediately before and after the swaps, inserting the cuts separating the intervals $J$. We obtain a fixed rank sweep of total mass $\mu(A_I\cap U)+B(I,U)$, with activity $\mu(A_J\cap U)+B(J,U)$ on $J$. Now \Cref{lem:submult} and $\sum_J B'(J,U)\le B'(I,U)$ give \eqref{eq:local-packing}.
+In the full sweep on $I$ keep the active points in $U$. Whenever a mark enters $U$ add an auxiliary point that loses its mark at this step. For a mark leaving $U$ add one that gains its mark. At any finite list of states these prescriptions can be realized by affine functions with sufficiently large negative and positive slopes, respectively, crossing the given thresholds between the prescribed states. Take states immediately before and after the swaps, inserting the cuts separating the intervals $J$. We obtain a fixed rank sweep of total mass $\mu(A_I\cap U)+\Phi(I,U)$, with activity $\mu(A_J\cap U)+\Phi(J,U)$ on $J$. Now \Cref{lem:submult} and $\sum_J \Phi'(J,U)\le \Phi'(I,U)$ give \eqref{eq:local-packing}.
 
-Write $r=r(I,U)$. At most two windows meet a boundary of $I$ without being contained in it, each contributing at most $\mu(A_I\cap U)/(mb)$ to $z$. In a window $t$ contained in $I$ let $u=\mu(L_t\cap U)/b$, $v'=\mu(G_t\cap U)/b$. If $u,v'\ge1/2$, the auxiliary sweep has activity at least $b/2$ on the window. Otherwise the mass crossing the boundary in the compressed step is
+Write $r=r(I,U)$. At most two windows meet a boundary of $I$ without being contained in it, each contributing at most $\mu(A_I\cap U)/(mw_0)$ to $p_*$. In a window $t$ contained in $I$ let $u=\mu(L_t\cap U)/w_0$, $v'=\mu(G_t\cap U)/w_0$. If $u,v'\ge1/2$, the auxiliary sweep has activity at least $w_0/2$ on the window. Otherwise the mass crossing the boundary in the compressed step is
 \[
- b\bigl(u(1-v')+(1-u)v'\bigr)\ge bu/2 .
+ w_0\bigl(u(1-v')+(1-u)v'\bigr)\ge w_0u/2 .
 \]
-Indeed if $v'\le1/2$ use the first term, and if $u\le1/2$ the bracket is $u+(1-2u)v'\ge u$. Count the first kind of window by \eqref{eq:powers} and the lost mass in the others by $B'$. This gives
+Indeed if $v'\le1/2$ use the first term, and if $u\le1/2$ the bracket is $u+(1-2u)v'\ge u$. Count the first kind of window by \eqref{eq:powers} and the lost mass in the others by $\Phi'$. This gives
 \[
- z\le \frac{Cr}{mb}+\frac{C_q}{m}(r/b)^q .
+ p_*\le O\Bigl(\frac{r}{mw_0}\Bigr)+\frac{C_q}{m}(r/w_0)^q .
 \]
-Consequently $r\gtrsim_q b\min\{mz,(mz)^{1/q}\}$. Since $-\log b=dL+o(L)$ and $\ell\le\log(mN)=O(L)$, letting $q\downarrow p$ gives \eqref{eq:local-probability} uniformly.
+Consequently $r\gtrsim_q w_0\min\{mp_*,(mp_*)^{1/q}\}$. Since $-\log w_0=dL+o(L)$ and $\ell\le\log(mN)=O(L)$, letting $q\downarrow p$ gives \eqref{eq:local-probability} uniformly.
 \end{proof}
 
 \subsection{Paths in a strip}
 
 \begin{lemma}\label{lem:chains}
-Let $I$ be a slope interval of width $\theta$ with left end $s_I$, and replace the vertical coordinate by $y-s_Ix$. Let $U$ be contained in a vertical strip of width $\rho$. Then there is a family of polygonal paths and single points, of total mass at most $Cr(I,U)$, such that every path goes to the right with slopes in $[0,\theta]$ in the sheared coordinates, and for every axis-parallel rectangle $Q$ in the sheared coordinates
+Let $I$ be a slope interval of width $\theta$ with left end $s_I$, and replace the vertical coordinate by $y-s_Ix$. Let $U$ be contained in a vertical strip of width $\rho$. Then there are an absolute constant $C_{\rm path}$ and a family of polygonal paths and single points, of total mass at most $C_{\rm path}r(I,U)$, such that every path goes to the right with slopes in $[0,\theta]$ in the sheared coordinates, and for every axis-parallel rectangle $Q$ in the sheared coordinates
 \begin{equation}\label{eq:paths}
- r(I,U\cap Q)\le C\cdot\bigl(\text{mass of the members of the family meeting }Q\bigr).
+ r(I,U\cap Q)\le C_{\rm path}\bigl(\text{mass of the members of the family meeting }Q\bigr).
 \end{equation}
 Consequently, if the plane is cut into horizontal strips $Y$ of height $A\theta\rho$ in the sheared coordinates, where $A\ge1$, then
 \begin{equation}\label{eq:strips}
- \sum_Y r(I,U\cap Y)\le C\,r(I,U).
+ \sum_Y r(I,U\cap Y)\le C_{\rm path}\,r(I,U).
 \end{equation}
 \end{lemma}
 
@@ -782,19 +833,19 @@ In each of the two sweeps separately follow the marks, cutting their paths at en
 Every internal edge points right and its slope before shearing lies in $I$. Both coordinates are therefore monotone after shearing, so a path can enter and leave $Q$ at most once each. The singletons account for the active points and the edges already cut at the boundary of $U$. This proves \eqref{eq:paths}. The vertical extent of a path is at most $\theta\rho$, whence it meets at most two of the strips. This gives \eqref{eq:strips}.
 \end{proof}
 
-We will need a version of this last estimate for a dyadic subdivision of one strip. Fix $A\ge1$, a slope interval $I$ of width $\theta>0$ and a set $U$ in a rectangle of width $\rho>0$ and height $A\theta\rho$ after shearing. Let $\sigma_e$ be a probability distribution supported on $A_I\cap U$. Thus any rectangle $V$ containing the sampled point satisfies $r(I,U\cap V)\ge 1/N$ almost surely. Enclose the rectangle in a randomly shifted root of twice its dimensions, as in \Cref{lem:boundary}. At each step bisect both sides. Write $Q_j$ for the rectangle at depth $j$ and $X_j$ for its horizontal projection.
+We will need a version of this last estimate for a dyadic subdivision of one strip. Fix $A\ge1$, a slope interval $I$ of width $\theta>0$ and a set $U$ in a rectangle of width $\rho>0$ and height $A\theta\rho$ after shearing. Let $\sigma_e$ be a probability distribution supported on $A_I\cap U$. Thus any rectangle $V$ containing the sampled point satisfies $r(I,U\cap V)\ge 1/N$ almost surely. We enclose the rectangle in a randomly shifted root of twice its dimensions, as in \Cref{lem:boundary}, and bisect both sides at each step. Write $Q_j$ for the rectangle at depth $j$ and $X_j$ for its horizontal projection.
 
-Fix $D>0$, $C>4$. Stop on first reaching $\sigma_e(Q_j)\le2^{-D}$ or a singleton. A leaf of information $M=-\log\sigma_e(Q_j)$ in $[D,CD]$ will be called regular. On the event $N_0$ of reaching a regular leaf, take $b_0=\lceil\log A\rceil+2$ further subdivisions and write $V$ for the resulting small rectangle. On the full subdivision tree, before applying the stopping rule, define the horizontal information at each split by
+Fix $D>0$ and $C>6$. The parameter $C$ keeps this meaning below; its value is fixed in the proof of \Cref{thm:packing}. The subdivision stops on first reaching $\sigma_e(Q_j)\le2^{-D}$ or a single point. A leaf of information $M=-\log\sigma_e(Q_j)$ in $[D,CD]$ is called \emph{regular}. On the event $N_0$ of reaching a regular leaf, we take $b_0=\lceil\log A\rceil+2$ further subdivisions and write $V$ for the resulting small rectangle. On the full subdivision tree, before applying the stopping rule, define the horizontal information at each split by
 \begin{equation}\label{eq:horizontal}
  u_j=-\log\sigma_e(X_{j+1}\mid Q_j).
 \end{equation}
 In sums we include only the splits leading to the stopping leaf, excluding the $b_0$ further subdivisions.
 
 \begin{lemma}\label{lem:spatialcost}
-Let $\lambda$ be the joint law of the sampled point and the shifts. Then
+Write $\E$ for the expectation over the sampled point and the shifts. Then
 \[
- \int_{N_0}\log\frac{r(I,U)}{r(I,U\cap V)}\,d\lambda
- \ge \int_{N_0}\left(M-\sum_j u_j\right)\,d\lambda
+ \E\Bigl[\one_{N_0}\log\frac{r(I,U)}{r(I,U\cap V)}\Bigr]
+ \ge \E\Bigl[\one_{N_0}\Bigl(M-\sum_j u_j\Bigr)\Bigr]
  -O\left(\frac{(C+1)(1+\log A)}A D+1\right).
 \]
 \end{lemma}
@@ -821,31 +872,12 @@ Let $\pi$ be any probability distribution supported on the swap flags chosen in 
 \begin{equation}\label{eq:base}
  \sum_{J:\pi_J>0}\pi_J\log\frac{r(I,U)}{r(J,U)}\ge d_q H\bigl((\pi_J)_J\bigr)-O_q(1).
 \end{equation}
-We will gain a further term if many different dyadic bands of heights occur on one vertical. The second alternative of \Cref{lem:sparse} controls the endpoint distances between representative lines. The following refinement of \eqref{eq:powers} also holds for $d=1$.
-
-\begin{lemma}\label{lem:shallow}
-Let a parent interval have activity $s_*$ and endpoint distance $w$, and let $J$ range over a family of pairwise disjoint subintervals with activities $s_J\le u$. Then for every $q>1/d$,
-\[
- \sum_J s_J^q\le C_q\, s_*\max(w,u)^{q-1}.
-\]
-\end{lemma}
-
-\begin{proof}
-Let $M_0$ be the initially marked set and $U_0$ its complement. The mass of $M(s)\cap U_0$ is nondecreasing. A decrease would require losing a point of $U_0$ and gaining one of $M_0$ in the same step. Their order would then have reversed twice. It follows that $M(s)\cap U_0$ and $M_0\setminus M(s)$ each have mass at most $w$ throughout the interval. In particular a single step has activity at most $4w$.
-
-For any subinterval $J$ let $f_J$ be the mass of the points whose first change in the parent interval occurs during a step of $J$. We claim that
-\[
-                       s_J\le f_J+4w .
-\]
-Work in units of equal point mass, splitting rational masses as in \Cref{sec:prelim}. If $P\in U_0$ is active in $J$ and has changed before $J$, it was marked at some state at or before the start of $J$ and is marked at some state of $J$. At each of these two states it is among the first $w$ points of $U_0$. Any point ahead of $P$ at the start of $J$ must be ahead of it at one of the two states, by affinity. Thus $P$ is among the first $2w$ points of $U_0$ at the start of $J$. The same argument in the reverse order on $M_0$ gives at most $2w$ more points. Returning to the original mass units proves the claim.
-
-Put $T=\max(w,u)$. If $T\ge s_*$ the result follows from \eqref{eq:powers}, and if $w=0$ there is no activity. Otherwise cut the parent into pieces, ending each when the mass of first changes in it reaches $T$ or the parent ends. There are at most $1+s_*/T$ pieces. Each has first changes of mass at most $T+4w$, hence activity at most $9T$. Within each piece, \eqref{eq:powers} bounds the sum of $s_J^q$ by $C_q(9T)^q$. At most one of the disjoint intervals straddles each cut, and it contributes at most $u^q$. Adding gives the asserted bound.
-\end{proof}
+We will gain a further term if many different dyadic bands of heights occur on one vertical. The second alternative of \Cref{lem:sparse} controls the endpoint distances between representative lines.
 
 \begin{lemma}\label{lem:dispersed}
-Fix $\alpha>0$ and let $\pi$ be a distribution on swap flags as in \eqref{eq:base}. Let $Y=a(S)-Sx_0+y_0$ for some point $(x_0,y_0)$. Suppose that for sufficiently large $u_0$ there is an event $F\subset\{Y\ne0\}$ with
+Fix $\alpha>0$ and let $\pi$ be a distribution on swap flags as in \eqref{eq:base}. Let $Y=a(S)-Sx_0+y_0$ for some point $(x_0,y_0)$, and let $c_2$ be sufficiently large in terms of $p$. There are $c_3>0$, depending only on $p,\alpha$, and $u_1$, depending only on $p,q,\alpha$, with the following property. Let $u_0\ge u_1$ and let $F\subset\{Y\ne0\}$ be an event with
 \[
- \pi(F)\ge\alpha>0,\qquad \pi\bigl(F\cap\{Y\in D'\}\bigr)\le2^{-u_0}\quad\text{for every signed dyadic band }D'.
+ \pi(F)\ge\alpha,\qquad \pi\bigl(F\cap\{Y\in\Gamma\}\bigr)\le2^{-u_0}\quad\text{for every signed dyadic band }\Gamma.
 \]
 If
 \begin{equation}\label{eq:large-cells}
@@ -855,7 +887,7 @@ then
 \begin{equation}\label{eq:gain}
  \sum_{J:\pi_J>0}\pi_J\log\frac{r(I,U)}{r(J,U)}\ge d_qH\bigl((\pi_J)_J\bigr)+c_3u_0-O_{q,\alpha}(1).
 \end{equation}
-Here $c_2$ is sufficiently large in terms of $p$, and $c_3>0$ depends only on $p,\alpha$. The entropy is that of the slope cell containing $S$.
+The entropy is that of the slope cell containing $S$.
 \end{lemma}
 
 \begin{proof}
@@ -871,7 +903,7 @@ Split the groups according to the parity of $g$. Within one parity class the int
 \]
 We need a threshold for $w_g$ small enough to improve the sum of powers but large enough to retain most groups. Recall that $1/q<d<a_0<1$. Discard groups with $w_g>2^{-a_0 u_0}$. Since each group carries at most $2\cdot2^{-u_0}$ retained mass, this loses $O_\xi(2^{-(1-a_0-\xi)u_0})$ for any $0<\xi<1-a_0$. The remaining cells $\cJ$ carry probability at least $\alpha/3$.
 
-There are at most $2^{u_0}$ groups, so H\"older's inequality gives $\sum_gs_g\le C_q2^{(1-1/q)u_0}$. In each remaining group the auxiliary activity of each retained cell is at most $2^{-2u_0}$. By \Cref{lem:shallow} and $\sum_J B'(J,U)\le1$,
+There are at most $2^{u_0}$ groups, so H\"older's inequality gives $\sum_gs_g\le C_q2^{(1-1/q)u_0}$. In each remaining group the auxiliary activity of each retained cell is at most $2^{-2u_0}$. By \Cref{lem:shallow} and $\sum_J \Phi'(J,U)\le1$,
 \[
  \sum_{J\in\cJ}r(J,U)^q
  \le C_q 2^{-a_0(q-1)u_0}\sum_g s_g+C_q2^{-2(q-1)u_0}
@@ -881,21 +913,21 @@ where we can take $c_4=(p-1)(a_0-d)>0$, since $(q-1)(a_0-1/q)\ge c_4$.
 Now multiply the weights of \eqref{eq:local-packing} on $\cJ$ by $2^{c_4u_0}$. Their sum remains bounded, and \eqref{eq:weights} gives \eqref{eq:gain}.
 \end{proof}
 
-\section{The packing theorem and the number of \texorpdfstring{$k$}{k}-sets}\label{sec:packing}
+\section{Horizontal information and the proofs of the main theorems}\label{sec:packing}
 
 We shall count the horizontal information \eqref{eq:horizontal} in the selected segments of \Cref{prop:segments}. Consider one such segment and two flags in the same rectangle at its end. The rectangle has just the dimensions in \eqref{eq:R}. Outside the exceptional sets, if the flags are separated horizontally, \Cref{prop:incidence} requires a loss of $4\nu K$ bits in addition to the information of the slope. We will choose the rectangles so that the extra information is smaller than this. This bounds the horizontal information from above. On the other hand, by \Cref{lem:spatialcost} the logarithm of the local mass decreases, on average and up to an additive error, by at least the information $M$ of a rectangle minus its horizontal information $\sum_ju_j$.
 
-Here is why this gives a lower bound. Suppose for the moment that a refinement yields $M$ bits of information, including $H$ horizontal bits, and ignore errors. The mark paths require a decrease of at least $M-H$ in the logarithm of the mass. The estimate at the final cell allows only $dM$ for this refinement once the slope information has been accounted for. Summed over refinements, the difference forces horizontal information of at least $(1-d)M$ per $M$ bits on average. The main exception occurs when a single split gives much more information than the intended refinement. We treat it at the next slope step in \Cref{lem:heavyleaves}.
+The heuristic is as follows. Suppose for the moment that a refinement yields $M$ bits of information, including $H$ horizontal bits, and ignore errors. The mark paths require a decrease of at least $M-H$ in the logarithm of the mass. The estimate at the final cell allows only $dM$ for this refinement once the slope information has been accounted for. Summed over refinements, the difference forces horizontal information of at least $(1-d)M$ per $M$ bits on average. The exception is a split that alone gives much more information than the stopping threshold allows (the event $\cO$ of \Cref{sec:rules}); we treat it at the next slope step in \Cref{lem:heavyleaves}.
 
 \subsection{The successive rectangles}\label{sec:rules}
 
-Fix the offset of the segments for the moment. At the start of a segment we know a slope cell $I$, a horizontal interval of width $\rho$, and a set $U$ of points in this interval obtained by intersecting the spatial cells chosen so far. Initially we take all points and the horizontal interval $[0,1)$. Write $\sigma$ for the distribution of the flag given this history. We describe what is recorded in segment $l$.
+Fix the offset of the segments for the moment. At the start of a segment we know a slope cell $I$, a horizontal interval of width $\rho$, and a set $U$ of points in this interval obtained by intersecting the spatial cells chosen so far. Initially $U$ consists of all points and the horizontal interval is $[0,1)$. Write $\sigma$ for the distribution of the flag given this history. In segment $l$ the following choices are made and recorded.
 
-First record its final slope cell $J$ and the strip of height $A\rho|J|$ in the coordinate $y-s_Jx$ containing $P$, where $s_J$ is the left endpoint of $J$. Given $J$, all samples use the same division into strips. Restrict $U$ to this strip. Write $t_l$ for the information of $J$ given the history and $v_l$ for the information of the strip given the history and $J$. Record also whether the segment is selected and let $e$ denote the joint outcome of these three choices. On an unselected segment we keep this restriction, skip the subdivisions described below and pass to the next segment. Otherwise set $\sigma_e=\sigma(\cdot\mid e)$. We apply \Cref{lem:spatialcost} with $J$ in place of $I$ and with the point marginal of $\sigma_e$. This marginal is supported on $A_J\cap U$ since $P$ loses its mark at the swap of slope $S\in J$.
-
-Given the preceding history, draw a fresh horizontal shift at the start of the segment, independently of the flag. Use it for every outcome $e$, even on branches without subdivision, so that the intervals $X_j$ are defined under $\sigma$ before $e$ is known. For each possible $e$ draw a fresh vertical shift independently of the flag and the horizontal shift.
-
-The stopping threshold $D$ is drawn independently in each segment, with
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \emph{Slope cell and strip.} We record the final slope cell $J$ of the segment and the strip of height $A\rho|J|$ in the coordinate $y-s_Jx$ containing $P$, where $s_J$ is the left endpoint of $J$. Given $J$, all samples use the same division into strips. We restrict $U$ to this strip. Write $t_l$ for the information of $J$ given the history and $v_l$ for the information of the strip given the history and $J$.
+\item \emph{Selection.} We record whether the segment is selected, and write $e$ for the joint outcome of the three choices in (1) and (2). On an unselected segment we keep the restriction of (1), skip (3)--(6) and pass to the next segment. Otherwise put $\sigma_e=\sigma(\cdot\mid e)$. We apply \Cref{lem:spatialcost} with $J$ in place of $I$ and with the point marginal of $\sigma_e$, which is supported on $A_J\cap U$ since $P$ loses its mark at the swap of slope $S\in J$.
+\item \emph{Shifts.} Given the preceding history, a fresh horizontal shift is drawn at the start of the segment, independently of the flag. It is used for every outcome $e$, even on branches without subdivision, so that the intervals $X_j$ are defined under $\sigma$ before $e$ is known. For each possible $e$ a fresh vertical shift is drawn independently of the flag and the horizontal shift.
+\item \emph{Threshold.} The stopping threshold $D$ is drawn independently in each segment, with
 \[
 \begin{gathered}
  D_h=\delta K2^{-h}\quad(0\le h<R),\qquad Z=\sum_{h=0}^{R-1}D_h^{-1},\qquad
@@ -903,13 +935,20 @@ The stopping threshold $D$ is drawn independently in each segment, with
  \bar D=\E D=R/Z,\qquad W_*=\bar D\cN .
 \end{gathered}
 \]
-Here $\delta>0$ is small and $R$ is a fixed positive integer. The threshold is independent of the flag and both shifts. For fixed $e$ all choices $D_h$ use the same grid, so $D$ determines which terms $u_j$ enter the sum but does not change their values. Each of the $R$ scales contributes equally to the expectation. This will let us use the bound for the mean number of exceptional depths in \eqref{eq:exception}.
+Here $\delta>0$ is small and $R$ is a fixed positive integer. The threshold is independent of the flag and both shifts. For fixed $e$ all choices $D_h$ use the same grid, so $D$ determines which terms $u_j$ enter the sum but does not change their values. Each of the $R$ scales contributes equally to the expectation. This will let us use the bound for the mean number of exceptional depths in \eqref{eq:exception}. For $K$ large we have $D_{R-1}\ge1$.
+\item \emph{Regular leaves.} On reaching a regular leaf we record it and the rectangle $V$ obtained after $b_0$ further subdivisions, intersect $U$ with $V$, and use the horizontal projection of $V$ for the next segment. In the remaining cases $U$ and the horizontal interval stay as they were after (1). If the subdivision ends at a single point of mass greater than $2^{-D}$, which we call an \emph{indivisible heavy point}, we record one label common to all such points.
+\item \emph{Leaves of large information.} Let $\cO$ be the event that the first leaf of mass at most $2^{-D}$ has information $M>CD$. On $\cO$ we record a label as follows. Call a node \emph{heavy} if its mass exceeds $2^{-D}$. The terminal heavy nodes are all those without a heavy child, including the indivisible heavy points. They are disjoint, so there are at most $2^D$ of them. Choose a \emph{centre} in the heaviest child of each terminal heavy node, or at its point if indivisible. Assign a centre to every other heavy node by following a fixed succession of heavy children to a terminal heavy node. The parent of a leaf in $\cO$ has mass greater than $2^{-D}$ and the leaf has mass less than $2^{-CD}$, so the leaf has less than a quarter of its parent's mass. Hence the centre assigned to the parent lies in another child. We record the index of this centre and whether the sample is farther than $\kappa$ times the corresponding parent side from each of the two midlines. There are $O(2^D)$ labels. For a fixed centre and parent depth at most four leaves can have that label.
+\end{enumerate}
 
-On reaching a regular leaf, record it and the rectangle $V$ obtained after $b_0$ further subdivisions. Intersect $U$ with $V$ and use the horizontal projection of $V$ for the next segment. In the remaining cases keep $U$ and the horizontal interval as they were just after the strip choice. All indivisible points of mass greater than $2^{-D}$ receive the same label. On the event $\cO$ that the first leaf of mass at most $2^{-D}$ has information $M>CD$, record a label as follows.
+Let $\cF_l$ be the history at the end of segment $l$, with the auxiliary random choices fixed. We can pad each path after $E$ by empty steps, recording no further information.
 
-Call a node heavy if its mass exceeds $2^{-D}$. The terminal heavy nodes are all those without a heavy child, including the indivisible heavy points. They are disjoint, so there are at most $2^D$ of them. Choose a centre in the heaviest child of each terminal heavy node, or at its point if indivisible. Assign a centre to every other heavy node by following a fixed succession of heavy children to a terminal heavy node. We take $C>4$ and $K$ so large that $D_{R-1}\ge1$. The parent of a leaf in $\cO$ has mass greater than $2^{-D}$ and the leaf has mass less than $2^{-CD}$, so the leaf has less than a quarter of its parent's mass. Hence the centre assigned to the parent lies in another child. Record the index of this centre and whether the sample is farther than $\kappa$ times the corresponding parent side from each of the two midlines. There are $O(2^D)$ labels. For a fixed centre and parent depth at most four leaves can have that label.
+\begin{lemma}\label{lem:history}
+Given the final slope cell of segment $l$, the history $\cF_l$ imposes conditions on $P$ alone. Consequently, at every subsequent slope prefix the conditional law of the slope given $P$ is unchanged by conditioning on $\cF_l$. This applies also to the first position after a selected segment.
+\end{lemma}
 
-Let $\cF_l$ be the history at the end of segment $l$, with the auxiliary random choices fixed. Given the final slope cell, the history imposes conditions on $P$ alone. Indeed all earlier slope cells are known, and, by \Cref{prop:segments}, the selection and all spatial choices are then functions of $P$. Thus at every subsequent slope prefix the conditional law of the slope given $P$ is unchanged by the earlier history. This applies also to the first position after a selected segment. We can pad each path after $E$ by empty steps, recording no further information.
+\begin{proof}
+All earlier slope cells are known, and, by \Cref{prop:segments}, the selection and all spatial choices are then functions of $P$.
+\end{proof}
 
 Write $z_l$ for all the information recorded from the selection label onwards. Put
 \[
@@ -945,7 +984,7 @@ with $C_d$ independent of $R,\delta$. The limits here are as $m\to\infty$ along 
 \end{lemma}
 
 \begin{proof}
-At the slope step use the weights $r(J,U)^q/(C_q r(I,U)^q)$ from \eqref{eq:local-packing}. At a strip step use the linear ratios from \eqref{eq:strips}, divided by the constant there. On restricting to a smaller rectangle we always have $r_{\rm new}\lesssim r_{\rm old}$ by \Cref{lem:chains}. The tail bound in \Cref{lem:gibbs}, applied separately to the products of the two kinds of weights, gives with probability tending to one
+At the slope step use the weights $r(J,U)^q/(C_q r(I,U)^q)$ from \eqref{eq:local-packing}. At a strip step use the linear ratios from \eqref{eq:strips}, divided by $C_{\rm path}$. On restricting to a smaller rectangle we always have $r_{\rm new}\lesssim r_{\rm old}$ by \Cref{lem:chains}. The tail bound in \Cref{lem:gibbs}, applied separately to the products of the two kinds of weights, gives with probability tending to one
 \begin{equation}\label{eq:mass-tail}
  d_q t+v\le-\log r_f+O_q(\cN)+o(L).
 \end{equation}
@@ -960,7 +999,7 @@ The estimate \eqref{eq:local-probability} applies to the complete path, since th
 \]
 Write $\Delta=1-a_0>0$. Choose first $\delta$ small, then $d-d_q$ small and $K$ large. By the bounds on $t$ and $z$, with probability tending to one we have $t+z\le(1-3\Delta/4)L$ and the right-hand side above is at most $\beta\Delta L/4$. Then necessarily $v\le\Delta L/4$, and hence $\ell\le a_2L$ with $a_2=1-\Delta/2<1$. The remaining paths contribute $o(L)$ in expectation to the right-hand side of \eqref{eq:local-probability}, since all nonempty paths have information $O(L)$.
 
-On any path with $\ell\le a_2L$, every prefix of the history has probability at least $2^{-a_2L}$. The original probability of one point is at most $1/(bN)$ because each window uses it at most once. Its conditional mass is therefore at most $2^{a_2L}/(bN)<2^{-D}$ for fixed $K$ and large $m$. Indivisible heavy points occur only on paths with $\ell>a_2L$, whose probability tends to zero, giving the stated bound. We have also proved \eqref{eq:terminal-mass}.
+On any path with $\ell\le a_2L$, every prefix of the history has probability at least $2^{-a_2L}$. The original probability of one point is at most $1/(w_0N)$ because each window uses it at most once. Its conditional mass is therefore at most $2^{a_2L}/(w_0N)<2^{-D}$ for fixed $K$ and large $m$. Indivisible heavy points occur only on paths with $\ell>a_2L$, whose probability tends to zero, giving the stated bound. We have also proved \eqref{eq:terminal-mass}.
 
 In expectation, using \eqref{eq:base} for slopes and \Cref{lem:chains,lem:gibbs} for strips gives
 \[
@@ -969,10 +1008,16 @@ In expectation, using \eqref{eq:base} for slopes and \Cref{lem:chains,lem:gibbs}
 We have $\E t\le H(E)$, because each $t_l$ is computed given the previous spatial choices in addition to the slope prefix. Thus $\beta\E v\le(d-d_q)H(E)+d\E z+O_q(\cN)+o(L)$, and \eqref{eq:labels} proves \eqref{eq:spatial}.
 \end{proof}
 
-The full history determines $E$, so its entropy $\E(t+v+z)$ is at least $H(E)=\E\sum_l a_l$. Thus $\E\sum_l(a_l-t_l)\le\E(v+z)$. By \Cref{lem:gibbs}, $\Pr(t_l-a_l>s)\le2^{-s}$ for $s\ge0$, conditionally on the starting history. Integrating this tail bounds $\E(t_l-a_l)_+$ by a constant. Consequently
+\begin{lemma}\label{lem:slope-deficit}
+We have
 \begin{equation}\label{eq:slope-deficit}
  \E\sum_l(a_l-t_l)_+\le \E(v+z)+O(\cN).
 \end{equation}
+\end{lemma}
+
+\begin{proof}
+The full history determines $E$, so its entropy $\E(t+v+z)$ is at least $H(E)=\E\sum_l a_l$. Thus $\E\sum_l(a_l-t_l)\le\E(v+z)$. By \Cref{lem:gibbs}, $\Pr(t_l-a_l>s)\le2^{-s}$ for $s\ge0$, conditionally on the starting history. Integrating this tail bounds $\E(t_l-a_l)_+$ by a constant, and there are $O(\cN)$ segments.
+\end{proof}
 We shall take $(d-d_q)L\le W_*$ and $K$ sufficiently large that \eqref{eq:spatial} gives $\E(v+z)=O(CW_*)$. This is possible for each fixed $R,\delta$, since $\bar D/K=R\delta/(2^R-1)$.
 
 \Needspace{8\baselineskip}
@@ -993,15 +1038,15 @@ Condition on a starting history, and let $[s_0,s_0+\theta)$ be the starting slop
 \[
  x'=\frac{x-x_0}{\rho_0},\qquad y'=\frac{y-s_0x}{\theta\rho_0},\qquad S'=\frac{S-s_0}{\theta}.
 \]
-A line of slope $S$ has slope $S'$ in these coordinates, and both intervals become $[0,1)$. These are the coordinates of \Cref{sec:incidence}, and we omit the primes. The final slope cell $J$ is $S_n$ in that notation, where the stopping depth $n$ is determined by the slope. In the coordinates $(x,Z_n)$ each rectangle $Q_j$ has width $2^{-j}$ and height $A2^{-n-j}$. The major cells in the segment are fixed by the slope prefix, and goodness is unchanged under $\sigma$ by the conditional law observation in \Cref{sec:rules}.
+A line of slope $S$ has slope $S'$ in these coordinates, and both intervals become $[0,1)$. These are the coordinates of \Cref{sec:incidence}, and we omit the primes. The final slope cell $J$ is $S_{\bar n}$ in that notation, where the stopping depth $\bar n$ is determined by the slope. In the coordinates $(x,Z_{\bar n})$ each rectangle $Q_j$ has width $2^{-j}$ and height $A2^{-\bar n-j}$. The major cells in the segment are fixed by the slope prefix, and goodness is unchanged under $\sigma$ by \Cref{lem:history}.
 
-First remove the samples with
+We first remove the samples with
 \[
  |x_P-(x_j+2^{-j-1})|<\kappa_x2^{-j},
 \]
 where $x_j$ is the left end of $X_j$. By \Cref{lem:boundary} this costs $O((1+C)\kappa_x(1+\log(1/\kappa_x)))W_*$. Choose $\kappa_x>0$ small enough to make this less than $\zeta W_*/4$.
 
-Next remove the labels $e$ with
+Next we remove the labels $e$ with
 \begin{equation}\label{eq:label}
  -\log\sigma(e)>a_l+\nu K .
 \end{equation}
@@ -1011,7 +1056,7 @@ The left side is $t_l+v_l$ plus the information of a binary label. The expected 
 \]
 Since $\bar D/K\le\delta$, this is below $\zeta/4$ for sufficiently small $\delta$ and large $K$.
 
-Apply \Cref{prop:incidence} at the start of the segment, with $\Lambda=\Lambda_0+C+3$ and $a_*=a_l$ for each selected outcome. The exceptional sets are common to all choices of $D$. We first estimate the weight for which $f\in\cE$ or $j\in\cX(f)$. The former contributes at most $C\bar D\varepsilon$ per starting history. For the latter, fix $f,j$ and the grids. We use the different stopping thresholds only in this estimate. The quantity $u_j$ is independent of $D$ and can contribute only if $u_j\le CD$. Its expected contribution over the choice of $D$ is therefore at most
+Apply \Cref{prop:incidence} at the start of the segment, with $\Lambda=\Lambda_0+C+3$ and $a_*=a_l$ for each selected outcome. The exceptional sets are common to all choices of $D$. We first estimate the weight for which $f\in\cE$ or $j\in\cX(f)$. The former contributes at most $C\bar D\varepsilon_1$ per starting history. For the latter, fix $f,j$ and the grids. We use the different stopping thresholds only in this estimate. The quantity $u_j$ is independent of $D$ and can contribute only if $u_j\le CD$. Its expected contribution over the choice of $D$ is therefore at most
 \[
        \sum_{h:D_h\ge u_j/C}\frac{u_j}{ZD_h}\le \frac{2C}{Z}
 \]
@@ -1034,18 +1079,18 @@ In this second case \Cref{prop:segments} gives \eqref{eq:cover}. By \Cref{prop:i
 
 Summing over segments and dividing by $W_*$ bounds the weight after the first two exclusions by
 \[
- C_{\rm s}\left(C\varepsilon+\frac{2CC_B}R+
+ C_{\rm s}\left(C\varepsilon_1+\frac{2CC_B}R+
                          \frac{1+C_B}{\bar D\ln 2}\right).
 \]
-Choose $\varepsilon$ small, then $B$ large enough for \Cref{prop:incidence,prop:segments}. Once $B$ is fixed the constant $C_B$ is fixed. Take $R$ large and then $K$ large. The last display is below $\zeta/2$, as required.
+Choose $\varepsilon_1$ small, then $B$ large enough for \Cref{prop:incidence,prop:segments}. Once $B$ is fixed the constant $C_B$ is fixed. Take $R$ large and then $K$ large. The last display is below $\zeta/2$, as required.
 \end{proof}
 
-\subsection{A lower bound from the motion of the marks}
+\subsection{Leaves of large information}
 
 Given that the leaf has information greater than $CD$, the label we record costs at most $D+O(1)$ bits on average. \Cref{lem:spatialcost} applies only to regular leaves. We show that for the leaves in $\cO$ the corresponding decrease in local mass occurs at the next slope refinement.
 
 \begin{lemma}\label{lem:heavyleaves}
-There is $c_{\rm p}>0$ depending only on $d$ and the constants of the good positions such that for $C>6$ and any $\zeta>0$ the expected sum of the changes in logarithmic mass at the slope steps is at least
+There is $c_{\rm p}>0$ depending only on $d$ and the constants of the good positions such that for any $\zeta>0$ the expected sum of the changes in logarithmic mass at the slope steps is at least
 \begin{equation}\label{eq:slope-gain}
  d_q\E t+c_{\rm p}C\cD-\zeta W_*-O_{q,A,\kappa,C}(\cN).
 \end{equation}
@@ -1059,15 +1104,15 @@ Fix a remaining label and write $(x_0,y_0)$ for its centre. If $j$ is the depth 
 \begin{equation}\label{eq:projection}
  a(S)-Sx_0+y_0=(S-s_J)(x_P-x_0)-\bigl[(y_P-s_Jx_P)-(y_0-s_Jx_0)\bigr].
 \end{equation}
-Given $P$ and the current history, the conditional distribution of $S$ is the one given only $P$ and the current prefix of slopes, and the first position after the segment is good. Therefore, with conditional probability at least $\alpha$, the absolute value of \eqref{eq:projection} lies between two constant multiples of $\rho|J|2^{-j}$, the constants depending on $A,\kappa,\gamma$.
+By \Cref{lem:history}, given $P$ and the current history, the conditional distribution of $S$ is the one given only $P$ and the current prefix of slopes, and the first position after the segment is good. Therefore, with conditional probability at least $\alpha$, the absolute value of \eqref{eq:projection} lies between two constant multiples of $\rho|J|2^{-j}$, the constants depending on $A,\kappa,\gamma$.
 
 Indeed, after division by $\rho|J|2^{-j}$ the quantity has the form $uX-Y$ with $u=(S-s_J)/|J|\in[0,1]$, where $X,Y$ are bounded and $\max(|X|,|Y|)$ is bounded below. If each of the two fine cells of the good position contains a value $u$ with $|uX-Y|<t$, then $|X|\le2t/\gamma$ and $|Y|\le(1+2/\gamma)t$. Hence for small $t$ one of the two fine cells satisfies the lower bound entirely.
 
-Let $F$ be the set of flags satisfying this condition. Fix $\sigma_e$ and condition on the recorded label. Then $F$ has conditional probability at least $\alpha$. Each dyadic band of \eqref{eq:projection} corresponds to boundedly many $j$, for each $j$ there are at most four relevant leaves for this centre, and each of them has $\sigma_e$-probability less than $2^{-CD}$. Thus, given the label, for every signed dyadic band $D'$ the set of flags of $F$ with \eqref{eq:projection} in $D'$ has mass at most
+Let $F$ be the set of flags satisfying this condition. Fix $\sigma_e$ and condition on the recorded label. Then $F$ has conditional probability at least $\alpha$. Each dyadic band of \eqref{eq:projection} corresponds to boundedly many $j$, for each $j$ there are at most four relevant leaves for this centre, and each of them has $\sigma_e$-probability less than $2^{-CD}$. Thus, given the label, for every signed dyadic band $\Gamma$ the set of flags of $F$ with \eqref{eq:projection} in $\Gamma$ has mass at most
 \[
  C_{A,\kappa,\gamma}2^{-(C-2)D}\le2^{-CD/2}
 \]
-for $C>6$ and large $K$. Thus \Cref{lem:dispersed} applies with $u_0=CD/2$ as soon as \eqref{eq:large-cells} holds for the next slope partition.
+for large $K$, since $C>6$. Thus \Cref{lem:dispersed} applies with $u_0=CD/2$ as soon as \eqref{eq:large-cells} holds for the next slope partition.
 
 The final cell of a selected segment is the parent of a good position, so the next segment exists. Its partition includes the cells at which it ends early. Let $\cB_l$ be the event that, at the end of the $l$-th segment, the history lies in $\cO$, satisfies the conditions on the centre, the midlines and the probabilities above, and the conditional distribution of the next segment violates \eqref{eq:large-cells}. It is determined by $\cF_l$. Choose $\delta$ with $c_2C\delta/2<\ct/6$. On $\cB_l$ the conditional probability that $t_{l+1}<\ct K/6$ is at least $\alpha/4$. Hence the expected number of failures is at most $4/\alpha$ times the expected number of actual next segments with $t_{l+1}<\ct K/6$. At most one such next segment on each path, the last one, is not complete. Every complete one has $a_{l+1}\ge\ct K/3$, so by \eqref{eq:slope-deficit} and \eqref{eq:spatial},
 \[
@@ -1077,7 +1122,7 @@ The final cell of a selected segment is the parent of a good position, so the ne
 Each failure costs $O(C\delta K)$ of the additional term. Summed over the failures this is $O(C^2\delta)W_*+O_C(\cN)+o(W_*)$. The earlier exclusions, weighted by $CD$, cost an arbitrarily small multiple of $W_*$ by taking $\kappa$ small and $K$ large. At all other labels arising from $\cO$, \Cref{lem:dispersed} gives the gain $c_3CD/2$. This proves \eqref{eq:slope-gain} with $c_{\rm p}=c_3/2$.
 \end{proof}
 
-\subsection{Proofs of the main theorems}
+\subsection{Proofs of the main theorems}\label{sec:proofs}
 
 \packThm*
 
@@ -1103,7 +1148,7 @@ By \Cref{prop:segments} the expected number of selected segments is at least $g_
  \cM+\cD\ge g_0W_*-o(W_*).
 \]
 
-Choose $\zeta<\beta g_0/10$ and fix $C>6$ with $c_{\rm p}C-d\ge1$. Take $A$ large enough that the error in the coefficient of $W_*$ in \eqref{eq:lower} other than $\zeta$ is at most $\zeta$. Take $\kappa$ small as in \Cref{lem:heavyleaves}. Now fix $B$ as in \Cref{prop:upper,prop:segments}, then $\delta$ small enough for both bounds and $R$ large enough for the upper bound. Since $W_*/L=R\delta/(2^R-1)>0$ and $\E t\le H(E)$, we can choose $q>p$ with $(d-d_q)\E t\le\zeta W_*$ for large $m$. Finally take $K$ large, so $\cN/W_*=1/\bar D$ is sufficiently small, and take $m$ large along the sequence in \Cref{prop:segments}. It follows that $\cH\ge\beta g_0W_*/2$, contrary to \Cref{prop:upper}. Thus $d=1$, and \Cref{lem:submult} proves the theorem.
+Choose $\zeta<\beta g_0/10$ and fix $C$ with $c_{\rm p}C-d\ge1$, in addition to $C>6$. Take $A$ large enough that the error in the coefficient of $W_*$ in \eqref{eq:lower} other than $\zeta$ is at most $\zeta$. Take $\kappa$ small as in \Cref{lem:heavyleaves}. Now fix $B$ as in \Cref{prop:upper,prop:segments}, then $\delta$ small enough for both bounds and $R$ large enough for the upper bound. Since $W_*/L=R\delta/(2^R-1)>0$ and $\E t\le H(E)$, we can choose $q>p$ with $(d-d_q)\E t\le\zeta W_*$ for large $m$. Finally take $K$ large, so $\cN/W_*=1/\bar D$ is sufficiently small, and take $m$ large along the sequence in \Cref{prop:segments}. It follows that $\cH\ge\beta g_0W_*/2$, contrary to \Cref{prop:upper}. Thus $d=1$, and \Cref{lem:submult} proves the theorem.
 \end{proof}
 
 \kSets*
@@ -1111,13 +1156,13 @@ Choose $\zeta<\beta g_0/10$ and fix $C>6$ with $c_{\rm p}C-d\ge1$. Take $A$ larg
 \begin{proof}
 A sufficiently small perturbation preserves the orientations of all triples, hence the side counts of all spanned lines. It also preserves every strictly separated subset, by choosing one strict separation for each of the finitely many subsets. We may thus assume the configuration generic.
 
-By \Cref{thm:packing,lem:submult} we now have $d=1$, so \eqref{eq:powers} holds for every $q>1$. The proof of \Cref{lem:shallow} uses no further restriction on $d$.
+By \Cref{thm:packing,lem:submult} we now have $d=1$, so \Cref{lem:shallow} holds for every $q>1$.
 
-Fix a rank $1\le r<n$ and write $r_*=\min\{r,n-r\}$. The full sweep has activity at most one and endpoint distance at most $r_*/n$, since both end sets have size $r$. If there are $m$ swaps at this rank, take one step for each swap. These steps are disjoint and each has activity $2/n$. Applying \Cref{lem:shallow} with $q=1+\varepsilon$ gives
+Fix a rank $1\le k_0<n$ and write $k_*=\min\{k_0,n-k_0\}$. The full sweep has activity at most one and endpoint distance at most $k_*/n$, since both end sets have size $k_0$. If there are $m$ swaps at this rank, take one step for each swap. These steps are disjoint and each has activity $2/n$. Applying \Cref{lem:shallow} with $q=1+\varepsilon$ gives
 \[
- m(2/n)^q\le C_q\left(\frac{\max\{r_*,2\}}{n}\right)^{q-1}.
+ m(2/n)^q\le C_q\left(\frac{\max\{k_*,2\}}{n}\right)^{q-1}.
 \]
-Thus $m=O_\varepsilon(nr_*^\varepsilon)$ uniformly in $r$.
+Thus $m=O_\varepsilon(nk_*^\varepsilon)$ uniformly in $k_0$.
 
 At the slope of a line through $P,Q$ the points below the line precede the tied pair in the order of $sx-y$. Thus a line with $k$ points below it gives a swap at rank $k+1$, and one with $k$ points above it gives a swap at rank $n-1-k$. This proves the assertion about $k$-edges.
 
