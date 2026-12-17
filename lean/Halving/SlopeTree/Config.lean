@@ -178,12 +178,6 @@ noncomputable def cfg (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ) : FlagConfig
 
 variable (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ)
 
-theorem cfg_m : (cfg F hm θ hθ).m = F.m := rfl
-theorem cfg_F : (cfg F hm θ hθ).F = F.c := rfl
-theorem cfg_S : (cfg F hm θ hθ).S = fun f => F.flagSlope f.1 := rfl
-theorem cfg_θ : (cfg F hm θ hθ).θ = θ := rfl
-theorem cfg_D : (cfg F hm θ hθ).D = sepD F := rfl
-
 theorem card_Fl : Fintype.card (Fl F) = F.m * F.c := by
   rw [Fintype.card_coe, F.card_flags]
 

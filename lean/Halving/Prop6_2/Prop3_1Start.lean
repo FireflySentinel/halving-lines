@@ -150,10 +150,6 @@ theorem Xg_eq (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) {g g' : Φ} (e : d.
     d.Xg hP g' = (d.EX hP (d.hist g)).2 ⟨g', e⟩ :=
   (d.EX_cast hP e g' rfl).1
 
-theorem Eg_iff (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) {g g' : Φ} (e : d.hist g' = d.hist g) :
-    d.Eg hP g' ↔ (⟨g', e⟩ : d.Om (d.hist g)) ∈ (d.EX hP (d.hist g)).1 :=
-  (d.EX_cast hP e g' rfl).2
-
 /-! ### Summing over the histories -/
 
 theorem hm_pos (hμ : ∀ g, 0 < d.μ g) (g : Φ) : 0 < d.hm (d.hist g) :=

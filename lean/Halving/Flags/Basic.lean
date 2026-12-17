@@ -181,9 +181,6 @@ namespace FlagSetup
 
 variable {N : ℕ} (F : FlagSetup N)
 
-theorem mem_L {t : ℕ} {P : Fin N} : P ∈ F.L t ↔ P ∈ F.M (F.u t) ∧ P ∉ F.M (F.v t) := by
-  unfold L; exact Finset.mem_sdiff
-
 theorem card_L {t : ℕ} (ht : t < F.m) : (F.L t).card = F.c := F.dist t ht
 
 theorem card_G {t : ℕ} (ht : t < F.m) : (F.G t).card = F.c := by
@@ -222,28 +219,6 @@ theorem flagSlope_mem {f : ℕ × Fin N} (hf : f ∈ F.flags) :
   have hT := F.vT f.1 hf.1
   exact ⟨(F.σ_le_σ h1 (by omega)).trans_lt hm.1, hm.2.trans_le (F.σ_le_σ (by omega) hT)⟩
 
-/-- The order of the flag slopes agrees with the order of the windows. -/
-theorem flagSlope_lt {f f' : ℕ × Fin N} (hf : f ∈ F.flags) (hf' : f' ∈ F.flags) (h : f.1 < f'.1) :
-    F.flagSlope f < F.flagSlope f' := by
-  have h1 := F.flagSlope_mem hf
-  have h2 := F.flagSlope_mem hf'
-  have hm' := (F.mem_flags.mp hf').1
-  exact h1.2.trans_le ((F.σ_le_σ (F.v_le_u h hm') ((F.uv f'.1 hm').le.trans (F.vT f'.1 hm'))).trans
-    h2.1.le)
-
-/-- (2.3): `a(S) = S x_P - y_P` is the separating value at the slope of the flag. -/
-theorem aS_sep {f : ℕ × Fin N} (hf : f ∈ F.flags) (i : Fin N) :
-    (i ∈ F.M (F.exit f.1 f.2) → i ∈ F.M (F.exit f.1 f.2 + 1) → F.aS f < F.val i (F.flagSlope f)) ∧
-    (i ∉ F.M (F.exit f.1 f.2) → i ∉ F.M (F.exit f.1 f.2 + 1) →
-      F.val i (F.flagSlope f) < F.aS f) := by
-  rw [mem_flags] at hf
-  obtain ⟨hx, hP⟩ := F.exit_isEx hf.1 hf.2
-  have := F.sep_at_exSlope hx i
-  unfold aS flagSlope
-  unfold StepSys.val at this ⊢
-  rw [← hP] at this
-  exact this
-
 /-- All flags have the same probability `1/(mc)`; there are `mc ≤ mN` of them. -/
 theorem card_flags : F.flags.card = F.m * F.c := by
   classical
@@ -260,26 +235,6 @@ theorem card_flags : F.flags.card = F.m * F.c := by
       exact ⟨h1, h2⟩
   rw [this, card_map, card_sigma, Finset.sum_congr rfl (fun t ht => F.card_L (mem_range.mp ht))]
   simp
-
-/-- The rank satisfies `1 ≤ k < N` as soon as there is a window. -/
-theorem rank_pos_lt (hm : 0 < F.m) : 0 < (F.M 0).card ∧ (F.M 0).card < N := by
-  have hu := (F.uv 0 hm).le.trans (F.vT 0 hm)
-  have hc := F.c_pos
-  rw [← F.card_M (F.u 0) hu]
-  constructor
-  · obtain ⟨P, hP⟩ := Finset.card_pos.mp (show 0 < (F.L 0).card by rw [F.card_L hm]; exact hc)
-    exact Finset.card_pos.mpr ⟨P, (F.mem_L.mp hP).1⟩
-  · obtain ⟨Q, hQ⟩ := Finset.card_pos.mp (show 0 < (F.G 0).card by rw [F.card_G hm]; exact hc)
-    have hQ' : Q ∉ F.M (F.u 0) := (Finset.mem_sdiff.mp hQ).2
-    calc (F.M (F.u 0)).card < (Finset.univ : Finset (Fin N)).card :=
-          Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ _,
-            fun h => hQ' (h ▸ Finset.mem_univ Q)⟩)
-      _ = N := by simp
-
-theorem card_flags_le : F.flags.card ≤ F.m * N := by
-  classical
-  calc F.flags.card ≤ (range F.m ×ˢ (univ : Finset (Fin N))).card := card_filter_le _ _
-    _ = F.m * N := by simp
 
 end FlagSetup
 

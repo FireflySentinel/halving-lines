@@ -111,16 +111,6 @@ theorem mul_logb_split {a b c : ℝ} (hc : 0 ≤ c) (hcb : c ≤ b) (hba : b ≤
     congr 2
     field_simp
 
-theorem step_nonneg (k n : ℕ) : 0 ≤ T.step k n := by
-  unfold step
-  have hl : ∀ c, 0 ≤ c → c ≤ T.m k n → 0 ≤ c * logb 2 (T.m k n / c) := by
-    intro c hc hcm
-    rcases hc.eq_or_lt with h | h
-    · simp [← h]
-    · exact mul_nonneg hc (logb_nonneg (by norm_num) ((one_le_div h).2 hcm))
-  exact add_nonneg (hl _ (T.nonneg _ _) (T.child_le_left k n))
-    (hl _ (T.nonneg _ _) (T.child_le_right k n))
-
 /-- Chain rule along `r` levels. -/
 theorem went_succ (r k n : ℕ) :
     T.went (r + 1) k n = T.went r k n + ∑ u ∈ range (2 ^ r), T.step (k + r) (n * 2 ^ r + u) := by

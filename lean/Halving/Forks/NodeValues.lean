@@ -64,10 +64,6 @@ theorem r_mono {t t' : Fin C.m} (h : t ≤ t') : C.r t ≤ C.r t' := by
   · exact le_trans (C.hr t).2 (le_trans (C.disj t t' h) (C.hr t').1)
   · rw [h]
 
-/-- The span of a set of representatives: first window start to last window end. -/
-noncomputable def span (V : Finset (Fin C.m)) : ℝ × ℝ :=
-  if h : V.Nonempty then (C.u (V.min' h), C.v (V.max' h)) else (0, 0)
-
 /-- Representative cells are contiguous in the window order. -/
 theorem rep_contig {n : ℕ} {t1 t2 t3 : Fin C.m} (h12 : t1 ≤ t2) (h23 : t2 ≤ t3)
     (h1 : t1 ∈ C.repTree.node n t3) : t2 ∈ C.repTree.node n t3 := by
@@ -208,11 +204,6 @@ namespace FlagConfig
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 variable {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b)
-
-theorem real_node_mem {n : ℕ} {f g : Φ} :
-    g ∈ C.realTree.node n f ↔ cidx C.θ n (C.S g) = cidx C.θ n (C.S f) := by
-  change g ∈ Finset.univ.filter (fun j => cidx C.θ n (C.S j) = cidx C.θ n (C.S f)) ↔ _
-  simp
 
 /-- The data of Lemma 4.2 from the activity, (2.1), and (B) for every choice of representatives. -/
 noncomputable def lemma4_2data (hb : 0 < b) (hp : 0 < p) {CB : ℝ → ℝ}

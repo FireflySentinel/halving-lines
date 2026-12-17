@@ -51,83 +51,12 @@ theorem gibbs {ι : Type*} (s : Finset ι) (p q : ι → ℝ) (hp : ∀ i ∈ s,
   rw [← sum_sub_distrib, sum_div]
   exact sum_le_sum fun i hi => gibbs_term (hp i hi) (hq i hi) (hpq i hi)
 
-/-- p log₂ (q / p) = p log₂ q + p (-log₂ p) whenever q ≠ 0. -/
-lemma mul_logb_div {p q : ℝ} (hq : q ≠ 0) :
-    p * logb 2 (q / p) = p * logb 2 q + p * (-logb 2 p) := by
-  rcases eq_or_ne p 0 with h | h
-  · simp [h]
-  · rw [logb_div hq h]; ring
-
-/-- -x log₂ x ≤ 2 for x ≥ 0. -/
-lemma negMulLogb_le_two {x : ℝ} (h0 : 0 ≤ x) : x * (-logb 2 x) ≤ 2 := by
-  rcases h0.eq_or_lt with h | h
-  · subst h; simp
-  · have hl : Real.log (1 / x) ≤ 1 / x - 1 := Real.log_le_sub_one_of_pos (by positivity)
-    rw [one_div, Real.log_inv] at hl
-    have key : x * (-Real.log x) ≤ 1 := by
-      have : x * (-Real.log x) ≤ x * (x⁻¹ - 1) := mul_le_mul_of_nonneg_left hl h.le
-      rw [mul_sub, mul_inv_cancel₀ h.ne', mul_one] at this; linarith
-    have e : x * (-logb 2 x) = (x * (-Real.log x)) / Real.log 2 := by rw [logb]; ring
-    rw [e, div_le_iff₀ log_two_pos']
-    linarith [log_two_ge_half]
-
 /-! ### Expected information and codes -/
 
 /-- Mass of the fibre of a labelling. -/
 noncomputable def fibMass {Ω β : Type*} [Fintype Ω] [DecidableEq β] (σ : Ω → ℝ) (L : Ω → β)
     (b : β) : ℝ :=
   ∑ ω with L ω = b, σ ω
-
-lemma sum_eq_sum_fib {Ω β : Type*} [Fintype Ω] [DecidableEq β] (σ : Ω → ℝ) (L : Ω → β)
-    (T : Finset β) (hT : ∀ ω, L ω ∈ T) (g : β → ℝ) :
-    ∑ ω, σ ω * g (L ω) = ∑ b ∈ T, fibMass σ L b * g b := by
-  rw [← sum_fiberwise_of_maps_to (s := univ) (t := T) (g := L) (fun ω _ => hT ω)]
-  refine sum_congr rfl fun b _ => ?_
-  rw [fibMass, sum_mul]
-  refine sum_congr rfl fun ω hω => ?_
-  rw [(mem_filter.1 hω).2]
-
-/-- Expected information of a labelling is at most the expected length of any
-sub-probability code (Gibbs), up to the additive constant 2. -/
-theorem info_le_code {Ω β : Type*} [Fintype Ω] [DecidableEq β] (σ : Ω → ℝ)
-    (hσ : ∀ ω, 0 ≤ σ ω) (L : Ω → β) (T : Finset β) (hT : ∀ ω, L ω ∈ T)
-    (q : β → ℝ) (hq0 : ∀ b ∈ T, 0 ≤ q b) (hq1 : ∑ b ∈ T, q b ≤ 1)
-    (hqpos : ∀ ω, 0 < σ ω → 0 < q (L ω)) :
-    ∑ ω, σ ω * (-logb 2 (fibMass σ L (L ω))) ≤ ∑ ω, σ ω * (-logb 2 (q (L ω))) + 2 := by
-  have hfib0 : ∀ b, 0 ≤ fibMass σ L b := fun b => sum_nonneg fun ω _ => hσ ω
-  rw [sum_eq_sum_fib σ L T hT (fun b => -logb 2 (fibMass σ L b)),
-    sum_eq_sum_fib σ L T hT (fun b => -logb 2 (q b))]
-  have hpq : ∀ b ∈ T, 0 < fibMass σ L b → 0 < q b := by
-    intro b _ hb
-    by_contra hneg
-    have : fibMass σ L b ≤ 0 := by
-      apply sum_nonpos
-      intro ω hω
-      have hLb : L ω = b := (mem_filter.1 hω).2
-      by_contra hpos
-      exact hneg (hLb ▸ hqpos ω (lt_of_not_ge hpos))
-    linarith
-  have hg := gibbs T (fibMass σ L) q (fun b _ => hfib0 b) hq0 hpq
-  have hsplit : ∀ b ∈ T, fibMass σ L b * logb 2 (q b / fibMass σ L b) =
-      fibMass σ L b * logb 2 (q b) + fibMass σ L b * (-logb 2 (fibMass σ L b)) := by
-    intro b hb
-    rcases eq_or_ne (q b) 0 with h | h
-    · have h0 : fibMass σ L b = 0 := by
-        by_contra hne
-        have := hpq b hb (lt_of_le_of_ne (hfib0 b) (Ne.symm hne))
-        linarith
-      simp [h0]
-    · exact mul_logb_div h
-  rw [sum_congr rfl hsplit, sum_add_distrib] at hg
-  have hbound : (∑ b ∈ T, q b - ∑ b ∈ T, fibMass σ L b) / Real.log 2 ≤ 2 := by
-    rw [div_le_iff₀ log_two_pos']
-    have : 0 ≤ ∑ b ∈ T, fibMass σ L b := sum_nonneg fun b _ => hfib0 b
-    nlinarith [log_two_ge_half]
-  have e2 : ∑ b ∈ T, fibMass σ L b * -logb 2 (q b) =
-      -∑ b ∈ T, fibMass σ L b * logb 2 (q b) := by
-    rw [← sum_neg_distrib]
-    exact sum_congr rfl fun b _ => by ring
-  linarith
 
 /-! ### Kraft inequality for prefix-free sets -/
 

@@ -132,13 +132,6 @@ theorem kSets_kEdges_of_core
       ∀ k : ℕ, ((kEdges S k).card : ℝ) ≤ C * (S.card : ℝ) ^ (1 + ε) :=
   kSets_kEdges_of_A (A_bound_of_core hcore) ε hε
 
-/-- `k`-sets and `k`-edges from `dExp = 1`. -/
-theorem kSets_kEdges_of_dExp_eq_one (hd : dExp = 1) (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, 0 < C ∧ ∀ S : Finset Pt, NoThreeCollinear S →
-      (∀ k : ℕ, 1 ≤ k → k < S.card → ((kSets S k).card : ℝ) ≤ C * (S.card : ℝ) ^ (1 + ε)) ∧
-      ∀ k : ℕ, ((kEdges S k).card : ℝ) ≤ C * (S.card : ℝ) ^ (1 + ε) :=
-  kSets_kEdges_of_core (core_of_dExp_eq_one hd) ε hε
-
 /-- For every `ε > 0` there is a constant `C` such that every set of `n` points in the plane with
 no three collinear has at most `C n^{1+ε}` `k`-sets for every `1 ≤ k < n`, and at most
 `C n^{1+ε}` `k`-edges for every `k`. -/

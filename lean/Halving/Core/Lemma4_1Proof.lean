@@ -397,9 +397,6 @@ lemma Gv_eq_of_no_D {S : Finset (Bool × ℕ)} {sgb sgc : ℕ → ℝ} {v v' : �
 noncomputable def oscW (D : Finset ℝ) (x z : ℝ) : ℝ :=
   if x ≠ z ∧ ∃ d ∈ D, min x z ≤ d ∧ d ≤ max x z then 2/3 else 0
 
-lemma oscW_nonneg (D : Finset ℝ) (x z : ℝ) : 0 ≤ oscW D x z := by
-  unfold oscW; split_ifs <;> norm_num
-
 lemma Gv_osc (S : Finset (Bool × ℕ)) {sgb sgc : ℕ → ℝ} (hsgb : ∀ j, |sgb j| ≤ 1)
     (hsgc : ∀ j, |sgc j| ≤ 1) {x y z : ℝ} (hy : (x ≤ y ∧ y ≤ z) ∨ (z ≤ y ∧ y ≤ x)) :
     |Gv Lb Lc S sgb sgc y - Gv Lb Lc S sgb sgc x| ≤ oscW (Dset Lb Lc S) x z ∧
@@ -954,11 +951,6 @@ theorem sepAt_of_lt {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hpq : p P < p Q) :
     by_cases hc : ∃ u' ∈ Cuts H p, rank H p u' = k ∧ p P ≤ u'
     · rw [if_pos hc, if_pos (e.1 hc)]
     · rw [if_neg hc, if_neg (fun h => hc (e.2 h))]
-
-lemma SepAt.symm_clu {P Q : ι} {r : ℕ} (h : SepAt H p P Q r) :
-    (∀ k ≤ r, clu H p Q k = clu H p P k) ∧ Disjoint (clu H p Q (r+1)) (clu H p P (r+1)) ∧
-      ∀ k < r, lsgT H p Q k = lsgT H p P k :=
-  ⟨fun k hk => (h.1 k hk).symm, h.2.1.symm, fun k hk => (h.2.2.2.2.2 k hk).symm⟩
 
 /-! ### Masses of the nodes -/
 

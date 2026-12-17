@@ -242,14 +242,6 @@ lemma cylH_le_cyl (hσ : ∀ ω, 0 ≤ σ ω) (s h) : cylH path σ s h ≤ cyl p
   · intro ω hω; simp only [mem_filter] at hω ⊢; exact ⟨hω.1, hω.2.1⟩
   · intro ω _ _; exact hσ ω
 
-lemma cyl_append_le (hσ : ∀ ω, 0 ≤ σ ω) (s a) : cyl path σ (s ++ [a]) ≤ cylH path σ s a.1 := by
-  apply sum_le_sum_of_subset_of_nonneg
-  · intro ω hω
-    simp only [mem_filter, List.length_append, List.length_singleton] at hω ⊢
-    rw [pre_succ_eq_iff] at hω
-    exact ⟨hω.1, hω.2.1, by rw [hω.2.2]⟩
-  · intro ω _ _; exact hσ ω
-
 lemma cylH_sum (s) : cylH path σ s true + cylH path σ s false = cyl path σ s := by
   rw [cylH, cylH, cyl, sum_filter, sum_filter, sum_filter, ← sum_add_distrib]
   refine sum_congr rfl fun ω _ => ?_
@@ -421,57 +413,6 @@ lemma codeW_true_path (hσ : ∀ ω, 0 ≤ σ ω) (cand : Finset Ω) (hit : Ω �
     split_ifs <;> linarith
 
 end Tree
-
-/-! ### Lemma 5.3: the case of two vertical halves forces P near the vertical dividing line -/
-
-/-- A chain in the sense of §5.1, in sheared coordinates: a set of points any two of which,
-ordered by abscissa, rise by an amount between 0 and θ times the horizontal distance
-(a rightward polyline with slopes in [0, θ], or a single point). -/
-def IsChain (θ : ℝ) (Γ : Set (ℝ × ℝ)) : Prop :=
-  ∀ p ∈ Γ, ∀ p' ∈ Γ, p.1 ≤ p'.1 → 0 ≤ p'.2 - p.2 ∧ p'.2 - p.2 ≤ θ * (p'.1 - p.1)
-
-/-- If a chain meets, inside a vertical strip of width w, a point at height within hV of y_P
-and a point on the other side of the line y = y_m, then |y_P - y_m| ≤ θ w + hV. -/
-theorem chain_two_sides {θ w hV yP ym x0 : ℝ} {Γ : Set (ℝ × ℝ)} (hΓ : IsChain θ Γ)
-    (hθ : 0 ≤ θ) {p p' : ℝ × ℝ} (hp : p ∈ Γ) (hp' : p' ∈ Γ)
-    (hx : x0 ≤ p.1 ∧ p.1 ≤ x0 + w) (hx' : x0 ≤ p'.1 ∧ p'.1 ≤ x0 + w)
-    (hside : (p.2 ≤ ym ∧ ym ≤ p'.2) ∨ (p'.2 ≤ ym ∧ ym ≤ p.2)) (hPV : |yP - p.2| ≤ hV) :
-    |yP - ym| ≤ θ * w + hV := by
-  have hdiff : |p'.2 - p.2| ≤ θ * w := by
-    rcases le_total p.1 p'.1 with h | h
-    · obtain ⟨h1, h2⟩ := hΓ p hp p' hp' h
-      rw [abs_of_nonneg h1]
-      calc p'.2 - p.2 ≤ θ * (p'.1 - p.1) := h2
-        _ ≤ θ * w := mul_le_mul_of_nonneg_left (by linarith) hθ
-    · obtain ⟨h1, h2⟩ := hΓ p' hp' p hp h
-      rw [abs_sub_comm, abs_of_nonneg h1]
-      calc p.2 - p'.2 ≤ θ * (p.1 - p'.1) := h2
-        _ ≤ θ * w := mul_le_mul_of_nonneg_left (by linarith) hθ
-  rw [abs_le] at hdiff hPV ⊢
-  rcases hside with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> constructor <;> linarith
-
-/-- The numerical form used in Lemma 5.3.  Normalise so that the parent rectangle Q_j is a square of
-side s; chains then have slope at most 1/A (the root covers twice the horizontal cell and twice
-the vertical cell of height A ρ |J|).  The horizontal half has width s/2 and the final small
-rectangle V, b₀ ≥ log₂ A + 2 levels below a leaf strictly below Q_j, has height at most
-s 2^{-(b₀+1)}.  Then P is within s/A of the vertical dividing line. -/
-theorem near_of_case2 {A s θ hV yP ym : ℝ} {b0 : ℕ} (hA : 0 < A) (hs : 0 ≤ s)
-    (hb0 : 4 * A ≤ 2 ^ b0) (hθ : θ ≤ 1 / A)
-    (hVle : hV ≤ s / 2 ^ (b0 + 1)) (hmain : |yP - ym| ≤ θ * (s / 2) + hV) :
-    |yP - ym| ≤ s / A := by
-  have h2 : (0 : ℝ) < 2 ^ b0 := by positivity
-  have e1 : θ * (s / 2) ≤ s / (2 * A) := by
-    calc θ * (s / 2) ≤ 1 / A * (s / 2) := mul_le_mul_of_nonneg_right hθ (by positivity)
-      _ = s / (2 * A) := by field_simp
-  have e2 : s / 2 ^ (b0 + 1) ≤ s / (8 * A) := by
-    rw [pow_succ]
-    apply div_le_div_of_nonneg_left hs (by positivity)
-    linarith
-  have e3 : s / (2 * A) + s / (8 * A) ≤ s / A := by
-    rw [div_add_div _ _ (by positivity) (by positivity), div_le_div_iff₀ (by positivity) hA]
-    have : 0 ≤ s * A ^ 2 := by positivity
-    nlinarith
-  linarith
 
 /-! ### The per-segment form of Lemma 5.3 -/
 
@@ -713,29 +654,5 @@ theorem near_le_B_eq2_6 {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (hσ : ∀ �
               (range_subset_range.2 (hn ω hω)) (fun j _ _ => hnn ω j)
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (subset_univ _)
         (fun ω _ _ => mul_nonneg (hσ ω) (sum_nonneg fun j _ => hnn ω j))
-
-/-- Lemma 5.3 summed over the selected segments.  The index set S runs over the selected segment
-instances (history, end condition, grid shift) with their probabilities w.  For each instance
-the local inequality lemma5_3_local and near_le_B_eq2_6 hold; (2.6) bounds the weighted sum of the B_eq2_6
-terms by K2_6 times that of the scales D (the horizontal shift of the root is drawn afresh at the
-start of every segment, independently of the flag given the earlier history, and is shared
-within the segment by all final cells, strips, selection outcomes and scales, so (2.6) applies
-in every segment), where K2_6 = C5 κ (1 + log₂(1/κ)) (1 + C) and κ = 1/A
-by near_of_case2.  With E Σ D ≤ C7 W_* and E #(selected segments) ≤ C7 𝒩 this is Lemma 5.3. -/
-theorem lemma5_3 {ι : Type*} (S : Finset ι) (w cost Mi Hi Bi Di : ι → ℝ) (c0 K2_6 C7 W N : ℝ)
-    (hw : ∀ i ∈ S, 0 ≤ w i) (hloc : ∀ i ∈ S, Mi i - Hi i - Bi i - c0 ≤ cost i)
-    (h18 : ∑ i ∈ S, w i * Bi i ≤ K2_6 * ∑ i ∈ S, w i * Di i) (hK2_6 : 0 ≤ K2_6)
-    (hD : ∑ i ∈ S, w i * Di i ≤ C7 * W) (hN : ∑ i ∈ S, w i ≤ C7 * N) (hc0 : 0 ≤ c0) :
-    ∑ i ∈ S, w i * Mi i - ∑ i ∈ S, w i * Hi i - K2_6 * (C7 * W) - c0 * (C7 * N)
-      ≤ ∑ i ∈ S, w i * cost i := by
-  have h1 : ∀ i ∈ S, w i * Mi i - w i * Hi i - w i * Bi i - c0 * w i ≤ w i * cost i := by
-    intro i hi
-    have := mul_le_mul_of_nonneg_left (hloc i hi) (hw i hi)
-    nlinarith
-  have h2 := sum_le_sum h1
-  simp only [sum_sub_distrib, ← mul_sum] at h2
-  have h3 : K2_6 * ∑ i ∈ S, w i * Di i ≤ K2_6 * (C7 * W) := mul_le_mul_of_nonneg_left hD hK2_6
-  have h4 : c0 * ∑ i ∈ S, w i ≤ c0 * (C7 * N) := mul_le_mul_of_nonneg_left hN hc0
-  linarith
 
 end Halving.LowerBound

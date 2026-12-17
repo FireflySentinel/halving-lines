@@ -74,42 +74,6 @@ theorem hist_eq_iff (l : ℕ) (p p' : X) (s s' : Y) :
   · rintro ⟨h1, h2⟩
     exact ⟨h1, by rw [h1]; exact h2⟩
 
-variable {Ω : Type*} [Fintype Ω] [DecidableEq C] [DecidableEq R] [DecidableEq X]
-
-/-- **Conditional slope law.**  Inside an atom, further conditioning on `P = p₀` (with `p₀` in the
-label set) gives the same event as conditioning on `P = p₀` and the end angle cell; hence the
-slope has the law given `P` and `S ∈ I`. -/
-theorem cond_slope_eq (P : Ω → X) (S : Ω → Y) (l : ℕ) (ω₀ : Ω) (p₀ : X)
-    (hp₀ : p₀ ∈ ρ.labelSet l (P ω₀) (ρ.cell l (S ω₀))) (B : Y → Prop) [DecidablePred B] :
-    univ.filter (fun ω => ρ.hist l (P ω) (S ω) = ρ.hist l (P ω₀) (S ω₀) ∧ P ω = p₀ ∧ B (S ω))
-      = univ.filter (fun ω => ρ.cell l (S ω) = ρ.cell l (S ω₀) ∧ P ω = p₀ ∧ B (S ω)) := by
-  ext ω
-  simp only [mem_filter, mem_univ, true_and, ρ.hist_eq_iff, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨⟨h1, _⟩, h2, h3⟩; exact ⟨h1, h2, h3⟩
-  · rintro ⟨h1, h2, h3⟩
-    refine ⟨⟨h1, ?_⟩, h2, h3⟩
-    rw [h2]; exact hp₀
-
-/-- The ratio form of `cond_slope_eq`. -/
-theorem cond_slope_ratio_eq (μ : Ω → ℝ) (P : Ω → X) (S : Ω → Y) (l : ℕ) (ω₀ : Ω) (p₀ : X)
-    (hp₀ : p₀ ∈ ρ.labelSet l (P ω₀) (ρ.cell l (S ω₀))) (B : Y → Prop) [DecidablePred B] :
-    (∑ ω ∈ univ.filter (fun ω => ρ.hist l (P ω) (S ω) = ρ.hist l (P ω₀) (S ω₀) ∧ P ω = p₀
-        ∧ B (S ω)), μ ω) /
-      (∑ ω ∈ univ.filter (fun ω => ρ.hist l (P ω) (S ω) = ρ.hist l (P ω₀) (S ω₀) ∧ P ω = p₀
-        ∧ True), μ ω)
-    = (∑ ω ∈ univ.filter (fun ω => ρ.cell l (S ω) = ρ.cell l (S ω₀) ∧ P ω = p₀ ∧ B (S ω)), μ ω) /
-      (∑ ω ∈ univ.filter (fun ω => ρ.cell l (S ω) = ρ.cell l (S ω₀) ∧ P ω = p₀ ∧ True), μ ω) := by
-  rw [ρ.cond_slope_eq P S l ω₀ p₀ hp₀ B, ρ.cond_slope_eq P S l ω₀ p₀ hp₀ (fun _ => True)]
-
-/-- **The atom form used in §6.2.**  If the history after `n` segments is `hist n`, its atoms are
-`{S ∈ I_f} ∩ {P ∈ U_f}` with `I_f = {cell n = cell n (S ω)}` and `U_f` the label set. -/
-theorem atom_of_rule {K : Type*} (obs : Ω → K) (P : Ω → X) (S : Ω → Y) (n : ℕ)
-    (hobs : ∀ ω ω', obs ω' = obs ω ↔ ρ.hist n (P ω') (S ω') = ρ.hist n (P ω) (S ω)) (ω ω' : Ω) :
-    obs ω' = obs ω ↔ (S ω' ∈ {t | ρ.cell n t = ρ.cell n (S ω)} ∧
-      P ω' ∈ ρ.labelSet n (P ω) (ρ.cell n (S ω))) := by
-  rw [hobs, ρ.hist_eq_iff]
-
 end RecRule
 
 /-! ## The scales of §6.1 -/
@@ -182,11 +146,6 @@ theorem Dh_le (hδK : 0 < δK) (h : ℕ) : Dh δK h ≤ δK := by
   rw [div_le_iff₀ (by positivity)]
   have : (1 : ℝ) ≤ 2 ^ h := one_le_pow₀ (by norm_num)
   nlinarith
-
-theorem le_Dh (hδK : 0 < δK) {h : ℕ} (hh : h < R) : δK / 2 ^ (R - 1) ≤ Dh δK h := by
-  unfold Dh
-  apply div_le_div_of_nonneg_left hδK.le (by positivity)
-  exact pow_le_pow_right₀ (by norm_num) (by omega)
 
 end Scales
 

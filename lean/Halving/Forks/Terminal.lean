@@ -292,8 +292,6 @@ namespace FlagConfig
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 variable {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ)
 
-theorem win_card (f : Φ) : (Finset.univ.filter (fun g => C.win g = C.win f)).card = C.F := C.hwin _
-
 /-- I(t; P) ≤ log (Np / F). -/
 theorem IT_le {Np : ℕ} (hNp : 0 < Np) (pt : Φ → Fin Np) :
     ∑ f, Real.log ((Fintype.card Φ : ℝ) / (C.F * (Finset.univ.filter (fun g => pt g = pt f)).card))

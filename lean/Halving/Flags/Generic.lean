@@ -30,10 +30,6 @@ def PairGeneric (x y : Fin N → ℝ) : Prop :=
   ∀ a b a' b', a ≠ b → a' ≠ b' → ¬((a = a' ∧ b = b') ∨ (a = b' ∧ b = a')) →
     csl x y a b ≠ csl x y a' b'
 
-theorem csl_comm (x y : Fin N → ℝ) (i j : Fin N) : csl x y i j = csl x y j i := by
-  unfold csl
-  rw [← neg_sub (y i), ← neg_sub (x i), neg_div_neg_eq]
-
 theorem eq_csl_of_vl_eq {x y : Fin N → ℝ} {a b : Fin N} (hab : x a ≠ x b) {s : ℝ}
     (h : vl x y a s = vl x y b s) : s = csl x y a b := by
   unfold vl at h; unfold csl

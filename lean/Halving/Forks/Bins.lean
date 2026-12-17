@@ -41,22 +41,4 @@ theorem sum_le_bins {α : Type*} (S : Finset α) (u : α → ℝ) (g : α → �
 /-- Value drop between a segment start V and a cell E. -/
 noncomputable def vdrop {ι : Type*} (s : Finset ι → ℝ) (V E : Finset ι) : ℝ := Real.log (s V / s E)
 
-theorem vdrop_lt_iff {ι : Type*} (s : Finset ι → ℝ) {V E : Finset ι} (hV : 0 < s V) (hE : 0 < s E)
-    (x : ℝ) : vdrop s V E < x ↔ Real.exp (-x) * s V < s E := by
-  unfold vdrop
-  rw [Real.log_lt_iff_lt_exp (by positivity), div_lt_iff₀ hE]
-  constructor
-  · intro h
-    have := mul_lt_mul_of_pos_left h (Real.exp_pos (-x))
-    rwa [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul] at this
-  · intro h
-    have := mul_lt_mul_of_pos_left h (Real.exp_pos x)
-    rwa [← mul_assoc, ← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul] at this
-
-namespace NodeTree
-
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] (T : NodeTree ι) (s : Finset ι → ℝ)
-
-end NodeTree
-
 end Halving.Forks

@@ -78,21 +78,6 @@ theorem eq_zero_of_mass_eq_zero (hμ : ∀ ω, 0 ≤ μ ω) {E : Set Ω} (h : ma
   by_contra hc
   exact (mass_pos_of_mem hμ hω hc).ne' h
 
-omit [Fintype Ω] in
-theorem indicator_eq_zero_of {E : Set Ω} {ω : Ω} (h0 : μ ω = 0) : E.indicator μ ω = 0 :=
-  Set.indicator_apply_eq_zero.2 fun _ => h0
-
-theorem mass_congr {E F : Set Ω} (h : ∀ ω, μ ω ≠ 0 → (ω ∈ E ↔ ω ∈ F)) :
-    mass μ E = mass μ F := by
-  unfold mass
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  by_cases h0 : μ ω = 0
-  · rw [indicator_eq_zero_of h0, indicator_eq_zero_of h0]
-  · have := h ω h0
-    by_cases hE : ω ∈ E
-    · rw [Set.indicator_of_mem hE, Set.indicator_of_mem (this.1 hE)]
-    · rw [Set.indicator_of_notMem hE, Set.indicator_of_notMem (fun hF => hE (this.2 hF))]
-
 theorem avg_congr {E : Set Ω} {Φ Ψ : Ω → ℝ} (h : ∀ ω ∈ E, μ ω ≠ 0 → Φ ω = Ψ ω) :
     avg μ E Φ = avg μ E Ψ := by
   unfold avg
@@ -103,19 +88,6 @@ theorem avg_congr {E : Set Ω} {Φ Ψ : Ω → ℝ} (h : ∀ ω ∈ E, μ ω ≠
     · simp [Set.indicator_of_mem hω, h0]
     · rw [h ω hω h0]
   · simp [Set.indicator_of_notMem hω]
-
-theorem avg_congr_set {E F : Set Ω} (h : ∀ ω, μ ω ≠ 0 → (ω ∈ E ↔ ω ∈ F)) (Φ : Ω → ℝ) :
-    avg μ E Φ = avg μ F Φ := by
-  unfold avg
-  rw [mass_congr h]
-  congr 1
-  refine Finset.sum_congr rfl fun ω _ => ?_
-  by_cases h0 : μ ω = 0
-  · rw [indicator_eq_zero_of h0, indicator_eq_zero_of h0]
-  · have := h ω h0
-    by_cases hE : ω ∈ E
-    · rw [Set.indicator_of_mem hE, Set.indicator_of_mem (this.1 hE)]
-    · rw [Set.indicator_of_notMem hE, Set.indicator_of_notMem (fun hF => hE (this.2 hF))]
 
 theorem avg_mono (hμ : ∀ ω, 0 ≤ μ ω) {E : Set Ω} {Φ Ψ : Ω → ℝ}
     (h : ∀ ω ∈ E, μ ω ≠ 0 → Φ ω ≤ Ψ ω) : avg μ E Φ ≤ avg μ E Ψ := by
@@ -168,26 +140,6 @@ theorem avg_mul_const (E : Set Ω) (c : ℝ) (Φ : Ω → ℝ) :
   congr 1
   funext ω
   ring
-
-theorem avg_sum {ι : Type*} (s : Finset ι) (E : Set Ω) (Φ : ι → Ω → ℝ) :
-    avg μ E (fun ω => ∑ i ∈ s, Φ i ω) = ∑ i ∈ s, avg μ E (Φ i) := by
-  unfold avg
-  rw [← Finset.sum_div]
-  congr 1
-  simp_rw [Finset.mul_sum]
-  exact Finset.sum_comm
-
-/-- Exchange of two conditional averages. -/
-theorem avg_comm (E F : Set Ω) (K : Ω → Ω → ℝ) :
-    avg μ E (fun ω => avg μ F (fun ω' => K ω ω')) =
-      avg μ F (fun ω' => avg μ E (fun ω => K ω ω')) := by
-  unfold avg
-  simp_rw [← mul_div_assoc, ← Finset.sum_div, Finset.mul_sum]
-  rw [Finset.sum_comm, div_div, div_div]
-  congr 1
-  · refine Finset.sum_congr rfl fun ω' _ => Finset.sum_congr rfl fun ω _ => ?_
-    ring
-  · ring
 
 theorem avg_nonneg (hμ : ∀ ω, 0 ≤ μ ω) {E : Set Ω} {Φ : Ω → ℝ}
     (h : ∀ ω ∈ E, μ ω ≠ 0 → 0 ≤ Φ ω) : 0 ≤ avg μ E Φ := by

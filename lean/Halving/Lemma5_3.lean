@@ -100,14 +100,6 @@ theorem flag_R_paths_eq5_3 :
   obtain ⟨κ, hκ, w, ch, h1, h2, -, -, h5, h6⟩ := h N F I hI sI θ hθ U
   exact ⟨κ, hκ, w, ch, h1, h2, h5, h6⟩
 
-/-- The mark paths for a process whose coordinates and local mass are those of a `FlagSetup`. -/
-theorem R_paths_of_flags :
-    ∃ C12 : ℝ, 1 ≤ C12 ∧ ∀ {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} (π : Proc N Φ C)
-      (F : Flags.FlagSetup N), π.x = F.x → π.y = F.y → π.r = F.r →
-        R_paths_eq5_3 π.x π.y π.r C12 := by
-  obtain ⟨C12, hC, h⟩ := flag_R_paths_eq5_3
-  exact ⟨C12, hC, fun π F hx hy hr => by rw [hx, hy, hr]; exact h F⟩
-
 end Paths
 
 /-! ## The geometric step: two vertical halves met by one path -/
@@ -799,59 +791,6 @@ theorem hL53 {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw : ∀ θ, 0 ≤ w θ)
       rw [show (π θ).δK = Pa.δK from congrArg Params.δK (H.hPa θ)]
       exact H.hδ.le)
     n nd hnd K2_6 hbd
-
-/-- `hL53` with `E Σ_sel D ≤ C₇ W_*` and `E #sel ≤ C₇ 𝒩` (the error of `LowerBound.lemma5_3`):
-`e_{5.3} = K_{2.6} C₇ W_* + (2 + 2 log₂ C₁₂) C₇ 𝒩`. -/
-theorem hL53_C7 {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw : ∀ θ, 0 ≤ w θ) {π : Θ → Proc N Φ C}
-    {Pa : Params} {q Cq Cv C8 : ℝ} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
-    (hpos : ∀ θ, (π θ).Rpos) {C12 : ℝ} (hC12 : 1 ≤ C12)
-    (hch : ∀ θ, R_paths_eq5_3 (π θ).x (π θ).y (π θ).r C12) (hb0 : 4 * Pa.A ≤ 2 ^ Pa.b0)
-    (nd : ℕ)
-    (hnd : ∀ θ, ∀ l < n, ∀ g, Proc.Regular (H.hH θ) l g → Proc.leafDepth (H.hH θ) l g ≤ nd)
-    (K2_6 : ℝ) (hK2_6 : 0 ≤ K2_6)
-    (hbd : avg w (fun θ => Ebdry (π θ) (H.hH θ) nd n) ≤ K2_6 * avg w (fun θ => Dsel (π θ) n))
-    (C7 W Nn : ℝ) (hD : avg w (fun θ => Dsel (π θ) n) ≤ C7 * W)
-    (hN : avg w (fun θ => Nsel (π θ) n) ≤ C7 * Nn) :
-    avg w (fun θ => Msum (H.hH θ) n) - avg w (fun θ => Hsum (H.hH θ) n)
-      - (K2_6 * (C7 * W) + (2 + 2 * Real.logb 2 C12) * (C7 * Nn))
-      ≤ avg w (fun θ => Space (π θ) n) := by
-  have h := hL53 hw H hpos hC12 hch hb0 nd hnd K2_6 hbd
-  have hc0 : 0 ≤ 2 + 2 * Real.logb 2 C12 := by
-    have := Real.logb_nonneg (b := 2) (by norm_num) hC12
-    linarith
-  nlinarith [mul_le_mul_of_nonneg_left hD hK2_6, mul_le_mul_of_nonneg_left hN hc0]
-
-/-- `Packing.thm2_2_lower` (Theorem 2.2, `ℋ ≥ β g₀ W_*/2`) with its hypothesis `hL53` given by
-Lemma 5.3 (`hL53`); the error `e_{5.3}` enters the budget `herr`. -/
-theorem thm2_2_lower_L53 {Θ : Type} [Fintype Θ] {w : Θ → ℝ} {π : Θ → Proc N Φ C} {Pa : Params}
-    {q Cq Cv C8 : ℝ} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
-    (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
-    (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
-    (hpos : ∀ θ, (π θ).Rpos) {C12 : ℝ} (hC12 : 1 ≤ C12)
-    (hch : ∀ θ, R_paths_eq5_3 (π θ).x (π θ).y (π θ).r C12) (hb0 : 4 * Pa.A ≤ 2 ^ Pa.b0)
-    (nd : ℕ)
-    (hnd : ∀ θ, ∀ l < n, ∀ g, Proc.Regular (H.hH θ) l g → Proc.leafDepth (H.hH θ) l g ≤ nd)
-    (K2_6 : ℝ)
-    (hbd : avg w (fun θ => Ebdry (π θ) (H.hH θ) nd n) ≤ K2_6 * avg w (fun θ => Dsel (π θ) n))
-    (c10 g0 W e6_8 η1 η2 : ℝ)
-    (hEq6_8 : (1 / q) * avg w (fun θ => Et (π θ) n) + c10 * Pa.Cc * avg w (fun θ => Dover (H.hH θ) n)
-      - e6_8 ≤ avg w (fun θ => Ang (π θ) n))
-    (hsel : g0 * W ≤ avg w (fun θ => Dsel (π θ) n))
-    (hpt : ∀ θ p, (∑ g' ∈ univ.filter (fun g' => (π θ).P g' = p), (π θ).μ g') *
-      2 ^ ((1 - (1 - a0) / 2) * L) ≤ 2 ^ (-Pa.δK))
-    (hCbig : 1 ≤ c10 * Pa.Cc - d)
-    (hq' : (d - 1 / q) * (a0 * L + epsC43) ≤ η1 * W)
-    (herr : err_eq6_2 d E52 ellMax s x epsC43 + d * err_eq6_1 Pa.b0 n
-      + (K2_6 * avg w (fun θ => Dsel (π θ) n)
-        + (2 + 2 * Real.logb 2 C12) * avg w (fun θ => Nsel (π θ) n))
-      + e6_8 + n * Real.logb 2 Cv ≤ η2 * W)
-    (hsmall : (1 - d) * (Pa.δK * (n * (4 * (2 : ℝ) ^ (-s) + epsC43 / x))) + (η1 + η2) * W ≤
-      (1 - d) * g0 / 2 * W) :
-    (1 - d) * g0 / 2 * W ≤ avg w (fun θ => Hsum (H.hH θ) n) :=
-  thm2_2_lower hw hw1 H R hR c10 g0 W _ e6_8 η1 η2
-    (hL53 hw H hpos hC12 hch hb0 nd hnd K2_6 hbd) hEq6_8 hsel hpt hCbig hq' herr hsmall
 
 end Main
 

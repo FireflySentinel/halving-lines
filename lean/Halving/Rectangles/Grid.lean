@@ -171,31 +171,6 @@ theorem leaf_disjoint {D : ℝ} {x y : X} (h : T.leaf D x ≠ T.leaf D y) :
 
 variable (T)
 
-/-- Disjoint sets each of mass at least `θ`: their number times `θ` is at most one. -/
-theorem card_mul_le_of_disjoint (F : Finset X) (Q : X → Finset X)
-    (hdisj : ∀ x ∈ F, ∀ y ∈ F, x ≠ y → Disjoint (Q x) (Q y)) (θ : ℝ)
-    (hθ : ∀ x ∈ F, θ ≤ ∑ z ∈ Q x, T.σ z) : (F.card : ℝ) * θ ≤ 1 := by
-  calc (F.card : ℝ) * θ = ∑ x ∈ F, θ := by rw [sum_const, nsmul_eq_mul]
-    _ ≤ ∑ x ∈ F, ∑ z ∈ Q x, T.σ z := sum_le_sum hθ
-    _ = ∑ z ∈ F.biUnion Q, T.σ z := by
-        rw [sum_biUnion]
-        intro x hx y hy hxy
-        exact hdisj x hx y hy hxy
-    _ ≤ ∑ z, T.σ z := sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun z _ _ => T.nonneg z)
-    _ = 1 := T.total
-
-/-- **Ordinary leaves.**  Distinct leaves of mass at least `2^{-CD}` (information at most
-`CD`) number at most `2^{CD}`. -/
-theorem card_leaves_le (D CD : ℝ) (F : Finset X) (hinj : Set.InjOn (T.leaf D) F)
-    (hm : ∀ x ∈ F, (2 : ℝ) ^ (-CD) ≤ ∑ z ∈ T.leaf D x, T.σ z) :
-    (F.card : ℝ) ≤ (2 : ℝ) ^ CD := by
-  have h := T.card_mul_le_of_disjoint F (T.leaf D)
-    (fun x hx y hy hxy => leaf_disjoint (fun h => hxy (hinj hx hy h))) _ hm
-  have h2 : (0 : ℝ) < (2 : ℝ) ^ (-CD) := Real.rpow_pos_of_pos (by norm_num) _
-  rw [Real.rpow_neg (by norm_num)] at h h2
-  have h3 : (0 : ℝ) < (2 : ℝ) ^ CD := Real.rpow_pos_of_pos (by norm_num) _
-  rwa [← div_eq_mul_inv, div_le_one h3] at h
-
 /-! ### Children and descendants -/
 
 /-- The children of a cell carry its mass. -/
@@ -342,81 +317,6 @@ def CtrSpec (k : ℕ) (a : C) (p : X) : Prop :=
 theorem exists_ctrSpec (k : ℕ) (y : X) : ∃ p, T.CtrSpec k (T.cell k y) p := by
   obtain ⟨p, hp, hq⟩ := T.exists_quarter k y
   exact ⟨p, mem_node.1 hp, hq⟩
-
-/-- **Tips are equal or disjoint.**  A tip (terminal heavy node) is any heavy node of the stopped
-tree with no heavy child, or an indivisible heavy atom, at whatever depth; two tips are the same
-point set or disjoint. -/
-theorem tips_eq_or_disjoint (D : ℝ) (k k' : ℕ) (y y' : X) (ht : T.IsTip D k y)
-    (ht' : T.IsTip D k' y') (hkk : k ≤ k') :
-    T.node k y = T.node k' y' ∨ Disjoint (T.node k y) (T.node k' y') := by
-  by_cases hd : Disjoint (T.node k y) (T.node k' y')
-  · exact Or.inr hd
-  left
-  rw [Finset.not_disjoint_iff] at hd
-  obtain ⟨z, hz, hz'⟩ := hd
-  have e1 : T.cell k' z = T.cell k' y' := mem_node.1 hz'
-  have e2 : T.cell k y' = T.cell k y := (cell_le hkk e1).symm.trans (mem_node.1 hz)
-  have hy' : y' ∈ T.node k y := mem_node.2 e2
-  rcases Nat.lt_or_ge k k' with hlt | hge
-  · rcases ht.2 with hcard | hchild
-    · have hsing : T.node k y = {y} := by
-        apply eq_singleton_iff_unique_mem.2
-        exact ⟨self_mem_node k y, fun w hw =>
-          card_le_one.1 hcard w hw y (self_mem_node k y)⟩
-      have hyy : y' = y := by rw [hsing] at hy'; exact mem_singleton.1 hy'
-      rw [hsing]
-      symm
-      apply eq_singleton_iff_unique_mem.2
-      refine ⟨by rw [← hyy]; exact self_mem_node k' y', fun w hw => ?_⟩
-      have h2 := node_mono (T := T) (le_of_lt hlt) y' hw
-      rw [node_eq_of_mem hy', hsing] at h2
-      exact mem_singleton.1 h2
-    · exfalso
-      have h1 := hchild y' hy'
-      unfold Heavy at h1
-      rw [not_lt] at h1
-      have h2 := mass_anti (T := T) (show k + 1 ≤ k' by omega) y'
-      have h3 := ht'.1
-      unfold Heavy at h3
-      linarith
-  · have hk : k = k' := le_antisymm hkk hge
-    subst hk
-    exact node_congr e2.symm
-
-/-- **Fewer than `2^D` tips**: distinct tips are disjoint and each has mass `> 2^{-D}`. -/
-theorem card_tipNodes_lt (D : ℝ) (F : Finset (Finset X))
-    (hF : ∀ s ∈ F, ∃ k y, T.IsTip D k y ∧ T.node k y = s) :
-    (F.card : ℝ) < (2 : ℝ) ^ D := by
-  rcases F.eq_empty_or_nonempty with hE | hne
-  · rw [hE, card_empty, Nat.cast_zero]; exact Real.rpow_pos_of_pos (by norm_num) _
-  have hdisj : (F : Set (Finset X)).PairwiseDisjoint (fun s => s) := by
-    intro s hs s' hs' hne'
-    obtain ⟨k, y, ht, rfl⟩ := hF s hs
-    obtain ⟨k', y', ht', rfl⟩ := hF s' hs'
-    show Disjoint (T.node k y) (T.node k' y')
-    rcases le_total k k' with hle | hle
-    · rcases T.tips_eq_or_disjoint D k k' y y' ht ht' hle with h | h
-      · exact absurd h hne'
-      · exact h
-    · rcases T.tips_eq_or_disjoint D k' k y' y ht' ht hle with h | h
-      · exact absurd h.symm hne'
-      · exact h.symm
-  have hsum : ∑ s ∈ F, ∑ z ∈ s, T.σ z ≤ 1 :=
-    calc ∑ s ∈ F, ∑ z ∈ s, T.σ z = ∑ z ∈ F.biUnion (fun s => s), T.σ z :=
-          (sum_biUnion hdisj).symm
-      _ ≤ ∑ z, T.σ z := sum_le_sum_of_subset_of_nonneg (subset_univ _)
-            (fun z _ _ => T.nonneg z)
-      _ = 1 := T.total
-  have hlt : ∑ s ∈ F, (2 : ℝ) ^ (-D) < ∑ s ∈ F, ∑ z ∈ s, T.σ z := by
-    refine sum_lt_sum_of_nonempty hne fun s hs => ?_
-    obtain ⟨k, y, ht, rfl⟩ := hF s hs
-    exact ht.1
-  rw [sum_const, nsmul_eq_mul] at hlt
-  have h2 : (0 : ℝ) < (2 : ℝ) ^ D := Real.rpow_pos_of_pos (by norm_num) _
-  rw [Real.rpow_neg (by norm_num)] at hlt
-  have : (F.card : ℝ) * ((2 : ℝ) ^ D)⁻¹ < 1 := lt_of_lt_of_le hlt hsum
-  rwa [← div_eq_mul_inv, div_lt_one h2] at this
-
 
 variable [Nonempty X]
 

@@ -91,43 +91,5 @@ theorem flag_r_le_one {N : ℕ} (F : FlagSetup N) (I : Set ℝ) : F.r I univ ≤
   · rw [div_le_one (by exact_mod_cast hN)]
     exact_mod_cast ((card_le_univ _).trans_eq (Fintype.card_fin N))
 
-namespace Proc
-
-variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
-
-/-- `Rpos` when the flags of the process are flags of `F` and `r = F.r`. -/
-theorem Rpos_of_flags (π : Proc N Φ C) (F : FlagSetup N) (hr : π.r = F.r)
-    (hflag : ∀ g, ∃ f ∈ F.flags, π.P g = f.2 ∧ π.S g = F.flagSlope f) : π.Rpos := by
-  intro g I U hS hP
-  obtain ⟨f, hf, hP', hS'⟩ := hflag g
-  rw [hr]
-  exact flag_r_pos F hf (by rw [← hS']; exact hS) (by rw [← hP']; exact hP)
-
-/-- `Rinit` when `r = F.r`. -/
-theorem Rinit_of_flags (π : Proc N Φ C) (F : FlagSetup N) (hr : π.r = F.r) : π.Rinit := by
-  intro s
-  rw [hr]
-  exact flag_r_le_one F _
-
-/-- **The local masses of a flag setup**: with `q > p ≥ 1` and `Flags.Prop_eq2_1 p` there are constants
-`Cq, Cv, C₈ > 0` (independent of `N`, `F` and the process) such that every process whose
-coordinates and local mass are those of a `FlagSetup` `F` and whose flags are flags of `F` has
-an `RData` with `rr = Proc.rr`. -/
-theorem exists_rdata {p q : ℝ} (hp : 1 ≤ p) (h4 : Prop_eq2_1 p) (hq : p < q) :
-    ∃ Cq Cv C8 : ℝ, 0 < Cq ∧ 0 < Cv ∧ 0 < C8 ∧
-      ∀ (π : Proc N Φ C) (F : FlagSetup N), π.Hyp → π.x = F.x → π.y = F.y → π.r = F.r →
-        (∀ g, ∃ f ∈ F.flags, π.P g = f.2 ∧ π.S g = F.flagSlope f) →
-        ∃ R : π.model.RData q Cq Cv C8, R.rr = π.rr := by
-  obtain ⟨Cq, hCq, h10⟩ := flag_R_eq5_1 hp h4 hq
-  obtain ⟨Cv, hCv, h13⟩ := flag_R_eq5_4
-  obtain ⟨C8, hC8, h12⟩ := flag_R_eq5_3
-  refine ⟨Cq, Cv, C8, hCq, hCv, hC8, fun π F hH hx hy hr hflag => ?_⟩
-  have e5_1 : R_eq5_1 π.r q Cq := by rw [hr]; exact h10 F
-  have e5_4 : R_eq5_4 π.x π.y π.r Cv := by rw [hx, hy, hr]; exact h13 F
-  have e5_3 : R_eq5_3 π.x π.y π.r C8 := by rw [hx, hy, hr]; exact h12 F
-  exact ⟨π.rdata hH e5_1 e5_4 e5_3 (π.Rpos_of_flags F hr hflag) (π.Rinit_of_flags F hr), rfl⟩
-
-end Proc
-
 end Process
 end Halving

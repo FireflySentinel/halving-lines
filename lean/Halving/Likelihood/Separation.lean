@@ -63,16 +63,6 @@ theorem mass_sepExc_le {γ δ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ
     _ = M * (ω₀ / α) * mass μ (fun _ => True) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
 
-/-- Off `SepExc`, every candidate cell with full point-conditional probability at least `α` has
-conditional probability at least `ω₀` at every level `j ≤ N` (the angle-separation hypothesis of
-Lemma 3.2, for all `j` simultaneously). -/
-theorem sep_all_levels {γ δ : Type*} {μ : Ω → ℝ} {g : ℕ → Ω → γ} {gF : Ω → δ} {N M : ℕ}
-    {cand : Fin M → Ω → Prop} {α ω₀ : ℝ} {ω : Ω} (hne : ¬ SepExc μ g gF N M cand α ω₀ ω)
-    (m : Fin M) (hm : α ≤ cavg μ gF (ind (cand m)) ω) {j : ℕ} (hj : j ≤ N) :
-    ω₀ ≤ cavg μ (g j) (ind (cand m)) ω := by
-  by_contra h
-  exact hne ⟨m, hm, j, hj, lt_of_not_ge h⟩
-
 end Separation
 
 section Chain

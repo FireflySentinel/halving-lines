@@ -72,13 +72,6 @@ theorem lift_starts (X Y : ι → ℕ → ℝ)
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi0
   exact h a i0 hi0 ha
 
-theorem lift_starts_eq (X Y : ι → ℕ → ℝ)
-    (h : ∀ a i0, T.st s κ i0 a = a → a < T.D →
-      ∑ i ∈ T.node a i0, X i a = ∑ i ∈ T.node a i0, Y i a) :
-    ∑ i, ∑ a ∈ T.starts s κ i, X i a = ∑ i, ∑ a ∈ T.starts s κ i, Y i a :=
-  le_antisymm (T.lift_starts s κ X Y (fun a i0 h1 h2 => (h a i0 h1 h2).le))
-    (T.lift_starts s κ Y X (fun a i0 h1 h2 => (h a i0 h1 h2).ge))
-
 theorem start_mem {i : ι} {a : ℕ} (ha : a ∈ T.starts s κ i) : T.st s κ i a = a ∧ a < T.D := by
   simp only [starts, Finset.mem_filter, Finset.mem_range] at ha
   exact ⟨ha.2, ha.1⟩

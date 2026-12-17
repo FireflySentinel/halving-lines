@@ -257,8 +257,6 @@ variable (M σ)
 /-- **The end angle cell after `l` segments** of a flag: its depth and the key of the slope there. -/
 def cF (l : ℕ) (g : M.Φ) : ℕ × ℤ := (dpt M σ l g, M.T.key (dpt M σ l g) g)
 
-theorem key_eq (i : ℕ) (g : M.Φ) : M.T.key i g = cidx M.θ i (M.F.flagSlope g.1) := rfl
-
 theorem key_zero (g : M.Φ) : M.T.key 0 g = 0 := cidx_zero (M.C.rootS g).1 (M.C.rootS g).2
 
 variable {M σ}

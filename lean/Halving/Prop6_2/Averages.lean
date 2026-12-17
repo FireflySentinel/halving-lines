@@ -35,15 +35,6 @@ variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
 /-! ## Resampling the random choice of one segment -/
 
-/-- The process with the random choice of segment `l+1` at the history `h` replaced by `a`. -/
-def upd (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N))
-    (a : Fin (2 ^ π.J) × Fin (2 ^ π.J) × Fin π.nR) : Proc N Φ C :=
-  { π with θ := fun l' h' => if l' = l ∧ h' = h then a else π.θ l' h' }
-
-/-- The law of one random choice: uniform shifts, the scale index with the law of §6.1. -/
-def qa (π : Proc N Φ C) (a : Fin (2 ^ π.J) × Fin (2 ^ π.J) × Fin π.nR) : ℝ :=
-  1 / ((2 : ℝ) ^ π.J) ^ 2 * Rectangles.prD π.δK π.nR (a.2.2 : ℕ)
-
 /-- The process with the scale of segment ¤l+1¤ replaced by ¤s¤ (at every history; the shifts
 are kept). -/
 def updS (π : Proc N Φ C) (l : ℕ) (s : Fin π.nR) : Proc N Φ C :=
@@ -117,44 +108,6 @@ def vInfo (π : Proc N Φ C) (l : ℕ) (g : Φ) : ℝ :=
 /-- **`E v` of (6.3)**. -/
 def Ev {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (Lmax : ℕ) : ℝ :=
   ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax, vInfo (π θ) l g
-
-/-! ## The grid shifts of §3.2 -/
-
-/-- The grid shifts: for `j < Jmax` the `W_j`-grid and for `i < Imax` the `Z_i`-grid, each a
-multiple of `2^{-q}` in `[0, 2^p)`. -/
-abbrev Zeta (Jmax Imax q p : ℕ) := (Fin Jmax → Fin (2 ^ (q + p))) × (Fin Imax → Fin (2 ^ (q + p)))
-
-/-- The `W_j`-grid shift. -/
-def θWz {Jmax Imax q p : ℕ} (ζ : Zeta Jmax Imax q p) (j : ℕ) : ℝ :=
-  if h : j < Jmax then ((ζ.1 ⟨j, h⟩ : ℕ) : ℝ) / 2 ^ q else 0
-
-/-- The `Z_i`-grid shift. -/
-def θZz {Jmax Imax q p : ℕ} (ζ : Zeta Jmax Imax q p) (i : ℕ) : ℝ :=
-  if h : i < Imax then ((ζ.2 ⟨i, h⟩ : ℕ) : ℝ) / 2 ^ q else 0
-
-/-- The uniform law of the grid shifts. -/
-def pζ (Jmax Imax q p : ℕ) : ℝ := 1 / ((2 : ℝ) ^ (q + p)) ^ (Jmax + Imax)
-
-
-/-! ## Main positions, the full sample -/
-
-/-- Relative position `i` of segment `l+1` of `g` is a main angle position (smaller branch at
-least `λ₀`) before the end of the segment. -/
-def mainR (π : Proc N Φ C) (T : Segments.FlagTree Φ) (dep : C → ℕ) (lam0 : ℝ) (l : ℕ) (g : Φ)
-    (i : ℕ) : Prop :=
-  i < nE π l g dep ∧ lam0 ≤ T.sb (d0 π l g dep + i) g
-
-section Sums2
-
-variable {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (hH : ∀ θ, (π θ).Hyp)
-
-/-- The weight of the full samples `(θ, g, l, j, g', ζ)` against `F`: choice probability, flag
-probability, horizontal weight, second flag law (proof of Proposition 6.2) and the uniform grid shifts. -/
-def Hbad2 (Lmax Jmax : ℕ) {Z : Type} [Fintype Z] (pz : ℝ) (F : Θ → ℕ → Φ → ℕ → Φ → Z → ℝ) : ℝ :=
-  ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax, ∑ j ∈ range Jmax, hw (hH θ) l g j *
-    ∑ g', comp (π θ) l g j g' * ∑ ζ, pz * F θ l g j g' ζ
-
-end Sums2
 
 end HorizInfo
 end Halving

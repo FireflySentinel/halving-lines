@@ -180,68 +180,6 @@ theorem vert_ge (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCv : 0 < C
   unfold Ev Vert
   linarith
 
-/-- **(5.1) with (2.5)** on the angle steps: `(1/q) E t - (n/q) log₂ C_q ≤ Ang`. -/
-theorem ang_ge (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCq : 0 < Cq) (hq : 0 < q)
-    (n : ℕ) : (1 / q) * Et π n - n / q * Real.logb 2 Cq ≤ Ang π n := by
-  have h := π.model.seg_expect 0 (by norm_num) R.wA (fun l ω => (R.wA_pos hCq l ω).le)
-    R.wA_meas (R.wA_node hCq) π.μ_pos (R.wA_pos hCq) n
-  have key : ∀ g, ∑ l ∈ range n, Real.logb 2 (R.wA l g / π.model.toFilt.cond (3 * l + 0) g) =
-      π.model.t n g - n * Real.logb 2 Cq -
-        q * ∑ l ∈ range n, Real.logb 2 (π.rr (3 * l) g / π.rr (3 * l + 1) g) := by
-    intro g
-    have hterm : ∀ l, Real.logb 2 (R.wA l g / π.model.toFilt.cond (3 * l + 0) g) =
-        π.model.tl l g - Real.logb 2 Cq -
-          q * Real.logb 2 (π.rr (3 * l) g / π.rr (3 * l + 1) g) := by
-      intro l
-      have ha := rr_pos' R hR (3 * l + 1) g
-      have hb := rr_pos' R hR (3 * l) g
-      have hc : 0 < π.model.toFilt.cond (3 * l) g := π.model.toFilt.cond_pos _ (π.μ_pos g)
-      have hqa := Real.rpow_pos_of_pos ha q
-      have hqb := Real.rpow_pos_of_pos hb q
-      unfold Rectangles.SegModel.RData.wA Rectangles.SegModel.tl Rectangles.Filt.info
-      simp only [add_zero]
-      rw [hR, Real.logb_div (div_pos hqa (mul_pos hCq hqb)).ne' hc.ne',
-        Real.logb_div hqa.ne' (mul_pos hCq hqb).ne', Real.logb_mul hCq.ne' hqb.ne',
-        Real.logb_div hb.ne' ha.ne', Real.logb_rpow_eq_mul_logb_of_pos ha,
-        Real.logb_rpow_eq_mul_logb_of_pos hb]
-      ring
-    rw [sum_congr rfl fun l _ => hterm l, sum_sub_distrib, sum_sub_distrib, sum_const, card_range,
-      nsmul_eq_mul, ← mul_sum]
-    rfl
-  have e : Ex π (fun g => π.model.t n g - n * Real.logb 2 Cq -
-      q * ∑ l ∈ range n, Real.logb 2 (π.rr (3 * l) g / π.rr (3 * l + 1) g)) ≤ 0 := by
-    unfold Ex
-    rw [← sum_congr rfl fun g _ => congrArg (π.μ g * ·) (key g)]
-    exact h
-  rw [Ex_sub, Ex_sub, Ex_const, Ex_smul] at e
-  unfold Et Ang
-  have e2 : Ex π (π.model.t n) - n * Real.logb 2 Cq ≤ q * Ex π (fun g => ∑ l ∈ range n,
-      Real.logb 2 (π.rr (3 * l) g / π.rr (3 * l + 1) g)) := by linarith
-  have e3 : (1 / q) * (Ex π (π.model.t n) - n * Real.logb 2 Cq) ≤ (1 / q) * (q * Ex π (fun g =>
-      ∑ l ∈ range n, Real.logb 2 (π.rr (3 * l) g / π.rr (3 * l + 1) g))) :=
-    mul_le_mul_of_nonneg_left e2 (by positivity)
-  rw [← mul_assoc, one_div_mul_cancel hq.ne', one_mul] at e3
-  have e4 : (1 / q) * (Ex π (π.model.t n) - n * Real.logb 2 Cq) =
-      (1 / q) * Ex π (π.model.t n) - n / q * Real.logb 2 Cq := by ring
-  linarith
-
-/-- **(5.3)** on the spatial steps (`r_new ≤ C₈ r_old`): `-n log₂ C₈ ≤ Space`. -/
-theorem space_ge (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hC8 : 0 < C8) (n : ℕ) :
-    -(n * Real.logb 2 C8) ≤ Space π n := by
-  have h : Ex π (fun _ => -(n * Real.logb 2 C8)) ≤ Space π n := by
-    unfold Space
-    refine Ex_mono π fun g => ?_
-    have : ∀ l ∈ range n, -Real.logb 2 C8 ≤
-        Real.logb 2 (π.rr (3 * l + 2) g / π.rr (3 * l + 2 + 1) g) := by
-      intro l _
-      have h53 := R.space_eq5_3 l g
-      rw [hR] at h53
-      exact LowerBound.space_step _ _ C8 (rr_pos' R hR _ g) hC8 h53
-    have := sum_le_sum this
-    rw [sum_const, card_range, nsmul_eq_mul] at this
-    linarith
-  rwa [Ex_const] at h
-
 /-- **(6.4), first part** (`Rectangles.SegModel.RData.eq6_4_expect`): `(1/q) E t + E v ≤ E[-log₂ r_f] + n (…)`. -/
 theorem eq6_4 (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCq : 0 < Cq) (hCv : 0 < Cv)
     (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) : (1 / q) * Et π n + Ev π n ≤
@@ -387,9 +325,6 @@ theorem Dover_nonneg (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) : 0 ≤ Dover hH
   Ex_nonneg π fun g => sum_nonneg fun l _ => by
     have := π.Dsc_nonneg hδ.le l g; split_ifs <;> linarith
 
-theorem Nsing_nonneg (hH : π.Hyp) (n : ℕ) : 0 ≤ Nsing hH n :=
-  Ex_nonneg π fun g => sum_nonneg fun l _ => by split_ifs <;> norm_num
-
 end Fixed
 
 /-! ## (6.1): the information of the records -/
@@ -414,17 +349,6 @@ theorem recOf_sel_iff (hH : π.Hyp) (l : ℕ) (g : Φ) :
     split_ifs <;> simp [hs]
   · rw [π.recOf_unsel l g hs]
     simp [Proc.recUnsel, hs]
-
-/-- The record of a heavy singleton. -/
-theorem recOf_single (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : Proc.HeavySingle hH l g) :
-    π.recOf l g = π.recSingle (π.hist l g) (π.cOf l g) (π.vOf l g) := by
-  rw [Proc.recOf_sel hH l g hs.1]
-  unfold Proc.selRec
-  rw [ite_eq_right (show ¬ π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
-      (Proc.good_of_flag hH l g) from fun hr => absurd hr.1 (not_le.2 hs.2)),
-    ite_eq_right (show ¬ π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
-      (Proc.good_of_flag hH l g) ≤ 2 ^ (-π.scale l (π.hist l g)) from not_le.2 hs.2)]
-  rfl
 
 /-- The kind of the label of a selected record. -/
 theorem selRec_kind (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N))
@@ -1056,18 +980,6 @@ def fam (I : Input N Φ C) (Pa : Params)
 
 variable (I : Input N Φ C) (Pa : Params)
   (th : Θ → ℕ → C × List (SegRec N) → Fin (2 ^ Pa.J) × Fin (2 ^ Pa.J) × Fin Pa.nR)
-
-theorem fam_toInput (t : Θ) : (fam I Pa th t).toInput = I := rfl
-
-theorem fam_toParams (t : Θ) : (fam I Pa th t).toParams = Pa := rfl
-
-/-- `Proc.Hyp` only involves the input and the parameters. -/
-theorem fam_hyp {t0 : Θ} (h : (fam I Pa th t0).Hyp) (t : Θ) : (fam I Pa th t).Hyp :=
-  ⟨h.1, h.2, h.3, h.4, h.5, h.6⟩
-
-/-- (5.2) for events (`Proc.R_eq5_2`) only involves the input. -/
-theorem fam_R_eq5_2 {t0 : Θ} {d L E52 : ℝ} (h : (fam I Pa th t0).R_eq5_2 d L E52) (t : Θ) :
-    (fam I Pa th t).R_eq5_2 d L E52 := h
 
 end Fam
 

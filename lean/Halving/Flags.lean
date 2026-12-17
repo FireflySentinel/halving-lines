@@ -1,7 +1,6 @@
 module
 
 public import Halving.Flags.Defs
-public import Halving.Flags.Prob
 public import Halving.Flags.Num
 public import Halving.Flags.Basic
 public import Halving.Flags.AuxSystem

@@ -84,59 +84,11 @@ def xN (g' : Φ) : ℝ := (π.x (π.P g') - π.rootX l (π.hist l g)) / rootW (�
 def yN (g' : Φ) : ℝ :=
   (π.y (π.P g') - π.sc (c0 π l g) * π.x (π.P g')) / (π.wc (c0 π l g) * rootW (π.hist l g))
 
-/-- `W_j = y - s (x - x_j)` in the normalised coordinates. -/
-def Wv (j : ℕ) : Φ → ℝ := Covariance.Wfun (sN π l g) (xN π l g) (yN π l g) j
-
-/-- `Z_i = y - s_i x` in the normalised coordinates. -/
-def Zv (i : ℕ) : Φ → ℝ := Covariance.Zfun (sN π l g) (xN π l g) (yN π l g) i
-
-/-- **`f_i(j)` of §3.3** for the `W_j`-grid shift `θWj`. -/
-def fseq (θWj : ℝ) (c j : ℕ) (i : ℕ) : ℝ :=
-  Covariance.fval (sig π l g) (sN π l g) (xN π l g) (yN π l g) θWj c j i g
-
 /-- A dyadic cell index as a natural number (`0` outside `[0,1)`), for `MutualInfo`. -/
 def ccell (j : ℕ) (t : ℝ) : ℕ := if 0 ≤ t ∧ t < 1 then (Covariance.dcell j t).toNat else 0
 
 /-- The horizontal cell `X_j` (`MutualInfo` form). -/
 def Xn (j : ℕ) (g' : Φ) : ℕ := ccell j (xN π l g g')
-
-/-- The angle cell `S_i` (`MutualInfo` form). -/
-def Sn (i : ℕ) (g' : Φ) : ℕ := ccell i (sN π l g g')
-
-/-- The cell of width `2^k` of the grid shifted by `t`. -/
-def gc (t : ℝ) (k : ℤ) (v : ℝ) : ℤ := Covariance.gcell t ((2 : ℝ) ^ k) v
-
-/-! ### The labels of (3.7) (`MutualInfo.lemma3_3_count`) -/
-
-/-- `U j i = (X_j, S_i, W_j-cell of width 2^{B-i-j})`. -/
-def lU (θW : ℕ → ℝ) (B : ℕ) (j i : ℕ) (g' : Φ) : ℕ × ℕ × ℤ :=
-  (Xn π l g j g', Sn π l g i g', gc (θW j) ((B : ℤ) - i - j) (Wv π l g j g'))
-
-/-- `A j i = (S_{i+r}, W_j-cell of width 2^{-i-j-r})`. -/
-def lA (θW : ℕ → ℝ) (r : ℕ) (j i : ℕ) (g' : Φ) : ℕ × ℤ :=
-  (Sn π l g (i + r) g', gc (θW j) (-((i + j + r : ℕ) : ℤ)) (Wv π l g j g'))
-
-/-- `V i j = (S_i, X_j, Z_i-cell of width 2^{B-i-j})`. -/
-def lV (θZ : ℕ → ℝ) (B : ℕ) (i j : ℕ) (g' : Φ) : ℕ × ℕ × ℤ :=
-  (Sn π l g i g', Xn π l g j g', gc (θZ i) ((B : ℤ) - i - j) (Zv π l g i g'))
-
-/-- `Y i j = (X_{j+r}, Z_i-cell of width 2^{-i-j-r})`. -/
-def lY (θZ : ℕ → ℝ) (r : ℕ) (i j : ℕ) (g' : Φ) : ℕ × ℤ :=
-  (Xn π l g (j + r) g', gc (θZ i) (-((i + j + r : ℕ) : ℤ)) (Zv π l g i g'))
-
-/-- `G i j = (S_i, X_j, H, X_{j+r})`. -/
-def lG (θW : ℕ → ℝ) (B r : ℕ) (i j : ℕ) (g' : Φ) : ℕ × ℕ × ℤ × ℕ :=
-  (Sn π l g i g', Xn π l g j g', gc (θW j) ((B : ℤ) - i - j) (Wv π l g j g'),
-    Xn π l g (j + r) g')
-
-/-- **The two terms of (3.7)** at the flag `ω`, with `B_ν` the fine horizontal cell `X_{j+r}` of
-`ω` and `H`, `T` its coarse cells (Lemma 3.3). -/
-def kl_eq3_7 (θW θZ : ℕ → ℝ) (B r i j : ℕ) (ω : Φ) : ℝ :=
-  MutualInfo.klCond (sig π l g) (lA π l g θW r j i) (Xn π l g (j + r)) (lU π l g θW B j i) ω +
-    MutualInfo.condExp (sig π l g) (lG π l g θW B r i j) (fun ω' =>
-      if lV π l g θZ B i j ω' = lV π l g θZ B i j ω then
-        MutualInfo.klCond (sig π l g) (Sn π l g (i + r)) (lY π l g θZ r i j) (lV π l g θZ B i j) ω'
-      else 0) ω
 
 end Local
 
@@ -162,10 +114,6 @@ of `g`. -/
 def Qc (l : ℕ) (g : Φ) (j : ℕ) (g' : Φ) : ℤ × ℤ :=
   π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) j (π.P g')
 
-/-- `σ_e` on flags: the law of the flag given the atom (history, end cell, strip, selection). -/
-def sigE (l : ℕ) (g : Φ) (g' : Φ) : ℝ :=
-  if g' ∈ π.atom l g then π.μ g' / ∑ x ∈ π.atom l g, π.μ x else 0
-
 /-- The flags of the atom in `Q_j(P)` and in the same horizontal child `X_{j+1}(P)`. -/
 def sameV (l : ℕ) (g : Φ) (j : ℕ) : Finset Φ :=
   (π.atom l g).filter fun g' => Qc π l g j g' = Qc π l g j g ∧
@@ -175,10 +123,6 @@ def sameV (l : ℕ) (g : Φ) (j : ℕ) : Finset Φ :=
 def other (l : ℕ) (g : Φ) (j : ℕ) : Finset Φ :=
   (π.atom l g).filter fun g' => Qc π l g j g' = Qc π l g j g ∧
     (Qc π l g (j + 1) g').1 ≠ (Qc π l g (j + 1) g).1
-
-/-- **The second flag** (proof of Proposition 6.2): drawn from `σ_e` in the other horizontal child of `Q_j(P)`. -/
-def comp (l : ℕ) (g : Φ) (j : ℕ) (g' : Φ) : ℝ :=
-  if g' ∈ other π l g j then π.μ g' / ∑ x ∈ other π l g j, π.μ x else 0
 
 variable {π}
 
@@ -204,9 +148,6 @@ def NearMid (κx : ℝ) (l : ℕ) (g : Φ) (j : ℕ) : Prop :=
 
 variable {π}
 
-/-- The second exclusion: `p_x > 1 - λ_x`. -/
-def PxBig (hH : π.Hyp) (lamx : ℝ) (l : ℕ) (g : Φ) (j : ℕ) : Prop := 1 - lamx < px hH l g j
-
 variable (π)
 
 /-- The `σ`-mass of the label `e` (end cell, strip, selection) of `g`. -/
@@ -217,15 +158,6 @@ def sigEl (l : ℕ) (g : Φ) : ℝ :=
 /-- The third exclusion ((6.6)): the information `b_e` of the label exceeds `a_l + ε₁ K`. -/
 def BeBig (T : Segments.FlagTree Φ) (dep : C → ℕ) (ε₁ K : ℝ) (l : ℕ) (g : Φ) : Prop :=
   sigEl π l g < (2 : ℝ) ^ (-(aSeg π T dep l g + ε₁ * K))
-
-/-- The end-of-segment bound (proof of Proposition 6.2, counterpart of (6.7)): in the
-horizontal child `V` of `Q_j(P)`, the `W_j`-cell of width `2^{c-n-j}` of `P`
-has conditional probability below `2^{-ε₁ K}`. -/
-def WSmall (dep : C → ℕ) (θWj : ℝ) (c : ℕ) (ε₁ K : ℝ) (l : ℕ) (g : Φ) (j : ℕ) : Prop :=
-  ∑ g' ∈ (sameV π l g j).filter (fun g' =>
-      gc θWj ((c : ℤ) - nE π l g dep - j) (Wv π l g j g') =
-        gc θWj ((c : ℤ) - nE π l g dep - j) (Wv π l g j g)), π.μ g' <
-    (2 : ℝ) ^ (-(ε₁ * K)) * ∑ g' ∈ sameV π l g j, π.μ g'
 
 end Weight
 

@@ -29,27 +29,6 @@ namespace Rectangles
 
 open Finset
 
-namespace Filt
-
-variable {Ω : Type*} [Fintype Ω] {K : Type*} [DecidableEq K] (F : Filt Ω K)
-
-/-- If, inside the node of `ω` at step `k`, the next history is determined by a record `rec` with
-values in a finite set `RS`, every family of distinct children has at most `|RS|` members.
-With the record sets of §6.1 (`categories_le`) this gives the hypothesis of the bound for `z` in the proof of
-Lemma 6.1. -/
-theorem card_children_le_of_record {Rc : Type*} [DecidableEq Rc] (k : ℕ) (ω : Ω) (rec : Ω → Rc)
-    (RS : Finset Rc)
-    (hrec : ∀ ω₁ ω₂, F.obs k ω₁ = F.obs k ω → F.obs k ω₂ = F.obs k ω → rec ω₁ = rec ω₂ →
-      F.obs (k + 1) ω₁ = F.obs (k + 1) ω₂)
-    (hRS : ∀ ω', F.obs k ω' = F.obs k ω → rec ω' ∈ RS)
-    (T : Finset Ω) (hT : ∀ ω' ∈ T, F.obs k ω' = F.obs k ω) (hinj : Set.InjOn (F.obs (k + 1)) T) :
-    T.card ≤ RS.card := by
-  apply card_le_card_of_injOn rec (fun ω' hω' => hRS ω' (hT ω' hω'))
-  intro ω₁ h₁ ω₂ h₂ heq
-  exact hinj h₁ h₂ (hrec ω₁ ω₂ (hT ω₁ h₁) (hT ω₂ h₂) heq)
-
-end Filt
-
 /-- With `cz_l = C D_l + 2(b₀+1)` and `D_l ≤ δK` on at most `n` segments:
 `∑_l cz_l ≤ n (C δK + 2(b₀+1))`, which is `C₉ C δ L + O_A(𝒩)` in the bound for `z` (proof of Lemma 6.1) when `n ≤ C₇ L / K`. -/
 theorem sum_cz_le (n : ℕ) (C δK b0 : ℝ) (hC : 0 ≤ C) (Dl : ℕ → ℝ) (hD : ∀ l, Dl l ≤ δK) :
@@ -104,43 +83,6 @@ theorem lemma6_1_z_tail (cz : ℕ → Ω → ℝ)
       (by norm_num) (by norm_num), zl, Filt.info]
     ring
   rw [this]; linarith
-
-/-- **The bound for `z` (proof of Lemma 6.1), expectation form:** `E z ≤ E ∑_l cz_l`. -/
-theorem lemma6_1_z_expect (hμ : ∀ ω, 0 < M.μ ω) (cz : ℕ → Ω → ℝ)
-    (hczm : ∀ l ω ω', M.obs (3 * l + 2) ω = M.obs (3 * l + 2) ω' → cz l ω = cz l ω')
-    (hcat : ∀ l ω (R : Finset Ω), (∀ ω' ∈ R, M.obs (3 * l + 2) ω' = M.obs (3 * l + 2) ω) →
-      Set.InjOn (M.obs (3 * l + 2 + 1)) R → (R.card : ℝ) ≤ (2 : ℝ) ^ cz l ω)
-    (n : ℕ) :
-    ∑ ω, M.μ ω * M.z n ω ≤ ∑ ω, M.μ ω * ∑ l ∈ range n, cz l ω := by
-  set wZ : ℕ → Ω → ℝ := fun l ω => (2 : ℝ) ^ (-cz l ω) with hwZ
-  have hpos : ∀ l ω, 0 < wZ l ω := fun l ω => Real.rpow_pos_of_pos (by norm_num) _
-  have hwm : ∀ l ω ω', M.obs (3 * l + 2 + 1) ω = M.obs (3 * l + 2 + 1) ω' → wZ l ω = wZ l ω' := by
-    intro l ω ω' h
-    simp only [hwZ]
-    rw [hczm l ω ω' (M.obs_succ _ ω ω' h)]
-  have hwn : ∀ l ω, M.toFilt.nodeSum (3 * l + 2) (wZ l) ω ≤ 1 := by
-    intro l ω
-    apply M.toFilt.nodeSum_le_of_children (3 * l + 2) (wZ l) (fun ω => (hpos l ω).le)
-      (hwm l) ω 1
-    intro R hR hinj
-    calc ∑ ω' ∈ R, wZ l ω' = ∑ ω' ∈ R, (2 : ℝ) ^ (-cz l ω) := by
-          apply sum_congr rfl; intro ω' hω'
-          simp only [hwZ]; rw [hczm l ω' ω (hR ω' hω')]
-      _ = (R.card : ℝ) * (2 : ℝ) ^ (-cz l ω) := by rw [sum_const, nsmul_eq_mul]
-      _ ≤ (2 : ℝ) ^ cz l ω * (2 : ℝ) ^ (-cz l ω) :=
-          mul_le_mul_of_nonneg_right (hcat l ω R hR hinj) (hpos l ω).le
-      _ = 1 := by rw [← Real.rpow_add (by norm_num), add_neg_cancel, Real.rpow_zero]
-  have h := M.seg_expect 2 (by norm_num) wZ (fun l ω => (hpos l ω).le) hwm hwn hμ hpos n
-  have : ∀ ω, ∑ l ∈ range n, Real.logb 2 (wZ l ω / M.toFilt.cond (3 * l + 2) ω)
-      = M.z n ω - ∑ l ∈ range n, cz l ω := by
-    intro ω
-    rw [z, ← sum_sub_distrib]
-    apply sum_congr rfl; intro l _
-    rw [Real.logb_div (hpos l ω).ne' (M.toFilt.cond_pos _ (hμ ω)).ne', hwZ, Real.logb_rpow
-      (by norm_num) (by norm_num), zl, Filt.info]
-    ring
-  simp only [this, mul_sub, sum_sub_distrib] at h
-  linarith
 
 theorem z_nonneg (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) : 0 ≤ M.z n ω :=
   sum_nonneg fun _ _ => M.toFilt.info_nonneg _ hω
@@ -361,92 +303,7 @@ theorem path_end (hμ : ∀ ω, 0 < M.μ ω) (R : M.RData q Cq Cv C8)
   have := mul_le_mul_of_nonneg_left hsum_pos hβ
   nlinarith
 
-/-! ### No indivisible heavy atom off the exceptions -/
-
-/-- Every history before the extra subdivision has probability at least that of the complete
-path, `2^{-ℓ}`; so the conditional mass of any point given it is at most its original mass times
-`2^{ℓ}`. -/
-theorem cond_point_mass_le {X : Type*} [DecidableEq X] (P : Ω → X) (n k : ℕ) (hk : k ≤ 3 * n)
-    {ω : Ω} (hω : 0 < M.μ ω) (a2L : ℝ) (hell : M.ell n ω ≤ a2L) (p : X) :
-    (∑ ω' ∈ univ.filter (fun ω' => M.obs k ω' = M.obs k ω ∧ P ω' = p), M.μ ω') / M.toFilt.am k ω
-      ≤ (∑ ω' ∈ univ.filter (fun ω' => P ω' = p), M.μ ω') * (2 : ℝ) ^ a2L := by
-  have hk0 := M.toFilt.am_pos k hω
-  have hn0 := M.toFilt.am_pos (3 * n) hω
-  have hnum : ∑ ω' ∈ univ.filter (fun ω' => M.obs k ω' = M.obs k ω ∧ P ω' = p), M.μ ω'
-      ≤ ∑ ω' ∈ univ.filter (fun ω' => P ω' = p), M.μ ω' := by
-    apply sum_le_sum_of_subset_of_nonneg
-    · intro ω' h; simp only [mem_filter, mem_univ, true_and] at h ⊢; exact h.2
-    · intro ω' _ _; exact M.nonneg ω'
-  have hinv : 1 / M.toFilt.am k ω ≤ (2 : ℝ) ^ a2L := by
-    have h1 : 1 / M.toFilt.am k ω ≤ 1 / M.toFilt.am (3 * n) ω :=
-      one_div_le_one_div_of_le hn0 (M.toFilt.am_anti hk ω)
-    have h2 : 1 / M.toFilt.am (3 * n) ω = (2 : ℝ) ^ M.ell n ω := by
-      rw [ell, Real.rpow_neg (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) hn0,
-        one_div]
-    rw [h2] at h1
-    exact le_trans h1 (Real.rpow_le_rpow_of_exponent_le (by norm_num) hell)
-  calc _ = (∑ ω' ∈ univ.filter (fun ω' => M.obs k ω' = M.obs k ω ∧ P ω' = p), M.μ ω')
-        * (1 / M.toFilt.am k ω) := by ring
-    _ ≤ (∑ ω' ∈ univ.filter (fun ω' => P ω' = p), M.μ ω') * (2 : ℝ) ^ a2L :=
-        mul_le_mul hnum hinv (by positivity)
-          (sum_nonneg fun ω' _ => M.nonneg ω')
-
 end SegModel
-
-/-- `2^{a log₂ m} = m^a`. -/
-theorem two_rpow_mul_logb (a m : ℝ) (hm : 0 < m) : (2 : ℝ) ^ (a * Real.logb 2 m) = m ^ a := by
-  rw [mul_comm, Real.rpow_mul (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) hm]
-
-/-- With `b ≥ m^{-e}` (from Lemma 2.4) and `N ≥ m^{10}`: `m^{a₂} / (bN) ≤ m^{a₂ + e - 10}`. -/
-theorem point_mass_bound (m b N a2 e : ℝ) (hm : 0 < m) (hb : m ^ (-e) ≤ b)
-    (hN : m ^ (10 : ℝ) ≤ N) : m ^ a2 / (b * N) ≤ m ^ (a2 + e - 10) := by
-  have h1 : 0 < m ^ (-e) := Real.rpow_pos_of_pos hm _
-  have h2 : 0 < m ^ (10 : ℝ) := Real.rpow_pos_of_pos hm _
-  have hbN : m ^ (-e) * m ^ (10 : ℝ) ≤ b * N :=
-    mul_le_mul hb hN h2.le (le_trans h1.le hb)
-  have hprod : m ^ (-e) * m ^ (10 : ℝ) = m ^ (10 - e) := by
-    rw [← Real.rpow_add hm]; ring_nf
-  rw [hprod] at hbN
-  have h3 : 0 < m ^ (10 - e) := Real.rpow_pos_of_pos hm _
-  calc m ^ a2 / (b * N) ≤ m ^ a2 / m ^ (10 - e) :=
-        div_le_div_of_nonneg_left (Real.rpow_pos_of_pos hm _).le h3 hbN
-    _ = m ^ (a2 + e - 10) := by rw [← Real.rpow_sub hm]; ring_nf
-
-/-- `m^{-c} < 2^{-D}` once `m > 2^{D/c}`. -/
-theorem rpow_neg_lt_two_rpow (D c m : ℝ) (hc : 0 < c) (hm : (2 : ℝ) ^ (D / c) < m) :
-    m ^ (-c) < (2 : ℝ) ^ (-D) := by
-  have h0 : 0 < (2 : ℝ) ^ (D / c) := Real.rpow_pos_of_pos (by norm_num) _
-  have hm0 : 0 < m := lt_trans h0 hm
-  have h1 : ((2 : ℝ) ^ (D / c)) ^ c < m ^ c := Real.rpow_lt_rpow h0.le hm hc
-  rw [← Real.rpow_mul (by norm_num), div_mul_cancel₀ D hc.ne'] at h1
-  rw [Real.rpow_neg hm0.le, Real.rpow_neg (by norm_num)]
-  exact inv_strictAnti₀ (Real.rpow_pos_of_pos (by norm_num) _) h1
-
-/-- **No heavy atom off the exceptions (§6.2).**  If `ℓ ≤ a₂ L` with `L = log₂ m`, every point has
-original mass at most `1/(bN)`, `b ≥ m^{-e}`, `N ≥ m^{10}` and `a₂ + e < 10`, then for
-`m > 2^{D/(10 - a₂ - e)}` the conditional mass of every point given any history before the extra
-subdivision is below `2^{-D}`, so no indivisible heavy atom occurs. -/
-theorem no_heavy_atom {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
-    (M : SegModel Ω K A) {X : Type*} [DecidableEq X] (P : Ω → X) (n k : ℕ) (hk : k ≤ 3 * n)
-    {ω : Ω} (hω : 0 < M.μ ω) (m b N a2 e D : ℝ) (hm1 : 0 < m)
-    (hell : M.ell n ω ≤ a2 * Real.logb 2 m)
-    (hpt : ∀ p, ∑ ω' ∈ univ.filter (fun ω' => P ω' = p), M.μ ω' ≤ 1 / (b * N))
-    (hb : m ^ (-e) ≤ b) (hN : m ^ (10 : ℝ) ≤ N) (hexp : a2 + e < 10)
-    (hm : (2 : ℝ) ^ (D / (10 - a2 - e)) < m) (p : X) :
-    (∑ ω' ∈ univ.filter (fun ω' => M.obs k ω' = M.obs k ω ∧ P ω' = p), M.μ ω') / M.toFilt.am k ω
-      < (2 : ℝ) ^ (-D) := by
-  have h1 := M.cond_point_mass_le P n k hk hω _ hell p
-  rw [two_rpow_mul_logb a2 m hm1] at h1
-  have hbpos : 0 < b := lt_of_lt_of_le (Real.rpow_pos_of_pos hm1 _) hb
-  have hNpos : 0 < N := lt_of_lt_of_le (Real.rpow_pos_of_pos hm1 _) hN
-  have h2 : (∑ ω' ∈ univ.filter (fun ω' => P ω' = p), M.μ ω') * m ^ a2 ≤ m ^ a2 / (b * N) := by
-    rw [div_eq_mul_one_div, mul_comm (m ^ a2)]
-    exact mul_le_mul_of_nonneg_right (hpt p) (Real.rpow_pos_of_pos hm1 _).le
-  have h3 := point_mass_bound m b N a2 e hm1 hb hN
-  have h4 := rpow_neg_lt_two_rpow D (10 - a2 - e) m (by linarith) hm
-  have : a2 + e - 10 = -(10 - a2 - e) := by ring
-  rw [this] at h3
-  linarith
 
 end Rectangles
 end Halving

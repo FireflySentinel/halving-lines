@@ -124,22 +124,6 @@ theorem dcell_nonneg_lt {k : ℕ} {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) :
       _ = ((2 ^ k : ℤ) : ℝ) := by push_cast; ring
   exact_mod_cast this
 
-theorem mem01_of_dcell_eq {k : ℕ} {t t₀ : ℝ} (h0 : 0 ≤ t₀) (h1 : t₀ < 1)
-    (h : Covariance.dcell k t = Covariance.dcell k t₀) : 0 ≤ t ∧ t < 1 := by
-  obtain ⟨a0, a1⟩ := dcell_nonneg_lt (k := k) h0 h1
-  have hp : (0 : ℝ) < 2 ^ k := by positivity
-  have l1 := Covariance.dleft_le k t
-  have l2 := Covariance.lt_dleft_add k t
-  unfold Covariance.dleft at l1 l2
-  rw [h] at l1 l2
-  have a0' : (0 : ℝ) ≤ Covariance.dcell k t₀ := by exact_mod_cast a0
-  have a1' : (Covariance.dcell k t₀ : ℝ) + 1 ≤ 2 ^ k := by
-    have : Covariance.dcell k t₀ + 1 ≤ 2 ^ k := a1
-    exact_mod_cast this
-  refine ⟨le_trans (div_nonneg a0' hp.le) l1, lt_of_lt_of_le l2 ?_⟩
-  rw [← add_div, div_le_one hp]
-  exact a1'
-
 theorem ccell_cast {k : ℕ} {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) :
     ((ccell k t : ℕ) : ℤ) = Covariance.dcell k t := by
   unfold ccell

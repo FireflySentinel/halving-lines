@@ -173,49 +173,6 @@ theorem gibbs (hμ : ∀ ω, 0 ≤ μ ω) (p q : Ω → ℝ) (hp : ∀ ω, 0 < �
     rw [h2]
     exact mul_le_mul_of_nonneg_left (by linarith) (hμ ω)
 
-/-- The tail form of (2.5): the mass where `Q(W) > 2^x · P(W)` is at most `2^{-x} ∑ Q`. -/
-theorem tail_bound (hμ : ∀ ω, 0 ≤ μ ω) (W : Ω → β) (t : Finset β) (ht : ∀ ω, W ω ∈ t)
-    (Q : β → ℝ) (hQ : ∀ b, 0 ≤ Q b) (x : ℝ) :
-    ∑ ω, (if (2:ℝ) ^ x * cell μ W ω < Q (W ω) then μ ω else 0) ≤
-      (2:ℝ) ^ (-x) * ∑ b ∈ t, Q b := by
-  set F : β → ℝ := fun b => if (2:ℝ) ^ x * mass μ W b < Q b then (1:ℝ) else 0 with hF
-  have h1 : ∑ ω, (if (2:ℝ) ^ x * cell μ W ω < Q (W ω) then μ ω else 0) =
-      ∑ b ∈ t, mass μ W b * F b := by
-    rw [← sum_mul_comp W t ht F]
-    refine Finset.sum_congr rfl fun ω _ => ?_
-    by_cases h : (2:ℝ) ^ x * mass μ W (W ω) < Q (W ω) <;> simp [hF, cell, h]
-  rw [h1, Finset.mul_sum]
-  refine Finset.sum_le_sum fun b _ => ?_
-  have hinv : (2:ℝ) ^ (-x) * 2 ^ x = 1 := by
-    rw [← Real.rpow_add (by norm_num)]; simp
-  simp only [hF]
-  split_ifs with h
-  · have : mass μ W b = (2:ℝ) ^ (-x) * (2 ^ x * mass μ W b) := by
-      rw [← mul_assoc, hinv, one_mul]
-    rw [mul_one, this]
-    exact mul_le_mul_of_nonneg_left h.le (Real.rpow_nonneg (by norm_num) _)
-  · simp only [mul_zero]
-    exact mul_nonneg (Real.rpow_nonneg (by norm_num) _) (hQ b)
-
-/-- The tail form of (2.5) with the information written as a logarithm (`x ≥ 0`). -/
-theorem tail_bound_logb (hμ : ∀ ω, 0 ≤ μ ω) (W : Ω → β) (t : Finset β) (ht : ∀ ω, W ω ∈ t)
-    (Q : β → ℝ) (hQ : ∀ b, 0 ≤ Q b) {x : ℝ} (hx : 0 ≤ x) :
-    ∑ ω, (if x < logb 2 (Q (W ω) / cell μ W ω) then μ ω else 0) ≤
-      (2:ℝ) ^ (-x) * ∑ b ∈ t, Q b := by
-  refine le_trans (Finset.sum_le_sum fun ω _ => ?_) (tail_bound hμ W t ht Q hQ x)
-  by_cases hlt : x < logb 2 (Q (W ω) / cell μ W ω)
-  · rw [if_pos hlt]
-    rcases (hμ ω).eq_or_lt with h0 | h0
-    · rw [← h0]; split_ifs <;> simp
-    · have hc := cell_pos hμ W h0
-      have hy : 0 < Q (W ω) / cell μ W ω := by
-        rcases (div_nonneg (hQ (W ω)) hc.le).eq_or_lt with h | h
-        · rw [← h] at hlt; simp at hlt; linarith
-        · exact h
-      have := (Real.lt_logb_iff_rpow_lt (by norm_num) hy).1 hlt
-      rw [if_pos ((lt_div_iff₀ hc).1 this)]
-  · rw [if_neg hlt]; split_ifs <;> simp [hμ ω]
-
 end Gibbs
 
 section Entropy
@@ -387,26 +344,6 @@ theorem condEnt_le_logb_card (hμ : ∀ ω, 0 ≤ μ ω) (X : Ω → α) (Y : Ω
     rw [hexp]; exact div_nonneg key (log_nonneg (by norm_num))
   linarith
 
-/-- The tail of the conditional information of a label with values in `S`:
-`P(log₂(1/P(X | Y)) > x) ≤ |S| · 2^{-x}` (times the total mass). -/
-theorem condInfo_tail (hμ : ∀ ω, 0 ≤ μ ω) (X : Ω → α) (Y : Ω → β) (S : Finset α)
-    (hX : ∀ ω, X ω ∈ S) {x : ℝ} (hx : 0 ≤ x) :
-    ∑ ω, (if x < logb 2 (cell μ Y ω / cell μ (pr X Y) ω) then μ ω else 0) ≤
-      S.card * (2:ℝ) ^ (-x) * ∑ ω, μ ω := by
-  have ht : ∀ ω, pr X Y ω ∈ S ×ˢ (univ.image Y) := fun ω =>
-    Finset.mem_product.2 ⟨hX ω, Finset.mem_image_of_mem _ (Finset.mem_univ ω)⟩
-  have h := tail_bound_logb hμ (pr X Y) _ ht (fun w => mass μ Y w.2)
-    (fun w => mass_nonneg hμ _ _) hx
-  have h2 : ∑ w ∈ S ×ˢ (univ.image Y), mass μ Y w.2 = S.card * ∑ ω, μ ω := by
-    rw [Finset.sum_product]
-    simp only [Finset.sum_const, nsmul_eq_mul]
-    rw [sum_mass Y _ (fun ω => Finset.mem_image_of_mem _ (Finset.mem_univ ω))]
-  rw [h2] at h
-  calc _ = ∑ ω, (if x < logb 2 (mass μ Y (pr X Y ω).2 / cell μ (pr X Y) ω) then μ ω else 0) :=
-        rfl
-    _ ≤ _ := h
-    _ = _ := by ring
-
 end Entropy
 
 section KL
@@ -554,19 +491,5 @@ theorem condExp_nonneg (hμ : ∀ ω, 0 ≤ μ ω) (G : Ω → β) {F : Ω → �
   · rfl
 
 end CondExp
-
-section Markov
-
-/-- Weighted Markov inequality. -/
-theorem markov_weighted {ι : Type*} (s : Finset ι) (w F : ι → ℝ) (hw : ∀ i ∈ s, 0 ≤ w i)
-    (hF : ∀ i ∈ s, 0 ≤ F i) {χ : ℝ} (hχ : 0 < χ) :
-    ∑ i ∈ s, (if χ < F i then w i else 0) ≤ (∑ i ∈ s, w i * F i) / χ := by
-  rw [le_div_iff₀ hχ, Finset.sum_mul]
-  refine Finset.sum_le_sum fun i hi => ?_
-  split_ifs with h
-  · exact mul_le_mul_of_nonneg_left h.le (hw i hi)
-  · simp only [zero_mul]; exact mul_nonneg (hw i hi) (hF i hi)
-
-end Markov
 
 end Halving.MutualInfo

@@ -25,6 +25,4 @@ theorem lemma4_1_sparse {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
       T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ :=
   lemma4_1_sparse_main hξ b₁
 
-example : type_of% @lemma4_1_sparse := @lemma4_1_sparse_main
-
 end Halving

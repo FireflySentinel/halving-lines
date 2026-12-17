@@ -87,15 +87,6 @@ theorem Dbar_eq {δ K : ℝ} (hδK : 0 < δ * K) {R : ℕ} (hR : 1 ≤ R) :
   have : (2 : ℝ) ^ R - 1 ≠ 0 := by linarith
   field_simp
 
-/-- The term `c n` against `W = ρ L₂` with `n ≤ C_s L₂/K`. -/
-theorem lin_n {c n Cs L2 K t ρ : ℝ} (hc : 0 ≤ c) (hn : n ≤ Cs * (L2 / K)) (hK : 0 < K)
-    (hL : 0 ≤ L2) (h : c * Cs ≤ t * ρ * K) : c * n ≤ t * (ρ * K * (L2 / K)) := by
-  have h1 := mul_le_mul_of_nonneg_left hn hc
-  have h2 : c * (Cs * (L2 / K)) = c * Cs * (L2 / K) := by ring
-  have h3 := mul_le_mul_of_nonneg_right h (show 0 ≤ L2 / K by positivity)
-  have h4 : t * ρ * K * (L2 / K) = t * (ρ * K * (L2 / K)) := by ring
-  linarith
-
 /-- The number of segments `n`: every path has fewer than `b_n` major positions, and
 `n ≤ C_s L₂/K`, `C_s = 1/c_t + 3`. -/
 theorem exists_n (M : TreeModel) (σ : SegPar) (hlam0 : 0 < σ.lam0) (hlam01 : σ.lam0 < 1)

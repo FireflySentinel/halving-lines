@@ -588,12 +588,6 @@ def chooseP {m : ℕ} (κs : Fin m → ℝ) (Jt : ℕ) (prev : Fin N → C → L
     (h : C × List (SegRec N)) : Fin (2 ^ π.J) × Fin (2 ^ π.J) :=
   pick fun i a => Obj π prev (κs i) Jt l h a
 
-theorem Obj_mk' {Pa : Params} (I : Input N Φ C) (th th' : ℕ → C × List (SegRec N) →
-    Fin (2 ^ Pa.J) × Fin (2 ^ Pa.J) × Fin Pa.nR) (prev : Fin N → C → List (SegRec N)) (κ : ℝ)
-    (Jt l : ℕ) (h : C × List (SegRec N)) (a : Fin (2 ^ Pa.J) × Fin (2 ^ Pa.J)) :
-    Obj ({ toInput := I, toParams := Pa, θ := th } : Proc N Φ C) prev κ Jt l h a =
-      Obj ({ toInput := I, toParams := Pa, θ := th' } : Proc N Φ C) prev κ Jt l h a := rfl
-
 theorem Bterm_nonneg (prev : Fin N → C → List (SegRec N)) (κ : ℝ) {D : ℝ} (hD : 0 ≤ D)
     (hC : 0 ≤ π.Cc) (Jt l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (a : Fin (2 ^ π.J) × Fin (2 ^ π.J)) (p : Fin N) : 0 ≤ Bterm π prev κ D Jt l h c v a p :=
@@ -690,17 +684,7 @@ def thF (ω : Fin L → Fin Pa.nR) : ThFun N C Pa := fun l h => thAt I Pa κs Jt
 `ω : Fin L → Fin Pa.nR` the random data `thF ω`; the weights are `wθ L Pa.δK`. -/
 def choiceFam (ω : Fin L → Fin Pa.nR) : Proc N Φ C := Packing.fam I Pa (thF I Pa κs Jt L) ω
 
-theorem choiceFam_eq (ω : Fin L → Fin Pa.nR) :
-    choiceFam I Pa κs Jt L ω = mk I Pa (thF I Pa κs Jt L ω) := rfl
-
-theorem choiceFam_toInput (ω : Fin L → Fin Pa.nR) : (choiceFam I Pa κs Jt L ω).toInput = I := rfl
-
 theorem choiceFam_μ (ω : Fin L → Fin Pa.nR) : (choiceFam I Pa κs Jt L ω).μ = I.μ := rfl
-
-theorem thF_eq_θ (ω : Fin L → Fin Pa.nR) (l : ℕ) (h : C × List (SegRec N)) :
-    thF I Pa κs Jt L ω l h = (choiceFam I Pa κs Jt L ω).θ l h := rfl
-
-theorem choiceFam_toParams (ω : Fin L → Fin Pa.nR) : (choiceFam I Pa κs Jt L ω).toParams = Pa := rfl
 
 theorem thAt_succ_ne (ω : Fin L → Fin Pa.nR) {n l : ℕ} (hl : l ≠ n) :
     thAt I Pa κs Jt L ω (n + 1) l = thAt I Pa κs Jt L ω n l := by
@@ -831,12 +815,6 @@ theorem hDbar (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (l : ℕ) (g : Φ) :
   rw [h1]
   simp only [expect_D_fin hδ hR]
   rw [← sum_mul, h2, one_mul]
-
-theorem hw (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (ω : Fin L → Fin Pa.nR) : 0 ≤ wθ L Pa.δK ω :=
-  wθ_nonneg hδ hR ω
-
-theorem hw1 (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) : ∑ ω : Fin L → Fin Pa.nR, wθ L Pa.δK ω = 1 :=
-  sum_wθ hδ hR
 
 /-- **Each boundary term at the chosen shifts is at most `m` times its average over the shifts**
 (segment `l+1`, any history `h`). -/
@@ -1074,171 +1052,6 @@ theorem bnd_total (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt 
   refine sum_le_sum fun l hl => (hseg l hl).trans (le_of_eq ?_)
   ring
 
-/-! ## 8. The form of `LowerBound.B_eq2_6` on the tree of a segment -/
-
-/-- **The quantity bounded in (2.6) on a tree** (`LowerBound.B_eq2_6`, with `cyl` the masses of the
-tree cells and `infoQ` the split information `-log₂(mass_{j+1}/mass_j)`): the information of the
-levels `j < n`, truncated at `C D`, counted when the parent has mass `≥ 2^{-D}` and `near x j`. -/
-def BT {X : Type*} [Fintype X] [DecidableEq X] (T : Rectangles.Tree X (ℤ × ℤ)) (near : X → ℕ → Prop)
-    (n : ℕ) (C D : ℝ) : ℝ :=
-  ∑ x, T.σ x * ∑ j ∈ range n, (if (2 : ℝ) ^ (-D) ≤ T.mass j x ∧ near x j then
-    min (-Real.logb 2 (T.mass (j + 1) x / T.mass j x)) (C * D) else 0)
-
-/-- **`B_eq2_6` on the tree of a segment is at most the `σ_e`-average of the boundary term**,
-when `near` implies the proximity of Lemma 2.6 (within `κ` times the parent side of a boundary of
-the parent or of a child, in the coordinates `zN` with the grid shift `gshift`). -/
-theorem BT_le_Bterm (π : Proc N Φ C) (prev : Fin N → C → List (SegRec N)) (l : ℕ)
-    (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) (hg : π.Good h c v p) {κ D : ℝ}
-    (hD : 0 ≤ D) (hC : 0 ≤ π.Cc) (n : ℕ) (near : {q // q ∈ π.locSet h c v} → ℕ → Prop)
-    (hnear : ∀ x j, near x j → Boundary.NearBdry κ (gshift π l h) j (zN π h c v x.1)) :
-    BT (π.tree prev l h c v p hg) near n π.Cc D ≤
-      ∑ x, (π.tree prev l h c v p hg).σ x *
-        Bterm π prev κ D n l h c v ((π.θ l h).1, (π.θ l h).2.1) x.1 := by
-  unfold BT
-  refine sum_le_sum fun x _ => mul_le_mul_of_nonneg_left ?_ ((π.tree prev l h c v p hg).nonneg x)
-  unfold Bterm
-  refine sum_le_sum fun j _ => ?_
-  have hm := tree_mass_eq π prev l h c v p hg
-  set T := π.tree prev l h c v p hg
-  have hct := countedTrunc_nonneg (σN_mono π prev l h c v) (σN_nonneg π prev l h c v) (κ := κ) hC hD
-    (nshift (π.J + 1) (svec ((π.θ l h).1, (π.θ l h).2.1))) (zN π h c v x.1) j
-  by_cases hc : (2 : ℝ) ^ (-D) ≤ T.mass j x ∧ near x j
-  · rw [if_pos hc]
-    have hgs : gshift π l h = nshift (π.J + 1) (svec ((π.θ l h).1, (π.θ l h).2.1)) := rfl
-    unfold Boundary.countedTrunc
-    rw [← hgs, ← hm j x, if_pos ⟨hc.1, hnear x j hc.2⟩]
-    unfold Boundary.truncInfo
-    rw [← hm j x, ← hm (j + 1) x]
-    by_cases h0 : T.mass (j + 1) x = 0
-    · rw [if_pos h0, h0, zero_div, Real.logb_zero, neg_zero]
-      exact min_le_right _ _
-    · rw [if_neg h0, ← Real.logb_inv, inv_div]
-  · rw [if_neg hc]
-    exact hct
-
-theorem mem_atom_iff (π : Proc N Φ C) (l : ℕ) (g g' : Φ) :
-    g' ∈ π.atom l g ↔ (π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g ∧
-      π.vOf l g' = π.vOf l g) ∧ π.selected l g' := by
-  rw [π.mem_atom, Proc.model_obs, π.obs32_eq]
-
-theorem atom_congr (π : Proc N Φ C) (l : ℕ) {g g' : Φ} (h1 : π.hist l g' = π.hist l g)
-    (h2 : π.cOf l g' = π.cOf l g) (h3 : π.vOf l g' = π.vOf l g) : π.atom l g' = π.atom l g := by
-  unfold Proc.atom
-  rw [h1, h2, h3]
-
-/-- **`σ_e` is the conditional law of the point on the atom**: summed over the selected flags,
-the `σ_e`-average of a function of the point (and of the atom) is its value at the flag's own
-point. -/
-theorem sum_atom (π : Proc N Φ C) (hH : π.Hyp) (l : ℕ)
-    (F : C × List (SegRec N) → C → ℤ → Fin N → ℝ) :
-    ∑ g, π.μ g * (if π.selected l g then
-      ∑ q, (Proc.treeOf hH l g).σ q * F (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 else 0) =
-    ∑ g, π.μ g * (if π.selected l g then F (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
-      else 0) := by
-  set μA : Φ → ℝ := fun g => ∑ g' ∈ π.atom l g, π.μ g' with hμA
-  set F' : Φ → ℝ := fun g => F (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) with hF'
-  have hpos : ∀ g, π.selected l g → 0 < μA g := fun g hs =>
-    lt_of_lt_of_le (π.μ_pos g)
-      (single_le_sum (fun g' _ => (π.μ_pos g').le) (Proc.self_mem_atom l g hs))
-  have step1 : ∀ g, π.selected l g →
-      ∑ q, (Proc.treeOf hH l g).σ q * F (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 =
-        (∑ g' ∈ π.atom l g, π.μ g' * F' g') / μA g := by
-    intro g hs
-    have e1 : ∀ q : {q // q ∈ π.locOf l g},
-        (Proc.treeOf hH l g).σ q * F (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 =
-          (∑ g' ∈ (π.atom l g).filter (fun g' => π.P g' = q.1), π.μ g' * F' g') / μA g := by
-      intro q
-      rw [Proc.sigmaE_eq hH l g hs q, div_mul_eq_mul_div, sum_mul]
-      congr 1
-      refine sum_congr rfl fun g' hg' => ?_
-      obtain ⟨hga, hP⟩ := mem_filter.1 hg'
-      obtain ⟨⟨h1, h2, h3⟩, -⟩ := (mem_atom_iff π l g g').1 hga
-      rw [hF']
-      simp only
-      rw [h1, h2, h3, hP]
-    rw [sum_congr rfl fun q _ => e1 q, ← sum_div]
-    congr 1
-    rw [Finset.sum_coe_sort (π.locOf l g)
-      (fun p => ∑ g' ∈ (π.atom l g).filter (fun g' => π.P g' = p), π.μ g' * F' g')]
-    exact sum_fiberwise_of_maps_to (fun g' hg' => Proc.atom_sub_loc hH l g g' hg') _
-  set c : Φ → Φ → ℝ := fun g g' =>
-    if π.selected l g ∧ g' ∈ π.atom l g then π.μ g * (π.μ g' * F' g') / μA g else 0 with hc
-  have hA : ∀ g, π.μ g * (if π.selected l g then
-      ∑ q, (Proc.treeOf hH l g).σ q * F (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 else 0) =
-      ∑ g', c g g' := by
-    intro g
-    by_cases hs : π.selected l g
-    · rw [if_pos hs, step1 g hs]
-      simp only [hc, hs, true_and]
-      rw [← sum_filter, filter_mem_eq_inter, univ_inter, mul_div_assoc', mul_sum, sum_div]
-    · rw [if_neg hs, mul_zero]
-      symm
-      exact sum_eq_zero fun g' _ => by rw [hc]; simp only [hs, false_and, if_false]
-  have hB : ∀ g', ∑ g, c g g' = π.μ g' * (if π.selected l g' then F' g' else 0) := by
-    intro g'
-    by_cases hs : π.selected l g'
-    · rw [if_pos hs]
-      have e : ∀ g, c g g' = if g ∈ π.atom l g' then π.μ g * (π.μ g' * F' g') / μA g' else 0 := by
-        intro g
-        rw [hc]
-        by_cases hm : g ∈ π.atom l g'
-        · obtain ⟨⟨h1, h2, h3⟩, hsg⟩ := (mem_atom_iff π l g' g).1 hm
-          have hm' : g' ∈ π.atom l g := (mem_atom_iff π l g g').2
-            ⟨⟨h1.symm, h2.symm, h3.symm⟩, hs⟩
-          have hA' : μA g = μA g' := by
-            rw [hμA]; simp only; rw [atom_congr π l h1 h2 h3]
-          simp only [if_pos (And.intro hsg hm'), if_pos hm, hA']
-        · have : ¬ (π.selected l g ∧ g' ∈ π.atom l g) := by
-            rintro ⟨hsg, hm'⟩
-            obtain ⟨⟨h1, h2, h3⟩, -⟩ := (mem_atom_iff π l g g').1 hm'
-            exact hm ((mem_atom_iff π l g' g).2 ⟨⟨h1.symm, h2.symm, h3.symm⟩, hsg⟩)
-          simp only [if_neg this, if_neg hm]
-      simp only [e]
-      rw [← sum_filter, filter_mem_eq_inter, univ_inter, ← sum_div, ← sum_mul]
-      have hp := hpos g' hs
-      have hμ : ∑ g ∈ π.atom l g', π.μ g = μA g' := rfl
-      rw [hμ, mul_div_cancel_left₀ _ hp.ne']
-    · rw [if_neg hs, mul_zero]
-      refine sum_eq_zero fun g _ => ?_
-      rw [hc]
-      have : ¬ (π.selected l g ∧ g' ∈ π.atom l g) := fun h =>
-        hs ((mem_atom_iff π l g g').1 h.2).2
-      simp only [if_neg this]
-  rw [sum_congr rfl fun g _ => hA g, sum_comm]
-  exact sum_congr rfl fun g' _ => hB g'
-
-/-- **(2.6) in the form of `LowerBound.B_eq2_6`, one segment**: for any `near` implying the proximity
-of Lemma 2.6 (`κs i`) on the trees of the selected segments `l+1` (`l < L`), the expected
-`B_eq2_6` (`BT` on `Proc.treeOf`, levels `< Jt`, truncation `C D` with the segment's scale) is
-at most `m K_grid D̄` times the probability of selection. -/
-theorem BT_seg_le (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt : Jt ≤ Pa.J)
-    (i : Fin m) (hκ0 : 0 < κs i) (hκ1 : κs i ≤ 1 / 2) {l : ℕ} (hl : l < L)
-    (hH : ∀ ω, (choiceFam I Pa κs Jt L ω).Hyp)
-    (near : (Fin L → Fin Pa.nR) → Φ → Fin N → ℕ → Prop)
-    (hnear : ∀ ω g, (choiceFam I Pa κs Jt L ω).selected l g → ∀ p j, near ω g p j →
-      Boundary.NearBdry (κs i) (gshift (choiceFam I Pa κs Jt L ω) l ((choiceFam I Pa κs Jt L ω).hist l g)) j
-        (zN (choiceFam I Pa κs Jt L ω) ((choiceFam I Pa κs Jt L ω).hist l g) ((choiceFam I Pa κs Jt L ω).cOf l g)
-          ((choiceFam I Pa κs Jt L ω).vOf l g) p)) :
-    ∑ ω, wθ L Pa.δK ω * ∑ g, I.μ g * (if (choiceFam I Pa κs Jt L ω).selected l g then
-      BT (Proc.treeOf (hH ω) l g) (fun x j => near ω g x.1 j) Jt Pa.Cc
-        ((choiceFam I Pa κs Jt L ω).Dsc l g) else 0) ≤
-      m * Kgrid (κs i) Pa.Cc Jt Pa.J * Rectangles.Dbar Pa.δK Pa.nR *
-        ∑ ω, wθ L Pa.δK ω * ∑ g, I.μ g *
-          (if (choiceFam I Pa κs Jt L ω).selected l g then (1 : ℝ) else 0) := by
-  refine le_trans (sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left ?_ (wθ_nonneg hδ hR ω))
-    (bnd_seg_le I Pa κs Jt L hδ hR hC hJt i hκ0 hκ1 hl)
-  set π := choiceFam I Pa κs Jt L ω
-  have hsa := sum_atom π (hH ω) l (fun h c v p => Bterm π (π.RecF l) (κs i) (π.scale l h) Jt l h c v
-    ((π.θ l h).1, (π.θ l h).2.1) p)
-  refine le_trans ?_ (le_of_eq hsa)
-  refine sum_le_sum fun g _ => mul_le_mul_of_nonneg_left ?_ (π.μ_pos g).le
-  by_cases hs : π.selected l g
-  · rw [if_pos hs, if_pos hs]
-    exact BT_le_Bterm π (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
-      (Proc.good_of_flag (hH ω) l g) (by unfold Proc.Dsc Proc.scale; exact (Rectangles.Dh_pos hδ _).le)
-      hC Jt _ (fun x j hx => hnear ω g hs x.1 j hx)
-  · rw [if_neg hs, if_neg hs]
-
 /-! ## 9. Proximity to a midline -/
 
 /-- Within `κ` times the side of the level-`j` cell of its midline in some coordinate (a boundary
@@ -1309,22 +1122,6 @@ theorem nearBdry_of_xmid (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N))
   rw [e]
   exact hx
 
-/-- The sheared ordinate within `κ` times the height of `Q_j` of its midline (Lemma 5.3, units of
-the root height from the root's lower end). -/
-theorem nearBdry_of_ymid (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
-    (p : Fin N) (hH : 0 < π.rootH h c) (j : ℕ) {κ : ℝ}
-    (hy : |(π.sy c p - π.rootY l h c v) / π.rootH h c -
-      (⌊(2 : ℝ) ^ j * ((π.sy c p - π.rootY l h c v) / π.rootH h c)⌋ / 2 ^ j + 1 / 2 ^ (j + 1))| ≤
-        κ / 2 ^ j) :
-    Boundary.NearBdry κ (gshift π l h) j (zN π h c v p) := by
-  apply nearBdry_of_mid _ _ j 1
-  rw [zN_sub_gshift_y π l h c v p hH, mul_comm _ ((2 : ℝ) ^ j)]
-  have e : ((⌊(2 : ℝ) ^ j * ((π.sy c p - π.rootY l h c v) / π.rootH h c)⌋ : ℝ) + 1 / 2) / 2 ^ j =
-      ⌊(2 : ℝ) ^ j * ((π.sy c p - π.rootY l h c v) / π.rootH h c)⌋ / 2 ^ j + 1 / 2 ^ (j + 1) := by
-    rw [pow_succ]; field_simp
-  rw [e]
-  exact hy
-
 /-- The abscissa within `κ` times the side of its level-`j` cell of the cell's midline (actual
 coordinates) is proximity in the sense of Lemma 2.6. -/
 theorem nearBdry_of_xcell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
@@ -1381,111 +1178,6 @@ theorem nearBdry_of_farB (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N))
   · exact nearBdry_of_ycell π l h c v j p hW hH (not_lt.1 hy)
 
 end Construction
-
-/-! ## 10. `LowerBound.B_eq2_6` on the tree of a segment -/
-
-section PartGForm
-
-variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
-
-/-- **The child choices along the tree of a segment** (the `path` of `LowerBound.B_eq2_6`): the
-parities of the horizontal and vertical indices of the cell of the next level. -/
-def tpath (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
-    (x : {q // q ∈ π.locSet h c v}) (j : ℕ) : Bool × Bool :=
-  (decide ((π.cellAt l h c v (j + 1) x.1).1 % 2 = 1),
-    decide ((π.cellAt l h c v (j + 1) x.1).2 % 2 = 1))
-
-theorem cellAt_half (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (j : ℕ)
-    (p : Fin N) :
-    (π.cellAt l h c v j p).1 = (π.cellAt l h c v (j + 1) p).1 / 2 ∧
-      (π.cellAt l h c v j p).2 = (π.cellAt l h c v (j + 1) p).2 / 2 := by
-  have e : ∀ (u : ℝ) (w : ℝ), ⌊(2 : ℝ) ^ j * u / w⌋ = ⌊(2 : ℝ) ^ (j + 1) * u / w⌋ / 2 := by
-    intro u w
-    rw [mul_div_assoc, mul_div_assoc]
-    exact Rectangles.floor_half _ j
-  unfold Proc.cellAt Rectangles.dyadicCell
-  exact ⟨e _ _, e _ _⟩
-
-theorem cellAt_succ_eq_iff (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
-    (j : ℕ) (p q : Fin N) :
-    π.cellAt l h c v (j + 1) p = π.cellAt l h c v (j + 1) q ↔
-      π.cellAt l h c v j p = π.cellAt l h c v j q ∧
-        (π.cellAt l h c v (j + 1) p).1 % 2 = (π.cellAt l h c v (j + 1) q).1 % 2 ∧
-        (π.cellAt l h c v (j + 1) p).2 % 2 = (π.cellAt l h c v (j + 1) q).2 % 2 := by
-  obtain ⟨hp1, hp2⟩ := cellAt_half π l h c v j p
-  obtain ⟨hq1, hq2⟩ := cellAt_half π l h c v j q
-  constructor
-  · intro e
-    refine ⟨?_, by rw [e], by rw [e]⟩
-    rw [Prod.ext_iff, hp1, hp2, hq1, hq2, e]
-    exact ⟨rfl, rfl⟩
-  · rintro ⟨e, e1, e2⟩
-    rw [Prod.ext_iff] at e ⊢
-    rw [hp1, hq1, hp2, hq2] at e
-    obtain ⟨e3, e4⟩ := e
-    constructor <;> omega
-
-theorem emod_two_eq_of_iff {a b : ℤ} (hab : a % 2 = 1 ↔ b % 2 = 1) : a % 2 = b % 2 := by
-  have ha := Int.emod_two_eq_zero_or_one a
-  have hb := Int.emod_two_eq_zero_or_one b
-  by_cases h1 : a % 2 = 1
-  · rw [h1, hab.1 h1]
-  · have h2 : ¬ b % 2 = 1 := fun h => h1 (hab.2 h)
-    omega
-
-/-- The words of child choices of two points agree up to level `j` iff their level-`j` cells do. -/
-theorem pre_tpath_iff (π : Proc N Φ C) (prev : Fin N → C → List (SegRec N)) (l : ℕ)
-    (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) (hg : π.Good h c v p)
-    (x y : {q // q ∈ π.locSet h c v}) : ∀ j,
-    LowerBound.pre (tpath π l h c v) y j = LowerBound.pre (tpath π l h c v) x j ↔
-      π.cellAt l h c v j y.1 = π.cellAt l h c v j x.1
-  | 0 => by
-    simp only [LowerBound.pre, true_iff]
-    exact (π.tree prev l h c v p hg).root y x
-  | j + 1 => by
-    rw [LowerBound.pre_succ, LowerBound.pre_succ]
-    constructor
-    · intro hh
-      obtain ⟨h1, h2⟩ := List.append_inj hh (by simp)
-      have h1' := (pre_tpath_iff π prev l h c v p hg x y j).1 h1
-      have h2' : tpath π l h c v y j = tpath π l h c v x j := List.singleton_inj.1 h2
-      unfold tpath at h2'
-      simp only [Prod.mk.injEq, decide_eq_decide] at h2'
-      rw [cellAt_succ_eq_iff]
-      exact ⟨h1', emod_two_eq_of_iff h2'.1, emod_two_eq_of_iff h2'.2⟩
-    · intro hh
-      rw [cellAt_succ_eq_iff] at hh
-      obtain ⟨h1, h2, h3⟩ := hh
-      rw [(pre_tpath_iff π prev l h c v p hg x y j).2 h1]
-      unfold tpath
-      rw [h2, h3]
-
-/-- `LowerBound.cyl` along `tpath` is the mass of the tree cell. -/
-theorem cyl_tpath (π : Proc N Φ C) (prev : Fin N → C → List (SegRec N)) (l : ℕ)
-    (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) (hg : π.Good h c v p)
-    (x : {q // q ∈ π.locSet h c v}) (j : ℕ) :
-    LowerBound.cyl (tpath π l h c v) (π.tree prev l h c v p hg).σ (LowerBound.pre (tpath π l h c v) x j) =
-      (π.tree prev l h c v p hg).mass j x := by
-  unfold LowerBound.cyl Rectangles.Tree.mass Rectangles.Tree.node
-  rw [LowerBound.pre_length]
-  apply sum_congr _ (fun _ _ => rfl)
-  ext y
-  simp only [mem_filter, mem_univ, true_and]
-  exact pre_tpath_iff π prev l h c v p hg x y j
-
-/-- **`LowerBound.B_eq2_6` on the tree of a segment is `BT`** (path `tpath`, `σ = σ_e`). -/
-theorem B_eq2_6_eq_BT (π : Proc N Φ C) (prev : Fin N → C → List (SegRec N)) (l : ℕ)
-    (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) (hg : π.Good h c v p)
-    (near : {q // q ∈ π.locSet h c v} → ℕ → Prop) (n : ℕ) (C' D : ℝ) :
-    LowerBound.B_eq2_6 (π.tree prev l h c v p hg).σ (tpath π l h c v) near n C' D =
-      BT (π.tree prev l h c v p hg) near n C' D := by
-  unfold LowerBound.B_eq2_6 BT LowerBound.infoQ
-  refine sum_congr rfl fun x _ => ?_
-  congr 1
-  refine sum_congr rfl fun j _ => ?_
-  simp only [cyl_tpath]
-
-end PartGForm
 
 end Choices
 end Halving

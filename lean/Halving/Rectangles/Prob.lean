@@ -77,11 +77,6 @@ theorem atomMass_of_const {f : Ω → K} (hf : ∀ ω ω', f ω = f ω') (ω : �
   unfold atomMass massOf
   rw [filter_true_of_mem (fun ω' _ => hf ω' ω)]
 
-theorem atomMass_le_total (hμ : ∀ ω, 0 ≤ μ ω) (f : Ω → K) (ω : Ω) :
-    atomMass μ f ω ≤ ∑ ω, μ ω := by
-  unfold atomMass massOf
-  exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun ω' _ _ => hμ ω')
-
 /-- Summing fibre masses over a set of values. -/
 theorem sum_massOf_eq (f : Ω → K) (T : Finset K) :
     ∑ a ∈ T, massOf μ f a = ∑ ω ∈ univ.filter (fun ω => f ω ∈ T), μ ω := by
@@ -251,10 +246,6 @@ theorem am_nonneg (k : ℕ) (ω : Ω) : 0 ≤ F.am k ω := atomMass_nonneg F.non
 
 theorem am_pos (k : ℕ) {ω : Ω} (hω : 0 < F.μ ω) : 0 < F.am k ω := atomMass_pos F.nonneg _ hω
 
-theorem am_le_one (k : ℕ) (ω : Ω) : F.am k ω ≤ 1 := by
-  have := atomMass_le_total F.nonneg (F.obs k) ω
-  rw [F.total] at this; exact this
-
 theorem am_congr (k : ℕ) {ω ω' : Ω} (h : F.obs k ω = F.obs k ω') : F.am k ω = F.am k ω' :=
   atomMass_congr h
 
@@ -284,11 +275,6 @@ theorem sum_info (n : ℕ) {ω : Ω} (hω : 0 < F.μ ω) :
   rw [sum_congr rfl (fun k _ => F.info_eq k hω),
     sum_range_sub' (fun k => Real.logb 2 (F.am k ω)) n, F.am_zero, Real.logb_one]
   ring
-
-/-- `-log₂ ℙ(atom) ≥ 0`. -/
-theorem neg_logb_am_nonneg (k : ℕ) (ω : Ω) : 0 ≤ -Real.logb 2 (F.am k ω) := by
-  have := Real.logb_nonpos (b := 2) (by norm_num) (F.am_nonneg k ω) (F.am_le_one k ω)
-  linarith
 
 /-- **Tower identity at one step.**  For `X` constant on the atoms of step `k`,
 `E[X · ℙ(node) v / ℙ(child)] = E[X · nodeSum v]`. -/

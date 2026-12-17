@@ -102,18 +102,6 @@ lemma Regular.generic {n : ℕ} {P : Fin n → Point} (hP : Regular P) : Generic
 def newEdge {n : ℕ} (i : Fin n) : Edge (n+1) := ⟨(0,i.succ),Fin.succ_pos i⟩
 def oldEdge {n : ℕ} (e : Edge n) : Edge (n+1) := ⟨(e.val.1.succ,e.val.2.succ),Fin.succ_lt_succ_iff.mpr e.property⟩
 
-lemma newEdge_injective (n : ℕ) : Function.Injective (@newEdge n) := by
-  intro i j he
-  exact Fin.succ_inj.mp (congrArg (fun e => e.val.2) he)
-lemma oldEdge_injective (n : ℕ) : Function.Injective (@oldEdge n) := by
-  intro i j he
-  apply Subtype.ext
-  exact Prod.ext (Fin.succ_inj.mp (congrArg (fun e => e.val.1) he))
-    (Fin.succ_inj.mp (congrArg (fun e => e.val.2) he))
-lemma newEdge_ne_oldEdge {n : ℕ} (i : Fin n) (e : Edge n) : newEdge i≠oldEdge e := by
-  intro he
-  exact Fin.succ_ne_zero e.val.1 (congrArg (fun e => e.val.1) he).symm
-
 lemma edge_cases {n : ℕ} (e : Edge (n+1)) :
     (∃ i, e=newEdge i) ∨ ∃ f, e=oldEdge f := by
   rcases e with ⟨⟨i,j⟩,hij⟩

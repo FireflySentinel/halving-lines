@@ -149,20 +149,6 @@ theorem card_le_two {S : Finset ℤ} (h : ∀ a ∈ S, ∀ b ∈ S, b ≤ a + 1)
       omega
     exact le_trans (card_le_card hsub) (le_trans (card_insert_le _ _) (by simp))
 
-theorem list_sum_map_le {α : Type*} {l : List α} {f g : α → ℝ} (h : ∀ a ∈ l, f a ≤ g a) :
-    (l.map f).sum ≤ (l.map g).sum := by
-  induction l with
-  | nil => simp
-  | cons x t ih =>
-    simp only [List.map_cons, List.sum_cons]
-    exact add_le_add (h x List.mem_cons_self) (ih fun a ha => h a (List.mem_cons_of_mem _ ha))
-
-theorem finset_sum_list_sum {α ι : Type*} (K : Finset ι) (l : List α) (g : ι → α → ℝ) :
-    ∑ k ∈ K, (l.map (g k)).sum = (l.map fun p => ∑ k ∈ K, g k p).sum := by
-  induction l with
-  | nil => simp
-  | cons x t ih => simp only [List.map_cons, List.sum_cons, sum_add_distrib, ih]
-
 end Main
 
 open Classical in

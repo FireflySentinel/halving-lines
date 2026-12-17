@@ -208,12 +208,6 @@ theorem L2_ge_one (hm2 : 2 ≤ M.F.m) : 1 ≤ M.L2 := by
   rw [Real.le_logb_iff_rpow_le one_lt_two M.m_pos, Real.rpow_one]
   exact_mod_cast hm2
 
-theorem Θ_pos (hm2 : 2 ≤ M.F.m) : 0 < M.Θ := by
-  unfold Θ
-  have := M.L2_ge_one hm2
-  have h1 := half_le_dExp
-  positivity
-
 /-- (4.3) for the model, from `Forks.lemma4_2_geom` (written with `d = dExp`). -/
 theorem rare_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {l l' δ L0 η : ℝ}
     (h6 : ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) (b : ℝ)
@@ -400,11 +394,6 @@ theorem tail_le {lam0 α γ : ℝ} {r : ℕ} (Q K' : ℕ) {x : ℝ} (hx : x ≤ 
     split_ifs
     · exact M.T.infoP_nonneg FlagTree.triv i f
     · exact le_rfl
-
-/-- At a good position the actual angle information given `P` is at least `c_* = -log(1-α)`. -/
-theorem infoP_ge_of_good {lam0 α γ : ℝ} {r i : ℕ} {f : M.Φ} (h : M.good lam0 α γ r i f) :
-    -Real.logb 2 (1 - α) ≤ M.T.infoP M.pt i f :=
-  M.T.infoP_ge_of_good M.pt h
 
 end TreeModel
 

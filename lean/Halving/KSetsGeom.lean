@@ -76,28 +76,6 @@ theorem card_sides {S : Finset Pt} (hS : NoThreeCollinear S) {p q : Pt} (hp : p 
   rw [e, card_insert_of_notMem hp', card_insert_of_notMem hq'] at hc
   omega
 
-theorem isHalving_iff_isKEdge {S : Finset Pt} (hS : NoThreeCollinear S) (he : Even S.card)
-    {p q : Pt} : IsHalving S p q ↔ IsKEdge S (S.card / 2 - 1) p q := by
-  constructor
-  · rintro ⟨hp, hq, hpq, h1, -⟩
-    exact ⟨hp, hq, hpq, Or.inl (by omega)⟩
-  · rintro ⟨hp, hq, hpq, h⟩
-    have hsum := card_sides hS hp hq hpq
-    obtain ⟨m, hm⟩ := he
-    refine ⟨hp, hq, hpq, ?_, ?_⟩ <;> rcases h with h | h <;> omega
-
-/-- For even `|S|`, the halving lines are the `(|S|/2 - 1)`-edges. -/
-theorem halvingLines_eq_kEdges {S : Finset Pt} (hS : NoThreeCollinear S) (he : Even S.card) :
-    halvingLines S = kEdges S (S.card / 2 - 1) := by
-  unfold halvingLines kEdges
-  ext T
-  simp only [mem_filter]
-  constructor
-  · rintro ⟨hT, p, q, rfl, h⟩
-    exact ⟨hT, p, q, rfl, (isHalving_iff_isKEdge hS he).mp h⟩
-  · rintro ⟨hT, p, q, rfl, h⟩
-    exact ⟨hT, p, q, rfl, (isHalving_iff_isKEdge hS he).mpr h⟩
-
 namespace KSets
 
 /-! ### The sheared sweep -/

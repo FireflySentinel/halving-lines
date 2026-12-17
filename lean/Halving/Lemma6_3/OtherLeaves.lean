@@ -354,10 +354,6 @@ theorem bMid_term_nonneg (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 0 ≤ π.Cc) (
   · exact le_min (splitInfo_nonneg hH l g j) (mul_nonneg hC (π.Dsc_nonneg hδ l g))
   · exact le_rfl
 
-theorem bMid_nonneg (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 0 ≤ π.Cc) (l : ℕ) (g : Φ) :
-    0 ≤ bMid hH l g :=
-  sum_nonneg fun j _ => bMid_term_nonneg hH hδ hC l g j
-
 /-- `σ_e` gives the point of a selected flag positive probability. -/
 theorem sigmaE_pt_pos (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) :
     0 < (Proc.treeOf hH l g).σ (Proc.ptOf hH l g) := by
@@ -446,97 +442,7 @@ theorem over_near_le_bMid (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) 
     _ ≤ bMid hH l g :=
         single_le_sum (fun j _ => bMid_term_nonneg hH hδ (by linarith) l g j) hmem
 
-/-- **Labels near a midline** (proof of Lemma 6.3): with the bound `hB` of the expected (2.6)
-quantity on the near-midline levels of the selected segments by `K · E Σ_sel D` (the random
-choices: the shift chosen in every segment, Lemma 2.6), the `D`-weighted probability of the leaves of `𝒪`
-whose label indicates proximity to a midline is at most `K/(C - 1) · E Σ_sel D`. -/
-theorem near_midline_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 < π.Cc) (n : ℕ) (K : ℝ)
-    (hB : ∑ g, π.μ g * ∑ l ∈ range n, (if π.selected l g then bMid hH l g else 0) ≤
-      K * Packing.Dsel π n) :
-    ∑ g, π.μ g * ∑ l ∈ range n,
-        (if Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab then π.Dsc l g else 0)
-      ≤ (K / (π.Cc - 1)) * Packing.Dsel π n := by
-  have hC1 : 0 < π.Cc - 1 := by linarith
-  have hpt : ∀ g l, (π.Cc - 1) *
-      (if Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab then π.Dsc l g else 0) ≤
-        (if π.selected l g then bMid hH l g else 0) := by
-    intro g l
-    by_cases h : Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab
-    · rw [ite_eq_left h, ite_eq_left h.1.1]
-      exact over_near_le_bMid hH hδ hC.le l g h.1 h.2
-    · rw [ite_eq_right h, mul_zero]
-      split_ifs
-      · exact bMid_nonneg hH hδ (by linarith) l g
-      · exact le_rfl
-  have hmain : (π.Cc - 1) * ∑ g, π.μ g * ∑ l ∈ range n,
-      (if Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab then π.Dsc l g else 0) ≤
-        K * Packing.Dsel π n := by
-    refine le_trans ?_ hB
-    rw [mul_sum]
-    refine sum_le_sum fun g _ => ?_
-    rw [mul_left_comm, mul_sum]
-    apply mul_le_mul_of_nonneg_left _ (π.μ_pos g).le
-    exact sum_le_sum fun l _ => hpt g l
-  rw [div_mul_eq_mul_div, le_div_iff₀ hC1]
-  linarith
-
 end Near
-
-/-! ### The `𝒪`-leaves to which Lemma 5.5 is not applied -/
-
-section NotGood
-
-variable {π : Proc N Φ C}
-
-/-- **The `D`-weighted loss of the `𝒪`-leaves excluded in the proof of Lemma 6.3** (labels near a
-midline, or of `σ_e`-probability below `2^{-2D}`): at most `2 n + K/(C - 1) · E Σ_sel D`, with
-the hypothesis `hB` of `near_midline_le` (the random choices). -/
-theorem notgood_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 < π.Cc) (n : ℕ) (K : ℝ)
-    (hB : ∑ g, π.μ g * ∑ l ∈ range n, (if π.selected l g then bMid hH l g else 0) ≤
-      K * Packing.Dsel π n) :
-    ∑ g, π.μ g * ∑ l ∈ range n,
-        (if Proc.Over hH l g ∧ ¬ (farLab (π.recOf l g).lab ∧
-          (2 : ℝ) ^ (-(2 * π.Dsc l g)) ≤ classMass π l g) then π.Dsc l g else 0)
-      ≤ 2 * n + (K / (π.Cc - 1)) * Packing.Dsel π n := by
-  have h1 := small_classes_le hH hδ n
-  have h2 := near_midline_le hH hδ hC n K hB
-  have hpt : ∀ g l,
-      (if Proc.Over hH l g ∧ ¬ (farLab (π.recOf l g).lab ∧
-          (2 : ℝ) ^ (-(2 * π.Dsc l g)) ≤ classMass π l g) then π.Dsc l g else 0) ≤
-        (if Proc.Over hH l g ∧ classMass π l g < 2 ^ (-(2 * π.Dsc l g)) then π.Dsc l g else 0) +
-        (if Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab then π.Dsc l g else 0) := by
-    intro g l
-    have hD0 := π.Dsc_nonneg hδ l g
-    by_cases h : Proc.Over hH l g ∧ ¬ (farLab (π.recOf l g).lab ∧
-        (2 : ℝ) ^ (-(2 * π.Dsc l g)) ≤ classMass π l g)
-    · rw [ite_eq_left h]
-      by_cases hf : farLab (π.recOf l g).lab
-      · have hs : classMass π l g < 2 ^ (-(2 * π.Dsc l g)) := by
-          by_contra hc; exact h.2 ⟨hf, not_lt.1 hc⟩
-        rw [ite_eq_left ⟨h.1, hs⟩]
-        split_ifs <;> linarith
-      · rw [ite_eq_left (show Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab from ⟨h.1, hf⟩)]
-        split_ifs <;> linarith
-    · rw [ite_eq_right h]
-      split_ifs <;> linarith
-  calc ∑ g, π.μ g * ∑ l ∈ range n,
-        (if Proc.Over hH l g ∧ ¬ (farLab (π.recOf l g).lab ∧
-          (2 : ℝ) ^ (-(2 * π.Dsc l g)) ≤ classMass π l g) then π.Dsc l g else 0)
-      ≤ ∑ g, π.μ g * ∑ l ∈ range n,
-        ((if Proc.Over hH l g ∧ classMass π l g < 2 ^ (-(2 * π.Dsc l g)) then π.Dsc l g else 0) +
-        (if Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab then π.Dsc l g else 0)) :=
-        sum_le_sum fun g _ => mul_le_mul_of_nonneg_left
-          (sum_le_sum fun l _ => hpt g l) (π.μ_pos g).le
-    _ = ∑ g, π.μ g * ∑ l ∈ range n,
-          (if Proc.Over hH l g ∧ classMass π l g < 2 ^ (-(2 * π.Dsc l g)) then π.Dsc l g else 0) +
-        ∑ g, π.μ g * ∑ l ∈ range n,
-          (if Proc.Over hH l g ∧ ¬ farLab (π.recOf l g).lab then π.Dsc l g else 0) := by
-        rw [← sum_add_distrib]
-        refine sum_congr rfl fun g _ => ?_
-        rw [sum_add_distrib, mul_add]
-    _ ≤ 2 * n + (K / (π.Cc - 1)) * Packing.Dsel π n := add_le_add h1 h2
-
-end NotGood
 
 end Lemma6_3
 end Halving

@@ -201,26 +201,6 @@ theorem G_sub_F {θW θZ : ℝ} {i j k B c : ℕ} (hBi : B ≤ i) (hik : i ≤ k
     nlinarith
   exact gcell_eq_of_interior (by positivity) hNB2 hW
 
-/-- (S_i, X_j, H) ⊆ F_{i-B}(j) (the case without major positions). -/
-theorem H_sub_F {θW : ℝ} {i j B c : ℕ} (hBi : B ≤ i)
-    (hNB2 : Interior θW (2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j)) ((2 ^ (c / 2) + 2) / 2 ^ c)
-      (Wfun s x y j f)) :
-    cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ⊆ Fev s x y θW c j (i - B) f := by
-  rintro ω ⟨⟨hs, hx⟩, hw⟩
-  refine ⟨⟨hx, dcell_mono (by omega) hs⟩, ?_⟩
-  have hh : (0 : ℝ) < 2 ^ ((B : ℤ) - i - j) := by positivity
-  have hW := abs_sub_lt_of_gcell_eq hh hw
-  have hW' : |Wfun s x y j ω - Wfun s x y j f| ≤ (2 ^ (c / 2) + 2) / 2 ^ c *
-      2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j) := by
-    rw [show ((c : ℤ) - ((i - B : ℕ) : ℤ) - j) = ((B : ℤ) - i - j) + (c : ℕ) by
-      push_cast [hBi]; ring, zpow_two_add_nat]
-    have e : (2 ^ (c / 2) + 2) / (2 : ℝ) ^ c * (2 ^ c * 2 ^ ((B : ℤ) - i - j)) =
-        (2 ^ (c / 2) + 2) * 2 ^ ((B : ℤ) - i - j) := by field_simp
-    rw [e]
-    have : (0 : ℝ) ≤ 2 ^ (c / 2) := by positivity
-    nlinarith
-  exact gcell_eq_of_interior (by positivity) hNB2 hW'
-
 theorem mem_Fev_self (θW : ℝ) (c j n : ℕ) : f ∈ Fev s x y θW c j n f := ⟨⟨rfl, rfl⟩, rfl⟩
 
 theorem mem_Gev_self (θZ : ℝ) (B c i j k : ℕ) : f ∈ Gev s x y θZ B c i j k f := ⟨⟨rfl, rfl⟩, rfl⟩

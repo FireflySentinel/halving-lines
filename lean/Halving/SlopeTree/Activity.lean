@@ -57,9 +57,6 @@ theorem σ_le_iff {a b : ℕ} (ha : a ≤ F.T) (hb : b ≤ F.T) : F.σ a ≤ F.�
   · intro h
     exact F.σ_le_σ h hb
 
-theorem σ_lt_iff {a b : ℕ} (ha : a ≤ F.T) (hb : b ≤ F.T) : F.σ a < F.σ b ↔ a < b := by
-  rw [← not_le, σ_le_iff F hb ha, not_le]
-
 theorem σ_inj {a b : ℕ} (ha : a ≤ F.T) (hb : b ≤ F.T) (h : F.σ a = F.σ b) : a = b :=
   le_antisymm ((σ_le_iff F ha hb).1 h.le) ((σ_le_iff F hb ha).1 h.ge)
 

@@ -110,11 +110,6 @@ theorem card_filter_sum {α β : Type*} [Fintype α] [Fintype β] (P : α ⊕ β
   simp only [Finset.card_filter]
   rw [Fintype.sum_sum_type]
 
-theorem card_filter_subtype {α : Type*} (s : Finset α) (P : α → Prop) [DecidablePred P] :
-    (univ.filter (fun i : {i // i ∈ s} => P i.1)).card = (s.filter P).card := by
-  simp only [Finset.card_filter]
-  exact Finset.sum_coe_sort s (fun i => if P i then 1 else 0)
-
 namespace StepSys
 
 variable {N : ℕ} (S : StepSys N)

@@ -77,9 +77,6 @@ theorem win_disjoint {t t' : ℕ} (ht : t < F.m) (ht' : t' < F.m) (hne : t ≠ t
     intro x hx hx'
     exact absurd (hx'.2.trans_le this) (not_lt.mpr hx.1.le)
 
-theorem card_L_inter_le_N {t : ℕ} (U : Finset (Fin N)) : (F.L t ∩ U).card ≤ N :=
-  (Finset.card_le_univ _).trans_eq (Fintype.card_fin N)
-
 theorem c_le_N (hm : 0 < F.m) : F.c ≤ N := by
   rw [← F.card_L hm]; exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin N)
 

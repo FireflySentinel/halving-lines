@@ -57,18 +57,6 @@ theorem avg_err_eq6_8 {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw1 : ∑ θ, w
   simp only [e, sum_add_distrib, ← mul_sum, ← sum_mul, hw1]
   ring
 
-/-- `HorizInfo.Ev` is the average of `Packing.Ev`. -/
-theorem ev_eq (hev : EvStmt) {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] {Θ : Type}
-    [Fintype Θ] (w : Θ → ℝ) (π : Θ → Proc N Φ C) (n : ℕ) :
-    HorizInfo.Ev w π n = avg w (fun θ => Ev (π θ) n) := by
-  unfold HorizInfo.Ev avg Ev Ex
-  refine sum_congr rfl fun θ _ => ?_
-  congr 1
-  refine sum_congr rfl fun g _ => ?_
-  congr 1
-  unfold Rectangles.SegModel.v
-  exact sum_congr rfl fun l _ => hev _ l g
-
 /-- `E Σ_sel D = D̄ E #sel` for the family `Choices.choiceFam`. -/
 theorem avgDsel_fam (M : TreeModel) (σ : SegPar) (Pa : Params) (κx : ℝ) (Jt n : ℕ) [NeZero n]
     (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) :

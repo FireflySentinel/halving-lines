@@ -181,9 +181,6 @@ theorem mc_mono {i j : ℕ} (h : i ≤ j) : D.mc i ≤ D.mc j :=
 theorem mc_succ_of_maj {i : ℕ} (h : D.maj i) : D.mc (i + 1) = D.mc i + 1 := by
   rw [mc_succ, if_pos h]
 
-theorem mc_succ_le (i : ℕ) : D.mc (i + 1) ≤ D.mc i + 1 := by
-  rw [mc_succ]; split_ifs <;> omega
-
 theorem mc_lt_of_maj {i j : ℕ} (hij : i < j) (h : D.maj i) : D.mc i < D.mc j := by
   have := D.mc_mono (show i + 1 ≤ j by omega)
   rw [D.mc_succ_of_maj h] at this

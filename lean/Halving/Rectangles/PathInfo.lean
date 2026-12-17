@@ -122,8 +122,6 @@ theorem ell_eq (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) : M.ell n ω = M.t n ω +
   unfold ell t v z tl vl zl
   rw [← M.toFilt.sum_info (3 * n) hω, sum_range_three_mul, sum_add_distrib, sum_add_distrib]
 
-theorem ell_nonneg (n : ℕ) (ω : Ω) : 0 ≤ M.ell n ω := M.toFilt.neg_logb_am_nonneg _ ω
-
 /-- `∑ a_l = -log₂ ℙ(E)` where `E` is the angle cell after `n` segments. -/
 theorem aSum_eq (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     M.aSum n ω = -Real.logb 2 (M.angF.am n ω) := M.angF.sum_info n hω
@@ -146,12 +144,6 @@ theorem eq6_5_ptw (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
   rw [sum_sub_distrib]
   unfold aSum t at *
   linarith
-
-/-- **The inequality `E ∑_l (a_l - t_l) ≤ E(v+z)` behind (6.5), in expectation.** -/
-theorem eq6_5 (n : ℕ) (hμ : ∀ ω, 0 < M.μ ω) :
-    ∑ ω, M.μ ω * ∑ l ∈ range n, (M.al l ω - M.tl l ω)
-      ≤ ∑ ω, M.μ ω * (M.v n ω + M.z n ω) :=
-  sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (M.eq6_5_ptw n (hμ ω)) (M.nonneg ω)
 
 /-- The original angle conditional probability as a weight at the angle step has node sums at
 most one: distinct children are distinct subcells of the current angle cell. -/

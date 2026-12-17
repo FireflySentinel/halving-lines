@@ -67,29 +67,6 @@ theorem eq3_12_of_bound (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c
   unfold fval
   linarith
 
-/-- (3.12) when [i-B, i) contains no major position: f_i(j) - f_{i-B}(j) ≥ B - log C₁₂. -/
-theorem eq3_12_of_bound_noord (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j B c : ℕ}
-    (hBi : B ≤ i) (hcB : c ≤ B) (θW C₁₂ : ℝ) (hC : 0 < C₁₂)
-    (hbound : mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
-        {ω | |Wfun s x y j ω - Wfun s x y j f| ≤ 2 ^ ((c : ℤ) - i - j)}) ≤
-      C₁₂ / 2 ^ B * mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f))
-    (hNB2 : Interior θW (2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j)) ((2 ^ (c / 2) + 2) / 2 ^ c)
-      (Wfun s x y j f)) :
-    (B : ℝ) - Real.logb 2 C₁₂ ≤ fval σ s x y θW c j i f - fval σ s x y θW c j (i - B) f := by
-  have h2B : (0 : ℝ) < 2 ^ B := by positivity
-  have h1 := mass_mono hσ (F_sub (s := s) (x := x) (y := y) (f := f) (θW := θW) (i := i) (j := j) hcB)
-  have h2 := mass_mono hσ (H_sub_F (s := s) (x := x) (y := y) (f := f) (θW := θW) (c := c) hBi hNB2)
-  have hmul : mass σ (Fev s x y θW c j i f) ≤ C₁₂ / 2 ^ B * mass σ (Fev s x y θW c j (i - B) f) :=
-    (h1.trans hbound).trans (mul_le_mul_of_nonneg_left h2 (by positivity))
-  have hF : 0 < mass σ (Fev s x y θW c j i f) := mass_pos_of_mem hσ (mem_Fev_self θW c j i) hf
-  have hF' : 0 < mass σ (Fev s x y θW c j (i - B) f) :=
-    mass_pos_of_mem hσ (mem_Fev_self θW c j (i - B)) hf
-  have hlog := (Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) hF (by positivity)).2 hmul
-  rw [Real.logb_mul (by positivity) hF'.ne', Real.logb_div hC.ne' h2B.ne', Real.logb_pow,
-    Real.logb_self_eq_one (by norm_num)] at hlog
-  unfold fval
-  linarith
-
 end Log
 
 /-- The hypotheses of Lemma 3.2 for σ given S_i, X_j in the coordinates (3.6) (see lemma3_2_local). -/
@@ -159,25 +136,5 @@ theorem eq3_12 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < 
     hL.sep_B hL.pos₁ hL.pos₂ hL.kl₁ hL.kl₂ hL.kl₁' hL.kl₂'
   exact eq3_12_of_bound hL.nonneg hL.sample hBi hki hik (le_of_max_le_right hB0) θW θZk C₁₂ hC
     hbound hNB1 hNB2
-
-/-- The boundary exception for G in (3.12) has probability at most 12 · 2^{-c/2} over a uniform
-shift of the Z_k-grid (over any whole number N ≥ 1 of periods). -/
-theorem shift_exception_G (v : ℝ) (B c i j : ℕ) (N : ℕ) (hN : 1 ≤ N) :
-    volume ({θ | ¬ Interior θ (2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j)) (3 / 2 ^ (c / 2)) v} ∩
-        Set.Ico 0 (N * 2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j))) ≤
-      ENNReal.ofReal (12 / 2 ^ (c / 2) * (N * 2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j))) := by
-  have := volume_not_interior_le v (2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j)) (3 / 2 ^ (c / 2))
-    (by positivity) (by positivity) N hN
-  refine this.trans_eq ?_
-  congr 1
-  ring
-
-/-- The boundary exception for F_{i-B}(j) in (3.12) has probability at most
-4 (2^{c/2} + 2) 2^{-c} over a uniform shift of the W_j-grid. -/
-theorem shift_exception_F (v : ℝ) (B c i j : ℕ) (N : ℕ) (hN : 1 ≤ N) :
-    volume ({θ | ¬ Interior θ (2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j)) ((2 ^ (c / 2) + 2) / 2 ^ c) v} ∩
-        Set.Ico 0 (N * 2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j))) ≤
-      ENNReal.ofReal (4 * ((2 ^ (c / 2) + 2) / 2 ^ c) * (N * 2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j))) :=
-  volume_not_interior_le v _ _ (by positivity) (by positivity) N hN
 
 end Halving.Covariance

@@ -113,9 +113,6 @@ omit [Fintype ι] in
 def comp : Sweep κ := ⟨C.x ∘ g, C.y ∘ g, C.hx.comp hg⟩
 
 omit [Fintype ι] in
-theorem comp_val (i : κ) (s : ℝ) : (C.comp g hg).val i s = C.val (g i) s := rfl
-
-omit [Fintype ι] in
 theorem generic_comp {s : ℝ} (hs : C.Generic s) : (C.comp g hg).Generic s :=
   fun _ _ h => hg (hs h)
 

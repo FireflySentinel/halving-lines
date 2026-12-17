@@ -783,8 +783,6 @@ theorem model_obs : π.model.obs = π.obs := rfl
 
 theorem model_μ : π.model.μ = π.μ := rfl
 
-theorem model_ang (l : ℕ) (g : Φ) : π.model.ang l g = π.cell l (π.S g) := rfl
-
 /-! ## The local masses (`Rectangles.SegModel.RData`) -/
 
 /-- `rr (3l) = r(I_l, U_l)`, `rr (3l+1) = r(I_{l+1}, U_l)`, `rr (3l+2) = r(I_{l+1}, U_l ∩ strip)`,
@@ -934,10 +932,6 @@ def rdata (hH : π.Hyp) {q Cq Cv C8 : ℝ} (h10 : R_eq5_1 π.r q Cq) (h13 : R_eq
   vert_eq5_4 := rr_vert_eq5_4 hH h13
   space_eq5_3 := rr_space_eq5_3 h12
 
-theorem rdata_rr (hH : π.Hyp) {q Cq Cv C8 : ℝ} (h10 : R_eq5_1 π.r q Cq) (h13 : R_eq5_4 π.x π.y π.r Cv)
-    (h12 : R_eq5_3 π.x π.y π.r C8) (hpos : π.Rpos) (hinit : π.Rinit) :
-    (π.rdata hH h10 h13 h12 hpos hinit).rr = π.rr := rfl
-
 /-! ## The rule (`Rectangles.RecRule`) and the final atom -/
 
 /-- **The rule of §6.1** (`Rectangles.RecRule`): end cells, parents, and the record of each segment. -/
@@ -995,16 +989,6 @@ theorem hist_eq_of_atom (hH : π.Hyp) {n : ℕ} {g g' : Φ} (hS : π.S g' ∈ π
 theorem self_mem_labF (n : ℕ) (g : Φ) : π.P g ∈ π.labF n g := by
   show π.rule.Rec n (π.P g) (π.cell n (π.S g)) = π.rule.Rec n (π.P g) (π.cell n (π.S g))
   rfl
-
-theorem labF_sub_Usp (hH : π.Hyp) (n : ℕ) (g : Φ) {p : Fin N} (hp : p ∈ π.labF n g) :
-    p ∈ Usp (π.hist n g).2 := by
-  have e : π.RecF n p (π.cell n (π.S g)) = π.RecF n (π.P g) (π.cell n (π.S g)) := by
-    have := hp
-    unfold labF Rectangles.RecRule.labelSet at this
-    rw [Set.mem_ofPred_eq, rule_Rec] at this
-    exact this
-  rw [hist_snd, ← e]
-  exact (inv hH n p (π.cell n (π.S g))).2.1
 
 variable (π)
 
@@ -1160,12 +1144,6 @@ def Over (hH : π.Hyp) (l : ℕ) (g : Φ) : Prop :=
 def HeavySingle (hH : π.Hyp) (l : ℕ) (g : Φ) : Prop :=
   π.selected l g ∧ 2 ^ (-π.Dsc l g) < leafMass hH l g
 
-/-- The horizontal index of the depth-`j` cell `Q_j(P)`. -/
-def Xidx (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) : ℤ := ((treeOf hH l g).cell j (ptOf hH l g)).1
-
-/-- The horizontal cell `X_j` of `Q_j(P)`. -/
-def Xcell (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) : Set ℝ := π.VX l (π.hist l g) j (Xidx hH l g j)
-
 /-- (5.5): `u_j = -log₂ σ_e(X_{j+1}(P) | Q_j(P))`. -/
 def uInfo (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) : ℝ :=
   -Real.logb 2 ((∑ q ∈ univ.filter (fun q => (treeOf hH l g).cell j q =
@@ -1175,14 +1153,6 @@ def uInfo (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) : ℝ :=
 
 theorem treeOf_cell (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) (q : {q // q ∈ π.locOf l g}) :
     (treeOf hH l g).cell j q = π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) j q.1 := rfl
-
-theorem P_mem_Xcell (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) : π.x (π.P g) ∈ Xcell hH l g j := by
-  have hg := good_of_flag hH l g
-  exact ((π.cellAt_eq_iff (π.rootW_pos hg) (π.rootH_pos hg) j (π.P g) _).1 rfl).1
-
-theorem leafDepth_eq (hH : π.Hyp) (l : ℕ) (g : Φ) :
-    leafDepth hH l g =
-      π.lvl (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) (good_of_flag hH l g) := rfl
 
 theorem leafMass_eq (hH : π.Hyp) (l : ℕ) (g : Φ) :
     leafMass hH l g =

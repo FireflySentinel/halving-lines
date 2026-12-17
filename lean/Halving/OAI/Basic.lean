@@ -9,16 +9,6 @@ namespace OAI
 
 namespace PlanarHalving
 
-theorem critical_image_null (f : Point → Point) :
-    MeasureTheory.volume (f '' {p | DifferentiableAt ℝ f p ∧
-      (fderiv ℝ f p).det = 0}) = 0 := by
-  apply MeasureTheory.addHaar_image_eq_zero_of_det_fderivWithin_eq_zero
-    MeasureTheory.volume
-  · intro p hp
-    exact hp.1.hasFDerivAt.hasFDerivWithinAt
-  · intro p hp
-    exact hp.2
-
 theorem orient_swap (p q r : Point) : orient q p r = -orient p q r := by
   unfold orient
   ring
@@ -29,14 +19,6 @@ theorem orient_swap (p q r : Point) : orient q p r = -orient p q r := by
 @[simp] theorem orient_right (p q : Point) : orient p q q = 0 := by
   unfold orient
   ring
-
-@[simp] theorem switchCount_zero {n : ℕ} (P : Fin n → Point) :
-    switchCount P 0 = 0 := by
-  simp [switchCount]
-
-@[simp] theorem switchCount_top {n : ℕ} (P : Fin n → Point) :
-    switchCount P n = 0 := by
-  simp [switchCount]
 
 theorem orient_eq_proj_diff (p q r : Point) (hx : q.1 ≠ p.1) :
     orient p q r = (q.1 - p.1) *

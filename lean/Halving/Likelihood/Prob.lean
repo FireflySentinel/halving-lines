@@ -113,21 +113,6 @@ theorem le_mass {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {E : Ω → Prop} 
   exact Finset.single_le_sum (f := fun ω => μ ω * ind E ω)
     (fun x _ => mul_nonneg (hμ x) (ind_nonneg E x)) (Finset.mem_univ ω)
 
-/-- Masses of the events `s = v` add up to the total mass. -/
-theorem sum_mass_fiber {κ : Type*} [DecidableEq κ] (μ : Ω → ℝ) (s : Ω → κ) :
-    ∑ v ∈ univ.image s, mass μ (fun x => s x = v) = mass μ (fun _ => True) := by
-  unfold mass
-  rw [← ex_sum]
-  apply ex_congr
-  intro ω
-  rw [ind_pos (E := fun _ => True) trivial]
-  rw [Finset.sum_eq_single (s ω)]
-  · exact ind_pos (E := fun x => s x = s ω) rfl
-  · intro v _ hv
-    exact ind_neg (E := fun x => s x = v) (fun e => hv e.symm)
-  · intro hn
-    exact absurd (Finset.mem_image_of_mem s (Finset.mem_univ ω)) hn
-
 variable {β : Type*}
 
 theorem amass_congr (μ : Ω → ℝ) (g : Ω → β) {ω ω' : Ω} (h : g ω = g ω') :
@@ -217,12 +202,6 @@ theorem cavg_add {μ : Ω → ℝ} (g : Ω → β) (f₁ f₂ : Ω → ℝ) (ω 
   congr 1
   apply ex_congr
   intro x; ring
-
-theorem cavg_mono {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {f₁ f₂ : Ω → ℝ} (h : ∀ ω, f₁ ω ≤ f₂ ω)
-    (g : Ω → β) (ω : Ω) : cavg μ g f₁ ω ≤ cavg μ g f₂ ω := by
-  unfold cavg
-  apply div_le_div_of_nonneg_right _ (amass_nonneg hμ g ω)
-  exact ex_mono hμ fun x => mul_le_mul_of_nonneg_left (h x) (ind_nonneg _ x)
 
 /-- The tower identity: for `F` constant on `g`-atoms, `E[F · E[f | g]] = E[F · f]`. -/
 theorem ex_mul_cavg {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {g : Ω → β} {F : Ω → ℝ}

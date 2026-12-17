@@ -32,8 +32,6 @@ def iter (nxt : ι → Option ι) : ℕ → ι → Option ι
   | 0, e => some e
   | i + 1, e => (nxt e).bind (iter nxt i)
 
-theorem iter_zero (nxt : ι → Option ι) (e : ι) : iter nxt 0 e = some e := rfl
-
 theorem iter_succ (nxt : ι → Option ι) (i : ℕ) (e : ι) :
     iter nxt (i + 1) e = (nxt e).bind (iter nxt i) := rfl
 
@@ -62,8 +60,6 @@ def follow (nxt : ι → Option ι) : ℕ → ι → List ι
   | n + 1, e => e :: (match nxt e with
     | none => []
     | some e' => follow nxt n e')
-
-theorem follow_zero (nxt : ι → Option ι) (e : ι) : follow nxt 0 e = [e] := rfl
 
 theorem follow_succ_none {nxt : ι → Option ι} {e : ι} (n : ℕ) (h : nxt e = none) :
     follow nxt (n + 1) e = [e] := by

@@ -96,9 +96,6 @@ variable {Ω : Type*} [Fintype Ω] (T : FlagTree Ω) {β : Type*} (P : Ω → β
 theorem E_add (f g : Ω → ℝ) : T.E (fun ω => f ω + g ω) = T.E f + T.E g := by
   simp only [E, mul_add, sum_add_distrib]
 
-theorem E_sub (f g : Ω → ℝ) : T.E (fun ω => f ω - g ω) = T.E f - T.E g := by
-  simp only [E, mul_sub, sum_sub_distrib]
-
 theorem E_const_mul (c : ℝ) (f : Ω → ℝ) : T.E (fun ω => c * f ω) = c * T.E f := by
   simp only [E, mul_sum]; exact sum_congr rfl fun ω _ => by ring
 
@@ -325,39 +322,6 @@ theorem key_add_div (j r : ℕ) (ω : Ω) : T.key (j + r) ω / 2 ^ r = T.key j �
   | succ r ih =>
     rw [pow_succ', ← Int.ediv_ediv_of_nonneg (by norm_num : (0 : ℤ) ≤ 2),
       show j + (r + 1) = (j + r) + 1 by omega, T.key_succ, ih]
-
-theorem mem_of_good_left {r i : ℕ} {ω : Ω} {kL : ℤ}
-    (hkL : kL / 2 ^ r = 2 * T.key i ω) {ω' : Ω}
-    (h : ω' ∈ (T.cellP P i ω).filter fun ω' => T.key (i + 1 + r) ω' = kL) :
-    ω' ∈ T.leftSet P i ω := by
-  rw [mem_filter] at h
-  have hk : T.key i ω' = T.key i ω := ((T.mem_cellP P).1 h.1).2
-  refine mem_filter.2 ⟨h.1, ?_⟩
-  unfold IsLeft
-  rw [← T.key_add_div (i + 1) r ω', h.2, hkL, hk]
-
-theorem mem_of_good_right {r i : ℕ} {ω : Ω} {kR : ℤ}
-    (hkR : kR / 2 ^ r = 2 * T.key i ω + 1) {ω' : Ω}
-    (h : ω' ∈ (T.cellP P i ω).filter fun ω' => T.key (i + 1 + r) ω' = kR) :
-    ω' ∈ (T.cellP P i ω).filter fun ω' => ¬ T.IsLeft i ω' := by
-  rw [mem_filter] at h
-  have hk : T.key i ω' = T.key i ω := ((T.mem_cellP P).1 h.1).2
-  refine mem_filter.2 ⟨h.1, ?_⟩
-  rw [not_isLeft_iff, ← T.key_add_div (i + 1) r ω', h.2, hkR, hk]
-
-/-- On a good position the `P`-conditional information is at least `c_* = -log(1-α)`. -/
-theorem infoP_ge_of_good {lam α γ : ℝ} {r i : ℕ} {ω : Ω} (h : T.GoodAt P lam α γ r i ω) :
-    -logb 2 (1 - α) ≤ T.infoP P i ω := by
-  obtain ⟨-, kL, kR, hkL, hkR, hmL, hmR, -⟩ := h
-  have hc := T.cmP_pos P i ω
-  apply T.infoP_ge_of_bal P
-  · unfold leftP
-    rw [le_div_iff₀ hc]
-    exact hmL.trans (T.mass_mono fun ω' h => T.mem_of_good_left P hkL h)
-  · have : α ≤ 1 - T.leftP P i ω := by
-      rw [T.one_sub_leftP P, le_div_iff₀ hc]
-      exact hmR.trans (T.mass_mono fun ω' h => T.mem_of_good_right P hkR h)
-    linarith
 
 /-- Pigeonhole over the `2^r` fine cells inside a child cell. -/
 theorem exists_heavy_fine (j r : ℕ) (c : ℤ) (G : Finset Ω)

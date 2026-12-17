@@ -120,43 +120,4 @@ theorem tenLog_nonneg (B : ℕ) (hB : 1 ≤ B) : 0 ≤ 10 * Real.logb 2 B := by
   have := Real.logb_nonneg (b := 2) (by norm_num) hB1
   positivity
 
-/-- Ratio of the range length `(A+1) 2^{-n-j}` to the cell width `2^{c-n-j}`. -/
-theorem grid_ratio_eq (A c n j : ℝ) :
-    (A + 1) * (2:ℝ) ^ (-(n + j)) / (2:ℝ) ^ (c - n - j) = (A + 1) * (2:ℝ) ^ (-c) := by
-  have h1 : (2:ℝ) ^ (c - n - j) = (2:ℝ) ^ c * (2:ℝ) ^ (-(n + j)) := by
-    rw [← Real.rpow_add (by norm_num)]
-    congr 1
-    ring
-  have h2 : (0:ℝ) < (2:ℝ) ^ (-(n + j)) := Real.rpow_pos_of_pos (by norm_num) _
-  have h3 : (0:ℝ) < (2:ℝ) ^ c := Real.rpow_pos_of_pos (by norm_num) _
-  rw [h1, Real.rpow_neg (by norm_num : (0:ℝ) ≤ 2) c]
-  field_simp
-
-theorem grid_count_num (A c : ℝ) (hA : 0 ≤ A) (hc : 0 ≤ c) :
-    (A + 1) * (2:ℝ) ^ (-c) + 2 ≤ A + 3 := by
-  have h : (2:ℝ) ^ (-c) ≤ 1 :=
-    Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by linarith)
-  nlinarith
-
-/-- `Cst · 2^{-ε₁ K}` is eventually below any `η > 0`. -/
-theorem exp_tail_small (Cst ε₁ η : ℝ) (hε₁ : 0 < ε₁) (hη : 0 < η) :
-    ∃ K₀ : ℝ, ∀ K : ℝ, K₀ ≤ K → Cst * (2:ℝ) ^ (-(ε₁ * K)) ≤ η := by
-  refine ⟨Real.logb 2 (|Cst| / η + 1) / ε₁, fun K hK => ?_⟩
-  have hpos : (0:ℝ) < |Cst| / η + 1 := by positivity
-  have h1 : Real.logb 2 (|Cst| / η + 1) ≤ ε₁ * K := by
-    have := (div_le_iff₀ hε₁).mp hK
-    linarith
-  have h2 : |Cst| / η + 1 ≤ (2:ℝ) ^ (ε₁ * K) :=
-    (Real.logb_le_iff_le_rpow (by norm_num) hpos).mp h1
-  have hy : (0:ℝ) < (2:ℝ) ^ (ε₁ * K) := Real.rpow_pos_of_pos (by norm_num) _
-  rw [Real.rpow_neg (by norm_num : (0:ℝ) ≤ 2)]
-  have h3 : |Cst| ≤ η * (2:ℝ) ^ (ε₁ * K) := by
-    have : |Cst| / η ≤ (2:ℝ) ^ (ε₁ * K) := by linarith
-    rwa [div_le_iff₀ hη, mul_comm] at this
-  calc Cst * ((2:ℝ) ^ (ε₁ * K))⁻¹ ≤ |Cst| * ((2:ℝ) ^ (ε₁ * K))⁻¹ :=
-        mul_le_mul_of_nonneg_right (le_abs_self _) (inv_nonneg.mpr hy.le)
-    _ ≤ η := by
-        rw [← div_eq_mul_inv, div_le_iff₀ hy]
-        exact h3
-
 end Halving.Likelihood

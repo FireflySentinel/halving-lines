@@ -67,43 +67,6 @@ theorem cidx_zero {θ x : ℝ} (h1 : θ ≤ x) (h2 : x < θ + 2) : cidx θ 0 x =
   simp [cw]
   constructor <;> linarith
 
-/-- Distinct reals are separated at depths where the cells are narrower than their gap. -/
-theorem exists_sep_depth {ι : Type*} [Fintype ι] (θ : ℝ) (x : ι → ℝ) (hx : Function.Injective x) :
-    ∃ D : ℕ, ∀ i j, cidx θ D (x i) = cidx θ D (x j) → i = j := by
-  classical
-  -- the minimal gap
-  set P := (Finset.univ : Finset (ι × ι)).filter (fun p => p.1 ≠ p.2) with hP
-  by_cases hPe : P = ∅
-  · refine ⟨0, fun i j _ => ?_⟩
-    by_contra hne
-    have : (i, j) ∈ P := by rw [hP, Finset.mem_filter]; exact ⟨Finset.mem_univ _, hne⟩
-    rw [hPe] at this; simp at this
-  have hPn : P.Nonempty := Finset.nonempty_iff_ne_empty.mpr hPe
-  set g := P.inf' hPn (fun p => |x p.1 - x p.2|) with hg
-  have hgpos : 0 < g := by
-    rw [hg, Finset.lt_inf'_iff]
-    intro p hp
-    simp only [hP, Finset.mem_filter] at hp
-    exact abs_pos.mpr (sub_ne_zero.mpr (fun h => hp.2 (hx h)))
-  obtain ⟨D, hD⟩ := exists_pow_lt_of_lt_one (show 0 < g / 2 by positivity)
-    (show (1 / 2 : ℝ) < 1 by norm_num)
-  refine ⟨D, fun i j hij => ?_⟩
-  by_contra hne
-  have hgap : g ≤ |x i - x j| := by
-    have hmem : (i, j) ∈ P := by rw [hP, Finset.mem_filter]; exact ⟨Finset.mem_univ _, hne⟩
-    rw [hg]
-    exact Finset.inf'_le (fun p : ι × ι => |x p.1 - x p.2|) hmem
-  have mi := @mem_cell θ D (x i)
-  have mj := @mem_cell θ D (x j)
-  rw [hij] at mi
-  have hw : cw D < g := by
-    have e : cw D = 2 * (1 / 2) ^ D := by unfold cw; rw [one_div_pow]; ring
-    rw [e]; linarith
-  have e2 : ((cidx θ D (x j) : ℝ) + 1) * cw D = (cidx θ D (x j) : ℝ) * cw D + cw D := by ring
-  have : |x i - x j| < cw D := by
-    rw [abs_lt]; constructor <;> linarith
-  linarith
-
 /-- The tree of dyadic cells of depth n containing the values x i. -/
 noncomputable def cellTree {ι : Type*} [Fintype ι] [DecidableEq ι] (θ : ℝ) (x : ι → ℝ)
     (hroot : ∀ i, θ ≤ x i ∧ x i < θ + 2) (D : ℕ)
@@ -357,10 +320,6 @@ def withRep (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) : FlagConfig �
     calc t = C.win (ω t) := (hω t).symm
       _ = C.win (ω t') := by rw [e]
       _ = t' := hω t'
-
-theorem withRep_node (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) (n : ℕ) (t : Fin C.m) :
-    (C.withRep ω hω).repTree.node n t =
-      Finset.univ.filter (fun t' => cidx C.θ n (C.S (ω t')) = cidx C.θ n (C.S (ω t))) := rfl
 
 end FlagConfig
 

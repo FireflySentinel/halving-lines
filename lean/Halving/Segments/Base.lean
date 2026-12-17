@@ -320,11 +320,6 @@ theorem cm_zero (ω : Ω) : T.cm 0 ω = 1 := by
 theorem sb_congr {i : ℕ} {ω ω' : Ω} (h : T.key i ω' = T.key i ω) : T.sb i ω' = T.sb i ω := by
   simp only [sb, left, T.leftP_congr triv ((T.mem_cell).2 h)]
 
-theorem sb_le_p (i : ℕ) (ω : Ω) : T.sb i ω ≤ T.p i ω := by
-  unfold sb; rw [p, T.pP_eq]; split_ifs
-  · exact min_le_left _ _
-  · exact min_le_right _ _
-
 theorem p_le_one_sub_sb (i : ℕ) (ω : Ω) : T.p i ω ≤ 1 - T.sb i ω := by
   unfold sb; rw [p, T.pP_eq]; split_ifs
   · have := min_le_right (T.left i ω) (1 - T.left i ω); linarith

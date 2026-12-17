@@ -2,12 +2,9 @@ module
 
 public import Halving.Likelihood.Prob
 public import Halving.Likelihood.Num
-public import Halving.Likelihood.NumOrder
 public import Halving.Likelihood.Ratio
 public import Halving.Likelihood.Separation
 public import Halving.Likelihood.Count
-public import Halving.Likelihood.Shift
-public import Halving.Likelihood.SegmentEnd
 
 /-!
 # §3.3, Proposition 6.2: angle separation and likelihood ratio; the end-of-segment information bound

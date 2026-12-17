@@ -336,28 +336,6 @@ theorem r_nonneg (I : Set ℝ) (U : Finset (Fin N)) : 0 ≤ F.r I U := by
   rw [r_eq]
   exact add_nonneg (div_nonneg (F.Xc_nonneg I U) (Nat.cast_nonneg _)) (F.B'_nonneg I U)
 
-/-- §5, last claim: for the whole slope range and the whole point set, `r ≤ 1`. -/
-theorem r_univ_le_one : F.r Set.univ Finset.univ ≤ 1 := by
-  classical
-  have hB : F.Bm Set.univ Finset.univ = 0 := by
-    unfold StepSys.Bm
-    have : F.crossSteps Set.univ Finset.univ = ∅ := by
-      ext j; simp [StepSys.mem_crossSteps]
-    simp [this]
-  have hB' : F.B' Set.univ Finset.univ = 0 := by
-    unfold B'
-    refine Finset.sum_eq_zero fun s _ => ?_
-    have hsd : ∀ s : Finset (Fin N), s \ univ = ∅ := fun s => by simp
-    split_ifs
-    · unfold StepSys.cross; simp [hsd]
-    · rfl
-  unfold r
-  rw [hB, hB', add_zero, add_zero]
-  rcases Nat.eq_zero_or_pos N with hN | hN
-  · subst hN; simp
-  · rw [div_le_one (by exact_mod_cast hN)]
-    exact_mod_cast ((Finset.card_le_univ _).trans_eq (Fintype.card_fin N))
-
 end FlagSetup
 
 /-- **Lemma 5.1, (5.1).**  For `q > p` there is `C_q` such that for every `U` and pairwise disjoint

@@ -18,8 +18,6 @@ open Finset Real
 /-- Left end of the cell of depth n containing s₀. -/
 noncomputable def pL (θ s₀ : ℝ) (n : ℕ) : ℝ := θ + cidx θ n s₀ * cw n
 
-theorem cw_two_pow (n : ℕ) : cw n = 2 * (1 / 2) ^ n := by unfold cw; rw [one_div_pow]; ring
-
 theorem pL_le (θ s₀ : ℝ) (n : ℕ) : pL θ s₀ n ≤ s₀ := (@mem_cell θ n s₀).1
 
 theorem lt_pR (θ s₀ : ℝ) (n : ℕ) : s₀ < pL θ s₀ n + cw n := by

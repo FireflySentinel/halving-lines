@@ -44,34 +44,12 @@ theorem node_mono {n n' : ℕ} (h : n ≤ n') (i : ι) : T.node n' i ⊆ T.node 
   | refl => exact Finset.Subset.refl _
   | step _ ih => exact (T.node_succ_sub _ i).trans ih
 
-theorem mem_iff {n : ℕ} {i j : ι} : j ∈ T.node n i ↔ T.node n j = T.node n i :=
-  ⟨T.node_eq n i j, fun h => h ▸ T.mem_node n j⟩
-
 theorem node_eq_of_mem_le {n n' : ℕ} {i j : ι} (h : n ≤ n') (hj : j ∈ T.node n' i) :
     T.node n j = T.node n i :=
   T.node_eq n i j (T.node_mono h i hj)
 
 theorem node_card_pos (n : ℕ) (i : ι) : 0 < (T.node n i).card :=
   Finset.card_pos.mpr ⟨i, T.mem_node n i⟩
-
-theorem node_ge_D {n : ℕ} (h : T.D ≤ n) (i : ι) : T.node n i = {i} := by
-  apply Finset.Subset.antisymm
-  · rw [← T.node_D i]; exact T.node_mono h i
-  · simp [T.mem_node]
-
-theorem sub_or_disjoint {n n' : ℕ} (h : n ≤ n') (i j : ι) :
-    T.node n' j ⊆ T.node n i ∨ Disjoint (T.node n' j) (T.node n i) := by
-  by_cases hk : ∃ k, k ∈ T.node n' j ∧ k ∈ T.node n i
-  · obtain ⟨k, hk1, hk2⟩ := hk
-    left
-    have e1 : T.node n k = T.node n j := T.node_eq_of_mem_le h hk1
-    have e2 : T.node n k = T.node n i := T.node_eq n i k hk2
-    calc T.node n' j ⊆ T.node n j := T.node_mono h j
-      _ = T.node n i := e1.symm.trans e2
-  · right
-    rw [Finset.disjoint_left]
-    intro k hk1 hk2
-    exact hk ⟨k, hk1, hk2⟩
 
 theorem sib_subset (n : ℕ) (i : ι) : T.sib n i ⊆ T.node n i := Finset.sdiff_subset
 
