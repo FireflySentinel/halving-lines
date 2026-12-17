@@ -1,4 +1,4 @@
-# Planar $k$-sets and halving lines: the exponent is one
+# Almost-linear upper bounds for halving lines and planar $k$-sets
 
 [![Lean](https://github.com/FireflySentinel/halving-lines/actions/workflows/lean.yml/badge.svg)](https://github.com/FireflySentinel/halving-lines/actions/workflows/lean.yml)
 
