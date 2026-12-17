@@ -11,7 +11,7 @@
 \usepackage{cite}
 \usepackage{url}
 \usepackage[hidelinks,unicode,hypertexnames=false]{hyperref}
-\hypersetup{pdftitle={Planar k-sets and halving lines: the exponent is one},pdfauthor={Qiyuan (Alex) Gu},pdfkeywords={planar k-sets, halving lines, k-edges, entropy}}
+\hypersetup{pdftitle={Almost-linear upper bounds for halving lines and planar k-sets},pdfauthor={Qiyuan (Alex) Gu},pdfkeywords={planar k-sets, halving lines, k-edges, entropy}}
 \usepackage{thm-restate}
 \usepackage[nameinlink,noabbrev]{cleveref}
 \usepackage{enumitem}
@@ -64,7 +64,7 @@
 \newcommand{\cE}{\mathcal E}
 \newcommand{\cG}{\mathcal G}
 
-\title{Planar $k$-sets and halving lines:\\ the exponent is one}
+\title{Almost-linear upper bounds for halving lines\\ and planar $k$-sets}
 \author{Qiyuan (Alex) Gu\thanks{%
 University of Chicago,
 Chicago, IL, USA.
@@ -82,13 +82,17 @@ Erd\H{o}s, Lov\'asz, Simmons and Straus conjectured in 1973 that for every $\var
 
 How many subsets of a given size can be cut off from a finite point set by a line? Let $X$ consist of $n$ points in general position in the plane, that is, no three points of $X$ lie on a line. A \emph{$k$-set} of $X$ is a $k$-element subset that can be strictly separated from its complement by a line. For points in convex position the $k$-sets are precisely the sets of $k$ consecutive points in the cyclic order. Thus there are $n$ of them for each $1\le k<n$. For arbitrary $X$ even the sum over all sizes $1,\ldots,k$, with $k<n/2$, is bounded above by its value $kn$ in convex position~\cite{Pec85,AG86}. The situation for one prescribed size is quite different.
 
-Consider a separating line that rotates while keeping the number of points on each side fixed. When the set on one side changes, the line passes through two points of $X$. We call a line through two points of $X$ a \emph{$k$-edge} if one of its open halfplanes contains exactly $k$ points of $X$. When $n$ is even, the $(n/2-1)$-edges are the \emph{halving lines}. Write $h(n)$ for their maximum number. Erd\H{o}s, Lov\'asz, Simmons and Straus~\cite{ELSS73} constructed sets with $\Omega(n\log n)$ halving lines. Their upper bound, as well as that of Lov\'asz~\cite{Lov71}, was $O(n^{3/2})$. They proposed the following conjecture.
+Consider a separating line that rotates while keeping the number of points on each side fixed. When the set on one side changes, the line passes through two points of $X$. We call a line through two points of $X$ a \emph{$k$-edge} if one of its open halfplanes contains exactly $k$ points of $X$. When $n$ is even, the $(n/2-1)$-edges are the \emph{halving lines}, and we write $h(n)$ for their maximum number over all sets of $n$ points in general position. The question goes back to Lov\'asz~\cite{Lov71}, who proved that $h(n)=O(n^{3/2})$. Erd\H{o}s, Lov\'asz, Simmons and Straus~\cite{ELSS73} extended this bound to $O(n\sqrt{k})$ for the number of $k$-sets with $1\le k\le n/2$, constructed sets with $\Omega(n\log n)$ halving lines, and proposed the following conjecture.
 
 \begin{conjecture}[Erd\H{o}s, Lov\'asz, Simmons and Straus~{\cite[Conjecture~5.2]{ELSS73}}]\label{conj:ELSS}
 For every $\varepsilon>0$, we have $h(n)=o(n^{1+\varepsilon})$.
 \end{conjecture}
 
-T\'oth~\cite[Theorem~2]{Tot01} obtained the lower bound $n\exp(\Omega(\sqrt{\log n}))$, and Nivasch~\cite{Niv08} simplified the construction and improved the constant in the exponent. In the other direction, Pach, Steiger and Szemer\'edi~\cite{PSS92} saved an iterated logarithmic factor. Dey~\cite[Theorem~3.3]{Dey98} combined a decomposition into convex chains~\cite{AACS98} with the crossing lemma~\cite{ACNS82,Lei83} to obtain $h(n)=O(n^{4/3})$. Recently OpenAI~\cite[Theorem~1.1]{OAI26} proved that $h(n)=O(n^{4/3-\varepsilon_0})$ for an absolute constant $\varepsilon_0>0$.
+The exponent $3/2$ of the upper bound stood for more than twenty-five years. Pach, Steiger and Szemer\'edi~\cite{PSS92} improved the bound by a factor of order $\log^*n$. The first improvement of the exponent is due to Dey~\cite[Theorem~3.3]{Dey98}, who proved that $n$ points have $O(nk^{1/3})$ $k$-sets, and in particular $h(n)=O(n^{4/3})$. He decomposed the $k$-edges into convex chains, following Agarwal, Aronov, Chan and Sharir~\cite{AACS98}, showed that the segments spanned by the $k$-edges have only $O(nk)$ crossings, and applied the crossing lemma~\cite{ACNS82,Lei83}, by which every drawing of a graph with $v$ vertices and $e\ge4v$ edges has at least $e^3/(64v^2)$ crossings. The exponent $4/3$ remained the best known for more than a quarter of a century. Recently OpenAI~\cite[Theorem~1.1 and Corollary~1.3]{OAI26} obtained the bounds $h(n)=O(n^{4/3-\varepsilon_0})$ and $O(nk^{1/3-\varepsilon_0})$ for the number of $k$-sets, for an absolute constant $\varepsilon_0>0$. On the side of constructions, Edelsbrunner and Welzl~\cite{EW85} gave sets with $\Omega(n\log(k+1))$ $k$-sets, T\'oth~\cite[Theorem~2]{Tot01} raised the lower bound for halving lines to $n\exp(\Omega(\sqrt{\log n}))$, and Nivasch~\cite{Niv08} simplified his construction and improved the constant in the exponent.
+
+Under the duality between points and lines, the $k$-edges of $X$ correspond to the vertices of the $k$-level of an arrangement of $n$ lines, so $h(n)$ and its relatives measure the largest complexity of a single level in an arrangement~\cite{Ede87,Mat02,Wag08}. In the language of the allowable sequences of Goodman and Pollack~\cite{GP80,GP93}, the halving lines are the transpositions of the two middle elements. Levels of arrangements are basic objects in computational geometry, for instance in halfplane and halfspace range searching~\cite{CGL85,Mat92}. For disks in place of halfplanes the corresponding count is linear in $n$: the $k$-element subsets cut off by disks are the regions of the order-$k$ Voronoi diagram, and Lee~\cite{Lee82} showed that there are $O(k(n-k))$ of them. The numbers of $k$-edges also determine the number of convex quadrilaterals spanned by $X$, and lower bounds for the numbers of $j$-edges with $j\le k$, due to Lov\'asz, Vesztergombi, Wagner and Welzl~\cite{LVWW04} and to \'Abrego and Fern\'andez-Merchant~\cite{AF05}, give lower bounds for the rectilinear crossing number of complete graphs.
+
+A higher-dimensional counterpart of the problem was already considered in~\cite[Section~5]{ELSS73}. For halving planes of $n$ points in $\R^3$, B\'ar\'any, F\"uredi and Lov\'asz~\cite{BFL90} obtained the first bound $O(n^{3-1/343})$ below the trivial $O(n^3)$, Dey and Edelsbrunner~\cite{DE94} proved $O(n^{8/3})$, and Sharir, Smorodinsky and Tardos~\cite{SST01} proved that there are $O(nk^{3/2})$ $k$-sets, hence $O(n^{5/2})$ halving planes. In $\R^\ell$, for every fixed $\ell$, the number of halving hyperplanes is $O(n^{\ell-c_\ell})$ with $c_\ell>0$; see~\cite[Chapter~11]{Mat02}. As in the plane, the cumulative count is understood: Clarkson and Shor~\cite{CS89} proved that $n$ points in $\R^\ell$ have $O(n^{\lfloor\ell/2\rfloor}k^{\lceil\ell/2\rceil})$ $j$-sets with $j\le k$. For surveys of the $k$-set problem we refer to~\cite{Wag08} and~\cite[Chapter~11]{Mat02}, and for related open problems to~\cite{BMP05}.
 
 We settle \Cref{conj:ELSS}.
 
@@ -100,7 +104,7 @@ The maximum number of halving lines of $n$ points in general position in the pla
 In particular, $\lim_{n\to\infty}\log h(n)/\log n=1$, where $n$ ranges over the even integers.
 \end{restatable}
 
-For $k$-sets the bound can be sharpened when $k$ is small compared with $n$. For $1\le k\le n/2$ the classical upper bound for the number of $k$-sets is $O(n\sqrt{k})$~\cite{ELSS73,Wel86}, whereas the constructions of Erd\H{o}s, Lov\'asz, Simmons and Straus~\cite{ELSS73} and of Edelsbrunner and Welzl~\cite{EW85} give point sets with $\Omega(n\log(k+1))$ distinct $k$-sets. Dey's bound is $O(nk^{1/3})$, and the bound of~\cite[Corollary~1.3]{OAI26} is $O(nk^{1/3-\varepsilon_0})$. By duality the question can also be phrased in terms of the complexity of a single level in a line arrangement, see~\cite{Ede87,Mat02,Wag08}.
+For $k$-sets we obtain the same bound with a factor depending only on $\min\{k,n-k\}$.
 
 \begin{restatable}{theorem}{kSets}\label{thm:ksets}
 For every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that for every set $X$ of $n$ points in general position in the plane,
@@ -114,18 +118,38 @@ For every $\varepsilon>0$ there is a constant $C_\varepsilon$ such that for ever
 \]
 \end{restatable}
 
-The proof concerns the following more general problem. Mark the $k$ points below a line and vary its slope $s$, adjusting its height to keep the number of marked points fixed. For a slope interval $I$, let $b(I)$ be the proportion of points that change their mark at least once during $I$. A point that leaves the marked set and later returns contributes once to $b(I)$, so $b(I)$ can be much larger than the proportion of points in which the marked sets at the two ends of $I$ differ. We work with $b(I)$ because deleting the points whose mark does not change during $I$ leaves a rotating line of the same kind, which makes the problem submultiplicative in the number of intervals. The comparison between nearby ranks in~\cite[Lemma~2.2]{OAI26} relates $b(I)$ to the difference of the two end sets, a quantity that Pinchasi~\cite{Pin09} studied for balanced cuts in connection with measure concentration.
+Since there are sets with $\Omega(n\log(k+1))$ $k$-sets~\cite{ELSS73,EW85}, \Cref{thm:ksets} is sharp up to the factor $\min\{k,n-k\}^{\varepsilon}$.
 
-We prove in \Cref{thm:packing} that among any $m$ disjoint intervals at least one satisfies $b(I)\le m^{-1+o(1)}$, uniformly in the point set and in $k$. Taking $k=n/2$ and one interval for each change of the marked set gives the upper bound in \Cref{thm:main} directly, since these changes correspond to the halving lines. For \Cref{thm:ksets} we use in addition that the end sets of the whole rotation differ in at most $\min\{k,n-k\}$ points.
+The proof concerns the following more general problem. Let $X$ be a set of $N$ points with distinct abscissae such that the lines through two points of $X$ have distinct slopes, and let $1\le k<N$. For a slope $s$ different from the slopes of these lines, let $M(s)$ be the set of the $k$ points of $X$ that lie below a line of slope $s$ with exactly $k$ points of $X$ below it. As $s$ varies, the line rotates and its height is adjusted to keep $k$ points below it. For an interval $I$ of slopes let $b(I)$ be the proportion of points of $X$ whose membership in $M(s)$ is not constant for the slopes $s\in I$ at which $M(s)$ is defined. A point that leaves $M(s)$ and later returns contributes once to $b(I)$, so $b(I)$ can be much larger than the proportion of points in which the marked sets at the two ends of $I$ differ. We work with $b(I)$ because deleting the points whose membership does not change during $I$ leaves a rotating line of the same kind, which makes the problem submultiplicative in the number of intervals. The comparison between nearby ranks in~\cite[Lemma~2.2]{OAI26} relates $b(I)$ to the difference of the two end sets, a quantity that Pinchasi~\cite{Pin09} studied for balanced cuts in connection with measure concentration.
 
-Suppose that the best bound in \Cref{thm:packing} were $m^{-d+o(1)}$ with $d<1$. Choose one of $m$ extremal intervals at random, a point that is marked at its start but not at its end, and the slope at which this point loses its mark. The point carries at most $(d+o(1))\log m$ of the $\log m$ bits that specify the interval, so given the point the slope retains at least $(1-d-o(1))\log m$ bits. \Cref{sec:directions} shows that these bits are spread over many dyadic scales of slopes. \Cref{sec:incidence} uses the covariance of the slope and the intercept to show that, at such scales, two horizontally separated points rarely lie close to a common line of the family. This gives an upper bound for the information about the horizontal position that is gained when the point is localized in thin rectangles along its line. Following the paths of the marked points in \Cref{sec:mass} gives a lower bound for the same quantity, and \Cref{sec:packing} compares the two bounds.
+\begin{restatable}{theorem}{packThm}\label{thm:packing}
+For every $\varepsilon>0$ there is a constant $C_\varepsilon$ with the following property. Let $X$ and $k$ be as above. Then among any $m$ intervals of slopes with pairwise disjoint interiors there is one, $I$, with $b(I)\le C_\varepsilon m^{-1+\varepsilon}$.
+\end{restatable}
+
+Taking $k=n/2$ and one interval for each change of $M(s)$ gives the upper bound in \Cref{thm:main} directly, since these changes correspond to the halving lines.
+
+Dey's argument uses about the $k$-edges only that they form a geometric graph on $n$ vertices with $O(nk)$ crossings, and this information cannot give a better exponent: $n/t$ disjoint copies of a complete graph on $t\approx k^{1/3}$ vertices in convex position form a geometric graph with about $nk^{1/3}$ edges and $O(nk)$ crossings. OpenAI~\cite[Theorem~2.1]{OAI26} showed that the number of disjoint intervals with at least $b$ active points among $N$ points is $o((N/b)^{4/3})$, so that the bound of the crossing method is not sharp, and a submultiplicativity argument turns this into a power saving whose size is not specified. The present proof does not count crossings. It uses the directions of the separating lines: in a hypothetical extremal configuration the direction of a separating line through a given point remains uncertain, the motion of the marks then forces the points to be spread horizontally, and the covariance of slope and intercept shows that horizontally spread points cannot carry the resulting family of lines.
+
+\Cref{thm:packing} is proved by contradiction. Suppose that the best bound in \Cref{thm:packing} were $m^{-d+o(1)}$ with $d<1$. Choose one of $m$ extremal intervals at random, a point that is marked at its start but not at its end, and the slope at which this point loses its mark. The point carries at most $(d+o(1))\log m$ of the $\log m$ bits that specify the interval, so given the point the slope retains about $(1-d)\log m$ bits. The key quantity in the proof is the information gained about the horizontal coordinate of the point when it is localized in thin rectangles along its line. Roughly speaking, if locating the point costs $M$ bits, of which $H$ come from its horizontal coordinate, then following the marked points forces the activity carried by the rectangle to drop by a factor of at least $2^{M-H}$, whereas extremality allows a drop by a factor of only about $2^{dM}$ on average. Thus a positive proportion of the information must be horizontal whenever $d<1$. The geometric argument of \Cref{sec:incidence}, based on the covariance of the slope and the intercept of lines through two horizontally separated points, leads to the opposite conclusion. \Cref{sec:outline} describes how the sections of the proof fit together.
+
+By the lower bound of T\'oth~\cite{Tot01}, the factor $n^{o(1)}$ in \Cref{thm:main} is at least $\exp(\Omega(\sqrt{\log n}))$. This leaves the following questions.
+
+\begin{question}
+Is $h(n)=n\exp(O(\sqrt{\log n}))$?
+\end{question}
+
+\begin{question}
+Do $n$ points in general position in $\R^3$ determine at most $n^{2+o(1)}$ halving planes?
+\end{question}
 
 The public repository \url{https://github.com/FireflySentinel/halving-lines} contains a Lean formalization of the proof and the latest version of this manuscript.
 
 \Needspace{8\baselineskip}
-\section{Rotating lines and activity}\label{sec:prelim}
+\section{Preliminaries}\label{sec:prelim}
 
 All logarithms are to base two, and dyadic cells are half-open.
+
+\subsection{Rotating lines and sweeps}\label{sec:sweeps}
 
 Suppose that the $N$ points of a configuration have distinct abscissae and that all the segments joining pairs of them have distinct slopes. We call such a configuration \emph{generic}. For a slope $s$ different from the slopes of these segments, order the points by decreasing value of $sx-y$. The orders obtained as $s$ increases form an allowable sequence in the sense of Goodman and Pollack~\cite{GP80,GP93}. We fix a rank $1\le k<N$ and mark the first $k$ points. If $a(s)$ lies strictly between the values at positions $k$ and $k+1$, the marked set is
 \[
@@ -152,7 +176,63 @@ In \Cref{fig:sweep}(a) the six points determine six halving lines. In particular
 \label{fig:sweep}
 \end{figure}
 
-A \emph{sweep} consists of a finite increasing sequence of slopes, called \emph{states}, each with a threshold $a(s)$ as above, at which all comparisons are strict. Two consecutive states form a \emph{step}. A sweep is \emph{full} if every swap lies in some step and no step contains two swaps. We also use subsequences of full sweeps, in which several changes may take place between two consecutive states. Each point has mass $1/N$, and we write $\mu$ for the mass. In an interval $I$ of consecutive steps, a point is \emph{active} if its membership in $M$ varies among the retained states of $I$. Write $b(I)$ for the mass of these points and $w(I)=\mu(M(s)\setminus M(s'))$ for the \emph{endpoint distance}, where $s,s'$ are the first and last states. Disjoint intervals may share an end state but have no step in common. The activity and the endpoint distance are those of~\cite[Section~2]{OAI26}, measured by mass instead of by the number of points.
+A \emph{sweep} consists of a finite increasing sequence of slopes, called \emph{states}, each with a threshold $a(s)$ as above, at which all comparisons are strict. Two consecutive states form a \emph{step}. A sweep is \emph{full} if every swap lies in some step and no step contains two swaps. We also use subsequences of full sweeps, in which several changes may take place between two consecutive states. Each point has mass $1/N$, and we write $\mu$ for the mass. In an interval $I$ of consecutive steps, a point is \emph{active} if its membership in $M$ varies among the retained states of $I$. Write $b(I)$ for the mass of these points and $w(I)=\mu(M(s)\setminus M(s'))$ for the \emph{endpoint distance}, where $s,s'$ are the first and last states. Disjoint intervals may share an end state but have no step in common. The activity and the endpoint distance are those of~\cite[Section~2]{OAI26}, measured by mass instead of by the number of points. For a full sweep, $b(I)$ is the quantity of the same name in \Cref{thm:packing} for the interval of slopes between the first and last states of $I$.
+
+\subsection{Information}\label{sec:information}
+
+The information of an event of probability $p$ is $-\log p$. We use the chain rule for entropy, concavity and the identity expressing conditional mutual information as an average of relative entropies~\cite[Chapter~2]{CT06}. We write $\cL$ for a law and $\DKL(\sigma\|\tau)=\sum_i\sigma_i\log(\sigma_i/\tau_i)$. By Pinsker's inequality~\cite[Lemma~11.6.1]{CT06}, the expectations of a function bounded in modulus by one differ by at most $\sqrt{2\ln2\,\DKL(\sigma\|\tau)}$ under $\sigma$ and $\tau$. These facts are used in \Cref{sec:incidence,sec:directions,sec:mass,sec:packing} to compare probabilities along dyadic trees of cells.
+
+\begin{lemma}\label{lem:gibbs}
+Let $(p_i)$ be a probability distribution and let $q_i\ge0$ with $\sum_iq_i\le1$. Then, with $i$ distributed according to $(p_i)$,
+\begin{equation}\label{eq:weights}
+ \E\log(p_i/q_i)\ge0,\qquad \Pr\{\log(q_i/p_i)>t\}\le 2^{-t}\quad(t\ge0).
+\end{equation}
+Moreover, let $(\mathcal Q_j)_{j\ge0}$ be a nested sequence of finite partitions of a finite probability space, let $g\ge0$ and $t>0$. Then
+\[
+ \Pr\{\E[g\mid\mathcal Q_j]\ge t\text{ for some }j\}\le \E g/t .
+\]
+\end{lemma}
+
+The first inequality in \eqref{eq:weights} is Gibbs' inequality~\cite[Section~2.6]{CT06}, applied to the normalized weights $q_i/\sum_jq_j$, and the second follows from $\E(q_i/p_i)\le1$ by Markov's inequality. The last assertion is Doob's maximal inequality~\cite[Theorem~4.4.2]{Dur19} for the martingale $\E[g\mid\mathcal Q_j]$.
+
+
+We often apply \Cref{lem:gibbs} to products of weights along a tree. If the outgoing weights sum to at most one at each vertex, the products on the leaves also sum to at most one. One may use the true conditional probabilities at some vertices and any other nonnegative weights with sum at most one at the others.
+
+\subsection{Random dyadic grids}\label{sec:grids}
+
+To enclose an interval $[x,x+\rho)$ in a random dyadic grid, we take as \emph{root} the interval $[x-U,x-U+2\rho)$, where $U$ is uniform on $[0,\rho)$, and subdivide it dyadically. At every depth $j\ge1$ the grid points are then uniformly distributed modulo the cell width. In a rectangle we do this independently in both coordinates. The random shifts allow us to discard samples near the grid lines. The following routine lemma, used in \Cref{sec:directions,sec:mass,sec:packing}, bounds the information lost in this way.
+
+\begin{lemma}\label{lem:boundary}
+Let $\sigma$ be a finite probability distribution in a random dyadic grid as above, with the shifts independent of the sample $z$. Write $Q_j(z)$ for its cell of depth $j$. For $D,C>0$ put
+\[
+ b_j(z)=\min\left\{CD,\log\frac{\sigma(Q_j(z))}{\sigma(Q_{j+1}(z))}\right\}.
+\]
+For $0<\kappa<1/2$ let $\Sigma_\kappa(z)$ be the sum of $b_j(z)$ over those $j$ with $\sigma(Q_j(z))\ge 2^{-D}$ for which, in some coordinate, $z$ lies within $\kappa$ times the side of $Q_j(z)$ of a boundary of $Q_j(z)$ or of one of its children. Then, with an absolute constant $C_{\rm grid}$,
+\begin{equation}\label{eq:grid}
+ \E\,\Sigma_\kappa\le C_{\rm grid}\kappa(1+\log(1/\kappa))(1+C)D,
+\end{equation}
+the expectation being over the sample and the shifts. In one dimension the same bound holds for the sum of the untruncated terms $\log(\sigma(Q_j(z))/\sigma(Q_{j+1}(z)))$ over all $j$ satisfying the proximity condition, with $(1+C)D$ replaced by $\max_z(-\log\sigma\{z\})$.
+\end{lemma}
+
+\begin{proof}
+Measure distances in units of the root sides and use the maximum norm. Fix $z$, let $m_i$ be the larger of $2^{-(1+C)D}$ and the mass of the closed ball of radius $2^{-i}$ about $z$, and put $\delta_i=\log(m_i/m_{i+1})$, so that $\sum_i\delta_i\le(1+C)D$; these numbers do not depend on the shifts. Let $j$ be counted, and suppose that $z$ is at distance greater than $2^{-j-l}$ from the boundaries of the children of $Q_j(z)$. Then $Q_j(z)$ lies in the ball of radius $2^{-j}$ about $z$ and the child containing $z$ contains the ball of radius $2^{-j-l}$. If the smaller ball has mass below $2^{-(1+C)D}$, then $\log(m_j/m_{j+l})\ge CD\ge b_j(z)$ because $\sigma(Q_j(z))\ge2^{-D}$. In either case $b_j(z)\le\delta_j+\dots+\delta_{j+l-1}$. Since the grid is uniform modulo the cell widths, the term $\delta_{j+i}$ enters this bound with probability $O(\min\{\kappa,2^{-i}\})$, and summing over $i$ and $j$ gives \eqref{eq:grid}. Without truncation, in one dimension, omit the floor in the definition of $m_i$; then $\sum_i\delta_i\le-\log\sigma\{z\}$.
+\end{proof}
+
+\section{Outline of the proof}\label{sec:outline}
+
+In \Cref{sec:reduction} we define the quantity $A(m)$, the largest possible minimum of the activities of $m$ disjoint intervals of a sweep, and show that $A(m)=m^{-d+o(1)}$ for some $d\in[1/2,1]$ (\Cref{lem:submult}). \Cref{thm:packing} is the assertion $d=1$ (\Cref{lem:equivalence}), and from \Cref{sec:directions} on we assume $d<1$. \Cref{lem:windows} provides a generic configuration of $N\approx m^{10}$ points and $m$ disjoint intervals of its full sweep, called windows, of common endpoint distance $w_0=m^{-d+o(1)}$. Choosing a window uniformly, a point $P$ lost in it and a slope $S$ at which $P$ loses its mark defines a probability distribution on flags $(P,S)$. Since $P$ is one of $w_0N$ points of its window, the window keeps at least $(1-d)L-o(L)$ bits of entropy given $P$, where $L=\log m$, by \eqref{eq:uncertainty}.
+
+\Cref{sec:directions} shows that this entropy of the slope given the point is spread over many dyadic scales. The siblings along a path of rare splits lie in a sparse set of directions, and \Cref{lem:sparse} shows that little marked mass moves at such directions. Hence the splits with very small conditional probability carry a negligible part of the entropy (\Cref{lem:sparseforks}), and on average $\gg L$ positions of the dyadic tree of slopes are \emph{good}: given $P$, the slope falls with probability bounded below into each of two separated subintervals (\Cref{lem:good}). We group the major positions into segments and select $\gg L/K$ segments with many good positions (\Cref{prop:segments}).
+
+\Cref{sec:incidence} contains the geometric input and applies to an arbitrary distribution of flags. At the end of a segment with many good positions, consider a thin rectangle along the line of a flag $f$, whose width is a dyadic horizontal interval and whose height is a fixed multiple of this width times the width of the final slope cell. If the rectangle contains a second flag whose point is horizontally separated from that of $f$, then the information of the rectangle exceeds that of the slope interval by at least $4\nu K$ bits (\Cref{prop:incidence}). The proof rests on the identity relating the covariance of the slope and the heights on two verticals to the variance of the slope (\Cref{lem:covariance}).
+
+\Cref{sec:mass} introduces the activity $r(I,U)$ localized to a set $U$ of points, which also counts the marks crossing the boundary of $U$. It satisfies the same packing inequality as the activity \eqref{eq:local-packing} and controls the probability of events \eqref{eq:local-probability}. Following the paths of the marks (\Cref{lem:chains}) shows that restricting $U$ to a rectangle of information $M$ decreases $\log r$ on average by at least $M$ minus the horizontal information (\Cref{lem:spatialcost}). \Cref{lem:dispersed} gives an additional decrease when the separating lines meet a vertical at many dyadic heights.
+
+In \Cref{sec:packing} the point is localized, along the selected segments, in successive rectangles (\Cref{sec:rules}). The total decrease of $-\log r$ is at most about $d$ times the total information (\Cref{lem:endpoint}). Suppose for the moment that a refinement yields $M$ bits of information, including $H$ horizontal bits, and ignore errors. The paths of the marks require a decrease of at least $M-H$ in the logarithm of the localized activity, while the estimate at the final cell allows only $dM$ once the slope information has been accounted for. Summed over refinements, the difference forces horizontal information of at least $(1-d)M$ per $M$ bits on average. The main exception is a split that alone gives much more information than the stopping threshold allows; it is treated at the next slope step in \Cref{lem:heavyleaves}. In this way the horizontal information $\cH$ is bounded below by a fixed proportion of the information of the selected rectangles, see \eqref{eq:lower}. On the other hand, \Cref{prop:incidence} shows that $\cH$ is an arbitrarily small proportion of it (\Cref{prop:upper}). This contradiction proves $d=1$. The new ingredients are \Cref{lem:covariance}, \Cref{lem:sparse} and the comparison in \Cref{sec:packing}; the remaining lemmas, in particular those of \Cref{sec:prelim,sec:reduction}, are routine. \Cref{sec:mainproofs} deduces \Cref{thm:main,thm:ksets}; for $k$-sets we use \Cref{lem:shallow}, which takes into account that the end sets of the whole sweep differ in at most $\min\{k,n-k\}$ points.
+
+\section{Submultiplicativity and a distribution of flags}\label{sec:reduction}
+
+This section contains the routine reductions. We show that the problem is submultiplicative, which produces the exponent $d$, and we construct the probability distribution on flags used in the rest of the proof.
 
 For $m\ge1$ put
 \[
@@ -162,13 +242,13 @@ where the suprema range over all generic configurations, ranks, sweeps and $m$ d
 
 Configurations with rational point masses, with the same marked mass at all retained states, give the same suprema: split every point into points of equal mass and perturb them slightly, preserving all strict comparisons with the thresholds at those states. We use such masses freely below.
 
-\Needspace{4\baselineskip}
+\begin{lemma}\label{lem:equivalence}
+\Cref{thm:packing} holds if and only if $A(m)\le m^{-1+o(1)}$ as $m\to\infty$.
+\end{lemma}
 
-\begin{restatable}{theorem}{packThm}\label{thm:packing}
-As $m\to\infty$ we have $A(m)=m^{-1+o(1)}$.
-\end{restatable}
-
-For a single swap the activity is $2/N$. If $N$ is even, a halving line through $P,Q$ has $N/2-1$ points on each side, so at its slope $P$ and $Q$ occupy positions $N/2$ and $N/2+1$ and give a swap at rank $N/2$. Taking one interval for each of these swaps in a full sweep, \Cref{thm:packing} bounds the number of halving lines by $N^{1+o(1)}$. Longer intervals allow us to change the number of points without changing $m$, as in \Cref{lem:windows}.
+\begin{proof}
+Let $I$ be an interval of a sweep of a generic configuration, with first and last states $s$ and $s'$. The points active on $I$ change their membership in $M$ for slopes in $[s,s']$, so the activity of $I$ is at most $b([s,s'])$ in the notation of \Cref{thm:packing}, with equality if the sweep is full. Disjoint intervals of a sweep give intervals of slopes with disjoint interiors. Hence \Cref{thm:packing} implies $A(m)\le C_\varepsilon m^{-1+\varepsilon}$ for every $\varepsilon>0$. Conversely, let $I_1,\dots,I_m$ be intervals of slopes with disjoint interiors. Shrinking each of them, without passing the slope of a segment, so that its endpoints are finite and differ from these slopes, does not change $b(I_j)$. The shrunk intervals are disjoint intervals of a full sweep with states at their endpoints, and their activities are the numbers $b(I_j)$. Hence $\min_jb(I_j)\le A(m)$.
+\end{proof}
 
 \begin{lemma}\label{lem:submult}
 There is a number $d\in[1/2,1]$ such that
@@ -191,6 +271,8 @@ Here $D\le A$ follows from the definitions. For the last inequality, consider $m
 
 For intervals of endpoint distance at least $w$, the pairs consisting of a lost and a gained point have slopes in the corresponding intervals. Hence $m(wN)^2\le N^2$, giving $D(m)\le m^{-1/2}$. A generic convex $2m$-gon has $m$ halving lines, so $A(m)\ge1/m$. Take $d=\sup_{l\ge2}(-\log A(l))/\log l$. For $l^j\le m<l^{j+1}$ we have $A(m)\le A(l)^j$. Taking first $m\to\infty$ and then the supremum over $l$ gives the limit for $A$, and \eqref{eq:ranks} gives that for $D$. Since $1/m\le A(m)\le8D(\lceil m/2\rceil)\le8\lceil m/2\rceil^{-1/2}$, we have $d\in[1/2,1]$. Finally the $l$-th largest $b(J)$ in \eqref{eq:powers} is at most $b(I)A(l)$ by deletion, and $\sum_l A(l)^q<\infty$.
 \end{proof}
+
+By \Cref{lem:equivalence,lem:submult}, \Cref{thm:packing} is equivalent to $d=1$.
 
 We also need the following refinement of \eqref{eq:powers}, in which the endpoint distance of the parent interval enters.
 
@@ -240,56 +322,9 @@ The point alone need not identify the window. In fact, in terms of Shannon entro
 \end{equation}
 Sections~\ref{sec:incidence}--\ref{sec:packing} show that this uncertainty about the direction of a line through a given point is incompatible with $d<1$.
 
-\subsection{Information and dyadic intervals}\label{sec:information}
+\section{The mass of thin rectangles through separated points}\label{sec:incidence}
 
-The information of an event of probability $p$ is $-\log p$. We use the chain rule for entropy, concavity and the identity expressing conditional mutual information as an average of relative entropies~\cite[Chapter~2]{CT06}. We write $\cL$ for a law and $\DKL(\sigma\|\tau)=\sum_i\sigma_i\log(\sigma_i/\tau_i)$. By Pinsker's inequality~\cite[Lemma~11.6.1]{CT06}, the expectations of a function bounded in modulus by one differ by at most $C_{\rm Pin}\sqrt{\DKL(\sigma\|\tau)}$ under $\sigma$ and $\tau$.
-
-\begin{lemma}\label{lem:gibbs}
-Let $(p_i)$ be a probability distribution and let $q_i\ge0$ with $\sum_iq_i\le1$. Then, with $i$ distributed according to $(p_i)$,
-\begin{equation}\label{eq:weights}
- \E\log(p_i/q_i)\ge0,\qquad \Pr\{\log(q_i/p_i)>t\}\le 2^{-t}\quad(t\ge0).
-\end{equation}
-Moreover, let $(\mathcal Q_j)_{j\ge0}$ be a nested sequence of finite partitions of a finite probability space, let $g\ge0$ and $t>0$. Then
-\[
- \Pr\{\E[g\mid\mathcal Q_j]\ge t\text{ for some }j\}\le \E g/t .
-\]
-\end{lemma}
-
-The first inequality in \eqref{eq:weights} is Gibbs' inequality~\cite[Section~2.6]{CT06}, applied to the normalized weights $q_i/\sum_jq_j$, and the second follows from $\E(q_i/p_i)\le1$ by Markov's inequality. The last assertion is Doob's maximal inequality~\cite[Theorem~4.4.2]{Dur19} for the martingale $\E[g\mid\mathcal Q_j]$.
-
-
-We often apply \Cref{lem:gibbs} to products of weights along a tree. If the outgoing weights sum to at most one at each vertex, the products on the leaves also sum to at most one. One may use the true conditional probabilities at some vertices and any other nonnegative weights with sum at most one at the others.
-
-To enclose an interval $[x,x+\rho)$ in a random dyadic grid, we take as \emph{root} the interval $[x-U,x-U+2\rho)$, where $U$ is uniform on $[0,\rho)$, and subdivide it dyadically. At every depth $j\ge1$ the grid points are then uniformly distributed modulo the cell width. In a rectangle we do this independently in both coordinates. The next observation controls information lost by excluding points near the grid lines.
-
-\begin{lemma}\label{lem:boundary}
-Let $\sigma$ be a finite probability distribution in a random dyadic grid as above, with the shifts independent of the sample $z$. Write $Q_j(z)$ for its cell of depth $j$. For $D,C>0$ put
-\[
- b_j(z)=\min\left\{CD,\log\frac{\sigma(Q_j(z))}{\sigma(Q_{j+1}(z))}\right\}.
-\]
-For $0<\kappa<1/2$ let $\Sigma_\kappa(z)$ be the sum of $b_j(z)$ over those $j$ with $\sigma(Q_j(z))\ge 2^{-D}$ for which, in some coordinate, $z$ lies within $\kappa$ times the side of $Q_j(z)$ of a boundary of $Q_j(z)$ or of one of its children. Then, with an absolute constant $C_{\rm grid}$,
-\begin{equation}\label{eq:grid}
- \E\,\Sigma_\kappa\le C_{\rm grid}\kappa(1+\log(1/\kappa))(1+C)D,
-\end{equation}
-the expectation being over the sample and the shifts. In one dimension the same bound holds for the sum of the untruncated terms $\log(\sigma(Q_j(z))/\sigma(Q_{j+1}(z)))$ over all $j$ satisfying the proximity condition, with $(1+C)D$ replaced by $\max_z(-\log\sigma\{z\})$.
-\end{lemma}
-
-\begin{proof}
-Measure distances in units of the root sides and use the maximum norm, so that $Q_j(z)$ has side $2^{-j}$. Fix $z$ and let $m_i$ be the larger of $2^{-(1+C)D}$ and the mass of the closed ball of radius $2^{-i}$ about $z$. These numbers do not depend on the shifts, they are nonincreasing in $i$, and $m_0\le1$. Thus the decrements $\delta_i=\log(m_i/m_{i+1})\ge0$ satisfy $\sum_i\delta_i\le(1+C)D$.
-
-Almost surely $z$ is at positive distance from all grid lines. Let $j$ be counted in $\Sigma_\kappa(z)$, and let $l$ be the least integer such that $z$ is at distance greater than $2^{-j-l}$ from every boundary of a child of $Q_j(z)$. The parent $Q_j(z)$ lies in the ball of radius $2^{-j}$ about $z$, and the child containing $z$ contains the ball of radius $2^{-j-l}$. If this smaller ball has mass at least $2^{-(1+C)D}$, then $b_j(z)\le\log(m_j/m_{j+l})$. Otherwise $m_{j+l}=2^{-(1+C)D}$, and since $\sigma(Q_j(z))\ge2^{-D}$ we have $\log(m_j/m_{j+l})\ge CD\ge b_j(z)$. In either case
-\[
- b_j(z)\le\delta_j+\delta_{j+1}+\dots+\delta_{j+l-1}.
-\]
-Thus $\delta_{j+i}$ occurs here only if $z$ lies within $2^{-j-i}$ of a boundary of a child, which has probability $O(2^{-i})$ over the shifts since the grid is uniform modulo the cell width. Moreover $j$ is counted only if $z$ lies within $\kappa2^{-j}$ of such a boundary, which has probability $O(\kappa)$. Hence, taking the expectation over the shifts,
-\[
- \E\,\Sigma_\kappa(z)\le\sum_{i\ge0}O(\min\{\kappa,2^{-i}\})\sum_j\delta_{j+i}
- \le O\bigl(\kappa(1+\log(1/\kappa))\bigr)(1+C)D .
-\]
-Averaging over $z$ proves \eqref{eq:grid}. For the untruncated terms in one dimension, define $m_i$ without the floor. Then $m_i\ge\sigma\{z\}$, the second case does not occur, and $\sum_i\delta_i\le-\log\sigma\{z\}$.
-\end{proof}
-
-\section{Separation of points on nearly parallel lines}\label{sec:incidence}
+This section provides the upper bound for the horizontal information described in \Cref{sec:outline}; it is used only in the proof of \Cref{prop:upper}. We consider flags whose slopes, given the point, are spread over many scales, and show that a thin rectangle along the line of such a flag can contain a second flag whose point is far away horizontally only if the rectangle is very light (\Cref{prop:incidence}). The key step is \Cref{lem:covariance}.
 
 Let $\sigma$ be any finitely supported probability distribution on flags $f=(P,S)$, where $P=(x,y)$, $0\le x,S<1$. Throughout this section all flags, including $f^\prime$ in \eqref{eq:R}, belong to $\operatorname{supp}\sigma$. In this section $\sigma$ is arbitrary; the flags need not come from a sweep. For a dyadic interval $S_i$ of slopes of width $2^{-i}$ with left endpoint $s_i$, set
 \[
@@ -352,7 +387,7 @@ The heights of the line at the verticals $b'=b_1$ and $b'=b_2$ are $w+ab_1$ and 
 \[
  \frac12\E\bigl[(a_1-a_2)(d_1-d_2)\bigr]=(b_1-b_2)\operatorname{Var}(a_1).
 \]
-If the slope varies and the verticals are distinct, the slope therefore cannot be independent of the height on both verticals. To work inside the given intervals we replace the height by a function that agrees with it near the sample and decreases slowly to zero farther away.
+If the slope varies and the verticals are distinct, the slope therefore cannot be independent of the height on both verticals. A natural attempt is to apply this identity to all flags at once. This fails because the identity is global, whereas the flags in a thin rectangle see only a short interval of heights. We therefore replace the height by a function that agrees with it near the sample and decreases slowly to zero farther away, and we pay for the localization with the two divergence conditions in \Cref{lem:covariance}, which are controlled on average by \Cref{lem:mutual}.
 
 \begin{figure}[htbp]
 \centering
@@ -360,6 +395,8 @@ If the slope varies and the verticals are distinct, the slope therefore cannot b
 \caption{The solid lines have slope $a_1$ and the dashed lines have slope $a_2$. The two intercepts at $b'=0$ for slope $a_\ell$ differ by $d_\ell=a_\ell(b_1-b_2)$. At $b'=b_1$ the lines through $(b_2,z)$ differ in height by $t=d_1-d_2=(a_1-a_2)(b_1-b_2)$.}
 \label{fig:local}
 \end{figure}
+
+The heart of the argument is the following lemma. If the slope has two separated likely values and is nearly independent of the horizontal position and of the height, then near the sample the intercepts are spread out: an interval of bounded length around the sample carries only a proportion $O(2^{-B})$ of the mass in a window of length $2^B$, as if the intercepts were uniformly distributed.
 
 \begin{lemma}\label{lem:covariance}
 Let $c\ge1$, $0<\epsilon_0<1/2$, $0<\gamma,\kappa_0\le1$ and $\omega>0$. There is a constant $C_{\rm loc}$, depending only on $c,\epsilon_0,\gamma,\kappa_0$, and for every sufficiently large integer $B$ there are an integer $r$ and a number $\chi>0$, depending on $c,\epsilon_0,\gamma,\kappa_0,\omega$ and $B$, such that the following holds.
@@ -554,23 +591,27 @@ If $f_{\bar n}(j)\ge(\Lambda+4\nu)K$ we are done. Otherwise, since the increment
 Here $C_{\rm loc}$ is independent of $B$. For large $B$ the last term in absolute value is less than $\nu K$, which proves \eqref{eq:incidence}.
 \end{proof}
 
-\section{Directions of the separating lines}\label{sec:directions}
+\section{The slope entropy is spread over many scales}\label{sec:directions}
 
-We return to the sweep of \Cref{lem:windows}. To prove \Cref{thm:packing} by contradiction, suppose
+We return to the sweep of \Cref{lem:windows}. By \Cref{lem:equivalence,lem:submult} it suffices to show that $d=1$. Suppose, to the contrary, that
 \begin{equation}\label{eq:assumption}
  d<1,\qquad p=1/d,\qquad \beta=1-d.
 \end{equation}
 Thus $p>1$ and $\beta>0$. We assume \eqref{eq:assumption} from now until the end of the proof of \Cref{thm:packing} in \Cref{sec:proofs}, and constants may depend on $d$. We will show that the uncertainty in \eqref{eq:uncertainty} occurs at many different angular scales. For instance, one must exclude the possibility that most of the entropy comes from a long succession of splits in which one child has very small conditional probability. The siblings along such a path lie in a sparse set of directions. We first estimate how much marked mass can move at these directions.
 
-\subsection{Variation of the marked set}
+\subsection{Little mass moves at sparse directions}
 
 A sequence of nonzero real numbers has \emph{multiplicity at most $b_1$ in dyadic bands} if for every sign and every integer $i$ at most $b_1$ of its terms have this sign and absolute value in $[2^i,2^{i+1})$. Multiplying the sequence by a nonzero constant at most doubles $b_1$.
+
+The crucial lemma of this section bounds the mass moved by a sweep whose directions are sparse.
 
 \begin{lemma}\label{lem:sparse}
 Let a configuration of total mass $W$ be given, with arbitrary positive masses, and let $s_1<\dots<s_M$ be slopes with thresholds $a(s_t)$, such that the marked sets $\{s_tx-y>a(s_t)\}$ all have the same mass. Suppose that for some $s_0$ the sequence $(s_t-s_0)_t$, or for some point $(x_0,y_0)$ the sequence $(a(s_t)-s_tx_0+y_0)_t$, has multiplicity at most $b_1$ in dyadic bands. Then for every $\xi>0$ the endpoint distances of the steps $(s_t,s_{t+1})$ have sum at most $C_{\xi,b_1}M^\xi W$.
 \end{lemma}
 
 The two alternatives correspond to sampling the separating lines according to their directions or according to their heights on the vertical through $x_0$. We will use the second alternative in \Cref{sec:mass}. In either case the thresholds need only be specified at the sampled states.
+
+The idea of the proof is as follows. After a projective change of coordinates every transport edge receives a parameter, and the edges whose parameters lie in a few prescribed dyadic bands carry little mass. For the remaining edges we attach to every point a code read off from the hierarchical clustering of the points on the two coordinate axes. The code increases by a definite amount along each remaining edge, while the total change of the codes of the marked points telescopes and is bounded.
 
 \begin{proof}
 We first show that the first alternative implies the second. Suppose that $(s_t-s_0)_t$ has multiplicity at most $b_1$ in dyadic bands. Take a sufficiently large power of two $T_0$ and put $x_0=-T_0$, $y_0=-T_0s_0$. Then
@@ -779,9 +820,9 @@ This implies \eqref{eq:cover} for $\Lambda_0=\max\{1,Q,\Lambda_1\}$, $2\log B\ge
 Choose $\varepsilon_2$ small and then $B,K$ large. Select all candidates satisfying \eqref{eq:cover}. The estimates above give the required count. The test uses only the segment and goodness at its right endpoint, which is determined by $P$ and the final slope cell. The variables $\Delta_i$ are used only to bound the number of failures.
 \end{proof}
 
-\section{The mass carried by the marks}\label{sec:mass}
+\section{Lower bounds for the decrease of local activity}\label{sec:mass}
 
-For each slope interval $I$ we wish to localize the activity to a set $U$ of points. Simply deleting points outside $U$ changes the rank whenever a mark crosses the boundary. We count the mass crossing the boundary as well. We do this both for the full sweep and for the sweep in which only the end states of the windows are retained. The first will allow us to follow a mark geometrically, the second to relate the mass to the probability of an event in \Cref{sec:flags}.
+This section provides the lower bound for the decrease of the activity described in \Cref{sec:outline}. For each slope interval $I$ we wish to localize the activity to a set $U$ of points. Simply deleting points outside $U$ changes the rank whenever a mark crosses the boundary. We count the mass crossing the boundary as well. We do this both for the full sweep and for the sweep in which only the end states of the windows are retained. The first will allow us to follow a mark geometrically, the second to relate the mass to the probability of an event in \Cref{sec:flags}.
 
 In the full sweep, each swap transports mass $1/N$ from the point that loses its mark to the point that gains it. In the second sweep, including the gaps between consecutive windows, we couple the lost and gained points of each step by the product coupling. Thus in a step of endpoint distance $w>0$ each pair $P,Q$ of a lost and a gained point transports mass $\mu(P)\mu(Q)/w$. We call these steps the \emph{compressed steps}. Put
 \[
@@ -913,11 +954,11 @@ where we can take $c_4=(p-1)(a_0-d)>0$, since $(q-1)(a_0-1/q)\ge c_4$.
 Now multiply the weights of \eqref{eq:local-packing} on $\cJ$ by $2^{c_4u_0}$. Their sum remains bounded, and \eqref{eq:weights} gives \eqref{eq:gain}.
 \end{proof}
 
-\section{Horizontal information and the proofs of the main theorems}\label{sec:packing}
+\section{Proof of \texorpdfstring{\Cref{thm:packing}}{Theorem 1.4}}\label{sec:packing}
 
 We shall count the horizontal information \eqref{eq:horizontal} in the selected segments of \Cref{prop:segments}. Consider one such segment and two flags in the same rectangle at its end. The rectangle has just the dimensions in \eqref{eq:R}. Outside the exceptional sets, if the flags are separated horizontally, \Cref{prop:incidence} requires a loss of $4\nu K$ bits in addition to the information of the slope. We will choose the rectangles so that the extra information is smaller than this. This bounds the horizontal information from above. On the other hand, by \Cref{lem:spatialcost} the logarithm of the local mass decreases, on average and up to an additive error, by at least the information $M$ of a rectangle minus its horizontal information $\sum_ju_j$.
 
-The heuristic is as follows. Suppose for the moment that a refinement yields $M$ bits of information, including $H$ horizontal bits, and ignore errors. The mark paths require a decrease of at least $M-H$ in the logarithm of the mass. The estimate at the final cell allows only $dM$ for this refinement once the slope information has been accounted for. Summed over refinements, the difference forces horizontal information of at least $(1-d)M$ per $M$ bits on average. The exception is a split that alone gives much more information than the stopping threshold allows (the event $\cO$ of \Cref{sec:rules}); we treat it at the next slope step in \Cref{lem:heavyleaves}.
+This is the comparison described in \Cref{sec:outline}.
 
 \subsection{The successive rectangles}\label{sec:rules}
 
@@ -1085,7 +1126,7 @@ Summing over segments and dividing by $W_*$ bounds the weight after the first tw
 Choose $\varepsilon_1$ small, then $B$ large enough for \Cref{prop:incidence,prop:segments}. Once $B$ is fixed the constant $C_B$ is fixed. Take $R$ large and then $K$ large. The last display is below $\zeta/2$, as required.
 \end{proof}
 
-\subsection{Leaves of large information}
+\subsection{The gain after leaves of large information}
 
 Given that the leaf has information greater than $CD$, the label we record costs at most $D+O(1)$ bits on average. \Cref{lem:spatialcost} applies only to regular leaves. We show that for the leaves in $\cO$ the corresponding decrease in local mass occurs at the next slope refinement.
 
@@ -1122,7 +1163,7 @@ The final cell of a selected segment is the parent of a good position, so the ne
 Each failure costs $O(C\delta K)$ of the additional term. Summed over the failures this is $O(C^2\delta)W_*+O_C(\cN)+o(W_*)$. The earlier exclusions, weighted by $CD$, cost an arbitrarily small multiple of $W_*$ by taking $\kappa$ small and $K$ large. At all other labels arising from $\cO$, \Cref{lem:dispersed} gives the gain $c_3CD/2$. This proves \eqref{eq:slope-gain} with $c_{\rm p}=c_3/2$.
 \end{proof}
 
-\subsection{Proofs of the main theorems}\label{sec:proofs}
+\subsection{Conclusion of the proof}\label{sec:proofs}
 
 \packThm*
 
@@ -1148,15 +1189,17 @@ By \Cref{prop:segments} the expected number of selected segments is at least $g_
  \cM+\cD\ge g_0W_*-o(W_*).
 \]
 
-Choose $\zeta<\beta g_0/10$ and fix $C$ with $c_{\rm p}C-d\ge1$, in addition to $C>6$. Take $A$ large enough that the error in the coefficient of $W_*$ in \eqref{eq:lower} other than $\zeta$ is at most $\zeta$. Take $\kappa$ small as in \Cref{lem:heavyleaves}. Now fix $B$ as in \Cref{prop:upper,prop:segments}, then $\delta$ small enough for both bounds and $R$ large enough for the upper bound. Since $W_*/L=R\delta/(2^R-1)>0$ and $\E t\le H(E)$, we can choose $q>p$ with $(d-d_q)\E t\le\zeta W_*$ for large $m$. Finally take $K$ large, so $\cN/W_*=1/\bar D$ is sufficiently small, and take $m$ large along the sequence in \Cref{prop:segments}. It follows that $\cH\ge\beta g_0W_*/2$, contrary to \Cref{prop:upper}. Thus $d=1$, and \Cref{lem:submult} proves the theorem.
+Choose $\zeta<\beta g_0/10$ and fix $C$ with $c_{\rm p}C-d\ge1$, in addition to $C>6$. Take $A$ large enough that the error in the coefficient of $W_*$ in \eqref{eq:lower} other than $\zeta$ is at most $\zeta$. Take $\kappa$ small as in \Cref{lem:heavyleaves}. Now fix $B$ as in \Cref{prop:upper,prop:segments}, then $\delta$ small enough for both bounds and $R$ large enough for the upper bound. Since $W_*/L=R\delta/(2^R-1)>0$ and $\E t\le H(E)$, we can choose $q>p$ with $(d-d_q)\E t\le\zeta W_*$ for large $m$. Finally take $K$ large, so $\cN/W_*=1/\bar D$ is sufficiently small, and take $m$ large along the sequence in \Cref{prop:segments}. It follows that $\cH\ge\beta g_0W_*/2$, contrary to \Cref{prop:upper}. Thus $d=1$, and \Cref{lem:equivalence,lem:submult} prove the theorem.
 \end{proof}
+
+\section{Proofs of \texorpdfstring{\Cref{thm:main,thm:ksets}}{Theorems 1.2 and 1.3}}\label{sec:mainproofs}
 
 \kSets*
 
 \begin{proof}
 A sufficiently small perturbation preserves the orientations of all triples, hence the side counts of all spanned lines. It also preserves every strictly separated subset, by choosing one strict separation for each of the finitely many subsets. We may thus assume the configuration generic.
 
-By \Cref{thm:packing,lem:submult} we now have $d=1$, so \Cref{lem:shallow} holds for every $q>1$.
+By \Cref{thm:packing,lem:equivalence,lem:submult} we have $d=1$, so \Cref{lem:shallow} holds for every $q>1$.
 
 Fix a rank $1\le k_0<n$ and write $k_*=\min\{k_0,n-k_0\}$. The full sweep has activity at most one and endpoint distance at most $k_*/n$, since both end sets have size $k_0$. If there are $m$ swaps at this rank, take one step for each swap. These steps are disjoint and each has activity $2/n$. Applying \Cref{lem:shallow} with $q=1+\varepsilon$ gives
 \[
@@ -1178,20 +1221,6 @@ For even $n$ the halving lines are precisely the $(n/2-1)$-edges. By \Cref{thm:k
 \]
 for every $\varepsilon>0$. Taking logarithms gives the result.
 \end{proof}
-
-\section{Further questions}\label{sec:questions}
-
-By the lower bound of T\'oth~\cite{Tot01}, the factor $n^{o(1)}$ in \Cref{thm:main} is at least $\exp(\Omega(\sqrt{\log n}))$.
-
-\begin{question}
-Is $h(n)=n\exp(O(\sqrt{\log n}))$?
-\end{question}
-
-A higher-dimensional counterpart of the problem was already considered in~\cite[Section~5]{ELSS73}. Sharir, Smorodinsky and Tardos~\cite{SST01} proved an upper bound of $O(nk^{3/2})$ for the number of $k$-sets in three dimensions.
-
-\begin{question}
-Do $n$ points in general position in $\R^3$ determine at most $n^{2+o(1)}$ halving planes?
-\end{question}
 
 \subsection*{AI Declaration}
 The proof was discovered by OpenAI's GPT-6.3 Astra under the substantial direction of the author. The manuscript and the Lean formalization were written by Anthropic's Claude Opus~5.5. The author takes full responsibility for the content.
