@@ -167,35 +167,30 @@ theorem SwapPair.marked_iff [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
   · simp only [hj, ↓reduceIte, not_true_eq_false, iff_false]; omega
   · simp only [hj, ↓reduceIte, not_false_eq_true, iff_true]; omega
 
-theorem SwapPair.active [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
+theorem SwapPair.flip [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
     (h : SwapPair C a i j) {δ : ℝ} (hδ : 0 < δ)
-    (hsep : ∀ r, sl C i r ≠ sl C i j → 2 * δ ≤ |sl C i r - sl C i j|)
-    (hgen : ∀ s, |s - sl C i j| = δ → C.Generic s) :
-    C.Active (a + 1) (sl C i j - δ) (sl C i j + δ) i := by
-  have hlo : |sl C i j - δ - sl C i j| = δ := by
+    (hsep : ∀ r, sl C i r ≠ sl C i j → 2 * δ ≤ |sl C i r - sl C i j|) :
+    ¬ (i ∈ C.marked (a + 1) (sl C i j - δ) ↔ i ∈ C.marked (a + 1) (sl C i j + δ)) := by
+  have hlo : |sl C i j - δ - sl C i j| < 2 * δ := by
     rw [show sl C i j - δ - sl C i j = -δ by ring, abs_neg, abs_of_pos hδ]
-  have hhi : |sl C i j + δ - sl C i j| = δ := by
+    linarith
+  have hhi : |sl C i j + δ - sl C i j| < 2 * δ := by
     rw [show sl C i j + δ - sl C i j = δ by ring, abs_of_pos hδ]
-  have m1 := h.marked_iff hsep (s := sl C i j - δ) (by rw [hlo]; linarith)
-  have m2 := h.marked_iff hsep (s := sl C i j + δ) (by rw [hhi]; linarith)
+    linarith
+  rw [h.marked_iff hsep hlo, h.marked_iff hsep hhi]
   have hd : C.x j - C.x i ≠ 0 := sub_ne_zero.mpr (C.hx.ne (Ne.symm h.1))
   have v1 := val_sub C h.1 (sl C i j - δ)
   have v2 := val_sub C h.1 (sl C i j + δ)
   rw [show sl C i j - δ - sl C i j = -δ by ring] at v1
   rw [show sl C i j + δ - sl C i j = δ by ring] at v2
-  have g1 := hgen _ hlo
-  have g2 := hgen _ hhi
+  intro hiff
   rcases lt_or_gt_of_ne hd with hneg | hpos
   · have p1 := mul_neg_of_pos_of_neg hδ hneg
-    refine ⟨sl C i j + δ, sl C i j - δ, by linarith, le_refl _, le_refl _, by linarith,
-      g2, g1, ?_, ?_⟩
-    · rw [m2]; intro hlt; linarith
-    · rw [m1, not_not]; linarith
+    have h1 := hiff.mpr (fun hlt => by linarith)
+    exact h1 (by linarith)
   · have p1 := mul_pos hδ hpos
-    refine ⟨sl C i j - δ, sl C i j + δ, le_refl _, by linarith, by linarith, le_refl _,
-      g1, g2, ?_, ?_⟩
-    · rw [m1]; intro hlt; linarith
-    · rw [m2, not_not]; linarith
+    have h1 := hiff.mp (fun hlt => by linarith)
+    exact h1 (by linarith)
 
 open Classical in
 noncomputable def swapSlopes [Fintype ι] (C : Sweep ι) (a : ℕ) : Finset ℝ :=
