@@ -9,14 +9,6 @@ namespace Halving
 
 open Finset
 
-def IsKEdge (S : Finset Pt) (k : ℕ) (p q : Pt) : Prop :=
-  p ∈ S ∧ q ∈ S ∧ p ≠ q ∧
-    ((S.filter fun r => 0 < orient p q r).card = k ∨ (S.filter fun r => orient p q r < 0).card = k)
-
-open Classical in
-noncomputable def kEdges (S : Finset Pt) (k : ℕ) : Finset (Finset Pt) :=
-  (S.powersetCard 2).filter fun T => ∃ p q, T = {p, q} ∧ IsKEdge S k p q
-
 def IsKSet (S : Finset Pt) (k : ℕ) (T : Finset Pt) : Prop :=
   T ⊆ S ∧ T.card = k ∧ ∃ a b c : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧
     (∀ p ∈ T, a * p.1 + b * p.2 < c) ∧ ∀ p ∈ S, p ∉ T → c < a * p.1 + b * p.2
@@ -24,36 +16,6 @@ def IsKSet (S : Finset Pt) (k : ℕ) (T : Finset Pt) : Prop :=
 open Classical in
 noncomputable def kSets (S : Finset Pt) (k : ℕ) : Finset (Finset Pt) :=
   (S.powersetCard k).filter fun T => IsKSet S k T
-
-theorem card_sides {S : Finset Pt} (hS : NoThreeCollinear S) {p q : Pt} (hp : p ∈ S)
-    (hq : q ∈ S) (hpq : p ≠ q) :
-    (S.filter fun r => 0 < orient p q r).card + (S.filter fun r => orient p q r < 0).card + 2 =
-      S.card := by
-  classical
-  have h0 : ∀ r ∈ S, r ≠ p → r ≠ q → orient p q r ≠ 0 :=
-    fun r hr hrp hrq => hS p hp q hq r hr hpq (Ne.symm hrp) (Ne.symm hrq)
-  have hp0 : orient p q p = 0 := by unfold orient; ring
-  have hq0 : orient p q q = 0 := by unfold orient; ring
-  have e : S.filter (fun r => ¬ 0 < orient p q r) =
-      insert p (insert q (S.filter fun r => orient p q r < 0)) := by
-    ext r
-    simp only [mem_filter, mem_insert, not_lt]
-    constructor
-    · rintro ⟨hr, hle⟩
-      by_cases hrp : r = p
-      · exact Or.inl hrp
-      by_cases hrq : r = q
-      · exact Or.inr (Or.inl hrq)
-      exact Or.inr (Or.inr ⟨hr, lt_of_le_of_ne hle (h0 r hr hrp hrq)⟩)
-    · rintro (hr | hr | ⟨hr, hlt⟩)
-      · rw [hr]; exact ⟨hp, hp0.le⟩
-      · rw [hr]; exact ⟨hq, hq0.le⟩
-      · exact ⟨hr, hlt.le⟩
-  have hq' : q ∉ S.filter fun r => orient p q r < 0 := by simp [hq0]
-  have hp' : p ∉ insert q (S.filter fun r => orient p q r < 0) := by simp [hp0, hpq]
-  have hc := card_filter_add_card_filter_not (s := S) (fun r => 0 < orient p q r)
-  rw [e, card_insert_of_notMem hp', card_insert_of_notMem hq'] at hc
-  omega
 
 namespace KSets
 
@@ -111,100 +73,6 @@ theorem noTriple_of_shear {S : Finset Pt} (hS : NoThreeCollinear S) {n : ℕ} {P
   rw [hs, ← e2, sub_self, mul_zero] at this
   exact hS _ (hPS i) _ (hPS j) _ (hPS r) (fun e => hij (hPinj e)) (fun e => hir (hPinj e))
     (fun e => hjr (hPinj e)) (by linarith)
-
-theorem swapPair_of_ne {S : Finset Pt} (hS : NoThreeCollinear S) {n : ℕ} {P : Fin n → Pt}
-    (hPinj : Function.Injective P) (hSP : S = univ.map ⟨P, hPinj⟩) {t : ℝ} {C : Sweep (Fin n)}
-    (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2)
-    {i j : Fin n} (hij : i ≠ j) :
-    ∃ a, SwapPair C a i j ∧ (a = (S.filter fun r => 0 < orient (P i) (P j) r).card ∨
-      a = (S.filter fun r => orient (P i) (P j) r < 0).card) := by
-  have hPS : ∀ r, P r ∈ S := by
-    intro r; rw [hSP]; exact mem_map_of_mem _ (mem_univ r)
-  have hne : P i ≠ P j := fun e => hij (hPinj e)
-  have tpos : (S.filter fun r => 0 < orient (P i) (P j) r).card =
-      (univ.filter fun r => 0 < orient (P i) (P j) (P r)).card := by
-    rw [hSP, filter_map, card_map]; rfl
-  have tneg : (S.filter fun r => orient (P i) (P j) r < 0).card =
-      (univ.filter fun r => orient (P i) (P j) (P r) < 0).card := by
-    rw [hSP, filter_map, card_map]; rfl
-  have hid := orient_val C P t hx hy hij
-  have hd : C.x j - C.x i ≠ 0 := sub_ne_zero.mpr (C.hx.ne (Ne.symm hij))
-  refine ⟨_, ⟨hij, ?_, rfl⟩, ?_⟩
-  · intro r hri hrj heq
-    have := hid r
-    rw [heq, sub_self, mul_zero] at this
-    exact hS (P i) (hPS i) (P j) (hPS j) (P r) (hPS r) hne (fun e => hri (hPinj e).symm)
-      (fun e => hrj (hPinj e).symm) (by linarith)
-  · rw [tpos, tneg]
-    rcases lt_or_gt_of_ne hd with hdn | hdp
-    · left
-      congr 1
-      apply filter_congr
-      intro r _
-      have := hid r
-      constructor
-      · intro hh; nlinarith
-      · intro hh; nlinarith
-    · right
-      congr 1
-      apply filter_congr
-      intro r _
-      have := hid r
-      constructor
-      · intro hh; nlinarith
-      · intro hh; nlinarith
-
-theorem kEdges_card_le {S : Finset Pt} (hS : NoThreeCollinear S) (k : ℕ) {n : ℕ}
-    {P : Fin n → Pt} (hPinj : Function.Injective P) (hSP : S = univ.map ⟨P, hPinj⟩) {t : ℝ}
-    {C : Sweep (Fin n)} (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2) :
-    (kEdges S k).card ≤ (swapSlopes C k).card + (swapSlopes C (S.card - 2 - k)).card := by
-  classical
-  have hsurj : ∀ p ∈ S, ∃ r, P r = p := by
-    intro p hp
-    rw [hSP] at hp
-    obtain ⟨r, -, hr⟩ := mem_map.mp hp
-    exact ⟨r, hr⟩
-  let g : ℕ → ℝ → Finset Pt := fun a σ =>
-    if h : ∃ ij : Fin n × Fin n, SwapPair C a ij.1 ij.2 ∧ sl C ij.1 ij.2 = σ then
-      {P h.choose.1, P h.choose.2} else ∅
-  have hg : ∀ a i j, SwapPair C a i j → g a (sl C i j) = {P i, P j} := by
-    intro a i j hv
-    have hex : ∃ ij : Fin n × Fin n, SwapPair C a ij.1 ij.2 ∧ sl C ij.1 ij.2 = sl C i j :=
-      ⟨(i, j), hv, rfl⟩
-    show (if h : ∃ ij : Fin n × Fin n, SwapPair C a ij.1 ij.2 ∧ sl C ij.1 ij.2 = sl C i j then
-      ({P h.choose.1, P h.choose.2} : Finset Pt) else ∅) = {P i, P j}
-    rw [dite_eq_left hex]
-    obtain ⟨hv', hs'⟩ := hex.choose_spec
-    rcases hv.unique hv' hs'.symm with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rw [h1, h2]
-    · rw [h1, h2, pair_comm]
-  have hsub : kEdges S k ⊆ (swapSlopes C k).image (g k) ∪
-      (swapSlopes C (S.card - 2 - k)).image (g (S.card - 2 - k)) := by
-    intro T hT
-    unfold kEdges at hT
-    obtain ⟨-, p, q, rfl, hpq⟩ := mem_filter.mp hT
-    obtain ⟨hp, hq, hne, hk⟩ := hpq
-    obtain ⟨i, rfl⟩ := hsurj p hp
-    obtain ⟨j, rfl⟩ := hsurj q hq
-    have hij : i ≠ j := fun e => hne (congrArg P e)
-    obtain ⟨a, hv, ha⟩ := swapPair_of_ne hS hPinj hSP hx hy hij
-    have hsum := card_sides hS hp hq hne
-    have hak : a = k ∨ a = S.card - 2 - k := by
-      rcases ha with ha | ha <;> rcases hk with hk | hk
-      · left; omega
-      · right; omega
-      · right; omega
-      · left; omega
-    rcases hak with hak | hak
-    · rw [hak] at hv
-      exact mem_union_left _
-        (mem_image.mpr ⟨sl C i j, mem_swapSlopes.mpr ⟨i, j, hv, rfl⟩, hg _ i j hv⟩)
-    · rw [hak] at hv
-      exact mem_union_right _
-        (mem_image.mpr ⟨sl C i j, mem_swapSlopes.mpr ⟨i, j, hv, rfl⟩, hg _ i j hv⟩)
-  calc (kEdges S k).card ≤ _ := card_le_card hsub
-    _ ≤ _ := card_union_le _ _
-    _ ≤ _ := add_le_add card_image_le card_image_le
 
 theorem marked_eq_of_threshold {ι : Type*} [Fintype ι] (C : Sweep ι) {k : ℕ} {s θ : ℝ}
     {U : Finset ι} (hU : ∀ r, r ∈ U ↔ θ < C.val r s) (hk : U.card = k) :

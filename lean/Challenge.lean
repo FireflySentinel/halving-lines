@@ -125,13 +125,6 @@ namespace Halving
 
 open Finset
 
-def IsKEdge (S : Finset Pt) (k : ℕ) (p q : Pt) : Prop :=
-  p ∈ S ∧ q ∈ S ∧ p ≠ q ∧
-    ((S.filter fun r => 0 < orient p q r).card = k ∨ (S.filter fun r => orient p q r < 0).card = k)
-open Classical in
-noncomputable def kEdges (S : Finset Pt) (k : ℕ) : Finset (Finset Pt) :=
-  (S.powersetCard 2).filter fun T => ∃ p q, T = {p, q} ∧ IsKEdge S k p q
-
 def IsKSet (S : Finset Pt) (k : ℕ) (T : Finset Pt) : Prop :=
   T ⊆ S ∧ T.card = k ∧ ∃ a b c : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧
     (∀ p ∈ T, a * p.1 + b * p.2 < c) ∧ ∀ p ∈ S, p ∉ T → c < a * p.1 + b * p.2
@@ -179,10 +172,9 @@ end OAIStatement
 section KSets
 
 open Finset
-theorem kSets_kEdges_upper (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℝ, 0 < C ∧ ∀ S : Finset Pt, NoThreeCollinear S →
-      (∀ k : ℕ, 1 ≤ k → k < S.card → ((kSets S k).card : ℝ) ≤ C * (S.card : ℝ) ^ (1 + ε)) ∧
-      ∀ k : ℕ, ((kEdges S k).card : ℝ) ≤ C * (S.card : ℝ) ^ (1 + ε) := by
+theorem kSets_upper (ε : ℝ) (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ S : Finset Pt, NoThreeCollinear S → ∀ k : ℕ, 1 ≤ k → 2 * k ≤ S.card →
+      ((kSets S k).card : ℝ) ≤ C * S.card * (k : ℝ) ^ ε := by
   sorry
 
 end KSets

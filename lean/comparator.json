@@ -8,7 +8,7 @@
     "Halving.h_exponent",
     "Halving.switch_near_linear",
     "Halving.halving_near_linear",
-    "Halving.kSets_kEdges_upper"
+    "Halving.kSets_upper"
   ],
   "definition_names": [],
   "permitted_axioms": [

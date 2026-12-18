@@ -120,55 +120,6 @@ theorem sl_mem_tieSlopes [Fintype ι] (C : Sweep ι) (i j : ι) : sl C i j ∈ t
 def SwapPair [Fintype ι] (C : Sweep ι) (a : ℕ) (i j : ι) : Prop :=
   i ≠ j ∧ (∀ r, r ≠ i → r ≠ j → C.val r (sl C i j) ≠ C.val i (sl C i j)) ∧
     (univ.filter fun r => C.val i (sl C i j) < C.val r (sl C i j)).card = a
-theorem SwapPair.not_lt [Fintype ι] {C : Sweep ι} {a : ℕ} {i j i' j' : ι}
-    (h : SwapPair C a i j) (h' : SwapPair C a i' j') (hs : sl C i j = sl C i' j') :
-    ¬ C.val i (sl C i j) < C.val i' (sl C i j) := by
-  classical
-  intro hlt
-  obtain ⟨-, -, hU⟩ := h
-  obtain ⟨hne', -, hU'⟩ := h'
-  have hj' : C.val j' (sl C i j) = C.val i' (sl C i j) := by
-    rw [hs]; exact val_sl C hne'
-  rw [← hs] at hU'
-  have hsub : insert i' (insert j'
-      (univ.filter fun r => C.val i' (sl C i j) < C.val r (sl C i j))) ⊆
-      univ.filter fun r => C.val i (sl C i j) < C.val r (sl C i j) := by
-    intro r hr
-    simp only [mem_insert, mem_filter, mem_univ, true_and] at hr ⊢
-    rcases hr with hr | hr | hr
-    · rw [hr]; exact hlt
-    · rw [hr, hj']; exact hlt
-    · exact hlt.trans hr
-  have h1 : j' ∉ univ.filter fun r => C.val i' (sl C i j) < C.val r (sl C i j) := by
-    simp [hj']
-  have h2 : i' ∉ insert j' (univ.filter fun r => C.val i' (sl C i j) < C.val r (sl C i j)) := by
-    simp [hne']
-  have hc := card_le_card hsub
-  rw [card_insert_of_notMem h2, card_insert_of_notMem h1, hU', hU] at hc
-  omega
-
-theorem SwapPair.unique [Fintype ι] {C : Sweep ι} {a : ℕ} {i j i' j' : ι}
-    (h : SwapPair C a i j) (h' : SwapPair C a i' j') (hs : sl C i j = sl C i' j') :
-    (i' = i ∧ j' = j) ∨ (i' = j ∧ j' = i) := by
-  have h1 := h.not_lt h' hs
-  have h2 := h'.not_lt h hs.symm
-  rw [← hs] at h2
-  have heq : C.val i' (sl C i j) = C.val i (sl C i j) := by
-    rw [_root_.not_lt] at h1 h2; linarith
-  have hj' : C.val j' (sl C i j) = C.val i (sl C i j) := by
-    rw [hs, val_sl C h'.1, ← hs, heq]
-  have hne := h'.1
-  obtain ⟨-, hno, -⟩ := h
-  have hi' : i' = i ∨ i' = j := by
-    by_contra hc; rw [not_or] at hc; exact hno i' hc.1 hc.2 heq
-  have hj'' : j' = i ∨ j' = j := by
-    by_contra hc; rw [not_or] at hc; exact hno j' hc.1 hc.2 hj'
-  rcases hi' with rfl | rfl <;> rcases hj'' with rfl | rfl
-  · exact absurd rfl hne
-  · exact Or.inl ⟨rfl, rfl⟩
-  · exact Or.inr ⟨rfl, rfl⟩
-  · exact absurd rfl hne
-
 theorem SwapPair.marked_iff [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
     (h : SwapPair C a i j) {ε : ℝ}
     (hsep : ∀ r, sl C i r ≠ sl C i j → ε ≤ |sl C i r - sl C i j|)
@@ -256,64 +207,6 @@ theorem mem_swapSlopes [Fintype ι] {C : Sweep ι} {a : ℕ} {σ : ℝ} :
   classical
   unfold swapSlopes
   simp only [mem_image, mem_filter, mem_univ, true_and, Prod.exists]
-
-theorem inv_mem_AValues {N : ℕ} (hN : 0 < N) (C : Sweep (Fin N)) (a : ℕ) :
-    (1 : ℝ) / N ∈ AValues (swapSlopes C a).card := by
-  classical
-  obtain ⟨ε, hε, hF⟩ := exists_sep (tieSlopes C)
-  set δ := ε / 2 with hδdef
-  have hδ : 0 < δ := by positivity
-  have hgen : ∀ s0 ∈ tieSlopes C, ∀ s, |s - s0| = δ → C.Generic s := by
-    intro s0 hs0 s hs
-    apply generic_of_forall_ne
-    intro i j _ hab
-    have hne : sl C i j ≠ s0 := by
-      intro e; rw [← hab, e, sub_self, abs_zero] at hs; linarith
-    have := hF _ (sl_mem_tieSlopes C i j) _ hs0 hne
-    rw [hab, hs] at this
-    linarith
-  set H := swapSlopes C a with hH
-  let σ : Fin H.card → ℝ := fun t => H.orderEmbOfFin rfl t
-  have hσH : ∀ t, σ t ∈ H := fun t => H.orderEmbOfFin_mem rfl t
-  have hσmono : StrictMono σ := fun t t' htt => (H.orderEmbOfFin rfl).strictMono htt
-  have hσF : ∀ t, σ t ∈ tieSlopes C := by
-    intro t
-    obtain ⟨i, j, -, e⟩ := mem_swapSlopes.mp (hσH t)
-    rw [← e]
-    exact sl_mem_tieSlopes C i j
-  have habs : ∀ t, |σ t - δ - σ t| = δ ∧ |σ t + δ - σ t| = δ := by
-    intro t
-    refine ⟨?_, ?_⟩
-    · rw [show σ t - δ - σ t = -δ by ring, abs_neg, abs_of_pos hδ]
-    · rw [show σ t + δ - σ t = δ by ring, abs_of_pos hδ]
-  let I : Intervals C H.card :=
-    { u := fun t => σ t - δ
-      v := fun t => σ t + δ
-      gen_u := fun t => hgen _ (hσF t) _ (habs t).1
-      gen_v := fun t => hgen _ (hσF t) _ (habs t).2
-      lt := fun t => by linarith
-      disj := fun t t' htt => by
-        have h1 := hσmono htt
-        have h2 := hF _ (hσF t) _ (hσF t') (ne_of_lt h1)
-        rw [abs_sub_comm, abs_of_pos (sub_pos.mpr h1)] at h2
-        linarith }
-  rw [AValues, Set.mem_ofPred_eq]
-  refine ⟨by positivity, N, C, a + 1, I, hN, ?_⟩
-  intro t
-  obtain ⟨i, j, hv, hs⟩ := mem_swapSlopes.mp (hσH t)
-  have hact : C.Active (a + 1) (I.u t) (I.v t) i := by
-    show C.Active (a + 1) (σ t - δ) (σ t + δ) i
-    rw [← hs]
-    exact hv.active hδ
-      (fun r hr => by
-        have := hF _ (sl_mem_tieSlopes C i r) _ (sl_mem_tieSlopes C i j) hr
-        linarith)
-      (fun s hs' => hgen _ (sl_mem_tieSlopes C i j) s hs')
-  have hpos : 1 ≤ C.activity (a + 1) (I.u t) (I.v t) :=
-    card_pos.mpr ⟨i, mem_filter.mpr ⟨mem_univ _, hact⟩⟩
-  have hn : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
-  rw [one_div_mul_cancel hn]
-  exact_mod_cast hpos
 
 def NoTriple (C : Sweep ι) : Prop :=
   ∀ s : ℝ, ∀ i j r : ι, i ≠ j → i ≠ r → j ≠ r → C.val i s = C.val j s → C.val i s ≠ C.val r s
