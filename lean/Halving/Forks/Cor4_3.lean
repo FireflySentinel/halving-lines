@@ -14,7 +14,7 @@ set_option maxHeartbeats 1000000 in
 theorem cor4_3 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (H : Lemma4_2Data C p CA CB) (Np : ℕ) (pt : Φ → Fin Np),
-      0 < Np → (∀ f g, C.win f = C.win g → pt f = pt g → f = g) → H.b = C.F / Np →
+      0 < Np → (∀ f g, C.itv f = C.itv g → pt f = pt g → f = g) → H.b = C.F / Np →
       Real.log (1 / H.b) ≤ (1 / p + δ) * Real.log C.m →
       Real.log (Fintype.card Φ) ≤ 12 * Real.log C.m →
       L0 ≤ Real.log C.m →
@@ -78,7 +78,7 @@ theorem cor4_3 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 
     have h1 : N * (a0 * L + Real.log (1 / l')) ≤ N * (a0 * L + η / 2 * L) :=
       mul_le_mul_of_nonneg_left (by linarith) hNpos.le
     linarith
-  · have hchain := C.SEP_ge_win hτ pt hinj
+  · have hchain := C.SEP_ge_itv hτ pt hinj
     have hHtP := C.HtP_ge hNp pt
     have hHtE := C.HtE_le hτ hτ0
     rw [← hNdef] at hHtP hHtE

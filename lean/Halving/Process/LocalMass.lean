@@ -25,11 +25,11 @@ theorem flag_R_eq5_1 {p : ℝ} (hp : 1 ≤ p) (h4 : Prop_eq2_1 p) {q : ℝ} (hq 
   nlinarith
 
 theorem flag_R_eq5_4 : ∃ Cv : ℝ, 0 < Cv ∧ ∀ {N : ℕ} (F : FlagSetup N), R_eq5_4 F.x F.y F.r Cv := by
-  obtain ⟨C', hC', h⟩ := Marks.Chain.chains_eq5_4
+  obtain ⟨C', hC', h⟩ := Chains.Chain.chains_eq5_4
   exact ⟨C', hC', fun {N} F => h N F⟩
 
 theorem flag_R_eq5_3 : ∃ C8 : ℝ, 0 < C8 ∧ ∀ {N : ℕ} (F : FlagSetup N), R_eq5_3 F.x F.y F.r C8 := by
-  obtain ⟨C, hC, h⟩ := Marks.Chain.chains_eq5_3
+  obtain ⟨C, hC, h⟩ := Chains.Chain.chains_eq5_3
   refine ⟨C * C, mul_pos hC hC, ?_⟩
   intro N F I hI sI θ hθ U X Y hX hY
   obtain ⟨κ, hκ, w, ch, hw0, hwsum, -, -, hcov⟩ := h N F I hI sI θ hθ U

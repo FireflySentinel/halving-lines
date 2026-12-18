@@ -17,7 +17,7 @@ def GeomHyp (p : ℝ) (CA : ℝ → ℝ) (CI CL : ℝ → ℕ → ℝ) : Prop :=
   ∀ (N : ℕ) (F : FlagSetup N) (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ),
     PairGeneric F.x F.y → (∀ i, 0 < F.x i ∧ F.x i < 1) → (∀ j ≤ F.T, 0 < F.σ j ∧ F.σ j < 1) →
     ∃ G : ActData (cfg F hm θ hθ) p CA F.b,
-      (cfg F hm θ hθ).Lemma4_1Win G.act F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI
+      (cfg F hm θ hθ).Lemma4_1Itv G.act F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI
 
 theorem eq3_2DiscHyp_holds : Eq3_2DiscHyp :=
   fun σ hσm hσ1 _ _ hκ0 hκ1 ω₀ z hzD _ _ hJ hz =>
@@ -170,14 +170,14 @@ theorem L2_ge_one (hm2 : 2 ≤ M.F.m) : 1 ≤ M.L2 := by
 
 theorem rare_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {l l' δ L0 η : ℝ}
     (h6 : ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) (b : ℝ)
-      (G : ActData C (1 / dExp) CA b), 0 < b → C.Lemma4_1Win G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
+      (G : ActData C (1 / dExp) CA b), 0 < b → C.Lemma4_1Itv G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
       Real.log (1 / b) ≤ (dExp + δ) * Real.log C.m →
       Real.log (Fintype.card Φ) ≤ 12 * Real.log C.m →
       L0 ≤ Real.log C.m →
       C.RR l (Real.exp (-((1 + dExp) / 2 * Real.log C.m))) ≤
         η * (Fintype.card Φ * Real.log C.m))
     (hgeo : ∃ G : ActData M.C (1 / dExp) CA M.F.b,
-      M.C.Lemma4_1Win G.act M.F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI)
+      M.C.Lemma4_1Itv G.act M.F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI)
     (hll : l' ≤ l)
     (hb : Real.log (1 / M.F.b) ≤ (dExp + δ) * Real.log M.C.m)
     (hN : Real.log (Fintype.card M.Φ) ≤ 12 * Real.log M.C.m) (hL0 : L0 ≤ Real.log M.C.m) :
@@ -196,8 +196,8 @@ theorem rare_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {l l' δ L0 
 theorem cor4_3_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {δ L0 η : ℝ}
     (h17 : ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) (b : ℝ)
       (G : ActData C (1 / dExp) CA b) (Np : ℕ) (pt : Φ → Fin Np), 0 < b →
-      C.Lemma4_1Win G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
-      0 < Np → (∀ f g, C.win f = C.win g → pt f = pt g → f = g) → b = C.F / Np →
+      C.Lemma4_1Itv G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
+      0 < Np → (∀ f g, C.itv f = C.itv g → pt f = pt g → f = g) → b = C.F / Np →
       Real.log (1 / b) ≤ (dExp + δ) * Real.log C.m →
       Real.log (Fintype.card Φ) ≤ 12 * Real.log C.m →
       L0 ≤ Real.log C.m →
@@ -206,7 +206,7 @@ theorem cor4_3_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {δ L0 η 
         C.SE hτ ≤ ((1 + dExp) / 2 + η) * Real.log C.m * Fintype.card Φ ∧
         ((1 + dExp) / 2 - dExp - η) * Real.log C.m * Fintype.card Φ ≤ C.SEP hτ pt)
     (hgeo : ∃ G : ActData M.C (1 / dExp) CA M.F.b,
-      M.C.Lemma4_1Win G.act M.F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI)
+      M.C.Lemma4_1Itv G.act M.F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI)
     (hb : Real.log (1 / M.F.b) ≤ (dExp + δ) * Real.log M.C.m)
     (hN : Real.log (Fintype.card M.Φ) ≤ 12 * Real.log M.C.m) (hL0 : L0 ≤ Real.log M.C.m) :
     M.Θ ≤ M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) ∧
@@ -482,7 +482,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
     rw [hMm m]; exact (hP m).1.2.2.1
   have hM2 : ∀ m, 2 ≤ (M m).F.m := fun m => by rw [hMm m]; exact (hP m).2
   have hgeo : ∀ m, ∃ G : ActData (M m).C (1 / dExp) CA (M m).F.b,
-      (M m).C.Lemma4_1Win G.act (M m).F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI :=
+      (M m).C.Lemma4_1Itv G.act (M m).F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI :=
     fun m => hG _ (M m).F (M m).hm (M m).θ (M m).hθ (M m).gen (M m).hx (M m).hσ
   have h18M : ∀ m, (M m).T.E (fun f => ∑ i ∈ range ((M m).stop f),
       if (M m).T.Near (xn (M m).C) κ i f then (M m).T.infoP (M m).pt i f else 0) ≤

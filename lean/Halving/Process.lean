@@ -1,7 +1,7 @@
 module
 
 public import Halving.Flags
-public import Halving.Marks.Lemma5_3
+public import Halving.Chains.Lemma5_3
 public import Halving.Rectangles.Prob
 public import Halving.Rectangles.PathInfo
 public import Halving.Rectangles.Lemma5_4

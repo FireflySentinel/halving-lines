@@ -185,18 +185,18 @@ noncomputable def SEP {Np : ℕ} (pt : Φ → Fin Np) : ℝ :=
 theorem term_fiber (f : Φ) : Finset.univ.filter (fun g => C.term hτ g = C.term hτ f) = C.term hτ f := by
   ext g; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact C.term_eq_iff hτ
 theorem cond_indep {Np : ℕ} (pt : Φ → Fin Np)
-    (hinj : ∀ f g, C.win f = C.win g → pt f = pt g → f = g) :
-    ∑ f, (Real.log ((Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f)).card : ℝ)
+    (hinj : ∀ f g, C.itv f = C.itv g → pt f = pt g → f = g) :
+    ∑ f, (Real.log ((Finset.univ.filter (fun g => C.itv g = C.itv f ∧ C.term hτ g = C.term hτ f)).card : ℝ)
       + Real.log ((Finset.univ.filter (fun g => pt g = pt f ∧ C.term hτ g = C.term hτ f)).card : ℝ)
       - Real.log ((C.term hτ f).card : ℝ)) ≤ 0 := by
   classical
   set E := C.term hτ with hE
   have hq : ∀ f, (0 : ℝ) < (E f).card := fun f => by exact_mod_cast Finset.card_pos.mpr ⟨f, C.mem_term hτ f⟩
   set q : Finset Φ → Fin C.m × Fin Np → ℝ := fun e tp =>
-    ((e.filter (fun h => C.win h = tp.1)).card : ℝ) / e.card * (((e.filter (fun h => pt h = tp.2)).card : ℝ) / e.card)
+    ((e.filter (fun h => C.itv h = tp.1)).card : ℝ) / e.card * (((e.filter (fun h => pt h = tp.2)).card : ℝ) / e.card)
     with hqdef
-  have hfil1 : ∀ f, (E f).filter (fun h => C.win h = C.win f) =
-      Finset.univ.filter (fun g => C.win g = C.win f ∧ E g = E f) := by
+  have hfil1 : ∀ f, (E f).filter (fun h => C.itv h = C.itv f) =
+      Finset.univ.filter (fun g => C.itv g = C.itv f ∧ E g = E f) := by
     intro f; ext g
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     rw [← C.term_eq_iff hτ (f := f) (g := g)]; tauto
@@ -205,11 +205,11 @@ theorem cond_indep {Np : ℕ} (pt : Φ → Fin Np)
     intro f; ext g
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     rw [← C.term_eq_iff hτ (f := f) (g := g)]; tauto
-  have h := gibbs_cond (Finset.univ : Finset Φ) E (fun g => (C.win g, pt g)) q
+  have h := gibbs_cond (Finset.univ : Finset Φ) E (fun g => (C.itv g, pt g)) q
     (by
       intro f _
       simp only [hqdef]
-      have h1 : (0 : ℝ) < ((E f).filter (fun h => C.win h = C.win f)).card := by
+      have h1 : (0 : ℝ) < ((E f).filter (fun h => C.itv h = C.itv f)).card := by
         exact_mod_cast Finset.card_pos.mpr ⟨f, by simp [C.mem_term hτ f, hE]⟩
       have h2 : (0 : ℝ) < ((E f).filter (fun h => pt h = pt f)).card := by
         exact_mod_cast Finset.card_pos.mpr ⟨f, by simp [C.mem_term hτ f, hE]⟩
@@ -217,42 +217,42 @@ theorem cond_indep {Np : ℕ} (pt : Φ → Fin Np)
       positivity)
     (by
       intro f _
-      have hsub : (Finset.univ.filter (fun g => E g = E f)).image (fun g => (C.win g, pt g)) ⊆
-          ((E f).image C.win) ×ˢ ((E f).image pt) := by
+      have hsub : (Finset.univ.filter (fun g => E g = E f)).image (fun g => (C.itv g, pt g)) ⊆
+          ((E f).image C.itv) ×ˢ ((E f).image pt) := by
         intro tp htp
         obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp htp
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hg
         have hgE : g ∈ E f := by rw [← hg]; exact C.mem_term hτ g
         exact Finset.mem_product.mpr ⟨Finset.mem_image_of_mem _ hgE, Finset.mem_image_of_mem _ hgE⟩
-      calc ∑ tp ∈ (Finset.univ.filter (fun g => E g = E f)).image (fun g => (C.win g, pt g)), q (E f) tp
-          ≤ ∑ tp ∈ ((E f).image C.win) ×ˢ ((E f).image pt), q (E f) tp := by
+      calc ∑ tp ∈ (Finset.univ.filter (fun g => E g = E f)).image (fun g => (C.itv g, pt g)), q (E f) tp
+          ≤ ∑ tp ∈ ((E f).image C.itv) ×ˢ ((E f).image pt), q (E f) tp := by
             apply Finset.sum_le_sum_of_subset_of_nonneg hsub
             intro tp _ _; simp only [hqdef]; positivity
-        _ = (∑ t ∈ (E f).image C.win, ((E f).filter (fun h => C.win h = t)).card / ((E f).card : ℝ)) *
+        _ = (∑ t ∈ (E f).image C.itv, ((E f).filter (fun h => C.itv h = t)).card / ((E f).card : ℝ)) *
             (∑ P ∈ (E f).image pt, ((E f).filter (fun h => pt h = P)).card / ((E f).card : ℝ)) := by
             rw [Finset.sum_product, Finset.sum_mul_sum]
         _ = 1 := by
-            have s1 : (∑ i ∈ (E f).image C.win, (((E f).filter (fun h => C.win h = i)).card : ℝ)) =
-                (E f).card := by exact_mod_cast (Finset.card_eq_sum_card_image C.win (E f)).symm
+            have s1 : (∑ i ∈ (E f).image C.itv, (((E f).filter (fun h => C.itv h = i)).card : ℝ)) =
+                (E f).card := by exact_mod_cast (Finset.card_eq_sum_card_image C.itv (E f)).symm
             have s2 : (∑ i ∈ (E f).image pt, (((E f).filter (fun h => pt h = i)).card : ℝ)) =
                 (E f).card := by exact_mod_cast (Finset.card_eq_sum_card_image pt (E f)).symm
             rw [← Finset.sum_div, ← Finset.sum_div, s1, s2, div_self (hq f).ne', one_mul])
 
   have hX : ∀ f, Finset.univ.filter (fun g => E g = E f) = E f := C.term_fiber hτ
-  have hXY : ∀ f, Finset.univ.filter (fun g => E g = E f ∧ (C.win g, pt g) = (C.win f, pt f)) = {f} := by
+  have hXY : ∀ f, Finset.univ.filter (fun g => E g = E f ∧ (C.itv g, pt g) = (C.itv f, pt f)) = {f} := by
     intro f; ext g
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, Prod.mk.injEq]
     constructor
     · rintro ⟨_, h1, h2⟩; exact hinj g f h1 h2
     · rintro rfl; exact ⟨rfl, rfl, rfl⟩
   simp only [hX, hXY, Finset.card_singleton, Nat.cast_one, div_one] at h
-  have e : ∀ f, Real.log (1 / q (E f) (C.win f, pt f)) = 2 * Real.log ((E f).card : ℝ)
-      - Real.log ((Finset.univ.filter (fun g => C.win g = C.win f ∧ E g = E f)).card : ℝ)
+  have e : ∀ f, Real.log (1 / q (E f) (C.itv f, pt f)) = 2 * Real.log ((E f).card : ℝ)
+      - Real.log ((Finset.univ.filter (fun g => C.itv g = C.itv f ∧ E g = E f)).card : ℝ)
       - Real.log ((Finset.univ.filter (fun g => pt g = pt f ∧ E g = E f)).card : ℝ) := by
     intro f
     simp only [hqdef]
     rw [hfil1, hfil2]
-    have h1 : (0 : ℝ) < (Finset.univ.filter (fun g => C.win g = C.win f ∧ E g = E f)).card := by
+    have h1 : (0 : ℝ) < (Finset.univ.filter (fun g => C.itv g = C.itv f ∧ E g = E f)).card := by
       exact_mod_cast Finset.card_pos.mpr ⟨f, by simp⟩
     have h2 : (0 : ℝ) < (Finset.univ.filter (fun g => pt g = pt f ∧ E g = E f)).card := by
       exact_mod_cast Finset.card_pos.mpr ⟨f, by simp⟩
@@ -299,15 +299,15 @@ theorem IT_le {Np : ℕ} (hNp : 0 < Np) (pt : Φ → Fin Np) :
     nsmul_eq_mul, Real.log_div hNp'.ne' hF.ne']
   nlinarith
 
-theorem win_meet_card {X : Finset Φ} {α β : ℝ} (hX : ∀ g, g ∈ X ↔ α ≤ C.S g ∧ C.S g < β) :
-    ((X.image C.win).card : ℝ) ≤ X.card / C.F + 2 := by
+theorem itv_meet_card {X : Finset Φ} {α β : ℝ} (hX : ∀ g, g ∈ X ↔ α ≤ C.S g ∧ C.S g < β) :
+    ((X.image C.itv).card : ℝ) ≤ X.card / C.F + 2 := by
   classical
   have hF : (0 : ℝ) < C.F := by exact_mod_cast C.hF
-  set M := X.image C.win with hM
-  set Full := M.filter (fun t => ∀ g, C.win g = t → g ∈ X) with hFull
-  set Part := M.filter (fun t => ¬ ∀ g, C.win g = t → g ∈ X) with hPart
+  set M := X.image C.itv with hM
+  set Full := M.filter (fun t => ∀ g, C.itv g = t → g ∈ X) with hFull
+  set Part := M.filter (fun t => ¬ ∀ g, C.itv g = t → g ∈ X) with hPart
   have hsplit : (M.card : ℝ) = Full.card + Part.card := by
-    have := Finset.card_filter_add_card_filter_not (s := M) (fun t => ∀ g, C.win g = t → g ∈ X)
+    have := Finset.card_filter_add_card_filter_not (s := M) (fun t => ∀ g, C.itv g = t → g ∈ X)
     exact_mod_cast this.symm
   have hPsub : Part ⊆ (Finset.univ.filter (fun t : Fin C.m => C.u t < α ∧ α ≤ C.v t)) ∪
       (Finset.univ.filter (fun t : Fin C.m => C.u t < β ∧ β ≤ C.v t)) := by
@@ -338,15 +338,15 @@ theorem win_meet_card {X : Finset Φ} {α β : ℝ} (hX : ∀ g, g ∈ X ↔ α 
       (Nat.add_le_add (C.straddle_le_one α) (C.straddle_le_one β))
     exact_mod_cast h1.trans h2
   have hFc : (C.F : ℝ) * Full.card ≤ X.card := by
-    have e : X.card = ∑ t ∈ M, (X.filter (fun g => C.win g = t)).card :=
-      Finset.card_eq_sum_card_image C.win X
-    have h1 : ∑ t ∈ Full, (X.filter (fun g => C.win g = t)).card ≤
-        ∑ t ∈ M, (X.filter (fun g => C.win g = t)).card :=
+    have e : X.card = ∑ t ∈ M, (X.filter (fun g => C.itv g = t)).card :=
+      Finset.card_eq_sum_card_image C.itv X
+    have h1 : ∑ t ∈ Full, (X.filter (fun g => C.itv g = t)).card ≤
+        ∑ t ∈ M, (X.filter (fun g => C.itv g = t)).card :=
       Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
-    have h2 : ∀ t ∈ Full, (X.filter (fun g => C.win g = t)).card = C.F := by
+    have h2 : ∀ t ∈ Full, (X.filter (fun g => C.itv g = t)).card = C.F := by
       intro t ht
       rw [hFull, Finset.mem_filter] at ht
-      rw [← C.hwin t]
+      rw [← C.hitv t]
       congr 1
       ext g
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -359,7 +359,7 @@ theorem win_meet_card {X : Finset Φ} {α β : ℝ} (hX : ∀ g, g ∈ X ↔ α 
     rw [le_div_iff₀ hF]; linarith
   linarith
 
-theorem term_win_card (f : Φ) : (((C.term hτ f).image C.win).card : ℝ) ≤ τ * C.m + 2 := by
+theorem term_itv_card (f : Φ) : (((C.term hτ f).image C.itv).card : ℝ) ≤ τ * C.m + 2 := by
   have hX : ∀ g, g ∈ C.term hτ f ↔
       C.θ + (cidx C.θ (C.stopD hτ f) (C.S f) : ℝ) * cw (C.stopD hτ f) ≤ C.S g ∧
       C.S g < C.θ + ((cidx C.θ (C.stopD hτ f) (C.S f) : ℝ) + 1) * cw (C.stopD hτ f) := by
@@ -369,7 +369,7 @@ theorem term_win_card (f : Φ) : (((C.term hτ f).image C.win).card : ℝ) ≤ �
       (fun j => cidx C.θ (C.stopD hτ f) (C.S j) = cidx C.θ (C.stopD hτ f) (C.S f)) from rfl]
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact cidx_eq_iff
-  have h1 := C.win_meet_card hX
+  have h1 := C.itv_meet_card hX
   have h2 := C.stopD_spec hτ f
   have hF : (0 : ℝ) < C.F := by exact_mod_cast C.hF
   have hN : (Fintype.card Φ : ℝ) = C.m * C.F := by rw [C.card_flags]; push_cast; ring
@@ -379,19 +379,19 @@ theorem term_win_card (f : Φ) : (((C.term hτ f).image C.win).card : ℝ) ≤ �
 
 theorem HtE_le (hτ0 : 0 < τ) :
     ∑ f, Real.log (((C.term hτ f).card : ℝ) /
-        (Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f)).card)
+        (Finset.univ.filter (fun g => C.itv g = C.itv f ∧ C.term hτ g = C.term hτ f)).card)
       ≤ Fintype.card Φ * Real.log (τ * C.m + 2) := by
   classical
   have hm : (0 : ℝ) < C.m := by exact_mod_cast C.hm
   have hpos : (0 : ℝ) < τ * C.m + 2 := by positivity
-  have h := gibbs_cond (Finset.univ : Finset Φ) (C.term hτ) C.win (fun _ _ => 1 / (τ * C.m + 2))
+  have h := gibbs_cond (Finset.univ : Finset Φ) (C.term hτ) C.itv (fun _ _ => 1 / (τ * C.m + 2))
     (fun f _ => by positivity)
     (by
       intro f _
       rw [Finset.sum_const, nsmul_eq_mul, C.term_fiber hτ f, mul_one_div, div_le_one hpos]
-      exact C.term_win_card hτ f)
-  have e1 : ∀ f, Finset.univ.filter (fun g => C.term hτ g = C.term hτ f ∧ C.win g = C.win f) =
-      Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f) := by
+      exact C.term_itv_card hτ f)
+  have e1 : ∀ f, Finset.univ.filter (fun g => C.term hτ g = C.term hτ f ∧ C.itv g = C.itv f) =
+      Finset.univ.filter (fun g => C.itv g = C.itv f ∧ C.term hτ g = C.term hτ f) := by
     intro f
     apply Finset.filter_congr
     intro g _
@@ -400,20 +400,20 @@ theorem HtE_le (hτ0 : 0 < τ) :
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
   exact h
 
-theorem SEP_ge_win {Np : ℕ} (pt : Φ → Fin Np)
-    (hinj : ∀ f g, C.win f = C.win g → pt f = pt g → f = g) :
+theorem SEP_ge_itv {Np : ℕ} (pt : Φ → Fin Np)
+    (hinj : ∀ f g, C.itv f = C.itv g → pt f = pt g → f = g) :
     ∑ f, Real.log ((Finset.univ.filter (fun g => pt g = pt f)).card : ℝ)
       - ∑ f, Real.log (((C.term hτ f).card : ℝ) /
-          (Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f)).card)
+          (Finset.univ.filter (fun g => C.itv g = C.itv f ∧ C.term hτ g = C.term hτ f)).card)
       ≤ C.SEP hτ pt := by
   have hci := C.cond_indep hτ pt hinj
   unfold SEP
   have key : ∀ f, Real.log ((Finset.univ.filter (fun g => pt g = pt f)).card : ℝ)
       - Real.log (((C.term hτ f).card : ℝ) /
-          (Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f)).card)
+          (Finset.univ.filter (fun g => C.itv g = C.itv f ∧ C.term hτ g = C.term hτ f)).card)
       - Real.log (((Finset.univ.filter (fun g => pt g = pt f)).card : ℝ) /
           (Finset.univ.filter (fun g => pt g = pt f ∧ C.term hτ g = C.term hτ f)).card)
-      = Real.log ((Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f)).card : ℝ)
+      = Real.log ((Finset.univ.filter (fun g => C.itv g = C.itv f ∧ C.term hτ g = C.term hτ f)).card : ℝ)
         + Real.log ((Finset.univ.filter (fun g => pt g = pt f ∧ C.term hτ g = C.term hτ f)).card : ℝ)
         - Real.log ((C.term hτ f).card : ℝ) := by
     intro f
@@ -422,7 +422,7 @@ theorem SEP_ge_win {Np : ℕ} (pt : Φ → Fin Np)
     have h2 : (0 : ℝ) < (Finset.univ.filter (fun g => pt g = pt f)).card := by
       exact_mod_cast Finset.card_pos.mpr ⟨f, by simp⟩
     have h3 : (0 : ℝ) <
-        (Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f)).card := by
+        (Finset.univ.filter (fun g => C.itv g = C.itv f ∧ C.term hτ g = C.term hτ f)).card := by
       exact_mod_cast Finset.card_pos.mpr ⟨f, by simp⟩
     have h4 : (0 : ℝ) <
         (Finset.univ.filter (fun g => pt g = pt f ∧ C.term hτ g = C.term hτ f)).card := by

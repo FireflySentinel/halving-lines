@@ -108,10 +108,10 @@ structure FlagConfig (Φ : Type) [Fintype Φ] [DecidableEq Φ] where
   u : Fin m → ℝ
   v : Fin m → ℝ
   disj : ∀ t t' : Fin m, t < t' → v t ≤ u t'
-  win : Φ → Fin m
-  hwin : ∀ t, (Finset.univ.filter (fun f => win f = t)).card = F
+  itv : Φ → Fin m
+  hitv : ∀ t, (Finset.univ.filter (fun f => itv f = t)).card = F
   S : Φ → ℝ
-  hS : ∀ f, u (win f) ≤ S f ∧ S f ≤ v (win f)
+  hS : ∀ f, u (itv f) ≤ S f ∧ S f ≤ v (itv f)
   r : Fin m → ℝ
   hr : ∀ t, u t ≤ r t ∧ r t ≤ v t
   θ : ℝ
@@ -130,9 +130,9 @@ noncomputable def realTree : NodeTree Φ := cellTree C.θ C.S C.rootS C.D C.sepS
 noncomputable def repTree : NodeTree (Fin C.m) := cellTree C.θ C.r C.rootr C.D C.sepr
 
 theorem card_flags : Fintype.card Φ = C.m * C.F := by
-  rw [← Finset.card_univ, Finset.card_eq_sum_card_fiberwise (f := C.win) (t := Finset.univ)
+  rw [← Finset.card_univ, Finset.card_eq_sum_card_fiberwise (f := C.itv) (t := Finset.univ)
     (fun _ _ => Finset.mem_univ _)]
-  rw [Finset.sum_congr rfl (fun t _ => C.hwin t)]
+  rw [Finset.sum_congr rfl (fun t _ => C.hitv t)]
   simp
 
 theorem straddle_le_one (α : ℝ) :
@@ -153,12 +153,12 @@ theorem mass_compare (α β : ℝ) :
   have hF : (0 : ℝ) < C.F := by exact_mod_cast C.hF
   set inI : ℝ → Prop := fun x => α ≤ x ∧ x < β with hinI
   set A : Fin C.m → ℝ := fun t =>
-    ((Finset.univ.filter (fun f => C.win f = t ∧ inI (C.S f))).card : ℝ) with hA
+    ((Finset.univ.filter (fun f => C.itv f = t ∧ inI (C.S f))).card : ℝ) with hA
   set B : Fin C.m → ℝ := fun t => if inI (C.r t) then 1 else 0 with hB
   have hsumA : ((Finset.univ.filter (fun f => α ≤ C.S f ∧ C.S f < β)).card : ℝ) = ∑ t, A t := by
     rw [Finset.card_filter]
     push_cast
-    rw [← Finset.sum_fiberwise_of_maps_to (g := C.win) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
+    rw [← Finset.sum_fiberwise_of_maps_to (g := C.itv) (t := Finset.univ) (fun _ _ => Finset.mem_univ _)]
     apply Finset.sum_congr rfl
     intro t _
     simp only [hA]
@@ -194,7 +194,7 @@ theorem mass_compare (α β : ℝ) :
     intro t
     refine ⟨Nat.cast_nonneg _, ?_⟩
     simp only [hA]
-    rw [← C.hwin t]
+    rw [← C.hitv t]
     exact_mod_cast Finset.card_le_card (fun f hf => by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf ⊢; exact hf.1)
   set strad : Fin C.m → Prop := fun t => (C.u t < α ∧ α ≤ C.v t) ∨ (C.u t < β ∧ β ≤ C.v t)
@@ -214,7 +214,7 @@ theorem mass_compare (α β : ℝ) :
       by_cases hin : inI (C.u t)
       · have hAe : A t = C.F := by
           simp only [hA]
-          rw [← C.hwin t]
+          rw [← C.hitv t]
           congr 2
           ext f
           simp only [Finset.mem_filter, Finset.mem_univ, true_and]
@@ -268,7 +268,7 @@ namespace FlagConfig
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
-def withRep (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) : FlagConfig Φ where
+def withRep (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t) : FlagConfig Φ where
   m := C.m
   F := C.F
   hm := C.hm
@@ -276,8 +276,8 @@ def withRep (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) : FlagConfig �
   u := C.u
   v := C.v
   disj := C.disj
-  win := C.win
-  hwin := C.hwin
+  itv := C.itv
+  hitv := C.hitv
   S := C.S
   hS := C.hS
   r := fun t => C.S (ω t)
@@ -292,8 +292,8 @@ def withRep (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) : FlagConfig �
   sepS := C.sepS
   sepr := fun t t' h => by
     have e : ω t = ω t' := C.sepS _ _ h
-    calc t = C.win (ω t) := (hω t).symm
-      _ = C.win (ω t') := by rw [e]
+    calc t = C.itv (ω t) := (hω t).symm
+      _ = C.itv (ω t') := by rw [e]
       _ = t' := hω t'
 
 end FlagConfig

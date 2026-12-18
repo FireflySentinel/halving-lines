@@ -5,7 +5,7 @@ public import Halving.Core.DExp
 public import Halving.Core.Power
 public import Halving.Core.Lemma2_2
 public import Halving.Core.Lemma4_1
-public import Halving.Forks.Bands
+public import Halving.Forks.DyadicRanges
 
 @[expose] public section
 
@@ -94,7 +94,7 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
     (C : Sweep ι) (R : ℕ) {w : ℝ} (hw : 0 ≤ w) (σ : ℕ → ℝ) (E : Finset ℕ)
     (hσ : ∀ e ∈ E, ∀ e' ∈ E, e < e' → σ e < σ e')
     (hgen : ∀ e ∈ E, C.Generic (σ e)) (s₀ : ℝ) (hne : ∀ e ∈ E, σ e ≠ s₀)
-    (hband : ∀ (pos : Bool) (i : ℤ), (E.filter fun e => inBand s₀ pos i (σ e)).card ≤ b1)
+    (hdyadicRange : ∀ (pos : Bool) (i : ℤ), (E.filter fun e => inDyadicRange s₀ pos i (σ e)).card ≤ b1)
     {κ : Type*} (K : Finset κ) (a b : κ → ℕ) (ha : ∀ k ∈ K, a k ∈ E) (hb : ∀ k ∈ K, b k ∈ E)
     (hab : ∀ k ∈ K, a k < b k) (hcons : ∀ k ∈ K, ∀ e ∈ E, ¬ (a k < e ∧ e < b k))
     (hinj : ∀ k ∈ K, ∀ k' ∈ K, a k = a k' → k = k') :
@@ -128,7 +128,7 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
       DFunAux.card_marked C (hgen _ (hmemE t)), DFunAux.card_marked C (hgen _ (hmemE t'))]
   have hB : DyadicMult (fun t => T.s t - s₀) b1 := by
     refine ⟨fun t => sub_ne_zero.2 (hne _ (hmemE t)), fun pos i => ?_⟩
-    refine le_trans ?_ (hband pos i)
+    refine le_trans ?_ (hdyadicRange pos i)
     rw [← Finset.card_map e.toEmbedding]
     apply Finset.card_le_card
     intro x hx

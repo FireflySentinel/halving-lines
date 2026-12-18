@@ -1,6 +1,6 @@
 module
 
-public import Halving.Marks.Lemma6_2Basic
+public import Halving.Chains.Lemma6_2Basic
 
 @[expose] public section
 
@@ -173,7 +173,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     (hact : ∀ f f', 0 ≤ act f f') (hdst : ∀ f f', 0 ≤ dst f f')
     (h10 : ∑ J, r J ^ q ≤ C10 * rI ^ q)
     (hG : α ≤ ∑ f ∈ G, ν f)
-    (hband : ∀ D : Bool × ℤ, ∑ f ∈ G.filter (fun f => band (z f) = D), ν f ≤ (2:ℝ) ^ (-u0))
+    (hdyadicRange : ∀ D : Bool × ℤ, ∑ f ∈ G.filter (fun f => dyadicRange (z f) = D), ν f ≤ (2:ℝ) ^ (-u0))
     (h14 : ∑ J ∈ univ.filter (fun J => (2:ℝ) ^ (-((2 * p + 3) * u0)) < pr J), pr J ≤ α / 4)
     (h4 : ∀ (k : ℕ) (f : Fin (k + 1) → Φ), StrictMono (cell ∘ f) →
       ∑ i : Fin k, act (f i.castSucc) (f i.succ) ^ q ≤ C4 * rI ^ q)
@@ -181,7 +181,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       (∀ J ∈ S, cell f < J ∧ J < cell f' ∧ a J ≤ u) →
       ∑ J ∈ S, a J ^ q ≤ C5 * act f f' * max (dst f f') u ^ (q - 1))
     (h3 : ∀ (k : ℕ) (f : Fin (k + 1) → Φ), StrictMono (cell ∘ f) → (∀ i, f i ∈ G) →
-      Function.Injective (fun i => band (z (f i))) →
+      Function.Injective (fun i => dyadicRange (z (f i))) →
       ∑ i : Fin k, dst (f i.castSucc) (f i.succ) ≤ C3 * ((k : ℝ) + 1) ^ (xi p) * rI) :
     ∃ 𝒥 : Finset (Fin n),
       3 * α / 4 - (C10 + 7 + 12 * C3) * (2:ℝ) ^ (-(xi p * u0)) ≤ ∑ J ∈ 𝒥, pr J ∧
@@ -308,7 +308,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
 
   set Fk : Fin M → Finset Φ := fun k => G.filter (fun f => g (cell f) = (k : ℕ) ∧ cell f ∈ R)
     with hFkdef
-  set tk : Fin M → Finset (Bool × ℤ) := fun k => (Fk k).image (fun f => band (z f)) with htkdef
+  set tk : Fin M → Finset (Bool × ℤ) := fun k => (Fk k).image (fun f => dyadicRange (z f)) with htkdef
   have hFk : ∀ k : Fin M, L ≤ ∑ f ∈ Fk k, ν f := by
     intro k
     have := hmassge k k.2
@@ -327,7 +327,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       rw [sum_biUnion hdisj]
       calc (s.card : ℝ) * L = ∑ k ∈ s, L := by rw [sum_const, nsmul_eq_mul]
         _ ≤ ∑ k ∈ s, ∑ f ∈ Fk k, ν f := sum_le_sum fun k _ => hFk k
-    have himg : s.biUnion tk = (s.biUnion Fk).image (fun f => band (z f)) := by
+    have himg : s.biUnion tk = (s.biUnion Fk).image (fun f => dyadicRange (z f)) := by
       rw [biUnion_image]
     have hUG : s.biUnion Fk ⊆ G := by
       intro f hf
@@ -337,22 +337,22 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     have h2 : ∑ f ∈ s.biUnion Fk, ν f ≤ ((s.biUnion tk).card : ℝ) * L := by
       rw [himg]
       calc ∑ f ∈ s.biUnion Fk, ν f
-          = ∑ D ∈ (s.biUnion Fk).image (fun f => band (z f)),
-              ∑ f ∈ (s.biUnion Fk).filter (fun f => band (z f) = D), ν f :=
+          = ∑ D ∈ (s.biUnion Fk).image (fun f => dyadicRange (z f)),
+              ∑ f ∈ (s.biUnion Fk).filter (fun f => dyadicRange (z f) = D), ν f :=
             (sum_fiberwise_of_maps_to (fun f hf => mem_image_of_mem _ hf) ν).symm
-        _ ≤ ∑ D ∈ (s.biUnion Fk).image (fun f => band (z f)), L := by
+        _ ≤ ∑ D ∈ (s.biUnion Fk).image (fun f => dyadicRange (z f)), L := by
             apply sum_le_sum
             intro D _
-            calc ∑ f ∈ (s.biUnion Fk).filter (fun f => band (z f) = D), ν f
-                ≤ ∑ f ∈ G.filter (fun f => band (z f) = D), ν f :=
+            calc ∑ f ∈ (s.biUnion Fk).filter (fun f => dyadicRange (z f) = D), ν f
+                ≤ ∑ f ∈ G.filter (fun f => dyadicRange (z f) = D), ν f :=
                   sum_le_sum_of_subset_of_nonneg (filter_subset_filter _ hUG)
                     (fun f _ _ => hν f)
-              _ ≤ L := hband D
+              _ ≤ L := hdyadicRange D
         _ = _ := by rw [sum_const, nsmul_eq_mul]
     have h3 : (s.card : ℝ) ≤ (s.biUnion tk).card := le_of_mul_le_mul_right (h1.trans h2) hL
     exact_mod_cast h3
   obtain ⟨β, hβinj, hβmem⟩ := (Finset.all_card_le_biUnion_card_iff_exists_injective tk).1 hHall
-  have hrep : ∀ k : Fin M, ∃ f ∈ Fk k, band (z f) = β k := fun k => mem_image.1 (hβmem k)
+  have hrep : ∀ k : Fin M, ∃ f ∈ Fk k, dyadicRange (z f) = β k := fun k => mem_image.1 (hβmem k)
   choose rep hrepF hrepβ using hrep
   obtain ⟨f0, hf0⟩ : G.Nonempty := by
     by_contra h
@@ -370,7 +370,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     intro i h
     simp only [hrepNdef, dif_pos h]
     exact (mem_filter.1 (hrepF ⟨i, h⟩)).2
-  have hrepB : ∀ i j, i < M → j < M → band (z (repN i)) = band (z (repN j)) → i = j := by
+  have hrepB : ∀ i j, i < M → j < M → dyadicRange (z (repN i)) = dyadicRange (z (repN j)) → i = j := by
     intro i j hi hj h
     simp only [hrepNdef, dif_pos hi, dif_pos hj, hrepβ] at h
     exact congrArg Fin.val (hβinj h)
@@ -383,7 +383,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
   have hseq : ∀ e kk : ℕ, (kk = 0 ∨ 2 * kk + e < M) →
       StrictMono (cell ∘ fun i : Fin (kk + 1) => repN (2 * (i : ℕ) + e)) ∧
       (∀ i : Fin (kk + 1), repN (2 * (i : ℕ) + e) ∈ G) ∧
-      Function.Injective (fun i : Fin (kk + 1) => band (z (repN (2 * (i : ℕ) + e)))) := by
+      Function.Injective (fun i : Fin (kk + 1) => dyadicRange (z (repN (2 * (i : ℕ) + e)))) := by
     intro e kk hk
     refine ⟨?_, fun i => hrepG _, ?_⟩
     · intro i i' hii'

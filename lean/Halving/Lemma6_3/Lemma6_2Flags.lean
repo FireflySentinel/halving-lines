@@ -2,7 +2,7 @@ module
 
 public import Halving.Lemma6_3.Lemma6_2Sweep
 public import Halving.Flags.Critical
-public import Halving.Marks
+public import Halving.Chains
 public import Halving.LowerBound.Leaves
 
 @[expose] public section
@@ -90,8 +90,8 @@ theorem prop_eq2_1_of {p : ℝ} (h4 : Lemma6_2.Hyp_eq2_1 p) : Flags.Prop_eq2_1 p
         key
     _ = Cq * ((Flags.blockAct x y σ θ a b : ℕ) : ℝ) ^ q := by rw [hpar]
 
-theorem band_sband {z : ℝ} (hz : z ≠ 0) {D : Bool × ℤ} (h : Lemma6_2.band z = D) :
-    LowerBound.SBand D.1 D.2 z := by
+theorem dyadicRange_sdyadicRange {z : ℝ} (hz : z ≠ 0) {D : Bool × ℤ} (h : Lemma6_2.dyadicRange z = D) :
+    LowerBound.SDyadicRange D.1 D.2 z := by
   subst h
   have hav : 0 < |z| := abs_pos.2 hz
   show (0 < z ↔ decide (0 < z) = true) ∧ (2 : ℝ) ^ (Int.log 2 |z|) ≤ |z| ∧
@@ -126,21 +126,21 @@ theorem lemma6_2_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma6_2.Hyp_eq2_1 p)
       (∀ J, ∃ f, cell f = J) → (∀ f, 0 ≤ ν f) → ∑ f, ν f = 1 →
       (∀ f ∈ Fs, F.aS (fl f) - F.flagSlope (fl f) * x0 + y0 ≠ 0) → α ≤ ∑ f ∈ Fs, ν f →
       (∀ (pos : Bool) (i : ℤ),
-        ∑ f ∈ Fs with LowerBound.SBand pos i (F.aS (fl f) - F.flagSlope (fl f) * x0 + y0), ν f ≤
+        ∑ f ∈ Fs with LowerBound.SDyadicRange pos i (F.aS (fl f) - F.flagSlope (fl f) * x0 + y0), ν f ≤
           (2 : ℝ) ^ (-u0)) →
       ∑ J ∈ univ.filter (fun J => (2 : ℝ) ^ (-(c2 * u0)) < ∑ f with cell f = J, ν f),
           (∑ f with cell f = J, ν f) ≤ α / 4 →
       (1 / q) * ∑ J, (∑ f with cell f = J, ν f) * (-Real.logb 2 (∑ f with cell f = J, ν f))
           + c3 * u0 - K ≤
         ∑ J, (∑ f with cell f = J, ν f) * Real.logb 2 (F.r I U / F.r (Jc J) U) := by
-  obtain ⟨c2, hc2, hrest⟩ := Marks.lemma6_2 p hp h4 h5
+  obtain ⟨c2, hc2, hrest⟩ := Chains.lemma6_2 p hp h4 h5
   refine ⟨c2, hc2, fun α hα hα1 => ?_⟩
   obtain ⟨c3, hc3, hrest⟩ := hrest α hα hα1
   refine ⟨c3, hc3, fun q hpq hq1 => ?_⟩
   obtain ⟨C10, hC10, h10⟩ := Flags.lemma5_2_eq5_1 hp.le (prop_eq2_1_of h4) hpq
   obtain ⟨K, hK⟩ := hrest q hpq hq1 C10
   refine ⟨K, fun u0 hu0 => ?_⟩
-  intro N F I U n Jc Φ _ ν fl cell Fs x0 y0 hI hJ hJI hord hfl hS hP hcell hν hν1 hz hFs hband
+  intro N F I U n Jc Φ _ ν fl cell Fs x0 y0 hI hJ hJI hord hfl hS hP hcell hν hν1 hz hFs hdyadicRange
     h57
 
   have hex : ∀ f, F.IsEx (F.exit (fl f).1 (fl f).2) ∧
@@ -326,14 +326,14 @@ theorem lemma6_2_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma6_2.Hyp_eq2_1 p)
       have := div_nonneg (F.Xc_nonneg I U) (Nat.cast_nonneg N)
       linarith
     exact mul_le_mul_of_nonneg_left (h1.trans h2) hNr.le
-  have hband' : ∀ D : Bool × ℤ, ∑ f ∈ Fs.filter
-      (fun f => Lemma6_2.band (F.aS (fl f) - F.flagSlope (fl f) * x0 + y0) = D), ν f ≤
+  have hdyadicRange' : ∀ D : Bool × ℤ, ∑ f ∈ Fs.filter
+      (fun f => Lemma6_2.dyadicRange (F.aS (fl f) - F.flagSlope (fl f) * x0 + y0) = D), ν f ≤
       (2 : ℝ) ^ (-u0) := by
     intro D
-    refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun f _ _ => hν f)) (hband D.1 D.2)
+    refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun f _ _ => hν f)) (hdyadicRange D.1 D.2)
     intro f hf
     rw [Finset.mem_filter] at hf ⊢
-    exact ⟨hf.1, band_sband (hz f hf.1) hf.2⟩
+    exact ⟨hf.1, dyadicRange_sdyadicRange (hz f hf.1) hf.2⟩
   have hrI : 0 < (N : ℝ) * F.r I U :=
     hrpos' I f0 (F.exSteps_mono (hJI _) (heJ f0))
   have hrpos : ∀ J, 0 < ∑ f with cell f = J, ν f → 0 < (N : ℝ) * F.r (Jc J) U := by
@@ -356,7 +356,7 @@ theorem lemma6_2_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma6_2.Hyp_eq2_1 p)
     (fun J => by
       show (N : ℝ) * F.r (Jc J) U ≤ (F.Xc (Jc J) U : ℝ) + (N : ℝ) * F.B' (Jc J) U
       rw [Nr_eq F hN])
-    hbsum h10' hFs hz hband' h57 hTv hTr hTf hmass hst hsJ hsJJ hact hcl hcr happ
+    hbsum h10' hFs hz hdyadicRange' h57 hTv hTr hTf hmass hst hsJ hsJJ hact hcl hcr happ
   refine le_of_le_of_eq key (Finset.sum_congr rfl fun J _ => ?_)
   show (∑ f with cell f = J, ν f) * Real.logb 2 ((N : ℝ) * F.r I U / ((N : ℝ) * F.r (Jc J) U)) = _
   rw [mul_div_mul_left _ _ hNne]

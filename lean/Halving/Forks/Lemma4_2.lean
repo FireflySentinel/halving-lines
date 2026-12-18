@@ -15,14 +15,14 @@ structure Lemma4_2Data {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig
   b : ℝ
   hb : 0 < b
   s : Finset (Fin C.m) → ℝ
-  s2b : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) (n : ℕ) (t : Fin C.m),
+  s2b : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t) (n : ℕ) (t : Fin C.m),
     2 * b ≤ s ((C.withRep ω hω).repTree.node n t)
-  smono : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) (n : ℕ) (t : Fin C.m),
+  smono : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t) (n : ℕ) (t : Fin C.m),
     s ((C.withRep ω hω).repTree.node (n + 1) t) ≤ s ((C.withRep ω hω).repTree.node n t)
   sroot : s Finset.univ ≤ 1
-  hA : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) (q : ℝ), p < q →
+  hA : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t) (q : ℝ), p < q →
     (C.withRep ω hω).repTree.HypA s q (CA q)
-  hB : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) (ξ : ℝ), 0 < ξ →
+  hB : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t) (ξ : ℝ), 0 < ξ →
     (C.withRep ω hω).repTree.HypB s ξ (CB ξ)
 theorem FlagConfig.RR_mono {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) {l l' τ : ℝ}
     (h : l ≤ l') : C.RR l τ ≤ C.RR l' τ := by
@@ -112,7 +112,7 @@ theorem lemma4_2 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 
     have h := mul_le_mul_of_nonneg_left hN hc0.le
     rw [hca]
     linarith
-  have hX : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t),
+  have hX : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t),
       (C.withRep ω hω).repTree.rareSum lr ≤ c * η / 4 * ((C.m : ℝ) * L) := by
     intro ω hω
     have h := hrep (C.withRep ω hω).repTree H.s H.b H.hb (H.s2b ω hω) (H.smono ω hω) H.sroot

@@ -14,20 +14,20 @@ structure ActData {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) 
   act_nonneg : ∀ x y, 0 ≤ act x y
   act_le_one : ∀ x y, act x y ≤ 1
   act_mono : ∀ x y x' y', x' ≤ x → y ≤ y' → act x y ≤ act x' y'
-  act_win : ∀ t, 2 * b ≤ act (C.u t) (C.v t)
+  act_itv : ∀ t, 2 * b ≤ act (C.u t) (C.v t)
   h4 : ∀ q, p < q → ∀ (κ : Type) (s : Finset κ) (J : κ → ℝ × ℝ) (x y : ℝ),
     (∀ i ∈ s, x ≤ (J i).1 ∧ (J i).1 ≤ (J i).2 ∧ (J i).2 ≤ y) →
     (∀ i ∈ s, ∀ j ∈ s, i ≠ j → (J i).2 ≤ (J j).1 ∨ (J j).2 ≤ (J i).1) →
     ∑ i ∈ s, act (J i).1 (J i).2 ^ q ≤ CA q * act x y ^ q
 
 def ActData.withRep {Φ : Type} [Fintype Φ] [DecidableEq Φ] {C : FlagConfig Φ} {p : ℝ}
-    {CA : ℝ → ℝ} {b : ℝ} (G : ActData C p CA b) (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) :
+    {CA : ℝ → ℝ} {b : ℝ} (G : ActData C p CA b) (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t) :
     ActData (C.withRep ω hω) p CA b where
   act := G.act
   act_nonneg := G.act_nonneg
   act_le_one := G.act_le_one
   act_mono := G.act_mono
-  act_win := G.act_win
+  act_itv := G.act_itv
   h4 := G.h4
 
 namespace FlagConfig
@@ -109,7 +109,7 @@ theorem sval_ge (n : ℕ) (t : Fin C.m) : 2 * b ≤ C.sval G (C.repTree.node n t
   have hV := C.node_nonempty n t
   rw [C.sval_eq G hV]
   set V := C.repTree.node n t
-  refine le_trans (G.act_win (V.min' hV)) (G.act_mono _ _ _ _ le_rfl ?_)
+  refine le_trans (G.act_itv (V.min' hV)) (G.act_mono _ _ _ _ le_rfl ?_)
   exact C.v_mono (V.min'_le _ (V.max'_mem hV))
 
 theorem sval_mono (n : ℕ) (t : Fin C.m) :
@@ -189,7 +189,7 @@ variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 variable {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b)
 
 noncomputable def lemma4_2data (hb : 0 < b) (hp : 0 < p) {CB : ℝ → ℝ}
-    (hB : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) (ξ : ℝ), 0 < ξ →
+    (hB : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t) (ξ : ℝ), 0 < ξ →
       (C.withRep ω hω).repTree.HypB (C.sval G) ξ (CB ξ)) :
     Lemma4_2Data C p CA CB where
   b := b

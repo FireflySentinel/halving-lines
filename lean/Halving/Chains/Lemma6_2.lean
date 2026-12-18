@@ -1,6 +1,6 @@
 module
 
-public import Halving.Marks.Lemma6_2Abstract
+public import Halving.Chains.Lemma6_2Abstract
 public import Halving.Core.Power
 public import Halving.Core.Lemma4_1
 
@@ -34,7 +34,7 @@ def Hyp_lemma4_1 : Prop :=
       T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ
 
 theorem dyadicMult_of_approx {m : ℕ} (v w : Fin m → ℝ) (hw : ∀ t, w t ≠ 0)
-    (hinj : Function.Injective (fun t => band (w t)))
+    (hinj : Function.Injective (fun t => dyadicRange (w t)))
     (happ : ∀ t, |v t - w t| ≤ |w t| / 2) : DyadicMult v 3 := by
   have hwpos : ∀ t, 0 < |w t| := fun t => abs_pos.2 (hw t)
   have hsign : ∀ t, (0 < v t ↔ 0 < w t) := by
@@ -65,7 +65,7 @@ theorem dyadicMult_of_approx {m : ℕ} (v w : Fin m → ℝ) (hw : ∀ t, w t �
     calc (univ.filter fun t => (0 < v t ↔ pos = true) ∧
             (2 : ℝ) ^ i ≤ |v t| ∧ |v t| < (2 : ℝ) ^ (i + 1)).card
         ≤ ({(pos, i - 1), (pos, i), (pos, i + 1)} : Finset (Bool × ℤ)).card := by
-          apply card_le_card_of_injOn (fun t => band (w t))
+          apply card_le_card_of_injOn (fun t => dyadicRange (w t))
           · intro t ht
             simp only [coe_filter, Set.mem_setOf_eq, mem_univ, true_and] at ht
             obtain ⟨hs, hlo, hhi⟩ := ht
@@ -86,7 +86,7 @@ theorem dyadicMult_of_approx {m : ℕ} (v w : Fin m → ℝ) (hw : ∀ t, w t �
               have h := (hsign t).symm.trans hs
               cases pos <;> simp_all
             simp only [coe_insert, coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff,
-              band, Prod.mk.injEq, hd, true_and]
+              dyadicRange, Prod.mk.injEq, hd, true_and]
             omega
           · exact fun t _ t' _ h => hinj h
       _ ≤ 3 := card_le_three
@@ -105,7 +105,7 @@ theorem lemma6_2_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
 
     ∑ J, r J ^ q ≤ C10 * rI ^ q →
     α ≤ ∑ f ∈ F, ν f → (∀ f ∈ F, z f ≠ 0) →
-    (∀ D : Bool × ℤ, ∑ f ∈ F.filter (fun f => band (z f) = D), ν f ≤ (2:ℝ) ^ (-u0)) →
+    (∀ D : Bool × ℤ, ∑ f ∈ F.filter (fun f => dyadicRange (z f) = D), ν f ≤ (2:ℝ) ^ (-u0)) →
 
     ∑ J ∈ univ.filter (fun J => (2:ℝ) ^ (-(c2 * u0)) < pr J), pr J ≤ α / 4 →
 
@@ -127,7 +127,7 @@ theorem lemma6_2_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
   obtain ⟨K, hK⟩ := hrest q hpq hq1 C10 C4 C5 C3
   refine ⟨K, ?_⟩
   intro u0 hu0 n pr r a b' rI Φ _ _ ν cell z G κ _ _ N T st sJ0 sJ1 x0 y0 hpr0 hpr1 hprν hν
-    hrI hrpos hb0 har hrab hbsum h10 hG hz hband h14 hTv hTr hTf hTm hst hsJ hsJJ ha hcl hcr hzapp
+    hrI hrpos hb0 har hrab hbsum h10 hG hz hdyadicRange h14 hTv hTr hTf hTm hst hsJ hsJJ ha hcl hcr hzapp
   have hq0 : 0 < q := by linarith
   have hact0 : ∀ t t', 0 ≤ T.act t t' := fun t t' => T.act_nonneg hTv t t'
   have hdist0 : ∀ t t', 0 ≤ T.dist t t' := fun t t' => sum_nonneg fun i _ => hTv.hμ i
@@ -138,7 +138,7 @@ theorem lemma6_2_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
   refine hK u0 hu0 n pr r a b' rI Φ ν cell z G (fun f f' => T.act (st f) (st f'))
     (fun f f' => T.dist (st f) (st f')) hpr0 hpr1 hprν hν hrI hrpos
     (fun J => by rw [ha J]; exact hact0 _ _) hb0 har hrab hbsum (fun f f' => hact0 _ _)
-    (fun f f' => hdist0 _ _) h10 hG hz hband h14 ?_ ?_ ?_
+    (fun f f' => hdist0 _ _) h10 hG hz hdyadicRange h14 ?_ ?_ ?_
   · intro k f hf
     have hs := hstm f hf
     let I : SIntervals N k :=
@@ -197,10 +197,10 @@ theorem lemma6_2_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
         a := fun i => T.a (st (f i)) }
     have hT'v : T'.Valid := ⟨hTv.hx, fun i i' h => hTv.hs (hs h), hTv.hμ⟩
     have hT'f : T'.FixedRank := fun i i' => hTf (st (f i)) (st (f i'))
-    have hband' : DyadicMult (fun t => T'.a t - T'.s t * x0 + y0) 3 :=
+    have hdyadicRange' : DyadicMult (fun t => T'.a t - T'.s t * x0 + y0) 3 :=
       dyadicMult_of_approx _ (fun t => z (f t)) (fun t => hz _ (hfG t)) hinj
         (fun t => hzapp _ (hfG t))
-    have h := hC.2 T' hT'v hT'f 0 x0 y0 (Or.inr hband')
+    have h := hC.2 T' hT'v hT'f 0 x0 y0 (Or.inr hdyadicRange')
     have hadj : T'.adjDistSum = ∑ i : Fin k, T.dist (st (f i.castSucc)) (st (f i.succ)) := by
       unfold TSys.adjDistSum
       rw [Fin.sum_univ_castSucc]

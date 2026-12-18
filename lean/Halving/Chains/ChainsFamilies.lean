@@ -1,10 +1,10 @@
 module
 
-public import Halving.Marks.ChainsFlows
+public import Halving.Chains.ChainsFlows
 
 @[expose] public section
 
-namespace Halving.Marks.Chain
+namespace Halving.Chains.Chain
 
 open Finset Halving.Flags
 
@@ -513,4 +513,4 @@ theorem famCm {I : Set ℝ} (hI : I.OrdConnected) {sI θ : ℝ} (hθ : ∀ s ∈
 
 end Families
 
-end Halving.Marks.Chain
+end Halving.Chains.Chain

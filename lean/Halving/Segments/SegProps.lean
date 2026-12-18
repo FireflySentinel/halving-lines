@@ -33,30 +33,30 @@ theorem sel_congr (τ : Ω → ℕ) (hτ : T.IsStop τ) (lam0 : ℝ) (good : ℕ
   have hg : ∀ i ≤ p, (good i ω' ↔ good i ω) := fun i hi => hgoodc i ω ω' (T.cellP_mono P hi ω h)
   have hmc : ∀ i ≤ p + 1, (T.pathOf τ lam0 good ω').mc i = (T.pathOf τ lam0 good ω).mc i :=
     fun i hi => T.mc_congr τ lam0 good hk hi
-  have hwin : (T.pathOf τ lam0 good ω').win K p = (T.pathOf τ lam0 good ω).win K p := by
-    unfold PathData.win
+  have hitv : (T.pathOf τ lam0 good ω').itv K p = (T.pathOf τ lam0 good ω).itv K p := by
+    unfold PathData.itv
     apply filter_congr
     intro i hi
     rw [hmc p (by omega), hmc (i + 1) (by have := mem_range.1 hi; omega)]
-  have hlt : ∀ i ∈ (T.pathOf τ lam0 good ω).win K p, i < p := fun i hi =>
-    ((PathData.mem_win _).1 hi).1
-  have hinfo : (T.pathOf τ lam0 good ω').winInfo K p = (T.pathOf τ lam0 good ω).winInfo K p := by
-    unfold PathData.winInfo
-    rw [hwin]
+  have hlt : ∀ i ∈ (T.pathOf τ lam0 good ω).itv K p, i < p := fun i hi =>
+    ((PathData.mem_itv _).1 hi).1
+  have hinfo : (T.pathOf τ lam0 good ω').itvInfo K p = (T.pathOf τ lam0 good ω).itvInfo K p := by
+    unfold PathData.itvInfo
+    rw [hitv]
     refine sum_congr rfl fun i hi => ?_
     exact T.J_congr (T.key_eq_of_le (show i + 1 ≤ p from hlt i hi) hk)
-  have hgf : ((T.pathOf τ lam0 good ω').win K p).filter (T.pathOf τ lam0 good ω').good =
-      ((T.pathOf τ lam0 good ω).win K p).filter (T.pathOf τ lam0 good ω).good := by
-    rw [hwin]
+  have hgf : ((T.pathOf τ lam0 good ω').itv K p).filter (T.pathOf τ lam0 good ω').good =
+      ((T.pathOf τ lam0 good ω).itv K p).filter (T.pathOf τ lam0 good ω).good := by
+    rw [hitv]
     exact filter_congr fun i hi => hg i (hlt i hi).le
   have hunc : ∀ F, (T.pathOf τ lam0 good ω').uncov K B p F = (T.pathOf τ lam0 good ω).uncov K B p F := by
     intro F
     unfold PathData.uncov
-    rw [hwin]
+    rw [hitv]
     exact filter_congr fun i hi => and_congr_left' (hg i (hlt i hi).le)
   have hcov : (T.pathOf τ lam0 good ω').Cover K B ν Λ p ↔ (T.pathOf τ lam0 good ω).Cover K B ν Λ p := by
     unfold PathData.Cover
-    simp only [hwin, hinfo, hunc]
+    simp only [hitv, hinfo, hunc]
   unfold PathData.Sel
   rw [hgf, hinfo, hcov, hmc p (by omega)]
   exact and_congr (hτ p ω ω' hk) (and_congr_left' (hg p le_rfl))

@@ -22,7 +22,7 @@ theorem exists_three_lt (s : Finset ℕ) (hs : 2 < s.card) :
     lt_of_le_of_ne (Finset.min'_le s b hbs) (Ne.symm hbm),
     lt_of_le_of_ne (Finset.le_max' s b hbs) hbM⟩
 
-theorem small_window_bound (a a' c : ℕ) (ha : a ≤ c) (ha' : a' ≤ c)
+theorem small_interval_bound (a a' c : ℕ) (ha : a ≤ c) (ha' : a' ≤ c)
     (h : ¬(c ≤ 2 * a ∧ c ≤ 2 * a')) : a * c ≤ 2 * (a * (c - a') + (c - a) * a') := by
   obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le ha
   obtain ⟨b', hb'⟩ := Nat.exists_eq_add_of_le ha'
@@ -38,10 +38,10 @@ namespace FlagSetup
 
 variable {N : ℕ} (F : FlagSetup N)
 
-def win (t : ℕ) : Set ℝ := Set.Ioo (F.σ (F.u t)) (F.σ (F.v t))
+def itv (t : ℕ) : Set ℝ := Set.Ioo (F.σ (F.u t)) (F.σ (F.v t))
 
 theorem L_inter_sub_active {t : ℕ} (ht : t < F.m) (U : Finset (Fin N)) :
-    F.L t ∩ U ⊆ F.active (F.win t) ∩ U := by
+    F.L t ∩ U ⊆ F.active (F.itv t) ∩ U := by
   intro P hP
   rw [mem_inter] at hP ⊢
   refine ⟨?_, hP.2⟩
@@ -54,8 +54,8 @@ theorem L_inter_sub_active {t : ℕ} (ht : t < F.m) (U : Finset (Fin N)) :
   · exact (F.σ_le_σ h1 (by omega)).trans_lt hm.1
   · exact hm.2.trans_le (F.σ_le_σ (by omega) hT)
 
-theorem win_disjoint {t t' : ℕ} (ht : t < F.m) (ht' : t' < F.m) (hne : t ≠ t') :
-    Disjoint (F.win t) (F.win t') := by
+theorem itv_disjoint {t t' : ℕ} (ht : t < F.m) (ht' : t' < F.m) (hne : t ≠ t') :
+    Disjoint (F.itv t) (F.itv t') := by
   rcases lt_or_gt_of_ne hne with h | h
   · have := F.σ_le_σ (F.v_le_u h ht') ((F.uv t' ht').le.trans (F.vT t' ht'))
     rw [Set.disjoint_left]
@@ -69,7 +69,7 @@ theorem win_disjoint {t t' : ℕ} (ht : t < F.m) (ht' : t' < F.m) (hne : t ≠ t
 theorem c_le_N (hm : 0 < F.m) : F.c ≤ N := by
   rw [← F.card_L hm]; exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin N)
 
-theorem cross_window {t : ℕ} (ht : t < F.m) (U : Finset (Fin N)) :
+theorem cross_interval {t : ℕ} (ht : t < F.m) (U : Finset (Fin N)) :
     F.cross (F.u t) (F.v t) U = (((F.L t ∩ U).card * (F.c - (F.G t ∩ U).card) +
       (F.c - (F.L t ∩ U).card) * (F.G t ∩ U).card : ℕ) : ℝ) / ((N : ℝ) * F.c) := by
   have h1 := Finset.card_sdiff_add_card_inter (F.L t) U
@@ -84,7 +84,7 @@ theorem cross_window {t : ℕ} (ht : t < F.m) (U : Finset (Fin N)) :
   rw [e1, e2, F.card_L ht]
 
 open Classical in
-theorem sum_cross_windows_le (I : Set ℝ) (U : Finset (Fin N)) (hm : 0 < F.m) :
+theorem sum_cross_intervals_le (I : Set ℝ) (U : Finset (Fin N)) (hm : 0 < F.m) :
     ∑ t ∈ (range F.m).filter (fun t => Set.Icc (F.σ (F.u t)) (F.σ (F.v t)) ⊆ I),
       F.cross (F.u t) (F.v t) U ≤ F.B' I U := by
   classical
@@ -225,8 +225,8 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
     · rw [if_neg hB, zero_add]
       have hnb : ¬(F.c ≤ 2 * (F.L t ∩ U).card ∧ F.c ≤ 2 * (F.G t ∩ U).card) := fun h =>
         hB (Finset.mem_filter.mpr ⟨ht, h⟩)
-      have key := small_window_bound _ _ _ hLc hGc hnb
-      rw [F.cross_window htm]
+      have key := small_interval_bound _ _ _ hLc hGc hnb
+      rw [F.cross_interval htm]
       have key' : (((F.L t ∩ U).card * F.c : ℕ) : ℝ) ≤ ((2 * ((F.L t ∩ U).card *
           (F.c - (F.G t ∩ U).card) + (F.c - (F.L t ∩ U).card) * (F.G t ∩ U).card) : ℕ) : ℝ) := by
         exact_mod_cast key
@@ -240,30 +240,30 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
     have hBf : Cmp.filter (fun t => t ∈ Big) = Big := by
       ext t; simp only [Finset.mem_filter, Big]; tauto
     rw [hBf]
-    have := F.sum_cross_windows_le I U hm
+    have := F.sum_cross_intervals_le I U hm
     have h2N : (0 : ℝ) ≤ 2 * N := by positivity
     nlinarith
 
   have h7 : (Big.card : ℝ) * ((F.c : ℝ) / 2) ^ q ≤ C * (N * F.r I U) ^ q := by
-    have hJI : ∀ t : {t // t ∈ Big}, F.win t.1 ⊆ I := fun t => by
+    have hJI : ∀ t : {t // t ∈ Big}, F.itv t.1 ⊆ I := fun t => by
       have := (Finset.mem_filter.mp (Finset.mem_filter.mp t.2).1).2
       exact Set.Ioo_subset_Icc_self.trans this
     have htm : ∀ t : {t // t ∈ Big}, t.1 < F.m := fun t =>
       Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_filter.mp t.2).1).1
-    have hdisj : Pairwise fun (t t' : {t // t ∈ Big}) => Disjoint (F.win t.1) (F.win t'.1) :=
-      fun t t' h => F.win_disjoint (htm t) (htm t') (fun e => h (Subtype.ext e))
-    have hX := hC F.toStepSys U I hI {t // t ∈ Big} (fun t => F.win t.1)
+    have hdisj : Pairwise fun (t t' : {t // t ∈ Big}) => Disjoint (F.itv t.1) (F.itv t'.1) :=
+      fun t t' h => F.itv_disjoint (htm t) (htm t') (fun e => h (Subtype.ext e))
+    have hX := hC F.toStepSys U I hI {t // t ∈ Big} (fun t => F.itv t.1)
       (fun _ => Set.ordConnected_Ioo) hJI hdisj
-    have hlow : ∀ t : {t // t ∈ Big}, (F.c : ℝ) / 2 ≤ F.Xc (F.win t.1) U := by
+    have hlow : ∀ t : {t // t ∈ Big}, (F.c : ℝ) / 2 ≤ F.Xc (F.itv t.1) U := by
       intro t
       have hb := (Finset.mem_filter.mp t.2).2.1
       have hsub := Finset.card_le_card (F.L_inter_sub_active (htm t) U)
       have : (F.c : ℝ) ≤ 2 * (F.L t.1 ∩ U).card := by exact_mod_cast hb
-      have : ((F.L t.1 ∩ U).card : ℝ) ≤ (F.active (F.win t.1) ∩ U).card := by exact_mod_cast hsub
+      have : ((F.L t.1 ∩ U).card : ℝ) ≤ (F.active (F.itv t.1) ∩ U).card := by exact_mod_cast hsub
       unfold StepSys.Xc
-      have : (0 : ℝ) ≤ (F.crossSteps (F.win t.1) U).card := Nat.cast_nonneg _
+      have : (0 : ℝ) ≤ (F.crossSteps (F.itv t.1) U).card := Nat.cast_nonneg _
       linarith
-    have hsum : (Big.card : ℝ) * ((F.c : ℝ) / 2) ^ q ≤ ∑ t : {t // t ∈ Big}, F.Xc (F.win t.1) U ^ q := by
+    have hsum : (Big.card : ℝ) * ((F.c : ℝ) / 2) ^ q ≤ ∑ t : {t // t ∈ Big}, F.Xc (F.itv t.1) U ^ q := by
       calc (Big.card : ℝ) * ((F.c : ℝ) / 2) ^ q = ∑ _t : {t // t ∈ Big}, ((F.c : ℝ) / 2) ^ q := by
             rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul]
         _ ≤ _ := Finset.sum_le_sum fun t _ =>

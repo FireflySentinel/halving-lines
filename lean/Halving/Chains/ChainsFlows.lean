@@ -1,12 +1,12 @@
 module
 
 public import Halving.Flags.Defs
-public import Halving.Marks.ChainsAbstract
-public import Halving.Marks.ChainsCyclic
+public import Halving.Chains.ChainsAbstract
+public import Halving.Chains.ChainsCyclic
 
 @[expose] public section
 
-namespace Halving.Marks.Chain
+namespace Halving.Chains.Chain
 
 open Finset Halving.Flags
 
@@ -267,4 +267,4 @@ theorem comp_slope {I : Set ℝ} {i : ℕ} (hi : i ∈ compR F I) {l g : Fin N}
 
 end Comp
 
-end Halving.Marks.Chain
+end Halving.Chains.Chain

@@ -162,13 +162,13 @@ theorem marked_St {y' : Fin N → ℝ}
   exact hy1 j ((mem_St F).1 hj).1 P.1
 
 open Classical in
-theorem lemma4_1win {y' : Fin N → ℝ}
+theorem lemma4_1itv {y' : Fin N → ℝ}
     (hy1 : ∀ j ≤ F.T, ∀ i, i ∈ F.M j ↔ F.θ j < F.σ j * F.x i - y' i)
     (hy2 : ∀ j ≤ F.T, Function.Injective fun i => F.σ j * F.x i - y' i)
     {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) (α β s₀ : ℝ) (W : Finset (Fin F.m))
     (hW : ∀ t ∈ W, α ≤ F.σ (F.u t) ∧ F.σ (F.v t) ≤ β ∧ (F.σ (F.v t) < s₀ ∨ s₀ < F.σ (F.u t)))
     (hB : ∀ (pos : Bool) (i : ℤ), ((W.image (fun t : Fin F.m => F.σ (F.u t)) ∪
-      W.image (fun t : Fin F.m => F.σ (F.v t))).filter (fun e => inBand s₀ pos i e)).card ≤ b1) :
+      W.image (fun t : Fin F.m => F.σ (F.v t))).filter (fun e => inDyadicRange s₀ pos i e)).card ≤ b1) :
     (W.card : ℝ) * F.b ≤ CL_lemma4_1 ξ b1 * (2 * W.card : ℝ) ^ ξ * actF F α β := by
   classical
   have hRHS : 0 ≤ CL_lemma4_1 ξ b1 * (2 * W.card : ℝ) ^ ξ * actF F α β := by
@@ -215,10 +215,10 @@ theorem lemma4_1win {y' : Fin N → ℝ}
     · exact ne_of_gt h1
     · exact ne_of_lt h1
     · exact ne_of_gt (lt_of_lt_of_le h1 h2)
-  have hband : ∀ (pos : Bool) (i : ℤ), (E.filter fun e => inBand s₀ pos i (F.σ e)).card ≤ b1 := by
+  have hdyadicRange : ∀ (pos : Bool) (i : ℤ), (E.filter fun e => inDyadicRange s₀ pos i (F.σ e)).card ≤ b1 := by
     intro pos i
     refine le_trans ?_ (hB pos i)
-    rw [← card_image_of_injOn (f := F.σ) (s := E.filter fun e => inBand s₀ pos i (F.σ e)) ?_]
+    rw [← card_image_of_injOn (f := F.σ) (s := E.filter fun e => inDyadicRange s₀ pos i (F.σ e)) ?_]
     · apply card_le_card
       intro x hx
       obtain ⟨e, he, rfl⟩ := mem_image.1 hx
@@ -260,7 +260,7 @@ theorem lemma4_1win {y' : Fin N → ℝ}
       have := huv t'
       omega
   have key := rk_bound hξ b1 Cs R0 (w := 1 / (N : ℝ)) (by positivity) F.σ E hσE hgen s₀ hne
-    hband W (fun t : Fin F.m => F.u t) (fun t : Fin F.m => F.v t)
+    hdyadicRange W (fun t : Fin F.m => F.u t) (fun t : Fin F.m => F.v t)
     (fun t ht => mem_union_left _ (mem_image_of_mem (fun t : Fin F.m => F.u t) ht))
     (fun t ht => mem_union_right _ (mem_image_of_mem (fun t : Fin F.m => F.v t) ht))
     (fun t _ => huv t) hcons hinj
@@ -315,18 +315,18 @@ theorem lemma4_1win {y' : Fin N → ℝ}
 end Setup
 
 open Classical in
-theorem band_count (K K' : Finset ℕ) (hK' : K' ⊆ K) (J : ℕ → ℝ × ℝ) (s₀ : ℝ) (b1 : ℕ)
+theorem dyadicRange_count (K K' : Finset ℕ) (hK' : K' ⊆ K) (J : ℕ → ℝ × ℝ) (s₀ : ℝ) (b1 : ℕ)
     (hdisj : ∀ k ∈ K, ∀ k' ∈ K, k ≠ k' → (J k).2 ≤ (J k').1 ∨ (J k').2 ≤ (J k).1)
     (hnd : ∀ k ∈ K', (J k).1 < (J k).2)
-    (hband : ∀ (pos : Bool) (i : ℤ), ((K.image (fun k => (J k).1) ∪
-      K.image (fun k => (J k).2)).filter (fun e => inBand s₀ pos i e)).card ≤ b1)
+    (hdyadicRange : ∀ (pos : Bool) (i : ℤ), ((K.image (fun k => (J k).1) ∪
+      K.image (fun k => (J k).2)).filter (fun e => inDyadicRange s₀ pos i e)).card ≤ b1)
     (σ : ℕ → ℝ) (f g : ℕ → ℕ)
     (hfg : ∀ k ∈ K', (J k).1 ≤ σ (f k) ∧ σ (f k) ≤ (J k).2 ∧ (J k).1 ≤ σ (g k) ∧ σ (g k) ≤ (J k).2)
     (pos : Bool) (i : ℤ) :
-    ((K'.image f ∪ K'.image g).filter fun e => inBand s₀ pos i (σ e)).card ≤ 2 * b1 + 8 := by
+    ((K'.image f ∪ K'.image g).filter fun e => inDyadicRange s₀ pos i (σ e)).card ≤ 2 * b1 + 8 := by
   classical
-  set Kb := K'.filter fun k => inBand s₀ pos i (σ (f k)) ∨ inBand s₀ pos i (σ (g k)) with hKb
-  have h1 : ((K'.image f ∪ K'.image g).filter fun e => inBand s₀ pos i (σ e)) ⊆
+  set Kb := K'.filter fun k => inDyadicRange s₀ pos i (σ (f k)) ∨ inDyadicRange s₀ pos i (σ (g k)) with hKb
+  have h1 : ((K'.image f ∪ K'.image g).filter fun e => inDyadicRange s₀ pos i (σ e)) ⊆
       Kb.image f ∪ Kb.image g := by
     intro e he
     simp only [mem_filter, mem_union, mem_image] at he
@@ -366,9 +366,9 @@ theorem band_count (K K' : Finset ℕ) (hK' : K' ⊆ K) (J : ℕ → ℝ × ℝ)
     rcases hdisj k (hK' hk.1) k' (hK' hk'.1) hne with h | h
     · linarith [hk.2.2, hk'.2.1]
     · linarith [hk'.2.2, hk.2.1]
-  set K1 := K'.filter fun k => inBand s₀ pos i (J k).1 with hK1
+  set K1 := K'.filter fun k => inDyadicRange s₀ pos i (J k).1 with hK1
   have hK1c : K1.card ≤ b1 := by
-    refine le_trans ?_ (hband pos i)
+    refine le_trans ?_ (hdyadicRange pos i)
     rw [← card_image_of_injOn (f := fun k => (J k).1) (s := K1) ?_]
     · apply card_le_card
       intro x hx
@@ -391,13 +391,13 @@ theorem band_count (K K' : Finset ℕ) (hK' : K' ⊆ K) (J : ℕ → ℝ × ℝ)
     intro k hk
     simp only [hKb, mem_filter] at hk
     obtain ⟨hk', hb⟩ := hk
-    by_cases hx : inBand s₀ pos i (J k).1
+    by_cases hx : inDyadicRange s₀ pos i (J k).1
     · apply mem_union_left
       simp only [hK1, mem_filter]
       exact ⟨hk', hx⟩
     · apply mem_union_right
       obtain ⟨a1, a2, a3, a4⟩ := hfg k hk'
-      obtain ⟨e, he1, he2, heb⟩ : ∃ e, (J k).1 ≤ e ∧ e ≤ (J k).2 ∧ inBand s₀ pos i e := by
+      obtain ⟨e, he1, he2, heb⟩ : ∃ e, (J k).1 ≤ e ∧ e ≤ (J k).2 ∧ inDyadicRange s₀ pos i e := by
         rcases hb with hb | hb
         · exact ⟨_, a1, a2, hb⟩
         · exact ⟨_, a3, a4, hb⟩
@@ -473,8 +473,8 @@ theorem int_half {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {α β s₀ τ' : ℝ} (h�
     (hJ : ∀ k ∈ K, α ≤ (J k).1 ∧ (J k).1 ≤ (J k).2 ∧ (J k).2 ≤ β ∧
       ((J k).2 < s₀ ∨ s₀ < (J k).1) ∧ τ' ≤ actF F (J k).1 (J k).2)
     (hdisj : ∀ k ∈ K, ∀ k' ∈ K, k ≠ k' → (J k).2 ≤ (J k').1 ∨ (J k').2 ≤ (J k).1)
-    (hband : ∀ (pos : Bool) (i : ℤ), ((K.image (fun k => (J k).1) ∪
-      K.image (fun k => (J k).2)).filter (fun e => inBand s₀ pos i e)).card ≤ b1)
+    (hdyadicRange : ∀ (pos : Bool) (i : ℤ), ((K.image (fun k => (J k).1) ∪
+      K.image (fun k => (J k).2)).filter (fun e => inDyadicRange s₀ pos i e)).card ≤ b1)
     (C' : Sweep {i // i ∈ actSet F α β}) (hgen : ∀ j ≤ F.T, C'.Generic (F.σ j)) (R' : ℕ)
     (K' : Finset ℕ) (hK' : K' ⊆ K) (U : ℕ → Finset {i // i ∈ actSet F α β})
     (hU : ∀ k ∈ K', τ' * N / 2 ≤ ((U k).card : ℝ))
@@ -543,9 +543,9 @@ theorem int_half {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {α β s₀ τ' : ℝ} (h�
     rcases (hJ k (hK' hk)).2.2.2.1 with h' | h'
     · exact ne_of_lt (lt_of_le_of_lt hb2 h')
     · exact ne_of_gt (lt_of_lt_of_le h' hb1)
-  have hbandE : ∀ (pos : Bool) (i : ℤ), (E.filter fun e => inBand s₀ pos i (F.σ e)).card ≤
+  have hdyadicRangeE : ∀ (pos : Bool) (i : ℤ), (E.filter fun e => inDyadicRange s₀ pos i (F.σ e)).card ≤
       2 * b1 + 8 := fun pos i =>
-    band_count K K' hK' J s₀ b1 hdisj hnd hband F.σ lo' hi'
+    dyadicRange_count K K' hK' J s₀ b1 hdisj hnd hdyadicRange F.σ lo' hi'
       (fun k hk => ⟨(hlo1 k hk).1, (hlo1 k hk).2, (hhi1 k hk).1, (hhi1 k hk).2⟩) pos i
   have hcons : ∀ k ∈ K', ∀ e ∈ E, ¬ (lo' k < e ∧ e < hi' k) := by
     intro k hk e he ⟨h1, h2⟩
@@ -576,7 +576,7 @@ theorem int_half {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {α β s₀ τ' : ℝ} (h�
       rw [h] at h2
       linarith
   have key := rk_bound hξ (2 * b1 + 8) C' (R' + c) (w := 1 / (N : ℝ)) (by positivity) F.σ E hσE
-    hgenE s₀ hneE hbandE K' lo' hi'
+    hgenE s₀ hneE hdyadicRangeE K' lo' hi'
     (fun k hk => mem_union_left _ (mem_image_of_mem lo' hk))
     (fun k hk => mem_union_right _ (mem_image_of_mem hi' hk))
     (fun k hk => (hfacts k hk).2.2.1) hcons hinj
@@ -614,8 +614,8 @@ theorem lemma4_1int {y' : Fin N → ℝ}
     (hJ : ∀ k ∈ K, α ≤ (J k).1 ∧ (J k).1 ≤ (J k).2 ∧ (J k).2 ≤ β ∧
       ((J k).2 < s₀ ∨ s₀ < (J k).1) ∧ τ' ≤ actF F (J k).1 (J k).2)
     (hdisj : ∀ k ∈ K, ∀ k' ∈ K, k ≠ k' → (J k).2 ≤ (J k').1 ∨ (J k').2 ≤ (J k).1)
-    (hband : ∀ (pos : Bool) (i : ℤ), ((K.image (fun k => (J k).1) ∪
-      K.image (fun k => (J k).2)).filter (fun e => inBand s₀ pos i e)).card ≤ b1) :
+    (hdyadicRange : ∀ (pos : Bool) (i : ℤ), ((K.image (fun k => (J k).1) ∪
+      K.image (fun k => (J k).2)).filter (fun e => inDyadicRange s₀ pos i e)).card ≤ b1) :
     (K.card : ℝ) * τ' ≤ CI_lemma4_1 ξ b1 * (K.card : ℝ) ^ ξ * actF F α β := by
   classical
   have hC := CL_lemma4_1_nonneg ξ (2 * b1 + 8)
@@ -681,7 +681,7 @@ theorem lemma4_1int {y' : Fin N → ℝ}
       _ = 8 * 2 ^ ξ * CL_lemma4_1 ξ (2 * b1 + 8) * (K.card : ℝ) ^ ξ * actF F α β := by rw [e2]; ring
   by_cases hcase : Kout.card ≤ Kin.card
   · apply finish Kin (filter_subset _ _) (by omega)
-    refine int_half F hξ b1 hτ K J hJ hdisj hband Cs hgen R0 Kin (filter_subset _ _)
+    refine int_half F hξ b1 hτ K J hJ hdisj hdyadicRange Cs hgen R0 Kin (filter_subset _ _)
       (fun k => univ.filter fun P => P.1 ∈ In k) ?_ ?_
     · intro k hk
       have hk' := mem_filter.1 hk
@@ -703,7 +703,7 @@ theorem lemma4_1int {y' : Fin N → ℝ}
       rw [Fintype.card_coe, hR0]
       exact card_filter_le _ _
     apply finish Kout (filter_subset _ _) (by omega)
-    refine int_half F hξ b1 hτ K J hJ hdisj hband (DFunAux.negSweep Cs)
+    refine int_half F hξ b1 hτ K J hJ hdisj hdyadicRange (DFunAux.negSweep Cs)
       (fun j hj => DFunAux.negSweep_generic Cs (hgen j hj))
       (Fintype.card {i // i ∈ A} - R0) Kout (filter_subset _ _)
       (fun k => univ.filter fun P => P.1 ∈ Out k) ?_ ?_
@@ -738,7 +738,7 @@ noncomputable def actData (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ) :
   act_nonneg := actF_nonneg F
   act_le_one := actF_le_one F
   act_mono := actF_mono F
-  act_win := fun t => actF_win F t.2
+  act_itv := fun t => actF_itv F t.2
   h4 := fun _ hq κ s J x y hin hd => actF_h_eq2_1 F hq κ s J x y hin hd
 
 end Int

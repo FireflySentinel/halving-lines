@@ -8,15 +8,15 @@ namespace Halving.LowerBound
 
 open Finset Real
 
-def SBand (pos : Bool) (i : ℤ) (v : ℝ) : Prop :=
+def SDyadicRange (pos : Bool) (i : ℤ) (v : ℝ) : Prop :=
   (0 < v ↔ pos = true) ∧ (2 : ℝ) ^ i ≤ |v| ∧ |v| < (2 : ℝ) ^ (i + 1)
 
-noncomputable instance (pos : Bool) (i : ℤ) (v : ℝ) : Decidable (SBand pos i v) := by
-  unfold SBand; infer_instance
+noncomputable instance (pos : Bool) (i : ℤ) (v : ℝ) : Decidable (SDyadicRange pos i v) := by
+  unfold SDyadicRange; infer_instance
 
 def DispHyp {Ω : Type*} (pr : Ω → ℝ) (Fs : Finset Ω) (Y : Ω → ℝ) (α u0 : ℝ) : Prop :=
   (∀ ω ∈ Fs, Y ω ≠ 0) ∧ α ≤ ∑ ω ∈ Fs, pr ω ∧
-    ∀ (pos : Bool) (i : ℤ), ∑ ω ∈ Fs with SBand pos i (Y ω), pr ω ≤ (2 : ℝ) ^ (-u0)
+    ∀ (pos : Bool) (i : ℤ), ∑ ω ∈ Fs with SDyadicRange pos i (Y ω), pr ω ≤ (2 : ℝ) ^ (-u0)
 
 section Steps
 
@@ -408,7 +408,7 @@ theorem one_cell_far {X Y t γ μ : ℝ} (hγ : 0 < γ) (hμ : μ ≤ max |X| |Y
     rw [max_lt_iff]; constructor <;> linarith
   linarith
 
-theorem band_depth_card (t T s0 : ℝ) (ht : 0 < t) (hs0 : 0 < s0) (i : ℤ) (N : ℕ)
+theorem dyadicRange_depth_card (t T s0 : ℝ) (ht : 0 < t) (hs0 : 0 < s0) (i : ℤ) (N : ℕ)
     (hN : 2 * T ≤ t * 2 ^ N) (S : Finset ℕ)
     (hS : ∀ j ∈ S, ∃ v : ℝ, (2 : ℝ) ^ i ≤ v ∧ v < 2 ^ (i + 1) ∧ t * s0 ≤ v * 2 ^ j ∧
       v * 2 ^ j ≤ T * s0) :
@@ -448,7 +448,7 @@ theorem band_depth_card (t T s0 : ℝ) (ht : 0 < t) (hs0 : 0 < s0) (i : ℤ) (N 
   calc S.card ≤ (Ico j0 (j0 + N)).card := card_le_card hsub
     _ = N := by simp
 
-theorem band_mass {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (hσ : ∀ ω, 0 ≤ σ ω) (G : Finset Ω)
+theorem dyadicRange_mass {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (hσ : ∀ ω, 0 ≤ σ ω) (G : Finset Ω)
     (jd : Ω → ℕ) (val : Ω → ℝ) (t T s0 ε : ℝ) (ht : 0 < t) (hs0 : 0 < s0) (N : ℕ)
     (hN : 2 * T ≤ t * 2 ^ N)
     (hval : ∀ ω ∈ G, t * s0 ≤ |val ω| * 2 ^ jd ω ∧ |val ω| * 2 ^ jd ω ≤ T * s0)
@@ -457,7 +457,7 @@ theorem band_mass {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (hσ : ∀ ω, 0 �
   set Gi := G.filter (fun ω => (2 : ℝ) ^ i ≤ |val ω| ∧ |val ω| < 2 ^ (i + 1))
   set S := Gi.image jd
   have hS : S.card ≤ N := by
-    apply band_depth_card t T s0 ht hs0 i N hN S
+    apply dyadicRange_depth_card t T s0 ht hs0 i N hN S
     intro j hj
     obtain ⟨ω, hω, rfl⟩ := mem_image.1 hj
     obtain ⟨hωG, hb1, hb2⟩ := by simpa [Gi] using hω
@@ -477,7 +477,7 @@ theorem band_mass {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (hσ : ∀ ω, 0 �
     _ ≤ N * (4 * ε) := mul_le_mul_of_nonneg_right (by exact_mod_cast hS) hε
     _ = 4 * N * ε := by ring
 
-theorem band_cond_le (N C D : ℝ) (hN : 4 * N ≤ (2 : ℝ) ^ ((C / 2 - 2) * D)) :
+theorem dyadicRange_cond_le (N C D : ℝ) (hN : 4 * N ≤ (2 : ℝ) ^ ((C / 2 - 2) * D)) :
     4 * N * (2 : ℝ) ^ (-(C * D)) / (2 : ℝ) ^ (-(2 * D)) ≤ (2 : ℝ) ^ (-(C * D / 2)) := by
   have h2 : (0 : ℝ) < 2 := by norm_num
   rw [div_le_iff₀ (by positivity)]
@@ -538,24 +538,24 @@ theorem heavy_disp {Ω Lf : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq Lf
   · rw [hπ Fs subset_rfl, le_div_iff₀ hSpos]
     exact hFα
   · intro pos i
-    rw [hπ (Fs.filter fun ω => SBand pos i (Y ω)) (filter_subset _ _)]
-    have hsub : ∑ ω ∈ Fs with SBand pos i (Y ω), σ ω ≤
+    rw [hπ (Fs.filter fun ω => SDyadicRange pos i (Y ω)) (filter_subset _ _)]
+    have hsub : ∑ ω ∈ Fs with SDyadicRange pos i (Y ω), σ ω ≤
         ∑ ω ∈ Fs with (2 : ℝ) ^ i ≤ |Y ω| ∧ |Y ω| < 2 ^ (i + 1), σ ω := by
       apply sum_le_sum_of_subset_of_nonneg
       · intro ω hω
         simp only [mem_filter] at hω ⊢
         exact ⟨hω.1, hω.2.2⟩
       · intro ω _ _; exact hσ ω
-    have hband := band_mass σ hσ Fs jd Y t T s0 ((2 : ℝ) ^ (-(C * D))) ht hs0 N hN hval
+    have hdyadicRange := dyadicRange_mass σ hσ Fs jd Y t T s0 ((2 : ℝ) ^ (-(C * D))) ht hs0 N hN hval
       hdepth i
-    have hcond := band_cond_le (N : ℝ) C D hNC
+    have hcond := dyadicRange_cond_le (N : ℝ) C D hNC
     have h4N : 0 ≤ 4 * (N : ℝ) * (2 : ℝ) ^ (-(C * D)) := by positivity
     have h2D : (0 : ℝ) < (2 : ℝ) ^ (-(2 * D)) := by positivity
-    have hX := le_trans hsub hband
-    calc (∑ ω ∈ Fs with SBand pos i (Y ω), σ ω) / S
+    have hX := le_trans hsub hdyadicRange
+    calc (∑ ω ∈ Fs with SDyadicRange pos i (Y ω), σ ω) / S
         ≤ (4 * (N : ℝ) * (2 : ℝ) ^ (-(C * D))) / (2 : ℝ) ^ (-(2 * D)) := by
           rw [div_le_div_iff₀ hSpos h2D]
-          calc (∑ ω ∈ Fs with SBand pos i (Y ω), σ ω) * (2 : ℝ) ^ (-(2 * D))
+          calc (∑ ω ∈ Fs with SDyadicRange pos i (Y ω), σ ω) * (2 : ℝ) ^ (-(2 * D))
               ≤ (4 * (N : ℝ) * (2 : ℝ) ^ (-(C * D))) * (2 : ℝ) ^ (-(2 * D)) :=
                 mul_le_mul_of_nonneg_right hX h2D.le
             _ ≤ (4 * (N : ℝ) * (2 : ℝ) ^ (-(C * D))) * S := mul_le_mul_of_nonneg_left hCl h4N

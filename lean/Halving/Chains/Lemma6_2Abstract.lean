@@ -1,6 +1,6 @@
 module
 
-public import Halving.Marks.Lemma6_2Batch
+public import Halving.Chains.Lemma6_2Batch
 
 @[expose] public section
 
@@ -24,7 +24,7 @@ theorem lemma6_2_abstract :
     ∑ J, r J ^ q ≤ C10 * rI ^ q →
 
     α ≤ ∑ f ∈ F, ν f → (∀ f ∈ F, z f ≠ 0) →
-    (∀ D : Bool × ℤ, ∑ f ∈ F.filter (fun f => band (z f) = D), ν f ≤ (2:ℝ) ^ (-u0)) →
+    (∀ D : Bool × ℤ, ∑ f ∈ F.filter (fun f => dyadicRange (z f) = D), ν f ≤ (2:ℝ) ^ (-u0)) →
 
     ∑ J ∈ univ.filter (fun J => (2:ℝ) ^ (-(c2 * u0)) < pr J), pr J ≤ α / 4 →
 
@@ -36,7 +36,7 @@ theorem lemma6_2_abstract :
       ∑ J ∈ S, a J ^ q ≤ C5 * act f f' * max (dst f f') u ^ (q - 1)) →
 
     (∀ ξ : ℝ, 0 < ξ → ∀ (k : ℕ) (f : Fin (k + 1) → Φ), StrictMono (cell ∘ f) →
-      (∀ i, f i ∈ F) → Function.Injective (fun i => band (z (f i))) →
+      (∀ i, f i ∈ F) → Function.Injective (fun i => dyadicRange (z (f i))) →
       ∑ i : Fin k, dst (f i.castSucc) (f i.succ) ≤ C3 ξ * ((k : ℝ) + 1) ^ ξ * rI) →
     (1 / q) * ∑ J, pr J * (-logb 2 (pr J)) + c3 * u0 - K ≤
       ∑ J, pr J * logb 2 (rI / r J) := by
@@ -69,7 +69,7 @@ theorem lemma6_2_abstract :
   have hlogC : 0 ≤ logb 2 C10' := logb_nonneg (by norm_num) hC10'
   refine ⟨c4 p * α / (3 * (p + 1)) * U0 + logb 2 (C10' + C6), ?_⟩
   intro u0 hu0 n pr r a b' rI Φ _ _ ν cell z G act dst hpr0 hpr1 hprν hν hrI hrpos ha0 hb0 har
-    hrab hbsum hact hdst h10 hG _hz hband h14 h4 h5 h3
+    hrab hbsum hact hdst h10 hG _hz hdyadicRange h14 h4 h5 h3
   have hq0 : 0 < q := by linarith
   have hrIq : 0 < rI ^ q := rpow_pos_of_pos hrI q
   have hr0 : ∀ J, 0 ≤ r J := fun J => (ha0 J).trans (har J)
@@ -113,7 +113,7 @@ theorem lemma6_2_abstract :
       unfold xi a0
       linarith
     have h3' : ∀ (k : ℕ) (f : Fin (k + 1) → Φ), StrictMono (cell ∘ f) → (∀ i, f i ∈ G) →
-        Function.Injective (fun i => band (z (f i))) →
+        Function.Injective (fun i => dyadicRange (z (f i))) →
         ∑ i : Fin k, dst (f i.castSucc) (f i.succ) ≤ C3' * ((k : ℝ) + 1) ^ (xi p) * rI := by
       intro k f hf hfG hinj
       have h := h3 (xi p) hxi0 k f hf hfG hinj
@@ -125,7 +125,7 @@ theorem lemma6_2_abstract :
       simp only [mul_assoc] at h ⊢
       linarith
     obtain ⟨𝒥, hP, hR⟩ := core hp hpq hq1 hα hu0 hC10' hC4' hC5' hC3' pr r a b' rI ν cell z G
-      act dst hpr1 hprν hν hrI ha0 hb0 har hrab hbsum hact hdst h10' hG hband h14 h4' h5' h3'
+      act dst hpr1 hprν hν hrI ha0 hb0 har hrab hbsum hact hdst h10' hG hdyadicRange h14 h4' h5' h3'
 
     have hsmall : B * (2:ℝ) ^ (-(xi p * u0)) ≤ 5 * α / 12 := by
       have h1 : logb 2 (12 * B / (5 * α)) ≤ xi p * u0 := by

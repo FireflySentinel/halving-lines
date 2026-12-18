@@ -9,7 +9,7 @@ public import Halving.Flags.Lemma5_2Eq5_2
 public import Halving.Flags.TopSets
 public import Halving.Flags.Perturb
 public import Halving.Flags.Generic
-public import Halving.Flags.Windows
+public import Halving.Flags.Intervals
 public import Halving.Flags.Sampling
 public import Halving.Flags.Lemma3_2
 

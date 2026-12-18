@@ -86,19 +86,19 @@ variable (D : PathData)
 
 def mc (p : ℕ) : ℕ := ((range p).filter D.maj).card
 def nM : ℕ := D.mc D.n
-def win (K p : ℕ) : Finset ℕ := (range p).filter fun i => D.mc p < D.mc (i + 1) + K
+def itv (K p : ℕ) : Finset ℕ := (range p).filter fun i => D.mc p < D.mc (i + 1) + K
 
-def winInfo (K p : ℕ) : ℝ := ∑ i ∈ D.win K p, D.J i
+def itvInfo (K p : ℕ) : ℝ := ∑ i ∈ D.itv K p, D.J i
 def uncov (K B p : ℕ) (F : Finset ℕ) : Finset ℕ :=
-  (D.win K p).filter fun i => D.good i ∧ ∀ t ∈ F, ¬ (t ≤ i ∧ i < t + B)
+  (D.itv K p).filter fun i => D.good i ∧ ∀ t ∈ F, ¬ (t ≤ i ∧ i < t + B)
 def Cover (K B : ℕ) (ν Λ : ℝ) (p : ℕ) : Prop :=
-  ∀ F : Finset ℕ, (∀ t ∈ F, ∀ i ∈ Ico t (t + B), i ∈ D.win K p) →
+  ∀ F : Finset ℕ, (∀ t ∈ F, ∀ i ∈ Ico t (t + B), i ∈ D.itv K p) →
     (∀ t ∈ F, ∀ t' ∈ F, t < t' → t + B ≤ t') →
-    D.winInfo K p ≤ F.card * ((B : ℝ) + 4 * logb 2 B) + ν * K + Λ * (D.uncov K B p F).card
+    D.itvInfo K p ≤ F.card * ((B : ℝ) + 4 * logb 2 B) + ν * K + Λ * (D.uncov K B p F).card
 
 def Sel (K B : ℕ) (g ν Λ : ℝ) (p : ℕ) : Prop :=
   p < D.n ∧ D.good p ∧ K + 1 ≤ D.mc p ∧
-    g * K ≤ (((D.win K p).filter D.good).card : ℝ) ∧ D.winInfo K p ≤ Λ * K ∧
+    g * K ≤ (((D.itv K p).filter D.good).card : ℝ) ∧ D.itvInfo K p ≤ Λ * K ∧
     D.Cover K B ν Λ p
 
 def nsel (K B : ℕ) (g ν Λ : ℝ) (o : ℕ) : ℕ :=
@@ -154,11 +154,11 @@ theorem card_maj_Ico {a b : ℕ} (hab : a ≤ b) :
   unfold mc
   omega
 
-theorem mem_win {K p i : ℕ} : i ∈ D.win K p ↔ i < p ∧ D.mc p < D.mc (i + 1) + K := by
-  simp [win]
+theorem mem_itv {K p i : ℕ} : i ∈ D.itv K p ↔ i < p ∧ D.mc p < D.mc (i + 1) + K := by
+  simp [itv]
 
-theorem win_up {K p i j : ℕ} (hi : i ∈ D.win K p) (hij : i ≤ j) (hj : j < p) : j ∈ D.win K p := by
-  rw [mem_win] at hi ⊢
+theorem itv_up {K p i j : ℕ} (hi : i ∈ D.itv K p) (hij : i ≤ j) (hj : j < p) : j ∈ D.itv K p := by
+  rw [mem_itv] at hi ⊢
   have := D.mc_mono (show i + 1 ≤ j + 1 by omega)
   exact ⟨hj, by omega⟩
 
@@ -190,15 +190,15 @@ theorem nxt_le {i p : ℕ} (hip : i < p) (hp : p < D.n) (hg : D.good p) : D.nxt 
   unfold nxt; rw [dif_pos h]
   exact Nat.find_min' h ⟨hip, hp, hg⟩
 
-theorem Tn_le_winInfo (hJ : ∀ i, 0 ≤ D.J i) {K p i : ℕ} (hp : p < D.n) (hg : D.good p)
-    (hi : i ∈ D.win K p) : D.Tn i ≤ D.winInfo K p := by
-  have hip := ((D.mem_win).1 hi).1
+theorem Tn_le_itvInfo (hJ : ∀ i, 0 ≤ D.J i) {K p i : ℕ} (hp : p < D.n) (hg : D.good p)
+    (hi : i ∈ D.itv K p) : D.Tn i ≤ D.itvInfo K p := by
+  have hip := ((D.mem_itv).1 hi).1
   have hnx := D.nxt_le hip hp hg
-  unfold Tn winInfo
+  unfold Tn itvInfo
   apply sum_le_sum_of_subset_of_nonneg
   · intro k hk
     rw [mem_Ico] at hk
-    exact D.win_up hi hk.1 (by omega)
+    exact D.itv_up hi hk.1 (by omega)
   · intro k _ _; exact hJ k
 
 theorem sum_le_sum_cover (A S : Finset ℕ) (I : ℕ → Finset ℕ) (f : ℕ → ℝ) (hf : ∀ i, 0 ≤ f i)
@@ -231,8 +231,8 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
     (hΔ : ∀ i j, D.good i → i ≤ j → j ≤ i + B → ∑ k ∈ Ico i j, D.J k ≤ B + 2 * logb 2 B + Δ i)
     (hB : 1 ≤ B) (hQB : (Q : ℝ) ≤ 2 * logb 2 B) (hQν : (Q : ℝ) ≤ ν * K / 2) (hQΛ : (Q : ℝ) ≤ Λ)
     {p : ℕ} (hp : p < D.n) (hgp : D.good p)
-    (hX : ∑ i ∈ D.win K p, (if (Q : ℝ) < D.Tn i then D.J i else 0) +
-      ∑ i ∈ D.win K p, (if D.maj i then Δ i else 0) ≤ ν * K / 2) :
+    (hX : ∑ i ∈ D.itv K p, (if (Q : ℝ) < D.Tn i then D.J i else 0) +
+      ∑ i ∈ D.itv K p, (if D.maj i then Δ i else 0) ≤ ν * K / 2) :
     D.Cover K B ν Λ p := by
   intro F hF hdis
   have hL0 : 0 ≤ logb 2 (B : ℝ) := logb_nonneg (by norm_num) (by exact_mod_cast hB)
@@ -248,7 +248,7 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
       exact ⟨Nat.find h, fun _ => ⟨Nat.find_spec h, fun i h1 h2 h3 => Nat.find_min' h ⟨h1, h2, h3⟩⟩⟩
     · exact ⟨0, fun h => absurd h ht⟩
   choose f hf using hex
-  have hfA : ∀ t ∈ F', f t ∈ D.win K p := fun t ht =>
+  have hfA : ∀ t ∈ F', f t ∈ D.itv K p := fun t ht =>
     hF t (mem_filter.1 ht).1 _ (mem_Ico.2 ⟨(hf t ht).1.1, (hf t ht).1.2.1⟩)
   have hinj : Set.InjOn f (F' : Set ℕ) := by
     intro t ht t' ht' he
@@ -268,9 +268,9 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
     have h3 := card_image_le (s := F') (f := f)
     have h4 : E.card ≤ (D.uncov K B p F).card + F'.card + 1 := by rw [hE]; omega
     exact_mod_cast h4
-  set A1 := (D.win K p).filter fun i => ¬ (Q : ℝ) < D.Tn i with hA1
-  have hnx : ∀ i ∈ D.win K p, D.HasNext i := fun i hi =>
-    D.hasNext_of_good ((D.mem_win).1 hi).1 hp hgp
+  set A1 := (D.itv K p).filter fun i => ¬ (Q : ℝ) < D.Tn i with hA1
+  have hnx : ∀ i ∈ D.itv K p, D.HasNext i := fun i hi =>
+    D.hasNext_of_good ((D.mem_itv).1 hi).1 hp hgp
 
   set A2 := A1.filter fun i => ∃ t ∈ F', i ∈ Ico (f t) (t + B) with hA2
   set A3 := A1.filter fun i => ¬ ∃ t ∈ F', i ∈ Ico (f t) (t + B) with hA3
@@ -279,12 +279,12 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
     refine ⟨D.nxt i, ?_, mem_filter.2 ⟨hi, rfl⟩⟩
     have hiA := (mem_filter.1 (mem_filter.1 hi).1).1
     have hno := (mem_filter.1 hi).2
-    have hip := ((D.mem_win).1 hiA).1
+    have hip := ((D.mem_itv).1 hiA).1
     have hsp := D.nxt_spec (hnx i hiA)
     have hle := D.nxt_le hip hp hgp
     rcases hle.eq_or_lt with he | hlt
     · rw [he]; exact mem_insert_self _ _
-    · have hjA := D.win_up hiA hsp.1.le hlt
+    · have hjA := D.itv_up hiA hsp.1.le hlt
       apply mem_insert_of_mem
       by_cases hu : ∀ t ∈ F, ¬ (t ≤ D.nxt i ∧ D.nxt i < t + B)
       · exact mem_union_left _ (mem_filter.2 ⟨hjA, hsp.2.2, hu⟩)
@@ -310,7 +310,7 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
           exact ⟨h1.2 ▸ (D.nxt_spec (hnx i h2.1)).1, h1.2, not_lt.1 h2.2⟩
       _ = E.card * (Q : ℝ) := by rw [sum_const, nsmul_eq_mul]
   have hS2 : ∑ i ∈ A2, D.J i ≤ F'.card * ((B : ℝ) + 2 * logb 2 B) +
-      ∑ i ∈ D.win K p, (if D.maj i then Δ i else 0) := by
+      ∑ i ∈ D.itv K p, (if D.maj i then Δ i else 0) := by
     refine (sum_le_sum_cover A2 F' (fun t => Ico (f t) (t + B)) D.J hJ
       fun i hi => (mem_filter.1 hi).2).trans ?_
     calc ∑ t ∈ F', ∑ i ∈ Ico (f t) (t + B), D.J i
@@ -330,7 +330,7 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
             exact hfA t ht
           · split_ifs
             exacts [hΔ0 i, le_rfl]
-  have hsplit : D.winInfo K p = ∑ i ∈ D.win K p, (if (Q : ℝ) < D.Tn i then D.J i else 0) +
+  have hsplit : D.itvInfo K p = ∑ i ∈ D.itv K p, (if (Q : ℝ) < D.Tn i then D.J i else 0) +
       (∑ i ∈ A2, D.J i + ∑ i ∈ A3, D.J i) := by
     rw [hA2, hA3, sum_filter_add_sum_filter_not, hA1, ← sum_filter, sum_filter_add_sum_filter_not]
     rfl
@@ -347,26 +347,26 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
   rw [hsplit]
   nlinarith
 
-theorem sum_win_le (hgm : ∀ i, D.good i → D.maj i) (K : ℕ) (f : ℕ → ℝ) (hf : ∀ i, 0 ≤ f i) :
-    ∑ p ∈ (range D.n).filter D.good, ∑ i ∈ D.win K p, f i ≤ K * ∑ i ∈ range D.n, f i := by
-  have h1 : ∀ p ∈ (range D.n).filter D.good, ∑ i ∈ D.win K p, f i =
-      ∑ i ∈ range D.n, (if i ∈ D.win K p then f i else 0) := by
+theorem sum_itv_le (hgm : ∀ i, D.good i → D.maj i) (K : ℕ) (f : ℕ → ℝ) (hf : ∀ i, 0 ≤ f i) :
+    ∑ p ∈ (range D.n).filter D.good, ∑ i ∈ D.itv K p, f i ≤ K * ∑ i ∈ range D.n, f i := by
+  have h1 : ∀ p ∈ (range D.n).filter D.good, ∑ i ∈ D.itv K p, f i =
+      ∑ i ∈ range D.n, (if i ∈ D.itv K p then f i else 0) := by
     intro p hp
     have hpn := mem_range.1 (mem_filter.1 hp).1
     rw [← sum_filter]
     refine sum_congr ?_ fun _ _ => rfl
     ext i
     rw [mem_filter, mem_range]
-    exact ⟨fun h => ⟨((D.mem_win).1 h).1.trans hpn, h⟩, fun h => h.2⟩
+    exact ⟨fun h => ⟨((D.mem_itv).1 h).1.trans hpn, h⟩, fun h => h.2⟩
   rw [sum_congr rfl h1, sum_comm, mul_sum]
   refine sum_le_sum fun i _ => ?_
   rw [← sum_filter, sum_const, nsmul_eq_mul]
   refine mul_le_mul_of_nonneg_right ?_ (hf i)
-  have h2 : (((range D.n).filter D.good).filter fun p => i ∈ D.win K p).card ≤
+  have h2 : (((range D.n).filter D.good).filter fun p => i ∈ D.itv K p).card ≤
       (Ico (D.mc (i + 1)) (D.mc (i + 1) + K)).card := by
     refine card_le_card_of_injOn D.mc ?_ ?_
     · intro p hp
-      have h := (D.mem_win).1 (mem_filter.1 (mem_coe.1 hp)).2
+      have h := (D.mem_itv).1 (mem_filter.1 (mem_coe.1 hp)).2
       exact mem_coe.2 (mem_Ico.2 ⟨D.mc_mono (by omega), h.2⟩)
     · intro p hp q hq h
       exact D.eq_of_mc_eq (hgm _ (mem_filter.1 (mem_filter.1 (mem_coe.1 hp)).1).2)
@@ -408,7 +408,7 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
     rw [card_range] at h
     exact_mod_cast h
 
-  set G3 := G.filter fun p => (((D.win K p).filter D.good).card : ℝ) < g * K with hG3
+  set G3 := G.filter fun p => (((D.itv K p).filter D.good).card : ℝ) < g * K with hG3
   have c3 : (G3.card : ℝ) ≤ (g * K + 1) * ((D.nM : ℝ) / K + 1) := by
     have hlt : ∀ j ∈ G.image D.mc, j < D.nM := by
       intro j hj
@@ -421,7 +421,7 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
     obtain ⟨p, hp, rfl⟩ := mem_image.1 hj
     have hpG := (mem_filter.1 hp).1
     refine mem_filter.2 ⟨mem_image_of_mem _ hpG, lt_of_le_of_lt ?_ (mem_filter.1 hp).2⟩
-    refine Nat.cast_le.2 (le_trans (card_le_card (t := ((D.win K p).filter D.good).image D.mc) ?_)
+    refine Nat.cast_le.2 (le_trans (card_le_card (t := ((D.itv K p).filter D.good).image D.mc) ?_)
       card_image_le)
     intro y hy
     rw [mem_filter, mem_Ico] at hy
@@ -430,29 +430,29 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
       by_contra hc
       have := D.mc_mono (not_lt.1 hc)
       omega
-    refine mem_image_of_mem _ (mem_filter.2 ⟨(D.mem_win).2 ⟨hqp, ?_⟩, (mem_filter.1 hq).2⟩)
+    refine mem_image_of_mem _ (mem_filter.2 ⟨(D.mem_itv).2 ⟨hqp, ?_⟩, (mem_filter.1 hq).2⟩)
     rw [D.mc_succ_of_maj (hGm q hq)]
     omega
 
-  set G4 := G.filter fun p => Λ * K < D.winInfo K p with hG4
+  set G4 := G.filter fun p => Λ * K < D.itvInfo K p with hG4
   have c4 : (G4.card : ℝ) ≤ (∑ i ∈ range D.n, D.J i) / Λ := by
     rw [le_div_iff₀ hΛ]
-    have h1 := card_lt_mul_le_sum G (D.winInfo K) (fun p _ => sum_nonneg fun i _ => hJ i) (Λ * K)
+    have h1 := card_lt_mul_le_sum G (D.itvInfo K) (fun p _ => sum_nonneg fun i _ => hJ i) (Λ * K)
       (by positivity)
-    have h2 := D.sum_win_le hgm K D.J hJ
+    have h2 := D.sum_itv_le hgm K D.J hJ
     have h3 : ((G4.card : ℝ) * Λ) * K ≤ (∑ i ∈ range D.n, D.J i) * K := by
       calc ((G4.card : ℝ) * Λ) * K = (G4.card : ℝ) * (Λ * K) := by ring
-        _ ≤ ∑ p ∈ G, D.winInfo K p := h1
+        _ ≤ ∑ p ∈ G, D.itvInfo K p := h1
         _ ≤ K * ∑ i ∈ range D.n, D.J i := h2
         _ = _ := mul_comm _ _
     exact le_of_mul_le_mul_right h3 hKr
 
-  set G5 := G.filter fun p => ν * K / 2 < ∑ i ∈ D.win K p, x i with hG5
+  set G5 := G.filter fun p => ν * K / 2 < ∑ i ∈ D.itv K p, x i with hG5
   have c5 : (G5.card : ℝ) ≤ 2 * (∑ i ∈ range D.n, x i) / ν := by
     rw [le_div_iff₀ hν]
-    have h1 := card_lt_mul_le_sum G (fun p => ∑ i ∈ D.win K p, x i)
+    have h1 := card_lt_mul_le_sum G (fun p => ∑ i ∈ D.itv K p, x i)
       (fun p _ => sum_nonneg fun i _ => hx0 i) (ν * K / 2) (by positivity)
-    have h2 := D.sum_win_le hgm K x hx0
+    have h2 := D.sum_itv_le hgm K x hx0
     have h3 : ((G5.card : ℝ) * ν) * K ≤ (2 * ∑ i ∈ range D.n, x i) * K := by
       have h4 : (G5.card : ℝ) * (ν * K / 2) ≤ K * ∑ i ∈ range D.n, x i := h1.trans h2
       linarith
@@ -467,18 +467,18 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
     obtain ⟨⟨⟨⟨n1, n2⟩, n3⟩, n4⟩, n5⟩ := hc
     have k2 : K + 1 ≤ D.mc p := by
       by_contra h; exact n2 (mem_filter.2 ⟨hp, by omega⟩)
-    have k3 : g * K ≤ (((D.win K p).filter D.good).card : ℝ) := by
+    have k3 : g * K ≤ (((D.itv K p).filter D.good).card : ℝ) := by
       by_contra h; exact n3 (mem_filter.2 ⟨hp, not_le.1 h⟩)
-    have k4 : D.winInfo K p ≤ Λ * K := by
+    have k4 : D.itvInfo K p ≤ Λ * K := by
       by_contra h; exact n4 (mem_filter.2 ⟨hp, not_le.1 h⟩)
-    have k5 : ∑ i ∈ D.win K p, x i ≤ ν * K / 2 := by
+    have k5 : ∑ i ∈ D.itv K p, x i ≤ ν * K / 2 := by
       by_contra h; exact n5 (mem_filter.2 ⟨hp, not_le.1 h⟩)
     refine n1 (mem_filter.2 ⟨mem_range.2 hpn, hpn, hpg, k2, k3, k4, ?_⟩)
     refine D.cover_of_small hJ hgm Δ hΔ0 hΔ hB hQB hQν hQΛ hpn hpg ?_
     rw [← sum_add_distrib]
     refine le_trans (le_of_eq (sum_congr rfl fun i hi => ?_)) k5
-    have a1 := D.hasNext_of_good ((D.mem_win).1 hi).1 hpn hpg
-    have a2 := (D.Tn_le_winInfo hJ hpn hpg hi).trans k4
+    have a1 := D.hasNext_of_good ((D.mem_itv).1 hi).1 hpn hpg
+    have a2 := (D.Tn_le_itvInfo hJ hpn hpg hi).trans k4
     simp only [hx, a1, a2, true_and, and_true]
   have c0 : (G.card : ℝ) ≤ ((range D.n).filter (D.Sel K B g ν Λ)).card + G2.card + G3.card +
       G4.card + G5.card := by

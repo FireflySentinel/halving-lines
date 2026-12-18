@@ -4,7 +4,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace Halving.Marks.Chain
+namespace Halving.Chains.Chain
 
 open Finset
 
@@ -101,4 +101,4 @@ theorem sum_card_shift {L G : Finset V} (hc : L.card = G.card) (q : ℕ) (P : V 
   intro l hl
   exact sum_shift hc hl q (fun g => if P l g then 1 else 0)
 
-end Halving.Marks.Chain
+end Halving.Chains.Chain

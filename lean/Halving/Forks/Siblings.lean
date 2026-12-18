@@ -1,6 +1,6 @@
 module
 
-public import Halving.Forks.WindowEnds
+public import Halving.Forks.IntervalEnds
 
 @[expose] public section
 
@@ -19,7 +19,7 @@ def Lemma4_1Int (act : ℝ → ℝ → ℝ) (CI : ℝ → ℕ → ℝ) : Prop :=
       τ' ≤ act (J k).1 (J k).2) →
     (∀ k ∈ K, ∀ k' ∈ K, k ≠ k' → (J k).2 ≤ (J k').1 ∨ (J k').2 ≤ (J k).1) →
     (∀ pos i, ((K.image (fun k => (J k).1) ∪ K.image (fun k => (J k).2)).filter
-      (fun e => inBand s₀ pos i e)).card ≤ b1) →
+      (fun e => inDyadicRange s₀ pos i e)).card ≤ b1) →
     (K.card : ℝ) * τ' ≤ CI ξ b1 * (K.card : ℝ) ^ ξ * act α β
 
 theorem rep_node_mem {n : ℕ} {t t' : Fin C.m} :
@@ -35,20 +35,20 @@ theorem mem_rep_sib {n : ℕ} {t t' : Fin C.m} :
   rw [Finset.mem_sdiff, C.rep_node_mem, C.rep_node_mem]
 
 theorem straddle_or_cross {s₀ : ℝ} {pos : Bool} {i : ℤ} {x e uu vv : ℝ} (hx1 : uu ≤ x) (hx2 : x ≤ vv)
-    (he1 : uu ≤ e) (he2 : e ≤ vv) (hxb : ¬ inBand s₀ pos i x) (heb : inBand s₀ pos i e) :
+    (he1 : uu ≤ e) (he2 : e ≤ vv) (hxb : ¬ inDyadicRange s₀ pos i x) (heb : inDyadicRange s₀ pos i e) :
     (pos = true ∧ ((uu < s₀ + 2 ^ i ∧ s₀ + 2 ^ i ≤ vv) ∨ (uu < s₀ + 2 ^ (i + 1) ∧ s₀ + 2 ^ (i + 1) ≤ vv))) ∨
     (pos = false ∧ ((uu ≤ s₀ - 2 ^ i ∧ s₀ - 2 ^ i < vv) ∨ (uu ≤ s₀ - 2 ^ (i + 1) ∧ s₀ - 2 ^ (i + 1) < vv))) := by
   cases pos
   · right
     refine ⟨rfl, ?_⟩
-    rw [inBand_neg] at hxb heb
+    rw [inDyadicRange_neg] at hxb heb
     push_neg at hxb
     by_cases hq : x ≤ s₀ - 2 ^ (i + 1)
     · right; exact ⟨by linarith, by linarith [heb.1]⟩
     · left; push_neg at hq; have := hxb hq; exact ⟨by linarith [heb.2], by linarith⟩
   · left
     refine ⟨rfl, ?_⟩
-    rw [inBand_pos] at hxb heb
+    rw [inDyadicRange_pos] at hxb heb
     push_neg at hxb
     by_cases hq : x < s₀ + 2 ^ i
     · left; exact ⟨by linarith, by linarith [heb.1]⟩
@@ -307,8 +307,8 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
     (by
       classical
       intro pos i0
-      set Kb := K.filter (fun n => inBand s₀ pos i0 (J n).1 ∨ inBand s₀ pos i0 (J n).2) with hKb
-      have hE : (K.image (fun k => (J k).1) ∪ K.image (fun k => (J k).2)).filter (fun e => inBand s₀ pos i0 e) ⊆
+      set Kb := K.filter (fun n => inDyadicRange s₀ pos i0 (J n).1 ∨ inDyadicRange s₀ pos i0 (J n).2) with hKb
+      have hE : (K.image (fun k => (J k).1) ∪ K.image (fun k => (J k).2)).filter (fun e => inDyadicRange s₀ pos i0 e) ⊆
           Kb.image (fun k => (J k).1) ∪ Kb.image (fun k => (J k).2) := by
         intro e he
         simp only [Finset.mem_filter, Finset.mem_union, Finset.mem_image] at he ⊢
@@ -329,8 +329,8 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
         split_ifs
         · exact (Finset.card_union_le _ _).trans (Nat.add_le_add (C.straddle_le_one _) (C.straddle_le_one _))
         · exact (Finset.card_union_le _ _).trans (Nat.add_le_add (C.straddleR_le_one _) (C.straddleR_le_one _))
-      have hcross : ∀ {uu vv x e : ℝ}, uu ≤ x → x ≤ vv → uu ≤ e → e ≤ vv → ¬ inBand s₀ pos i0 x →
-          inBand s₀ pos i0 e → ∀ w : Fin C.m, C.u w = uu → C.v w = vv → w ∈ X := by
+      have hcross : ∀ {uu vv x e : ℝ}, uu ≤ x → x ≤ vv → uu ≤ e → e ≤ vv → ¬ inDyadicRange s₀ pos i0 x →
+          inDyadicRange s₀ pos i0 e → ∀ w : Fin C.m, C.u w = uu → C.v w = vv → w ∈ X := by
         intro uu vv x e h1 h2 h3 h4 h5 h6 w hu hv
         rcases straddle_or_cross h1 h2 h3 h4 h5 h6 with ⟨hp, hc⟩ | ⟨hp, hc⟩
         · rw [hX, if_pos hp, Finset.mem_union, Finset.mem_filter, Finset.mem_filter, hu, hv]
@@ -347,7 +347,7 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
         intro n hn
         have hn' := hn
         rw [hKb, Finset.mem_filter] at hn'
-        obtain ⟨hnK, hband'⟩ := hn'
+        obtain ⟨hnK, hdyadicRange'⟩ := hn'
         obtain ⟨hnI, hne, _⟩ := hmemK0 n (hKsub hnK)
         by_cases hmeet : sibMeets C.θ s₀ pos i0 n
         · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hnI, hmeet⟩)
@@ -358,11 +358,11 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
             rw [C.fstW_eq hne]; exact Finset.min'_mem _ _)
           have hl := C.mem_rep_sib.mp (show C.lstW i (C.repTree.sib n i) ∈ C.repTree.sib n i by
             rw [C.lstW_eq hne]; exact Finset.max'_mem _ _)
-          have hfn : ¬ inBand s₀ pos i0 (C.r (C.fstW i (C.repTree.sib n i))) :=
+          have hfn : ¬ inDyadicRange s₀ pos i0 (C.r (C.fstW i (C.repTree.sib n i))) :=
             fun hb' => hmeet ⟨_, hf.1, hf.2, hb'⟩
-          have hln : ¬ inBand s₀ pos i0 (C.r (C.lstW i (C.repTree.sib n i))) :=
+          have hln : ¬ inDyadicRange s₀ pos i0 (C.r (C.lstW i (C.repTree.sib n i))) :=
             fun hb' => hmeet ⟨_, hl.1, hl.2, hb'⟩
-          rcases hband' with hb1 | hb2
+          rcases hdyadicRange' with hb1 | hb2
           · left
             have hr := C.hr (C.fstW i (C.repTree.sib n i))
             exact hcross hr.1 hr.2 le_rfl (C.uv _) hfn hb1 _ rfl rfl
@@ -405,7 +405,7 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
           · exact key _ _ m1 m2' heq
           · exact key _ _ m2 m1' heq
           · exact key _ _ m2 m2' heq
-      have hNs := sib_band_count C.θ s₀ pos i0 (Finset.Ico a b')
+      have hNs := sib_dyadicRange_count C.θ s₀ pos i0 (Finset.Ico a b')
       have hKb4 : Kb.card ≤ 4 := by
         have := (Finset.card_le_card hKbsub).trans (Finset.card_union_le _ _)
         omega

@@ -128,13 +128,13 @@ theorem scell_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput
   show Covariance.dcell t (sN π l f.1 f.1) = _
   rw [sN_hist e, dcell_sN_A33 π hI]
 
-theorem win_eq_A33 {l : ℕ} (hl : 1 ≤ l) {g : M.Φ} (hlt : dpt M σ (l + 1) g < M.stop g) :
-    (pth M σ g).win σ.K (dpt M σ (l + 1) g) = Ico (dpt M σ l g) (dpt M σ (l + 1) g) := by
+theorem itv_eq_A33 {l : ℕ} (hl : 1 ≤ l) {g : M.Φ} (hlt : dpt M σ (l + 1) g < M.stop g) :
+    (pth M σ g).itv σ.K (dpt M σ (l + 1) g) = Ico (dpt M σ l g) (dpt M σ (l + 1) g) := by
   obtain ⟨-, hmc⟩ := dpt_maj (σ := σ) (l := l + 1) (by rw [bM_succ]; omega) hlt
   obtain ⟨m, rfl⟩ : ∃ m, l = m + 1 := ⟨l - 1, by omega⟩
   rw [bM_succ_succ] at hmc
   ext i
-  rw [Segments.PathData.mem_win, mem_Ico]
+  rw [Segments.PathData.mem_itv, mem_Ico]
   constructor
   · rintro ⟨h1, h2⟩
     exact ⟨(dpt_le_iff (σ := σ) (l := m + 1) (by omega)).2 (by omega), h1⟩
@@ -144,9 +144,9 @@ theorem win_eq_A33 {l : ℕ} (hl : 1 ≤ l) {g : M.Φ} (hlt : dpt M σ (l + 1) g
 
 theorem aSeg_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} (hl : 1 ≤ l)
     {g : M.Φ} (hlt : dpt M σ (l + 1) g < M.stop g) :
-    aSeg π M.T Prod.fst l g = (pth M σ g).winInfo σ.K (dpt M σ (l + 1) g) := by
-  unfold aSeg Segments.PathData.winInfo
-  rw [win_eq_A33 hl hlt, end_A33 π hI, d0_A33 π hI]
+    aSeg π M.T Prod.fst l g = (pth M σ g).itvInfo σ.K (dpt M σ (l + 1) g) := by
+  unfold aSeg Segments.PathData.itvInfo
+  rw [itv_eq_A33 hl hlt, end_A33 π hI, d0_A33 π hI]
   rfl
 
 theorem good_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} {g : M.Φ}
@@ -268,16 +268,16 @@ theorem prop3_3_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
         σ.α σ.γ σ.r0 σ.B (Prop7_1.nu σ.α σ.g1) σ.Lam σ.K ⟨g, rfl⟩ (aSeg π M.T Prod.fst l g) := by
   obtain ⟨hl, hlt0, -, -, hg, ha, hc⟩ := (sel_iff_A π hI l g).1 hsel
   have hlt : dpt M σ (l + 1) g < M.stop g := hlt0
-  have hwin := win_eq_A33 hl hlt
+  have hitv := itv_eq_A33 hl hlt
   have haS := aSeg_A33 π hI hl hlt
   refine ⟨?_, ?_, ?_, ?_⟩
   · refine hg.trans (Nat.cast_le.2 ?_)
     apply Finset.card_le_card_of_injOn (fun p => p - dpt M σ l g)
     · intro p hp0
-      rw [Finset.mem_coe, mem_filter, hwin] at hp0
+      rw [Finset.mem_coe, mem_filter, hitv] at hp0
       exact mem_Gset_A33 π hI hp0.1 hp0.2
     · intro p hp0 p' hp0' he0
-      rw [Finset.mem_coe, mem_filter, hwin, mem_Ico] at hp0 hp0'
+      rw [Finset.mem_coe, mem_filter, hitv, mem_Ico] at hp0 hp0'
       have he1 : p - dpt M σ l g = p' - dpt M σ l g := he0
       omega
   · unfold aSeg
@@ -293,13 +293,13 @@ theorem prop3_3_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
       have := dpt_mono (σ := σ) l g
       omega
     have hF1 : ∀ t ∈ E.image (fun p => p + dpt M σ l g), ∀ i ∈ Ico t (t + σ.B),
-        i ∈ (pth M σ g).win σ.K (dpt M σ (l + 1) g) := by
+        i ∈ (pth M σ g).itv σ.K (dpt M σ (l + 1) g) := by
       intro t ht i hi
       obtain ⟨p, hp, hpt⟩ := mem_image.1 ht
       have hpt' : p + dpt M σ l g = t := hpt
       have h1 := hEn p hp
       have hi' := mem_Ico.1 hi
-      rw [hwin, mem_Ico]
+      rw [hitv, mem_Ico]
       omega
     have hF2 : ∀ t ∈ E.image (fun p => p + dpt M σ l g),
         ∀ t' ∈ E.image (fun p => p + dpt M σ l g), t < t' → t + σ.B ≤ t' := by
@@ -317,7 +317,7 @@ theorem prop3_3_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
     apply Finset.card_le_card_of_injOn (fun p => p - dpt M σ l g)
     · intro p hp0
       unfold Segments.PathData.uncov at hp0
-      rw [Finset.mem_coe, mem_filter, hwin] at hp0
+      rw [Finset.mem_coe, mem_filter, hitv] at hp0
       obtain ⟨hin, hgd, hW⟩ := hp0
       have hdp := (mem_Ico.1 hin).1
       rw [Finset.mem_coe, mem_filter]
@@ -326,7 +326,7 @@ theorem prop3_3_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
       exact hW (q + dpt M σ l g) (mem_image.2 ⟨q, hq, rfl⟩) ⟨by omega, by omega⟩
     · intro p hp0 p' hp0' he0
       unfold Segments.PathData.uncov at hp0 hp0'
-      rw [Finset.mem_coe, mem_filter, hwin, mem_Ico] at hp0 hp0'
+      rw [Finset.mem_coe, mem_filter, hitv, mem_Ico] at hp0 hp0'
       have he1 : p - dpt M σ l g = p' - dpt M σ l g := he0
       omega
 

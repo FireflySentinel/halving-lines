@@ -1,7 +1,7 @@
 module
 
 public import Halving.Packing
-public import Halving.Marks.Lemma5_3
+public import Halving.Chains.Lemma5_3
 public import Halving.Lemma6_1.Paths
 
 @[expose] public section
@@ -48,9 +48,9 @@ theorem R_paths_mono {x y : Fin N → ℝ} {r : Set ℝ → Finset (Fin N) → �
 
 theorem flag_R_paths_eq5_3 :
     ∃ C12 : ℝ, 1 ≤ C12 ∧ ∀ {N : ℕ} (F : Flags.FlagSetup N), R_paths_eq5_3 F.x F.y F.r C12 := by
-  obtain ⟨C, hC, h⟩ := Marks.Chain.chains_eq5_3_pw
+  obtain ⟨C, hC, h⟩ := Chains.Chain.chains_eq5_3_pw
   refine ⟨max C 1, le_max_right _ _, fun {N} F =>
-    R_paths_mono (fun I U => Marks.Chain.r_nonneg F I U) (le_max_left _ _) ?_⟩
+    R_paths_mono (fun I U => Chains.Chain.r_nonneg F I U) (le_max_left _ _) ?_⟩
   intro I hI sI θ hθ U
   obtain ⟨κ, hκ, w, ch, h1, h2, -, -, h5, h6⟩ := h N F I hI sI θ hθ U
   exact ⟨κ, hκ, w, ch, h1, h2, h5, h6⟩

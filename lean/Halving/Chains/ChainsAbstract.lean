@@ -4,7 +4,7 @@ public import Mathlib
 
 @[expose] public section
 
-namespace Halving.Marks.Chain
+namespace Halving.Chains.Chain
 
 open Finset
 
@@ -540,4 +540,4 @@ theorem FlowSpec.chains (hF : FlowSpec M R π) (n : ℕ) (hn : ∀ k ∈ R, k �
 
 end Flow
 
-end Halving.Marks.Chain
+end Halving.Chains.Chain

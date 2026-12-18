@@ -21,13 +21,13 @@ def ptF (f : Fl F) : Fin N := f.1.2
 
 def RootOK (θ : ℝ) : Prop := ∀ j ≤ F.T, θ ≤ F.σ j ∧ F.σ j < θ + 2
 
-theorem flag_win_lt (f : Fl F) : f.1.1 < F.m := (F.mem_flags.1 f.2).1
+theorem flag_itv_lt (f : Fl F) : f.1.1 < F.m := (F.mem_flags.1 f.2).1
 
 theorem u_le_T {t : ℕ} (ht : t < F.m) : F.u t ≤ F.T := (F.uv t ht).le.trans (F.vT t ht)
 theorem flagSlope_root {θ : ℝ} (hθ : RootOK F θ) (f : Fl F) :
     θ ≤ F.flagSlope f.1 ∧ F.flagSlope f.1 < θ + 2 := by
   have h := F.flagSlope_mem f.2
-  have ht := flag_win_lt F f
+  have ht := flag_itv_lt F f
   have h1 := hθ (F.u f.1.1) (u_le_T F ht)
   have h2 := hθ (F.v f.1.1) (F.vT f.1.1 ht)
   exact ⟨h1.1.trans h.1.le, h.2.trans h2.2⟩
@@ -121,8 +121,8 @@ theorem sepD_spec : (∀ θ (f g : Fl F), cidx θ (sepD F) (F.flagSlope f.1) =
       t = t') :=
   Classical.choose_spec (exists_sepD F)
 
-theorem hwin_aux (t : Fin F.m) :
-    (Finset.univ.filter (fun f : Fl F => (⟨f.1.1, flag_win_lt F f⟩ : Fin F.m) = t)).card =
+theorem hitv_aux (t : Fin F.m) :
+    (Finset.univ.filter (fun f : Fl F => (⟨f.1.1, flag_itv_lt F f⟩ : Fin F.m) = t)).card =
       F.c := by
   rw [← F.card_L t.2]
   apply Finset.card_bij (fun f _ => f.1.2)
@@ -145,8 +145,8 @@ noncomputable def cfg (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ) : FlagConfig
   u := fun t => F.σ (F.u t)
   v := fun t => F.σ (F.v t)
   disj := fun t t' htt => F.σ_le_σ (F.v_le_u htt t'.2) (u_le_T F t'.2)
-  win := fun f => ⟨f.1.1, flag_win_lt F f⟩
-  hwin := fun t => hwin_aux F t
+  itv := fun f => ⟨f.1.1, flag_itv_lt F f⟩
+  hitv := fun t => hitv_aux F t
   S := fun f => F.flagSlope f.1
   hS := fun f => ⟨(F.flagSlope_mem f.2).1.le, (F.flagSlope_mem f.2).2.le⟩
   r := fun t => F.σ (F.u t)
@@ -168,7 +168,7 @@ theorem c_le_N (hm' : 0 < F.m) : F.c ≤ N := by
   calc (F.L 0).card ≤ (Finset.univ : Finset (Fin N)).card := Finset.card_le_univ _
     _ = N := by simp
 
-theorem ptF_inj (f g : Fl F) : (cfg F hm θ hθ).win f = (cfg F hm θ hθ).win g →
+theorem ptF_inj (f g : Fl F) : (cfg F hm θ hθ).itv f = (cfg F hm θ hθ).itv g →
     ptF F f = ptF F g → f = g := by
   intro h1 h2
   simp only [cfg, Fin.mk.injEq] at h1
@@ -178,7 +178,7 @@ theorem fiber_card_le (f : Fl F) :
     (univ.filter fun g : Fl F => ptF F g = ptF F f).card ≤ F.m := by
   have : (univ.filter fun g : Fl F => ptF F g = ptF F f).card ≤
       (univ : Finset (Fin F.m)).card := by
-    apply Finset.card_le_card_of_injOn (fun g => (⟨g.1.1, flag_win_lt F g⟩ : Fin F.m))
+    apply Finset.card_le_card_of_injOn (fun g => (⟨g.1.1, flag_itv_lt F g⟩ : Fin F.m))
     · intro g _; simp
     · intro g hg g' hg' h
       simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hg hg'

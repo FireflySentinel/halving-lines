@@ -93,11 +93,11 @@ theorem sib_side (θ s₀ : ℝ) (n : ℕ) :
     rw [if_neg hne]
     exact ⟨rfl, hs⟩
 
-def inBand (s₀ : ℝ) (pos : Bool) (i : ℤ) (x : ℝ) : Prop :=
+def inDyadicRange (s₀ : ℝ) (pos : Bool) (i : ℤ) (x : ℝ) : Prop :=
   (if pos then 0 < x - s₀ else x - s₀ < 0) ∧ (2 : ℝ) ^ i ≤ |x - s₀| ∧ |x - s₀| < (2 : ℝ) ^ (i + 1)
 
 def sibMeets (θ s₀ : ℝ) (pos : Bool) (i : ℤ) (n : ℕ) : Prop :=
-  ∃ x, sibL θ s₀ n ≤ x ∧ x < sibL θ s₀ n + cw (n + 1) ∧ inBand s₀ pos i x
+  ∃ x, sibL θ s₀ n ≤ x ∧ x < sibL θ s₀ n + cw (n + 1) ∧ inDyadicRange s₀ pos i x
 theorem cw_eq_zpow (n : ℕ) : cw n = (2 : ℝ) ^ (1 - (n : ℤ)) := by
   unfold cw
   rw [zpow_sub₀ (by norm_num), zpow_one, zpow_natCast]
@@ -112,7 +112,7 @@ theorem sib_pair {θ s₀ : ℝ} {pos : Bool} {i : ℤ} {n1 n2 : ℕ} (h12 : n1 
   have hw2 := cw_pos (n2 + 1)
   have hs2 := pL_le θ s₀ n2
   have hs2' := lt_pR θ s₀ n2
-  unfold inBand at c1 c2
+  unfold inDyadicRange at c1 c2
 
   have hsib2 : pL θ s₀ n2 ≤ sibL θ s₀ n2 ∧ sibL θ s₀ n2 + cw (n2 + 1) ≤ pL θ s₀ n2 + cw n2 := by
     unfold sibL; split_ifs <;> constructor <;> linarith
@@ -153,7 +153,7 @@ theorem sib_pair {θ s₀ : ℝ} {pos : Bool} {i : ℤ} {n1 n2 : ℕ} (h12 : n1 
   have : 1 - (n2 : ℤ) = i + 1 := by omega
   rw [this]
 open Classical in
-theorem sib_band_count (θ s₀ : ℝ) (pos : Bool) (i : ℤ) (S : Finset ℕ) :
+theorem sib_dyadicRange_count (θ s₀ : ℝ) (pos : Bool) (i : ℤ) (S : Finset ℕ) :
     (S.filter (fun n => sibMeets θ s₀ pos i n)).card ≤ 2 := by
   classical
   by_contra hc

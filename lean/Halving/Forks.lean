@@ -12,7 +12,7 @@ theorem lemma4_2_geom (p : ℝ) (hp : 1 < p) (CA : ℝ → ℝ) (CI CL : ℝ →
     (hCL : ∀ ξ b1, 0 ≤ CL ξ b1) {η : ℝ} (hη : 0 < η) :
     ∃ l : ℝ, 0 < l ∧ ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (b : ℝ) (G : ActData C p CA b), 0 < b →
-      C.Lemma4_1Win G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
+      C.Lemma4_1Itv G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
       Real.log (1 / b) ≤ (1 / p + δ) * Real.log C.m →
       Real.log (Fintype.card Φ) ≤ 12 * Real.log C.m →
       L0 ≤ Real.log C.m →
@@ -30,8 +30,8 @@ theorem cor4_3_geom (p : ℝ) (hp : 1 < p) (CA : ℝ → ℝ) (CI CL : ℝ → �
     (hCL : ∀ ξ b1, 0 ≤ CL ξ b1) {η : ℝ} (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (b : ℝ) (G : ActData C p CA b) (Np : ℕ) (pt : Φ → Fin Np), 0 < b →
-      C.Lemma4_1Win G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
-      0 < Np → (∀ f g, C.win f = C.win g → pt f = pt g → f = g) → b = C.F / Np →
+      C.Lemma4_1Itv G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
+      0 < Np → (∀ f g, C.itv f = C.itv g → pt f = pt g → f = g) → b = C.F / Np →
       Real.log (1 / b) ≤ (1 / p + δ) * Real.log C.m →
       Real.log (Fintype.card Φ) ≤ 12 * Real.log C.m →
       L0 ≤ Real.log C.m →

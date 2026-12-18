@@ -124,7 +124,7 @@ theorem actF_eq_zero {x y : ℝ} (h : ¬ (St F x y).Nonempty) : actF F x y = 0 :
   rw [this]
   simp
 
-theorem actF_win {t : ℕ} (ht : t < F.m) : 2 * F.b ≤ actF F (F.σ (F.u t)) (F.σ (F.v t)) := by
+theorem actF_itv {t : ℕ} (ht : t < F.m) : 2 * F.b ≤ actF F (F.σ (F.u t)) (F.σ (F.v t)) := by
   have huT := u_le_T F ht
   have hvT := F.vT t ht
   have huv := (F.uv t ht).le

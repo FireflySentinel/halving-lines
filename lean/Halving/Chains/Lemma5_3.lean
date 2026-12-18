@@ -1,10 +1,10 @@
 module
 
-public import Halving.Marks.ChainsFamilies
+public import Halving.Chains.ChainsFamilies
 
 @[expose] public section
 
-namespace Halving.Marks.Chain
+namespace Halving.Chains.Chain
 
 open Finset Halving.Flags
 
@@ -235,4 +235,4 @@ theorem chains_eq5_4 :
     _ ≤ 3 * (2 * wsum fam) := mul_le_mul_of_nonneg_left hmeet (by norm_num)
     _ ≤ 18 * F.r I U := by linarith
 
-end Halving.Marks.Chain
+end Halving.Chains.Chain

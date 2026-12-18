@@ -1,6 +1,6 @@
 module
 
-public import Halving.Flags.Windows
+public import Halving.Flags.Intervals
 
 @[expose] public section
 

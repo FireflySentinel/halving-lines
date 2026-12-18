@@ -9,7 +9,7 @@ namespace Lemma6_2
 
 open Finset Real
 
-noncomputable def band (z : ℝ) : Bool × ℤ := (decide (0 < z), Int.log 2 |z|)
+noncomputable def dyadicRange (z : ℝ) : Bool × ℤ := (decide (0 < z), Int.log 2 |z|)
 
 theorem gibbs {ι : Type*} [Fintype ι] (P w : ι → ℝ) (hP0 : ∀ i, 0 ≤ P i) (hP1 : ∑ i, P i = 1)
     (hw0 : ∀ i, 0 ≤ w i) (hpos : ∀ i, 0 < P i → 0 < w i) {W : ℝ} (hW : 0 < W)

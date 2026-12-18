@@ -205,14 +205,14 @@ theorem hypL62_of_flags_oc {p : ℝ} (hp : 1 < p) (h4 : Lemma6_2.Hyp_eq2_1 p)
       _ = _ := e3.symm
       _ = _ := e1
       _ = _ := e2.symm
-  have hband' : ∀ (pos : Bool) (i : ℤ), ∑ x ∈ Fs' with
-      SBand pos i (F.aS (fl x.1) - F.flagSlope (fl x.1) * x0 + y0), ν x ≤ (2 : ℝ) ^ (-u0) := by
+  have hdyadicRange' : ∀ (pos : Bool) (i : ℤ), ∑ x ∈ Fs' with
+      SDyadicRange pos i (F.aS (fl x.1) - F.flagSlope (fl x.1) * x0 + y0), ν x ≤ (2 : ℝ) ^ (-u0) := by
     intro pos i
-    have e1 := hcondQ (fun ω => SBand pos i (Yof π x0 y0 ω))
-    have e2 := sum_sub_filter (hAt π.model l g) (fun ω => ω ∈ Fs ∧ SBand pos i (Yof π x0 y0 ω))
+    have e1 := hcondQ (fun ω => SDyadicRange pos i (Yof π x0 y0 ω))
+    have e2 := sum_sub_filter (hAt π.model l g) (fun ω => ω ∈ Fs ∧ SDyadicRange pos i (Yof π x0 y0 ω))
       (fun ω => π.μ ω / π.model.toFilt.am (3 * l) g)
-    have e4 : ∑ x ∈ Fs' with SBand pos i (F.aS (fl x.1) - F.flagSlope (fl x.1) * x0 + y0), ν x =
-        ∑ x : Φ' with (x.1 ∈ Fs ∧ SBand pos i (Yof π x0 y0 x.1)), ν x := by
+    have e4 : ∑ x ∈ Fs' with SDyadicRange pos i (F.aS (fl x.1) - F.flagSlope (fl x.1) * x0 + y0), ν x =
+        ∑ x : Φ' with (x.1 ∈ Fs ∧ SDyadicRange pos i (Yof π x0 y0 x.1)), ν x := by
       refine Finset.sum_congr ?_ fun _ _ => rfl
       ext x
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fs', hz_eq]
@@ -262,7 +262,7 @@ theorem hypL62_of_flags_oc {p : ℝ} (hp : 1 < p) (h4 : Lemma6_2.Hyp_eq2_1 p)
   have key := hK u0 hu0 F (π.Icell (π.hist l g).1) (Usp (π.hist l g).2) Jc ν (fun x => fl x.1)
     cell Fs' x0 y0 (by unfold Proc.Icell; exact Set.ordConnected_Ico)
     (fun J => by show (π.Icell (cJ J)).OrdConnected; unfold Proc.Icell; exact Set.ordConnected_Ico)
-    hJI hord (fun x => hflm x.1) hflJ hflU hcellJ hν0 hν1 hz' hα' hband' h57'
+    hJI hord (fun x => hflm x.1) hflJ hflU hcellJ hν0 hν1 hz' hα' hdyadicRange' h57'
 
   have hfib : ∀ h : Fin ks.card → ℝ,
       ∑ J, (∑ x with cell x = J, ν x) * h J = ∑ x, ν x * h (cell x) := by

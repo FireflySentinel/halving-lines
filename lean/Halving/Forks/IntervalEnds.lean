@@ -1,6 +1,6 @@
 module
 
-public import Halving.Forks.Bands
+public import Halving.Forks.DyadicRanges
 
 @[expose] public section
 
@@ -24,9 +24,9 @@ theorem straddleR_le_one (p : ℝ) :
 
 end FlagConfig
 
-theorem inBand_pos {s₀ : ℝ} {i : ℤ} {x : ℝ} :
-    inBand s₀ true i x ↔ s₀ + 2 ^ i ≤ x ∧ x < s₀ + 2 ^ (i + 1) := by
-  unfold inBand
+theorem inDyadicRange_pos {s₀ : ℝ} {i : ℤ} {x : ℝ} :
+    inDyadicRange s₀ true i x ↔ s₀ + 2 ^ i ≤ x ∧ x < s₀ + 2 ^ (i + 1) := by
+  unfold inDyadicRange
   simp only [if_true]
   have h0 : (0 : ℝ) < 2 ^ i := by positivity
   constructor
@@ -37,9 +37,9 @@ theorem inBand_pos {s₀ : ℝ} {i : ℤ} {x : ℝ} :
     have hp : 0 < x - s₀ := by linarith
     refine ⟨hp, ?_, ?_⟩ <;> rw [abs_of_pos hp] <;> linarith
 
-theorem inBand_neg {s₀ : ℝ} {i : ℤ} {x : ℝ} :
-    inBand s₀ false i x ↔ s₀ - 2 ^ (i + 1) < x ∧ x ≤ s₀ - 2 ^ i := by
-  unfold inBand
+theorem inDyadicRange_neg {s₀ : ℝ} {i : ℤ} {x : ℝ} :
+    inDyadicRange s₀ false i x ↔ s₀ - 2 ^ (i + 1) < x ∧ x ≤ s₀ - 2 ^ i := by
+  unfold inDyadicRange
   simp only [Bool.false_eq_true, if_false]
   have h0 : (0 : ℝ) < 2 ^ i := by positivity
   constructor
@@ -55,10 +55,10 @@ namespace FlagConfig
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
 open Classical in
-def Lemma4_1Win (act : ℝ → ℝ → ℝ) (b : ℝ) (CL : ℝ → ℕ → ℝ) : Prop :=
+def Lemma4_1Itv (act : ℝ → ℝ → ℝ) (b : ℝ) (CL : ℝ → ℕ → ℝ) : Prop :=
   ∀ ξ, 0 < ξ → ∀ b1 : ℕ, ∀ (α β s₀ : ℝ) (W : Finset (Fin C.m)),
     (∀ t ∈ W, α ≤ C.u t ∧ C.v t ≤ β ∧ (C.v t < s₀ ∨ s₀ < C.u t)) →
-    (∀ pos i, ((W.image C.u ∪ W.image C.v).filter (fun e => inBand s₀ pos i e)).card ≤ b1) →
+    (∀ pos i, ((W.image C.u ∪ W.image C.v).filter (fun e => inDyadicRange s₀ pos i e)).card ≤ b1) →
     (W.card : ℝ) * b ≤ CL ξ b1 * (2 * W.card : ℝ) ^ ξ * act α β
 end FlagConfig
 

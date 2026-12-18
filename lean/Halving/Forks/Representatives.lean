@@ -180,45 +180,45 @@ theorem rep_cell_lb {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l
     _ ≤ _ := hjterm
 
 noncomputable def choices : Finset (Fin C.m → Φ) :=
-  Fintype.piFinset (fun t => Finset.univ.filter (fun f => C.win f = t))
+  Fintype.piFinset (fun t => Finset.univ.filter (fun f => C.itv f = t))
 
-theorem mem_choices {ω : Fin C.m → Φ} : ω ∈ C.choices ↔ ∀ t, C.win (ω t) = t := by
+theorem mem_choices {ω : Fin C.m → Φ} : ω ∈ C.choices ↔ ∀ t, C.itv (ω t) = t := by
   unfold choices
   rw [Fintype.mem_piFinset]
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
 
 theorem card_choices : (C.choices.card : ℝ) = (C.F : ℝ) ^ C.m := by
   unfold choices
-  rw [Fintype.card_piFinset, Finset.prod_congr rfl (fun t _ => C.hwin t), Finset.prod_const,
+  rw [Fintype.card_piFinset, Finset.prod_congr rfl (fun t _ => C.hitv t), Finset.prod_const,
     Finset.card_univ, Fintype.card_fin, Nat.cast_pow]
 
 theorem sum_choices_card (p : Φ → Prop) [DecidablePred p] :
     ∑ ω ∈ C.choices, ((Finset.univ.filter (fun t => p (ω t))).card : ℝ) =
       ((Finset.univ.filter p).card : ℝ) * (C.F : ℝ) ^ (C.m - 1) := by
-  have hfib : ∀ (t : Fin C.m) (f : Φ), C.win f = t →
+  have hfib : ∀ (t : Fin C.m) (f : Φ), C.itv f = t →
       ((C.choices.filter (fun ω => ω t = f)).card : ℝ) = (C.F : ℝ) ^ (C.m - 1) := by
     intro t f hf
-    have hmem : f ∈ Finset.univ.filter (fun g => C.win g = t) := by
+    have hmem : f ∈ Finset.univ.filter (fun g => C.itv g = t) := by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hf
     unfold choices
     rw [Fintype.card_filter_piFinset_eq_of_mem
-        (fun t => Finset.univ.filter (fun g => C.win g = t)) t hmem,
-      Finset.prod_congr rfl (fun j _ => C.hwin j), Finset.prod_const,
+        (fun t => Finset.univ.filter (fun g => C.itv g = t)) t hmem,
+      Finset.prod_congr rfl (fun j _ => C.hitv j), Finset.prod_const,
       Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin,
       Nat.cast_pow]
-  have hmaps : ∀ t : Fin C.m, ∀ ω ∈ C.choices, ω t ∈ Finset.univ.filter (fun f => C.win f = t) := by
+  have hmaps : ∀ t : Fin C.m, ∀ ω ∈ C.choices, ω t ∈ Finset.univ.filter (fun f => C.itv f = t) := by
     intro t ω hω
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact C.mem_choices.mp hω t
   have h1 : ∀ t : Fin C.m, ∑ ω ∈ C.choices, (if p (ω t) then (1 : ℝ) else 0) =
-      (∑ f ∈ Finset.univ.filter (fun f => C.win f = t), (if p f then (1 : ℝ) else 0)) *
+      (∑ f ∈ Finset.univ.filter (fun f => C.itv f = t), (if p f then (1 : ℝ) else 0)) *
         (C.F : ℝ) ^ (C.m - 1) := by
     intro t
     rw [← Finset.sum_fiberwise_of_maps_to (g := fun ω : Fin C.m → Φ => ω t) (hmaps t),
       Finset.sum_mul]
     apply Finset.sum_congr rfl
     intro f hf
-    have hf' : C.win f = t := by
+    have hf' : C.itv f = t := by
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hf; exact hf
     rw [Finset.sum_congr rfl (g := fun _ => if p f then (1 : ℝ) else 0) (fun ω hω => by
       simp only [Finset.mem_filter] at hω
@@ -229,11 +229,11 @@ theorem sum_choices_card (p : Φ → Prop) [DecidablePred p] :
         apply Finset.sum_congr rfl; intro ω _
         rw [Finset.card_filter]; push_cast; try rfl
     _ = ∑ t, ∑ ω ∈ C.choices, (if p (ω t) then (1 : ℝ) else 0) := Finset.sum_comm
-    _ = ∑ t, (∑ f ∈ Finset.univ.filter (fun f => C.win f = t), (if p f then (1 : ℝ) else 0)) *
+    _ = ∑ t, (∑ f ∈ Finset.univ.filter (fun f => C.itv f = t), (if p f then (1 : ℝ) else 0)) *
           (C.F : ℝ) ^ (C.m - 1) := Finset.sum_congr rfl (fun t _ => h1 t)
     _ = (∑ f, (if p f then (1 : ℝ) else 0)) * (C.F : ℝ) ^ (C.m - 1) := by
         rw [← Finset.sum_mul,
-          Finset.sum_fiberwise_of_maps_to (g := C.win) (fun f _ => Finset.mem_univ _)]
+          Finset.sum_fiberwise_of_maps_to (g := C.itv) (fun f _ => Finset.mem_univ _)]
     _ = ((Finset.univ.filter p).card : ℝ) * (C.F : ℝ) ^ (C.m - 1) := by
         rw [Finset.card_filter]; push_cast; try rfl
 
@@ -352,7 +352,7 @@ theorem transfer_choice {l l' τ c X : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1)
     (hl0 : 0 < l) (hl3 : l ≤ 1 / 3) (hl6 : Real.log 6 ≤ c / 2 * Real.log (1 / l))
     (hll' : 6 * l ^ c ≤ l')
     (hτm : 4 ≤ τ * C.m) (hτN : 1 / (τ * C.m) ≤ (1 / (Fintype.card Φ : ℝ)) ^ c)
-    (hX : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t),
+    (hX : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.itv (ω t) = t),
       (C.withRep ω hω).repTree.rareSum l' ≤ X) :
     C.RR l τ ≤ 4 / c * C.F * X := by
   classical

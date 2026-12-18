@@ -1005,7 +1005,7 @@ lemma key_close {db dc gb gc vv : ℝ} {m : ℕ} (hm : 0 < m) (hv : 0 < vv)
 
 end Flags
 
-section Marks
+section Chains
 
 open Classical
 
@@ -1311,7 +1311,7 @@ lemma light_bound (hv : T.Valid) (hr : T.FixedRank) (H : Finset ι) :
 
 end part
 
-end Marks
+end Chains
 
 section Forks
 
@@ -1719,7 +1719,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
     (hbc : ∀ t, t + 1 < n → ∀ P ∈ LN T t, ∀ Q ∈ GN T t,
       c Q - c P = v P (sstar T P Q) * (b Q - b P))
     (ρ : ι → ℝ) (KB K0 : ℝ) (hKB : 0 ≤ KB) (hK0 : 0 ≤ K0) (hρ : ∑ R, ρ R ≤ KB * T.mass univ)
-    (hband : ∀ R (k : ℤ), ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
+    (hdyadicRange : ∀ R (k : ℤ), ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
       (if (P = R ∨ Q = R) ∧ b P < b Q ∧ v P (sstar T P Q) ≠ 0 ∧
         Int.log 2 |v P (sstar T P Q)| = k then 1 else 0) ≤ ρ R)
     (hbad0 : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
@@ -2014,7 +2014,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
 
   have hρ0 : ∀ R, 0 ≤ ρ R := by
     intro R
-    refine le_trans ?_ (hband R 0)
+    refine le_trans ?_ (hdyadicRange R 0)
     exact sum_nonneg (fun t _ => sum_nonneg (fun P _ => sum_nonneg (fun Q _ =>
       mul_nonneg (em_nonneg hv t P Q) (by split_ifs <;> norm_num))))
   have hAb : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * Ib t P Q ≤
@@ -2028,7 +2028,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
           apply sum_congr rfl; intro t _; exact sum_comm
       _ = ∑ x ∈ X, ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * ind x t P Q := sum_comm
       _ ≤ ∑ x ∈ X, ρ x.1 :=
-          sum_le_sum (fun x _ => hband x.1 (levT H b x.2.1.1 - levT H c x.2.1.2 + x.2.2))
+          sum_le_sum (fun x _ => hdyadicRange x.1 (levT H b x.2.1.1 - levT H c x.2.1.2 + x.2.2))
       _ = ∑ R ∈ H, ((tup R).card : ℝ) * ρ R := by
           rw [hX, sum_sigma]; apply sum_congr rfl; intro R _; dsimp only
           rw [sum_const, nsmul_eq_mul]
@@ -2585,7 +2585,7 @@ section MutualInfo
 
 open Classical
 
-section band2
+section dyadicRange2
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} {T : TSys ι n}
 
@@ -2621,7 +2621,7 @@ lemma run_tele (Run : Finset ℕ) (hRun : ∀ a ∈ Run, ∀ b ∈ Run, ∀ c, a
   rw [← sum_congr rfl (fun t _ => e2 t), sum_sub_distrib, sum_boole, sum_boole] at t2
   constructor <;> linarith
 
-lemma band2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) (R : ι)
+lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) (R : ι)
     (B : Set ℝ) (hB : B.OrdConnected) (b' : ℕ)
     (hcnt : ((range n).filter (fun t => uN2 T x₁ y₀ t ∈ B)).card ≤ b') :
     ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * (if (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧
@@ -2928,7 +2928,7 @@ lemma band2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀ R, T.x
             mul_le_mul_of_nonneg_left c1 hμ, mul_le_mul_of_nonneg_left c2 hμ,
             mul_le_mul_of_nonneg_left htele hμ]
 
-end band2
+end dyadicRange2
 
 end MutualInfo
 
@@ -3000,14 +3000,14 @@ theorem case2_bound (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ) (K 
           rw [mul_sum]; apply sum_congr rfl; intro Q _
           ring
       _ ≤ 2 * W := by linarith
-  have hband : ∀ R (k : ℤ), ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
+  have hdyadicRange : ∀ R (k : ℤ), ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q *
       (if (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧ v2 T x₁ y₀ P (sstar T P Q) ≠ 0 ∧
         Int.log 2 |v2 T x₁ y₀ P (sstar T P Q)| = k then 1 else 0) ≤
       2 * ((4 * (3 * (b₁:ℝ)) + 3) * T.μ R + CR R) := by
     intro R k
-    have h1 := band2 hv hr x₁ y₀ hX R {u | inB u true k} (inB_ordConnected true k) (3 * b₁)
+    have h1 := dyadicRange2 hv hr x₁ y₀ hX R {u | inB u true k} (inB_ordConnected true k) (3 * b₁)
       (hcntB true k)
-    have h2 := band2 hv hr x₁ y₀ hX R {u | inB u false k} (inB_ordConnected false k) (3 * b₁)
+    have h2 := dyadicRange2 hv hr x₁ y₀ hX R {u | inB u false k} (inB_ordConnected false k) (3 * b₁)
       (hcntB false k)
     have hpt : ∀ t P Q, em T t P Q *
         (if (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧ v2 T x₁ y₀ P (sstar T P Q) ≠ 0 ∧
@@ -3106,7 +3106,7 @@ theorem case2_bound (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ) (K 
     (fun t ht P hP Q hQ => hvv2 hv x₁ y₀ ht hP hQ)
     (fun t ht P hP Q hQ => hbc2 hv x₁ y₀ hX ht hP hQ)
     (fun R => 2 * ((4 * (3 * (b₁:ℝ)) + 3) * T.μ R + CR R)) _ 2 (by positivity) (by norm_num)
-    hρ hband hbad0
+    hρ hdyadicRange hbad0
 
 end case2final
 
