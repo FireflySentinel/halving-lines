@@ -1,9 +1,18 @@
 module
 
 public import Halving.Process
-public import Halving.Segments
+public import Halving.Segments.Base
+public import Halving.Segments.Lemma4_4
+public import Halving.Segments.Path
+public import Halving.Segments.Descendants
+public import Halving.Segments.Selection
+public import Halving.Segments.SegProps
 public import Halving.Covariance
-public import Halving.MutualInfo
+public import Halving.MutualInfo.Info
+public import Halving.MutualInfo.Numeric
+public import Halving.MutualInfo.Tree
+public import Halving.MutualInfo.Weights
+public import Halving.MutualInfo.Lemma3_3
 public import Halving.Likelihood
 public import Halving.Prop3_1.CoverAbstract
 

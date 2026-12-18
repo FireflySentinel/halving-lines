@@ -61,9 +61,6 @@ end Coord
 
 theorem Hy_of {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (T : Segments.FlagTree Φ) (dep : C → ℕ)
     (lam0 : ℝ) (K : ℕ) (g₀ : Φ)
-    (hstop : ∀ f f' : (sdOf π l T dep lam0).Om (π.hist l g₀), ∀ i,
-      Covariance.dcell i (sN π l f.1 f.1) = Covariance.dcell i (sN π l f'.1 f'.1) →
-        (i < nE π l f.1 dep ↔ i < nE π l f'.1 dep))
     (hmaj : ∀ (f : (sdOf π l T dep lam0).Om (π.hist l g₀)) i,
       (sdOf π l T dep lam0).major (π.hist l g₀) i (Covariance.dcell i (sN π l f.1 f.1)) →
         i < nE π l f.1 dep)
@@ -89,7 +86,6 @@ theorem Hy_of {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (T : Segments.FlagTree 
           rw [xN_hist e1, xN_hist e2]; unfold xN; rw [hP']
         · show yN π l f.1 f.1 = yN π l f'.1 f'.1
           rw [yN_hist e1, yN_hist e2]; unfold yN; rw [hP']
-      stop := fun f f' i h => hstop f f' i h
       major_lt := fun f i h => hmaj f i h
       major_K := fun f => hK f }
 

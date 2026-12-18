@@ -34,8 +34,6 @@ def SegInv (l : ℕ) (G : Proc N Φ C → ℝ) : Prop := ∀ π₁ π₂, SameUp
 structure Avg {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (Lmax : ℕ) : Prop where
   nonneg : ∀ θ, 0 ≤ pθ θ
   total : ∑ θ, pθ θ = 1
-  input : ∀ θ θ', (π θ).toInput = (π θ').toInput
-  params : ∀ θ θ', (π θ).toParams = (π θ').toParams
   resample : ∀ l < Lmax, ∀ G : Proc N Φ C → ℝ, SegInv l G →
     ∑ θ, pθ θ * G (π θ) =
       ∑ θ, pθ θ * ∑ s : Fin (π θ).nR, Rectangles.prD (π θ).δK (π θ).nR (s : ℕ) * G (updS (π θ) l s)

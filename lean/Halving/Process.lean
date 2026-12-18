@@ -2,7 +2,11 @@ module
 
 public import Halving.Flags
 public import Halving.Marks.Lemma5_2
-public import Halving.Rectangles
+public import Halving.Rectangles.Prob
+public import Halving.Rectangles.PathInfo
+public import Halving.Rectangles.Lemma6_1
+public import Halving.Rectangles.Grid
+public import Halving.Rectangles.Rules
 
 @[expose] public section
 

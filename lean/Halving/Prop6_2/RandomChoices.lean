@@ -136,8 +136,6 @@ theorem avg_choiceFam (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) {n : ℕ} (hn : n �
     Avg (wθ L Pa.δK) (choiceFam I Pa κs Jt L) n where
   nonneg := wθ_nonneg hδ hR
   total := sum_wθ hδ hR
-  input := fun _ _ => rfl
-  params := fun _ _ => rfl
   resample := by
     intro l hl G hG
     have hlL : l < L := lt_of_lt_of_le hl hn

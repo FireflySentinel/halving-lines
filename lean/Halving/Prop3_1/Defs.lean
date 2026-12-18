@@ -1,7 +1,11 @@
 module
 
 public import Halving.Covariance
-public import Halving.MutualInfo
+public import Halving.MutualInfo.Info
+public import Halving.MutualInfo.Numeric
+public import Halving.MutualInfo.Tree
+public import Halving.MutualInfo.Weights
+public import Halving.MutualInfo.Lemma3_3
 public import Halving.Likelihood
 public import Halving.Prop3_1.CoverAbstract
 
@@ -35,7 +39,6 @@ structure Hyp (K : ℕ) : Prop where
   x_mem : ∀ f, 0 ≤ x f ∧ x f < 1
   S_mem : ∀ f, 0 ≤ S f ∧ S f < 1
   xy_P : ∀ f f', P f = P f' → x f = x f' ∧ y f = y f'
-  stop : ∀ f f' i, scell S i f = scell S i f' → (i < n f ↔ i < n f')
   major_lt : ∀ f i, major i (scell S i f) → i < n f
   major_K : ∀ f, ((range (n f)).filter (fun i => major i (scell S i f))).card ≤ K
 

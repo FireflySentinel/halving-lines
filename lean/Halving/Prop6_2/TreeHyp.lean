@@ -132,7 +132,7 @@ theorem Hy_A (hI : π.toInput = TreeInput.treeInput M σ) (hA : 1 ≤ π.A) (hoK
     have hk := (dcell_sN_eq_iff hI e' e i).1 hc
     rw [d0_A hI, dpt_hist hI e'] at hsb
     exact le_of_le_of_eq hsb (M.T.sb_congr hk)
-  refine Hy_of (TreeInput.hyp_A π hI hA) l M.T Prod.fst σ.lam0 σ.K g hstop
+  refine Hy_of (TreeInput.hyp_A π hI hA) l M.T Prod.fst σ.lam0 σ.K g
     (fun f i hmj => (hmaj' f i hmj).1) ?_
   intro f
   have e : π.hist l f.1 = π.hist l g := f.2
