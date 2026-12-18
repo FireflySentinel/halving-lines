@@ -74,7 +74,7 @@ theorem order_keep (C : Sweep ι) {i r : ι} (hir : i ≠ r) {σ s : ℝ}
     rw [not_lt] at h'
     nlinarith
 
-theorem pos_of_window {s σ z ε : ℝ} (hs : |s - σ| < ε) (hz : ε ≤ |z - σ|) :
+theorem mul_pos_of_abs_lt {s σ z ε : ℝ} (hs : |s - σ| < ε) (hz : ε ≤ |z - σ|) :
     0 < (s - z) * (σ - z) := by
   rcases abs_lt.mp hs with ⟨h1, h2⟩
   rcases le_or_gt 0 (z - σ) with h | h
@@ -141,7 +141,7 @@ theorem SwapPair.marked_iff [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
       have := val_sl C (Ne.symm hri)
       rw [e] at this
       exact this
-    exact order_keep C (Ne.symm hri) (pos_of_window hs (hsep r hne))
+    exact order_keep C (Ne.symm hri) (mul_pos_of_abs_lt hs (hsep r hne))
   have hcard : (univ.filter fun r => C.val i s < C.val r s).card =
       if C.val i s < C.val j s then a + 1 else a := by
     split_ifs with hj
