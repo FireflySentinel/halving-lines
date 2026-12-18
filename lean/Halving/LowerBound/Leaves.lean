@@ -1,6 +1,6 @@
 module
 
-public import Halving.LowerBound.Lemma5_3
+public import Halving.LowerBound.Lemma6_1
 
 @[expose] public section
 
@@ -129,7 +129,7 @@ lemma cell_basic (hp : ∀ ω, 0 ≤ p ω) (q Cq : ℝ) (hq : 0 < q) (hCq : 0 < 
   rw [e1, e2] at hc
   exact hc
 open Classical in
-theorem eq6_8_cells (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q Cq c3 c5 α c2 : ℝ)
+theorem eq6_3_cells (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q Cq c3 c5 α c2 : ℝ)
     (hq : 0 < q) (hCq : 1 ≤ Cq) (hc5 : 0 ≤ c5)
     (u0 : ℕ → Hc → ℝ) (good : ℕ → Hc → Prop)
     (h10 : ∀ l < Lm, ∀ h, 0 < PH p F l h → 0 < rI l h ∧ (∀ j, 0 ≤ rJ l h j) ∧
@@ -190,7 +190,7 @@ theorem eq6_8_cells (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : �
   linarith
 
 open Classical in
-theorem eq6_8_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (α c2 ctK : ℝ) (hα : 0 < α)
+theorem eq6_3_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (α c2 ctK : ℝ) (hα : 0 < α)
     (hctK : 0 < ctK) (u0 : ℕ → Hc → ℝ) (a : ℕ → Ω → ℝ) (Ob : ℕ → Hc → Prop)
     (hR : ∀ ω, ∑ l ∈ range Lm, (if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
     (hthr : ∀ l h, c2 * u0 l h < ctK / 6) :
@@ -294,7 +294,7 @@ theorem eq6_8_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) 
     _ ≤ _ := mul_le_mul_of_nonneg_left key (by positivity)
 
 open Classical in
-theorem eq6_8_D (hp : ∀ ω, 0 ≤ p ω) (Lm : ℕ) (α c2 C Dmax : ℝ) (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax)
+theorem eq6_3_D (hp : ∀ ω, 0 ≤ p ω) (Lm : ℕ) (α c2 C Dmax : ℝ) (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax)
     (Dl : ℕ → Hc → ℝ) (hD0 : ∀ l h, 0 ≤ Dl l h) (hDmax : ∀ l h, Dl l h ≤ Dmax)
     (Oc good : ℕ → Hc → Prop) (eNG PB : ℝ)
     (hNG : ∑ l ∈ range Lm, ∑ h,
@@ -330,7 +330,7 @@ theorem eq6_8_D (hp : ∀ ω, 0 ≤ p ω) (Lm : ℕ) (α c2 C Dmax : ℝ) (hC : 
   linarith
 
 open Classical in
-theorem eq6_8 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q Cq c3 c5 α c2 C Dmax ctK : ℝ)
+theorem eq6_3 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q Cq c3 c5 α c2 C Dmax ctK : ℝ)
     (hq : 0 < q) (hCq : 1 ≤ Cq) (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2)
     (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax) (hctK : 0 < ctK) (hthr : c2 * (C * Dmax / 2) < ctK / 6)
     (Dl : ℕ → Hc → ℝ) (hD0 : ∀ l h, 0 ≤ Dl l h) (hDmax : ∀ l h, Dl l h ≤ Dmax)
@@ -355,7 +355,7 @@ theorem eq6_8 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q
               ∑ ω, p ω * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0))))
       ≤ AngCost p F J rI rJ Lm := by
   set u0 : ℕ → Hc → ℝ := fun l h => C * Dl l h / 2 with hu0
-  have hcells := eq6_8_cells F J rI rJ hp hp1 Lm q Cq c3 c5 α c2 hq hCq hc5 u0 good h10 hgood hL5
+  have hcells := eq6_3_cells F J rI rJ hp hp1 Lm q Cq c3 c5 α c2 hq hCq hc5 u0 good h10 hgood hL5
   have hthr' : ∀ l h, c2 * u0 l h < ctK / 6 := by
     intro l h
     have : c2 * u0 l h ≤ c2 * (C * Dmax / 2) := by
@@ -364,8 +364,8 @@ theorem eq6_8 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q
       have := mul_le_mul_of_nonneg_left (hDmax l h) hC
       linarith
     linarith
-  have hB := eq6_8_B F J hp hp1 Lm α c2 ctK hα hctK u0 a Oc hR hthr'
-  have hD := eq6_8_D F J hp Lm α c2 C Dmax hC hDm0 Dl hD0 hDmax Oc good eNG _ hNG hB
+  have hB := eq6_3_B F J hp hp1 Lm α c2 ctK hα hctK u0 a Oc hR hthr'
+  have hD := eq6_3_D F J hp Lm α c2 C Dmax hC hDm0 Dl hD0 hDmax Oc good eNG _ hNG hB
   have := mul_le_mul_of_nonneg_left hD hc3
   linarith
 

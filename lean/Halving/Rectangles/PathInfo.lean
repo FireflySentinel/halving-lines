@@ -94,7 +94,7 @@ theorem aSum_le_ell (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) : M.aSum n ω ≤ M.
   have := (Real.logb_le_logb (b := 2) (by norm_num) h1 (lt_of_lt_of_le h1 h2)).2 h2
   linarith
 
-theorem eq6_5_ptw (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
+theorem eq5_10_ptw (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     ∑ l ∈ range n, (M.al l ω - M.tl l ω) ≤ M.v n ω + M.z n ω := by
   have h1 := M.aSum_le_ell n hω
   rw [M.ell_eq n hω] at h1
@@ -133,7 +133,7 @@ theorem logb_angCond_div (l : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     Filt.info, Filt.info]
   ring
 
-theorem eq6_5_pos (n : ℕ) (hμ : ∀ ω, 0 < M.μ ω) :
+theorem eq5_10_pos (n : ℕ) (hμ : ∀ ω, 0 < M.μ ω) :
     ∑ ω, M.μ ω * ∑ l ∈ range n, max (M.al l ω - M.tl l ω) 0
       ≤ ∑ ω, M.μ ω * (M.v n ω + M.z n ω) + n / Real.log 2 := by
   have hsplit : ∀ x : ℝ, max x 0 = x + max (-x) 0 := by
@@ -146,7 +146,7 @@ theorem eq6_5_pos (n : ℕ) (hμ : ∀ ω, 0 < M.μ ω) :
         max (Real.logb 2 (M.angF.cond l ω / M.toFilt.cond (3 * l) ω)) 0 := by
     intro ω
     rw [sum_congr rfl (fun l _ => hsplit (M.al l ω - M.tl l ω)), sum_add_distrib]
-    have h1 := M.eq6_5_ptw n (hμ ω)
+    have h1 := M.eq5_10_ptw n (hμ ω)
     have h2 : ∑ l ∈ range n, max (-(M.al l ω - M.tl l ω)) 0
         = ∑ l ∈ range n, max (Real.logb 2 (M.angF.cond l ω / M.toFilt.cond (3 * l) ω)) 0 := by
       apply sum_congr rfl; intro l _
@@ -236,7 +236,7 @@ theorem angCond_meas (l : ℕ) (ω ω' : Ω)
     M.angF.cond l ω = M.angF.cond l ω' :=
   M.angF.cond_meas l ω ω' (M.step_ang l ω ω' h)
 
-theorem lemma6_1_t_tail (n : ℕ) (s : ℝ) :
+theorem lemma5_4_t_tail (n : ℕ) (s : ℝ) :
     ∑ ω ∈ univ.filter (fun ω => M.aSum n ω + s < M.t n ω), M.μ ω ≤ (2 : ℝ) ^ (-s) := by
   refine le_trans (sum_filter_le_of_imp M.nonneg _ _ ?_)
     (M.seg_tail 0 (by norm_num) (fun l => M.angF.cond l)
@@ -250,7 +250,7 @@ theorem lemma6_1_t_tail (n : ℕ) (s : ℝ) :
     exact sum_congr rfl (fun l _ => M.logb_angCond_div l hω)
   rw [this]; linarith
 
-theorem lemma6_1_t_expect (hμ : ∀ ω, 0 < M.μ ω) (n : ℕ) :
+theorem lemma5_4_t_expect (hμ : ∀ ω, 0 < M.μ ω) (n : ℕ) :
     ∑ ω, M.μ ω * M.t n ω ≤ ∑ ω, M.μ ω * M.aSum n ω := by
   have h := M.seg_expect 0 (by norm_num) (fun l => M.angF.cond l)
       (fun l ω => div_nonneg (M.angF.am_nonneg _ _) (M.angF.am_nonneg _ _))
@@ -333,7 +333,7 @@ noncomputable def YV (n : ℕ) (ω : Ω) : ℝ :=
   ∑ l ∈ range n, Real.logb 2 (R.wV l ω / M.toFilt.cond (3 * l + 1) ω)
 
 include hCq hCv in
-theorem eq6_4_ptw (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
+theorem eq5_8_ptw (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     (1 / q) * M.t n ω + M.v n ω ≤ -Real.logb 2 (R.rr (3 * n) ω)
       + n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8)
       + (1 / q) * R.YA n ω + R.YV n ω := by
@@ -399,7 +399,7 @@ theorem eq6_4_ptw (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) {ω : Ω} (hω : 0 < M.�
   nlinarith [hV, hS, hT, hx0]
 
 include hCq hCv in
-theorem eq6_4_tail (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) (s : ℝ) :
+theorem eq5_8_tail (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) (s : ℝ) :
     ∑ ω ∈ univ.filter (fun ω => -Real.logb 2 (R.rr (3 * n) ω)
         + n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) + (1 + 1 / q) * s
         < (1 / q) * M.t n ω + M.v n ω), M.μ ω ≤ 2 * (2 : ℝ) ^ (-s) := by
@@ -412,7 +412,7 @@ theorem eq6_4_tail (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) (s : ℝ) :
   · intro ω hω h
     by_contra hcon
     rw [not_or, not_lt, not_lt] at hcon
-    have := R.eq6_4_ptw hCq hCv hq hC8 n hω
+    have := R.eq5_8_ptw hCq hCv hq hC8 n hω
     have hqinv : 0 ≤ 1 / q := by positivity
     have : (1 / q) * R.YA n ω ≤ (1 / q) * s := mul_le_mul_of_nonneg_left hcon.1 hqinv
     linarith [hcon.2]
@@ -423,7 +423,7 @@ theorem eq6_4_tail (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) (s : ℝ) :
     linarith
 
 include hCq hCv in
-theorem eq6_4_expect (hq : 0 < q) (hC8 : 0 < C8) (hμ : ∀ ω, 0 < M.μ ω) (n : ℕ) :
+theorem eq5_8_expect (hq : 0 < q) (hC8 : 0 < C8) (hμ : ∀ ω, 0 < M.μ ω) (n : ℕ) :
     ∑ ω, M.μ ω * ((1 / q) * M.t n ω + M.v n ω)
       ≤ ∑ ω, M.μ ω * (-Real.logb 2 (R.rr (3 * n) ω))
         + n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) := by
@@ -441,7 +441,7 @@ theorem eq6_4_expect (hq : 0 < q) (hC8 : 0 < C8) (hμ : ∀ ω, 0 < M.μ ω) (n 
         apply sum_le_sum; intro ω _
         calc M.μ ω * ((1 / q) * M.t n ω + M.v n ω)
             ≤ M.μ ω * (-Real.logb 2 (R.rr (3 * n) ω) + c + (1 / q) * R.YA n ω + R.YV n ω) :=
-              mul_le_mul_of_nonneg_left (R.eq6_4_ptw hCq hCv hq hC8 n (hμ ω)) (M.nonneg ω)
+              mul_le_mul_of_nonneg_left (R.eq5_8_ptw hCq hCv hq hC8 n (hμ ω)) (M.nonneg ω)
           _ = _ := by ring
     _ = ∑ ω, M.μ ω * (-Real.logb 2 (R.rr (3 * n) ω)) + c
           + (1 / q) * ∑ ω, M.μ ω * R.YA n ω + ∑ ω, M.μ ω * R.YV n ω := by

@@ -57,7 +57,7 @@ theorem segments_main (τ : Ω → ℕ) (hτ : T.IsStop τ) (Θ : ℝ) (hΘ : 0 
       hK hB hg hν hΛ hQB hQν hQΛ
     rw [← PathData.sum_nsel _ hK] at hc
     have hn : ((T.pathOf τ lam0 good ω).nM : ℝ) ≤ M0 := by
-      have h := T.count_major_le τ Θ hΘ hthr lam0 hlam0 hlam01 ω
+      have h := T.count_balanced_le τ Θ hΘ hthr lam0 hlam0 hlam01 ω
       rw [sum_boole] at h
       exact h
     have h1 : (g * K + 1) * (((T.pathOf τ lam0 good ω).nM : ℝ) / K + 1) ≤
@@ -86,7 +86,7 @@ theorem segments_main (τ : Ω → ℕ) (hτ : T.IsStop τ) (Θ : ℝ) (hΘ : 0 
       (fun i ω ω' h => by rw [T.sb_congr h]) B hB).trans ?_
     apply mul_le_mul_of_nonneg_left _ (by positivity)
     calc _ ≤ T.E (fun _ => M0) :=
-          T.E_mono fun ω => T.count_major_le τ Θ hΘ hthr lam0 hlam0 hlam01 ω
+          T.E_mono fun ω => T.count_balanced_le τ Θ hΘ hthr lam0 hlam0 hlam01 ω
       _ = M0 := T.E_const _
   have hE := hG.trans (T.E_mono hpt)
   rw [T.E_add, T.E_add, T.E_const, T.E_add, T.E_const_mul, T.E_const_mul, T.E_add, T.E_sum] at hE

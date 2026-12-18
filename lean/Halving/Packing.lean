@@ -123,10 +123,10 @@ theorem vert_ge (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCv : 0 < C
   unfold Ev Vert
   linarith
 
-theorem eq6_4 (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCq : 0 < Cq) (hCv : 0 < Cv)
+theorem eq5_8 (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCq : 0 < Cq) (hCv : 0 < Cv)
     (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) : (1 / q) * Et π n + Ev π n ≤
       Erf π n + n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) := by
-  have h := R.eq6_4_expect hCq hCv hq hC8 π.μ_pos n
+  have h := R.eq5_8_expect hCq hCv hq hC8 π.μ_pos n
   rw [hR] at h
   have e : ∑ ω, π.model.μ ω * ((1 / q) * π.model.t n ω + π.model.v n ω) =
       (1 / q) * Et π n + Ev π n := by
@@ -136,7 +136,7 @@ theorem eq6_4 (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCq : 0 < Cq)
   rw [e] at h
   exact h
 
-theorem Et_le (n : ℕ) : Et π n ≤ EaSum π n := π.model.lemma6_1_t_expect π.μ_pos n
+theorem Et_le (n : ℕ) : Et π n ≤ EaSum π n := π.model.lemma5_4_t_expect π.μ_pos n
 
 theorem Eell_eq (n : ℕ) : Eell π n = Et π n + Ev π n + Ez π n := by
   unfold Eell Et Ev Ez
@@ -148,7 +148,7 @@ theorem Et_nonneg (n : ℕ) : 0 ≤ Et π n := Ex_nonneg π fun g => π.model.t_
 theorem Ev_nonneg (n : ℕ) : 0 ≤ Ev π n := Ex_nonneg π fun g => π.model.v_nonneg n (π.μ_pos g)
 theorem Ez_nonneg (n : ℕ) : 0 ≤ Ez π n := Ex_nonneg π fun g => π.model.z_nonneg n (π.μ_pos g)
 
-theorem eq6_2 (hH : π.Hyp) (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr)
+theorem eq5_7 (hH : π.Hyp) (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr)
     (hCq : 0 < Cq) (hCv : 0 < Cv) (hC8 : 0 < C8) (hq : 0 < q)
     (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (hb : 1 ≤ π.b0) (n : ℕ)
     (d L E52 : ℝ) (h52 : π.R_eq5_2 d L E52)
@@ -256,7 +256,7 @@ theorem Dover_nonneg (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) : 0 ≤ Dover hH
 
 end Fixed
 
-section Eq6_1
+section Eq5_6
 
 variable {π : Proc N Φ C}
 
@@ -705,7 +705,7 @@ theorem neg_logb_wZ_le (hH : π.Hyp) (hδ : 0 < π.δK) (l : ℕ) (g : Φ) :
   · rw [ite_eq_right hs, ite_eq_right (fun h => hs (Regular_sel hH h)), ite_eq_right (fun h => hs (Over_sel hH h)),
       h6]
     linarith
-theorem eq6_1 (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (n : ℕ) :
+theorem eq5_6 (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (n : ℕ) :
     Ez π n ≤ Msum hH n + Dover hH n + n * (Real.logb 2 6 + 2 * π.b0) := by
   have h := π.model.seg_expect 2 (by norm_num) (wZ hH) (fun l g => (wZ_pos hH l g).le)
     (fun l g g' hgg => wZ_meas hH l g g' hgg) (fun l g => wZ_node hH hδ hC l g) π.μ_pos
@@ -743,7 +743,7 @@ theorem eq6_1 (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (n : ℕ) :
   unfold Ez
   linarith
 
-end Eq6_1
+end Eq5_6
 
 section Single
 
@@ -906,7 +906,7 @@ theorem avg_nonneg (hw : ∀ θ, 0 ≤ w θ) {f : Θ → ℝ} (h : ∀ θ, 0 ≤
 
 variable {q Cq Cv C8 : ℝ}
 
-def err_eq6_2 (d E52 ellMax s x epsC43 : ℝ) : ℝ :=
+def err_eq5_7 (d E52 ellMax s x epsC43 : ℝ) : ℝ :=
   E52 + (1 - d) * ellMax * (4 * (2 : ℝ) ^ (-s) + epsC43 / x)
 
 def errB (q Cq Cv C8 : ℝ) (n : ℕ) : ℝ :=
@@ -915,7 +915,7 @@ def errB (q Cq Cv C8 : ℝ) (n : ℕ) : ℝ :=
 theorem errB_nonneg (hq : 0 < q) (n : ℕ) : 0 ≤ errB q Cq Cv C8 n := by
   unfold errB; positivity
 
-theorem eq6_4_le_errB (hq : 0 < q) (n : ℕ) :
+theorem eq5_8_le_errB (hq : 0 < q) (n : ℕ) :
     n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) ≤ errB q Cq Cv C8 n := by
   unfold errB
   apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg n)
@@ -923,14 +923,14 @@ theorem eq6_4_le_errB (hq : 0 < q) (n : ℕ) :
     div_le_div_of_nonneg_right (le_abs_self _) hq.le
   linarith [le_abs_self (Real.logb 2 Cv), le_abs_self (Real.logb 2 C8)]
 
-theorem err_eq6_2_nonneg {d E52 ellMax s x epsC43 : ℝ} (hd1 : d < 1) (hE52 : 0 ≤ E52)
-    (hell : 0 ≤ ellMax) (hx : 0 < x) (heps : 0 ≤ epsC43) : 0 ≤ err_eq6_2 d E52 ellMax s x epsC43 := by
-  unfold err_eq6_2
+theorem err_eq5_7_nonneg {d E52 ellMax s x epsC43 : ℝ} (hd1 : d < 1) (hE52 : 0 ≤ E52)
+    (hell : 0 ≤ ellMax) (hx : 0 < x) (heps : 0 ≤ epsC43) : 0 ≤ err_eq5_7 d E52 ellMax s x epsC43 := by
+  unfold err_eq5_7
   have : 0 < (2 : ℝ) ^ (-s) := Real.rpow_pos_of_pos (by norm_num) _
   have : 0 ≤ 1 - d := by linarith
   positivity
 
-structure HypEq6_2 (π : Θ → Proc N Φ C) (Pa : Params) (q Cq Cv C8 : ℝ) (n : ℕ)
+structure HypEq5_7 (π : Θ → Proc N Φ C) (Pa : Params) (q Cq Cv C8 : ℝ) (n : ℕ)
     (d L E52 a0 epsC43 ellMax s x : ℝ) : Prop where
   hH : ∀ θ, (π θ).Hyp
   hPa : ∀ θ, (π θ).toParams = Pa
@@ -959,59 +959,59 @@ structure HypEq6_2 (π : Θ → Proc N Φ C) (Pa : Params) (q Cq Cv C8 : ℝ) (n
       + (n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) + (1 + 1 / q) * s)
       ≤ (1 - d) * ((1 - a0) * L / 4)
 
-theorem HypEq6_2.Zc_eq {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} (hPa : ∀ θ, (π θ).toParams = Pa)
+theorem HypEq5_7.Zc_eq {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} (hPa : ∀ θ, (π θ).toParams = Pa)
     (θ : Θ) : Zc (π θ) n = n * (Pa.Cc * Pa.δK + 2 * ((Pa.b0 : ℝ) + 1)) := by
   unfold Zc
   rw [show (π θ).Cc = Pa.Cc from congrArg Params.Cc (hPa θ),
     show (π θ).δK = Pa.δK from congrArg Params.δK (hPa θ),
     show (π θ).b0 = Pa.b0 from congrArg Params.b0 (hPa θ)]
 
-theorem HypEq6_2.path_end {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+theorem HypEq5_7.path_end {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr) (θ : Θ) :
     Pexc (π θ) n a0 L ≤ 4 * (2 : ℝ) ^ (-s) + epsC43 / x ∧
       Erf (π θ) n ≤ d * Eell (π θ) n + E52 + (1 - d) * ellMax * Pexc (π θ) n a0 L := by
   have e1 : (π θ).Cc = Pa.Cc := congrArg Params.Cc (H.hPa θ)
   have e2 : (π θ).δK = Pa.δK := congrArg Params.δK (H.hPa θ)
   have e3 : (π θ).b0 = Pa.b0 := congrArg Params.b0 (H.hPa θ)
-  have hZ := HypEq6_2.Zc_eq (n := n) H.hPa θ
-  exact eq6_2 (H.hH θ) (R θ) (hR θ) H.hCq H.hCv H.hC8 H.hq (e2 ▸ H.hδ)
+  have hZ := HypEq5_7.Zc_eq (n := n) H.hPa θ
+  exact eq5_7 (H.hH θ) (R θ) (hR θ) H.hCq H.hCv H.hC8 H.hq (e2 ▸ H.hδ)
     (e1 ▸ H.hC) (e3 ▸ H.hb) n d L E52 (H.h52 θ) a0 epsC43 (H.hC43a θ) (H.hC43b θ) ellMax
     (H.hellMax θ) H.hellMax0 s x H.hx H.hd0 H.hd1 H.hdq H.hL H.ha0 (hZ ▸ H.hc1) (hZ ▸ H.hc2)
 
-theorem avg_eq6_2 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
+theorem avg_eq5_7 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr) :
     avg w (fun θ => Erf (π θ) n) ≤
-      d * avg w (fun θ => Eell (π θ) n) + err_eq6_2 d E52 ellMax s x epsC43 := by
-  have hθ : ∀ θ, Erf (π θ) n ≤ d * Eell (π θ) n + err_eq6_2 d E52 ellMax s x epsC43 := by
+      d * avg w (fun θ => Eell (π θ) n) + err_eq5_7 d E52 ellMax s x epsC43 := by
+  have hθ : ∀ θ, Erf (π θ) n ≤ d * Eell (π θ) n + err_eq5_7 d E52 ellMax s x epsC43 := by
     intro θ
     obtain ⟨h1, h2⟩ := H.path_end R hR θ
     have hβ : 0 ≤ (1 - d) * ellMax := mul_nonneg (by linarith [H.hd1]) H.hellMax0
     have := mul_le_mul_of_nonneg_left h1 hβ
-    unfold err_eq6_2
+    unfold err_eq5_7
     linarith
   calc avg w (fun θ => Erf (π θ) n)
-      ≤ avg w (fun θ => d * Eell (π θ) n + err_eq6_2 d E52 ellMax s x epsC43) := avg_mono hw hθ
+      ≤ avg w (fun θ => d * Eell (π θ) n + err_eq5_7 d E52 ellMax s x epsC43) := avg_mono hw hθ
     _ = _ := by rw [avg_add, avg_smul, avg_const hw1]
 
 theorem avg_Pexc {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr) :
     avg w (fun θ => Pexc (π θ) n a0 L) ≤ 4 * (2 : ℝ) ^ (-s) + epsC43 / x := by
   have := avg_mono hw fun θ => (H.path_end R hR θ).1
   rwa [avg_const hw1] at this
 
-theorem avg_eq6_2' {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
+theorem avg_eq5_7' {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr) :
     avg w (fun θ => Erf (π θ) n) ≤ d * (avg w (fun θ => Et (π θ) n) +
       avg w (fun θ => Ev (π θ) n) + avg w (fun θ => Ez (π θ) n)) +
-        err_eq6_2 d E52 ellMax s x epsC43 := by
-  have := avg_eq6_2 hw hw1 H R hR
+        err_eq5_7 d E52 ellMax s x epsC43 := by
+  have := avg_eq5_7 hw hw1 H R hR
   have e : avg w (fun θ => Eell (π θ) n) = avg w (fun θ => Et (π θ) n) +
       avg w (fun θ => Ev (π θ) n) + avg w (fun θ => Ez (π θ) n) := by
     rw [← avg_add, ← avg_add]
@@ -1019,23 +1019,23 @@ theorem avg_eq6_2' {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0
     exact sum_congr rfl fun θ _ => congrArg (w θ * ·) (Eell_eq (π := π θ) n)
   rwa [e] at this
 
-def err_eq6_1 (b0 : ℕ) (n : ℕ) : ℝ := n * (Real.logb 2 6 + 2 * b0)
-theorem err_eq6_1_nonneg (b0 n : ℕ) : 0 ≤ err_eq6_1 b0 n := by
-  unfold err_eq6_1
+def err_eq5_6 (b0 : ℕ) (n : ℕ) : ℝ := n * (Real.logb 2 6 + 2 * b0)
+theorem err_eq5_6_nonneg (b0 n : ℕ) : 0 ≤ err_eq5_6 b0 n := by
+  unfold err_eq5_6
   have : 0 ≤ Real.logb 2 6 := Real.logb_nonneg (by norm_num) (by norm_num)
   positivity
 
-theorem avg_eq6_1 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
+theorem avg_eq5_6 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x) :
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x) :
     avg w (fun θ => Ez (π θ) n) ≤ avg w (fun θ => Msum (H.hH θ) n) +
-      avg w (fun θ => Dover (H.hH θ) n) + err_eq6_1 Pa.b0 n := by
-  have h : ∀ θ, Ez (π θ) n ≤ Msum (H.hH θ) n + Dover (H.hH θ) n + err_eq6_1 Pa.b0 n := by
+      avg w (fun θ => Dover (H.hH θ) n) + err_eq5_6 Pa.b0 n := by
+  have h : ∀ θ, Ez (π θ) n ≤ Msum (H.hH θ) n + Dover (H.hH θ) n + err_eq5_6 Pa.b0 n := by
     intro θ
     have e1 : (π θ).Cc = Pa.Cc := congrArg Params.Cc (H.hPa θ)
     have e2 : (π θ).δK = Pa.δK := congrArg Params.δK (H.hPa θ)
     have e3 : (π θ).b0 = Pa.b0 := congrArg Params.b0 (H.hPa θ)
-    have := eq6_1 (H.hH θ) (e2 ▸ H.hδ) (e1 ▸ H.hC) n
+    have := eq5_6 (H.hH θ) (e2 ▸ H.hδ) (e1 ▸ H.hC) n
     rw [e3] at this
     exact this
   have := avg_mono hw h
@@ -1043,7 +1043,7 @@ theorem avg_eq6_1 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 
 
 theorem avg_Nsing {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
     (hpt : ∀ θ p, (∑ g' ∈ univ.filter (fun g' => (π θ).P g' = p), (π θ).μ g') *
       2 ^ ((1 - (1 - a0) / 2) * L) ≤ 2 ^ (-Pa.δK)) :
@@ -1054,15 +1054,15 @@ theorem avg_Nsing {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 
   rw [avg_smul] at h
   exact h.trans (mul_le_mul_of_nonneg_left (avg_Pexc hw hw1 H R hR) (Nat.cast_nonneg n))
 
-theorem eq6_3 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
+theorem eq5_9 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
     (C7 W : ℝ) (hC7 : 0 ≤ C7) (hW : 0 ≤ W)
     (hDsel : avg w (fun θ => Dsel (π θ) n) ≤ C7 * W) :
     avg w (fun θ => Ev (π θ) n) + avg w (fun θ => Ez (π θ) n) ≤
       (1 + 2 / (1 - d)) * (1 + 2 * C7) * (Pa.Cc * W + (d - 1 / q) * (a0 * L + epsC43) +
-        err_eq6_1 Pa.b0 n + errB q Cq Cv C8 n + err_eq6_2 d E52 ellMax s x epsC43) := by
+        err_eq5_6 Pa.b0 n + errB q Cq Cv C8 n + err_eq5_7 d E52 ellMax s x epsC43) := by
   have e1 : ∀ θ, (π θ).Cc = Pa.Cc := fun θ => congrArg Params.Cc (H.hPa θ)
   have e2 : ∀ θ, (π θ).δK = Pa.δK := fun θ => congrArg Params.δK (H.hPa θ)
   have hδ : ∀ θ, 0 < (π θ).δK := fun θ => (e2 θ).symm ▸ H.hδ
@@ -1071,12 +1071,12 @@ theorem eq6_3 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC
       errB q Cq Cv C8 n ≤ avg w (fun θ => Erf (π θ) n) := by
     have h : ∀ θ, (1 / q) * Et (π θ) n + Ev (π θ) n - errB q Cq Cv C8 n ≤ Erf (π θ) n := by
       intro θ
-      have := eq6_4 (R θ) (hR θ) H.hCq H.hCv H.hq H.hC8 n
-      have := eq6_4_le_errB (Cq := Cq) (Cv := Cv) (C8 := C8) H.hq n
+      have := eq5_8 (R θ) (hR θ) H.hCq H.hCv H.hq H.hC8 n
+      have := eq5_8_le_errB (Cq := Cq) (Cv := Cv) (C8 := C8) H.hq n
       linarith
     have := avg_mono hw h
     rwa [avg_sub, avg_add, avg_smul, avg_const hw1] at this
-  have hup := avg_eq6_2' hw hw1 H R hR
+  have hup := avg_eq5_7' hw hw1 H R hR
 
   have hEt : avg w (fun θ => Et (π θ) n) ≤ a0 * L + epsC43 := by
     have := avg_mono hw (fun θ => (Et_le (π := π θ) n).trans (H.hC43b θ))
@@ -1089,28 +1089,28 @@ theorem eq6_3 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC
     linarith
   have hDd : avg w (fun θ => Dover (H.hH θ) n) ≤ C7 * W :=
     (avg_mono hw fun θ => Dover_le (H.hH θ) (hδ θ) n).trans hDsel
-  exact LowerBound.eq6_3 d (1 / q) Pa.Cc C7 W (a0 * L + epsC43) _ _ _ _ _ _ (errB q Cq Cv C8 n)
-    (err_eq6_2 d E52 ellMax s x epsC43) (err_eq6_1 Pa.b0 n) H.hd1 H.hdq H.hC hC7 hW
+  exact LowerBound.eq5_9 d (1 / q) Pa.Cc C7 W (a0 * L + epsC43) _ _ _ _ _ _ (errB q Cq Cv C8 n)
+    (err_eq5_7 d E52 ellMax s x epsC43) (err_eq5_6 Pa.b0 n) H.hd1 H.hdq H.hC hC7 hW
     (avg_nonneg hw fun θ => Et_nonneg (π := π θ) n) hEt
     (avg_nonneg hw fun θ => Ez_nonneg (π := π θ) n)
-    (errB_nonneg H.hq n) (err_eq6_2_nonneg H.hd1 H.hE52 H.hellMax0 H.hx H.heps) (err_eq6_1_nonneg _ _)
-    hlow hup (avg_eq6_1 hw hw1 H) hM hDd
+    (errB_nonneg H.hq n) (err_eq5_7_nonneg H.hd1 H.hE52 H.hellMax0 H.hx H.heps) (err_eq5_6_nonneg _ _)
+    hlow hup (avg_eq5_6 hw hw1 H) hM hDd
 
-theorem thm2_2_lower {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
+theorem prop3_6 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
-    (c10 g0 W eL53 e6_8 η1 η2 : ℝ)
-    (hL53 : avg w (fun θ => Msum (H.hH θ) n) - avg w (fun θ => Hsum (H.hH θ) n) - eL53 ≤
+    (c10 g0 W eL61 e6_3 η1 η2 : ℝ)
+    (hL61 : avg w (fun θ => Msum (H.hH θ) n) - avg w (fun θ => Hsum (H.hH θ) n) - eL61 ≤
       avg w (fun θ => Space (π θ) n))
-    (hEq6_8 : (1 / q) * avg w (fun θ => Et (π θ) n) + c10 * Pa.Cc * avg w (fun θ => Dover (H.hH θ) n)
-      - e6_8 ≤ avg w (fun θ => Ang (π θ) n))
+    (hEq6_3 : (1 / q) * avg w (fun θ => Et (π θ) n) + c10 * Pa.Cc * avg w (fun θ => Dover (H.hH θ) n)
+      - e6_3 ≤ avg w (fun θ => Ang (π θ) n))
     (hsel : g0 * W ≤ avg w (fun θ => Dsel (π θ) n))
     (hpt : ∀ θ p, (∑ g' ∈ univ.filter (fun g' => (π θ).P g' = p), (π θ).μ g') *
       2 ^ ((1 - (1 - a0) / 2) * L) ≤ 2 ^ (-Pa.δK))
     (hCbig : 1 ≤ c10 * Pa.Cc - d)
     (hq' : (d - 1 / q) * (a0 * L + epsC43) ≤ η1 * W)
-    (herr : err_eq6_2 d E52 ellMax s x epsC43 + d * err_eq6_1 Pa.b0 n + eL53 + e6_8 + n * Real.logb 2 Cv ≤
+    (herr : err_eq5_7 d E52 ellMax s x epsC43 + d * err_eq5_6 Pa.b0 n + eL61 + e6_3 + n * Real.logb 2 Cv ≤
       η2 * W)
     (hsmall : (1 - d) * (Pa.δK * (n * (4 * (2 : ℝ) ^ (-s) + epsC43 / x))) + (η1 + η2) * W ≤
       (1 - d) * g0 / 2 * W) :
@@ -1121,12 +1121,12 @@ theorem thm2_2_lower {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 
       avg w (fun θ => Space (π θ) n) ≤ avg w (fun θ => Erf (π θ) n) := by
     have := avg_mono hw fun θ => tele (R θ) (hR θ) n
     rwa [avg_add, avg_add] at this
-  have hup := avg_eq6_2' hw hw1 H R hR
+  have hup := avg_eq5_7' hw hw1 H R hR
   have h54 : avg w (fun θ => Ev (π θ) n) - n * Real.logb 2 Cv ≤ avg w (fun θ => Vert (π θ) n) := by
     have := avg_mono hw fun θ => vert_ge (R θ) (hR θ) H.hCv n
     rwa [avg_sub, avg_const hw1] at this
-  have h611 := LowerBound.eq6_10 d (1 / q) c10 Pa.Cc _ _ _ _ _ _ _ _ _ _ (err_eq6_2 d E52 ellMax s x epsC43)
-    (err_eq6_1 Pa.b0 n) eL53 e6_8 (n * Real.logb 2 Cv) H.hd0 htele hup (avg_eq6_1 hw hw1 H) hL53 hEq6_8 h54
+  have h611 := LowerBound.eq6_5 d (1 / q) c10 Pa.Cc _ _ _ _ _ _ _ _ _ _ (err_eq5_7 d E52 ellMax s x epsC43)
+    (err_eq5_6 Pa.b0 n) eL61 e6_3 (n * Real.logb 2 Cv) H.hd0 htele hup (avg_eq5_6 hw hw1 H) hL61 hEq6_3 h54
   have hEt : avg w (fun θ => Et (π θ) n) ≤ a0 * L + epsC43 := by
     have := avg_mono hw (fun θ => (Et_le (π := π θ) n).trans (H.hC43b θ))
     rwa [avg_const hw1] at this
@@ -1138,7 +1138,7 @@ theorem thm2_2_lower {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 
     rw [avg_add, avg_add, avg_smul] at h1
     have := mul_le_mul_of_nonneg_left hat H.hδ.le
     linarith
-  exact LowerBound.thm2_2_lower d (1 / q) c10 Pa.Cc g0 W (a0 * L + epsC43) _ _ _ _ _ _ _ η1 η2 H.hd0 H.hd1
+  exact LowerBound.prop3_6 d (1 / q) c10 Pa.Cc g0 W (a0 * L + epsC43) _ _ _ _ _ _ _ η1 η2 H.hd0 H.hd1
     H.hdq h611 hCbig (avg_nonneg hw fun θ => Dover_nonneg (H.hH θ) (hδ θ) n)
     (avg_nonneg hw fun θ => Ev_nonneg (π := π θ) n) hEt hMD hq' herr hsmall
 

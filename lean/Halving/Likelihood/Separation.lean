@@ -152,9 +152,9 @@ theorem info_chain_ge {ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ 
 
 end Chain
 
-section Eq3_13
+section Eq7_14
 
-theorem eq3_13 {γ ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (P : Ω → ρ) (S : ℕ → Ω → κ)
+theorem eq7_14 {γ ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (P : Ω → ρ) (S : ℕ → Ω → κ)
     (hS : ∀ t, Meas (S (t+1)) (S t)) (g : ℕ → Ω → γ) (N B k i : ℕ) (hki : k ≤ i)
     {ω : Ω} (hω : 0 < μ ω)
     (hne : ¬ RatioExc μ (S i) g (fun x => (P x, S k x)) N (10 * Real.logb 2 B) ω)
@@ -180,7 +180,7 @@ theorem eq3_13 {γ ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) 
   have := mul_le_mul_of_nonneg_left hcard hc
   linarith
 
-theorem eq3_13_noMajor (B i : ℕ) (hB : 1 ≤ B) (goods : Finset ℕ)
+theorem eq7_14_noBalanced (B i : ℕ) (hB : 1 ≤ B) (goods : Finset ℕ)
     (hnone : Ico (i - B) i ∩ goods = ∅) (α : ℝ) {fi fiB C₁₂ : ℝ}
     (h39 : (B:ℝ) - Real.logb 2 C₁₂ ≤ fi - fiB) :
     (B:ℝ) - Real.logb 2 C₁₂ - 10 * Real.logb 2 B +
@@ -189,6 +189,6 @@ theorem eq3_13_noMajor (B i : ℕ) (hB : 1 ≤ B) (goods : Finset ℕ)
   have := tenLog_nonneg B hB
   linarith
 
-end Eq3_13
+end Eq7_14
 
 end Halving.Likelihood

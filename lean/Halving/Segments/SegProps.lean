@@ -64,7 +64,7 @@ theorem sel_congr (τ : Ω → ℕ) (hτ : T.IsStop τ) (lam0 : ℝ) (good : ℕ
 theorem nM_le (τ : Ω → ℕ) (Θ : ℝ) (hΘ : 0 ≤ Θ) (hthr : ∀ ω i, i < τ ω → (2 : ℝ) ^ (-Θ) < T.cm i ω)
     (lam0 : ℝ) (hlam0 : 0 < lam0) (hlam01 : lam0 < 1) (good : ℕ → Ω → Prop) (ω : Ω) :
     ((T.pathOf τ lam0 good ω).nM : ℝ) ≤ Θ / (-logb 2 (1 - lam0)) + 1 := by
-  have h := T.count_major_le τ Θ hΘ hthr lam0 hlam0 hlam01 ω
+  have h := T.count_balanced_le τ Θ hΘ hthr lam0 hlam0 hlam01 ω
   rw [sum_boole] at h
   exact h
 

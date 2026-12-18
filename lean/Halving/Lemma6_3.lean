@@ -2,7 +2,7 @@ module
 
 public import Halving.Lemma6_3.Defs
 public import Halving.Packing
-public import Halving.Lemma6_3.Lemma5_5
+public import Halving.Lemma6_3.Lemma6_2
 public import Halving.Lemma6_3.Dispersed
 public import Halving.Lemma6_3.OtherLeaves
 
@@ -85,7 +85,7 @@ theorem good_meas (α : ℝ) : MeasP π.model (goodC π α) := by
 
 end One
 
-def err_eq6_8 (q Cq c3 c5 α ctK Cc δK : ℝ) (n : ℕ) (eNear eSmall X : ℝ) : ℝ :=
+def err_eq6_3 (q Cq c3 c5 α ctK Cc δK : ℝ) (n : ℕ) (eNear eSmall X : ℝ) : ℝ :=
   n * ((1 / q) * Real.logb 2 Cq + c5)
     + c3 / 2 * Cc * (δK + eNear + eSmall + δK * ((4 / α) * (1 + (6 / ctK) * X)))
 
@@ -123,11 +123,11 @@ theorem Dover_le_Osum {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (n : �
     _ = ∑ g, π.μ g * ∑ l ∈ range n, (if Oc π l g then Dl π l g else 0) + π.δK := by
         simp only [mul_add, sum_add_distrib, ← sum_mul, π.μ_sum, one_mul]
 
-theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.model.RData q Cq Cv C8)
+theorem eq6_3_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.model.RData q Cq Cv C8)
     (hR : R.rr = π.rr) (hq : 0 < q) (hCq : 1 ≤ Cq) (n : ℕ) (c2 c3 c5 α ctK : ℝ)
     (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2) (hC : 0 ≤ π.Cc) (hδ : 0 < π.δK)
     (hctK : 0 < ctK) (hthr : c2 * (π.Cc * π.δK / 2) < ctK / 6)
-    (hL55 : HypL55 π q c2 c3 c5 α) (hDisp : HypDisp π hH α)
+    (hL62 : HypL62 π q c2 c3 c5 α) (hDisp : HypDisp π hH α)
     (hnext : ∀ g, ∑ l ∈ range n, (if π.selected l g ∧ π.model.al (l + 1) g < ctK / 3
       then (1 : ℝ) else 0) ≤ 1)
     (eNear eSmall : ℝ)
@@ -137,7 +137,7 @@ theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
       (if Proc.Over hH l g ∧ classMass π l g < (2 : ℝ) ^ (-(2 * π.Dsc l g)) then π.Dsc l g else 0)
         ≤ eSmall) :
     (1 / q) * Et π n + (c3 / 2) * π.Cc * Dover hH n
-        - err_eq6_8 q Cq c3 c5 α ctK π.Cc π.δK n eNear eSmall (Xpos π n)
+        - err_eq6_3 q Cq c3 c5 α ctK π.Cc π.δK n eNear eSmall (Xpos π n)
       ≤ Ang π n := by
   have hDsc0 : ∀ l g, 0 ≤ π.Dsc l g := fun l g => π.Dsc_nonneg hδ.le l g
 
@@ -215,7 +215,7 @@ theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
     have hu : 0 ≤ π.Cc * Dl π l ω / 2 := by
       have := hDsc0 (l - 1) ω
       unfold Dl; positivity
-    exact hL55 l ω _ hu hω x0 y0 Fs hD h57
+    exact hL62 l ω _ hu hω x0 y0 Fs hD h57
   have hnextO : ∀ g, ∑ l ∈ range n,
       (if Oc π l g ∧ π.model.al l g < ctK / 3 then (1 : ℝ) else 0) ≤ 1 := by
     intro g
@@ -238,7 +238,7 @@ theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
           have e0 : f 0 = 0 := by simp [hf, Oc]
           rw [e0, add_zero]
           exact (sum_le_sum fun l _ => hstep l).trans (hnext g)
-  have main := eq6_8_seg R hq hCq n c3 c5 α c2 π.Cc π.δK ctK hc5 hc3 hα hc2 hC hδ.le hctK hthr
+  have main := eq6_3_seg R hq hCq n c3 c5 α c2 π.Cc π.δK ctK hc5 hc3 hα hc2 hC hδ.le hctK hthr
     (Dl π) (Dl_meas π) (fun l g => hDsc0 _ _) (fun l g => π.Dsc_le hδ _ _)
     (Oc π) (goodC π α) (Oc_meas π) (good_meas π α) (eNear + eSmall) hNG hnextO hgood hL5
   rw [hR] at main
@@ -254,7 +254,7 @@ theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
   have eX : Xpos π n = ∑ ω, π.model.μ ω * ∑ l ∈ range n, max (π.model.al l ω - π.model.tl l ω) 0 :=
     rfl
   rw [eEt, eAng]
-  unfold err_eq6_8
+  unfold err_eq6_3
   rw [eX]
   set Os := ∑ ω, π.model.μ ω * ∑ l ∈ range n, (if Oc π l ω then Dl π l ω else 0) with hOs
   set X := ∑ ω, π.model.μ ω * ∑ l ∈ range n, max (π.model.al l ω - π.model.tl l ω) 0 with hX
@@ -283,13 +283,13 @@ theorem bumpR_rr {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [Decida
 
 variable {Θ : Type} [Fintype Θ] {w : Θ → ℝ}
 
-theorem h_eq6_8_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
+theorem h_eq6_3_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {q Cq Cv C8 d L E52 a0 epsC43 ellMax s x : ℝ}
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
     (c2 c3 c5 α ctK : ℝ) (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2)
     (hctK : 0 < ctK) (hthr : c2 * (Pa.Cc * Pa.δK / 2) < ctK / 6)
-    (hL55 : ∀ θ, HypL55 (π θ) q c2 c3 c5 α) (hDisp : ∀ θ, HypDisp (π θ) (H.hH θ) α)
+    (hL62 : ∀ θ, HypL62 (π θ) q c2 c3 c5 α) (hDisp : ∀ θ, HypDisp (π θ) (H.hH θ) α)
     (hnext : ∀ θ g, ∑ l ∈ range n, (if (π θ).selected l g ∧ (π θ).model.al (l + 1) g < ctK / 3
       then (1 : ℝ) else 0) ≤ 1)
     (eNear eSmall : Θ → ℝ)
@@ -300,18 +300,18 @@ theorem h_eq6_8_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
       (if Proc.Over (H.hH θ) l g ∧ classMass (π θ) l g < (2 : ℝ) ^ (-(2 * (π θ).Dsc l g))
         then (π θ).Dsc l g else 0) ≤ eSmall θ) :
     (1 / q) * avg w (fun θ => Et (π θ) n) + (c3 / 2) * Pa.Cc * avg w (fun θ => Dover (H.hH θ) n)
-        - avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
+        - avg w (fun θ => err_eq6_3 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
             (Xpos (π θ) n))
       ≤ avg w (fun θ => Ang (π θ) n) := by
   have hθ : ∀ θ, (1 / q) * Et (π θ) n + (c3 / 2) * Pa.Cc * Dover (H.hH θ) n
-      - err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ) (Xpos (π θ) n)
+      - err_eq6_3 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ) (Xpos (π θ) n)
       ≤ Ang (π θ) n := by
     intro θ
     have e1 : (π θ).Cc = Pa.Cc := congrArg Params.Cc (H.hPa θ)
     have e2 : (π θ).δK = Pa.δK := congrArg Params.δK (H.hPa θ)
-    have := eq6_8_proc (H.hH θ) (bumpR (R θ)) (by rw [bumpR_rr]; exact hR θ) H.hq (le_max_right _ _)
+    have := eq6_3_proc (H.hH θ) (bumpR (R θ)) (by rw [bumpR_rr]; exact hR θ) H.hq (le_max_right _ _)
       n c2 c3 c5 α ctK hc5 hc3 hα hc2 (by rw [e1]; linarith [H.hC]) (by rw [e2]; exact H.hδ) hctK
-      (by rw [e1, e2]; exact hthr) (hL55 θ) (hDisp θ) (hnext θ) (eNear θ) (eSmall θ) (hNear θ)
+      (by rw [e1, e2]; exact hthr) (hL62 θ) (hDisp θ) (hnext θ) (eNear θ) (eSmall θ) (hNear θ)
       (hSmall θ)
     rw [e1, e2] at this
     exact this
@@ -320,16 +320,16 @@ theorem h_eq6_8_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
   linarith
 
 theorem Xpos_le (π : Proc N Φ C) (n : ℕ) : Xpos π n ≤ Ev π n + Ez π n + n / Real.log 2 := by
-  have := π.model.eq6_5_pos n (fun g => π.μ_pos g)
+  have := π.model.eq5_10_pos n (fun g => π.μ_pos g)
   unfold Xpos Ev Ez Ex
   rw [← sum_add_distrib]
   simp only [← mul_add]
   exact this
 
-theorem err_eq6_8_mono {q Cq c3 c5 α ctK Cc δK : ℝ} {n : ℕ} {eNear eSmall X X' : ℝ} (hc3 : 0 ≤ c3)
+theorem err_eq6_3_mono {q Cq c3 c5 α ctK Cc δK : ℝ} {n : ℕ} {eNear eSmall X X' : ℝ} (hc3 : 0 ≤ c3)
     (hC : 0 ≤ Cc) (hδ : 0 ≤ δK) (hα : 0 < α) (hctK : 0 < ctK) (hX : X ≤ X') :
-    err_eq6_8 q Cq c3 c5 α ctK Cc δK n eNear eSmall X ≤ err_eq6_8 q Cq c3 c5 α ctK Cc δK n eNear eSmall X' := by
-  unfold err_eq6_8
+    err_eq6_3 q Cq c3 c5 α ctK Cc δK n eNear eSmall X ≤ err_eq6_3 q Cq c3 c5 α ctK Cc δK n eNear eSmall X' := by
+  unfold err_eq6_3
   have h1 : (6 / ctK) * X ≤ (6 / ctK) * X' := mul_le_mul_of_nonneg_left hX (by positivity)
   have h2 : (4 / α) * (1 + (6 / ctK) * X) ≤ (4 / α) * (1 + (6 / ctK) * X') :=
     mul_le_mul_of_nonneg_left (by linarith) (by positivity)
@@ -338,13 +338,13 @@ theorem err_eq6_8_mono {q Cq c3 c5 α ctK Cc δK : ℝ} {n : ℕ} {eNear eSmall 
   have h4 : 0 ≤ c3 / 2 * Cc := by positivity
   nlinarith
 
-theorem h_eq6_8_family' (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
+theorem h_eq6_3_family' (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {q Cq Cv C8 d L E52 a0 epsC43 ellMax s x : ℝ}
-    (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
+    (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
     (c2 c3 c5 α ctK : ℝ) (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2)
     (hctK : 0 < ctK) (hthr : c2 * (Pa.Cc * Pa.δK / 2) < ctK / 6)
-    (hL55 : ∀ θ, HypL55 (π θ) q c2 c3 c5 α) (hDisp : ∀ θ, HypDisp (π θ) (H.hH θ) α)
+    (hL62 : ∀ θ, HypL62 (π θ) q c2 c3 c5 α) (hDisp : ∀ θ, HypDisp (π θ) (H.hH θ) α)
     (hnext : ∀ θ g, ∑ l ∈ range n, (if (π θ).selected l g ∧ (π θ).model.al (l + 1) g < ctK / 3
       then (1 : ℝ) else 0) ≤ 1)
     (eNear eSmall : Θ → ℝ)
@@ -355,15 +355,15 @@ theorem h_eq6_8_family' (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
       (if Proc.Over (H.hH θ) l g ∧ classMass (π θ) l g < (2 : ℝ) ^ (-(2 * (π θ).Dsc l g))
         then (π θ).Dsc l g else 0) ≤ eSmall θ) :
     (1 / q) * avg w (fun θ => Et (π θ) n) + (c3 / 2) * Pa.Cc * avg w (fun θ => Dover (H.hH θ) n)
-        - avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
+        - avg w (fun θ => err_eq6_3 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
             (Ev (π θ) n + Ez (π θ) n + n / Real.log 2))
       ≤ avg w (fun θ => Ang (π θ) n) := by
-  have h := h_eq6_8_family hw hw1 H R hR c2 c3 c5 α ctK hc5 hc3 hα hc2 hctK hthr hL55 hDisp hnext
+  have h := h_eq6_3_family hw hw1 H R hR c2 c3 c5 α ctK hc5 hc3 hα hc2 hctK hthr hL62 hDisp hnext
     eNear eSmall hNear hSmall
-  have hle : avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
-      (Xpos (π θ) n)) ≤ avg w (fun θ => err_eq6_8 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ)
+  have hle : avg w (fun θ => err_eq6_3 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
+      (Xpos (π θ) n)) ≤ avg w (fun θ => err_eq6_3 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ)
         (eSmall θ) (Ev (π θ) n + Ez (π θ) n + n / Real.log 2)) :=
-    avg_mono hw fun θ => err_eq6_8_mono hc3 (by linarith [H.hC]) H.hδ.le hα hctK (Xpos_le (π θ) n)
+    avg_mono hw fun θ => err_eq6_3_mono hc3 (by linarith [H.hC]) H.hδ.le hα hctK (Xpos_le (π θ) n)
   linarith
 
 end Lemma6_3

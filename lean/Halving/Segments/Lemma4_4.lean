@@ -209,7 +209,7 @@ theorem infoP_ge_of_bal {i : ℕ} {ω : Ω} {a : ℝ} (h1 : a ≤ T.leftP P i ω
   have := logb_le_logb_of_le (by norm_num : (1:ℝ) < 2) hp hle
   linarith
 
-theorem count_major_le (τ : Ω → ℕ) (Θ : ℝ) (hΘ : 0 ≤ Θ)
+theorem count_balanced_le (τ : Ω → ℕ) (Θ : ℝ) (hΘ : 0 ≤ Θ)
     (hthr : ∀ ω i, i < τ ω → (2 : ℝ) ^ (-Θ) < T.cm i ω) (lam : ℝ) (hl : 0 < lam)
     (hl' : lam < 1) (ω : Ω) :
     ∑ i ∈ range (τ ω), (if lam ≤ T.sb i ω then (1 : ℝ) else 0) ≤
@@ -506,7 +506,7 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
               rw [mul_sum]
           _ ≤ hα * (Θ / c0 + 1) :=
               mul_le_mul_of_nonneg_left
-                (T.count_major_le τ Θ hΘ hthr lam0 hlam0 hlam0' ω) hhα0
+                (T.count_balanced_le τ Θ hΘ hthr lam0 hlam0 hlam0' ω) hhα0
       calc _ ≤ T.E (fun _ => hα * (Θ / c0 + 1)) := T.E_mono this
         _ = _ := T.E_const _
 

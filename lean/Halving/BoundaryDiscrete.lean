@@ -12,7 +12,7 @@ noncomputable def dshift {k : ℕ} (ω₀ : Fin k → ℝ) (J : ℕ) (a : Fin k 
     Fin k → ℝ :=
   fun c => ω₀ c + (a c : ℝ) / 2 ^ J
 
-namespace BoundEq2_6D
+namespace BoundEq3_2D
 
 open Boundary
 
@@ -488,7 +488,7 @@ theorem core_disc {σ : Set (Fin k → ℝ) → ℝ} {ε : ℝ} (hσ : Monotone 
   rw [div_le_iff₀ hpos]
   exact main.trans (le_of_eq (mul_comm _ _))
 
-theorem eq2_6_disc_aux (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ1 : σ Set.univ ≤ 1)
+theorem eq3_2_disc_aux (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ1 : σ Set.univ ≤ 1)
     {κ C D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (ω₀ z : Fin k → ℝ) {J J' : ℕ} (hJ : J' ≤ J)
     (hz : ∀ c, ∀ n : ℤ, z c ≠ ω₀ c + n / 2 ^ J) :
@@ -562,7 +562,7 @@ theorem eq2_6_disc_aux (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (
         linarith
     · exact absurd hpos (lt_irrefl 0)
 
-theorem eq2_6_untrunc_disc_aux (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ)
+theorem eq3_2_untrunc_disc_aux (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ)
     (hσ1 : σ Set.univ ≤ 1) {κ D₀ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
     (ω₀ z : Fin k → ℝ) (hzD : (2 : ℝ) ^ (-D₀) ≤ σ {z}) {J J' : ℕ} (hJ : J' ≤ J)
     (hz : ∀ c, ∀ n : ℤ, z c ≠ ω₀ c + n / 2 ^ J) :
@@ -621,9 +621,9 @@ theorem eq2_6_untrunc_disc_aux (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monoto
       linarith
     · exact absurd hpos (lt_irrefl 0)
 
-end BoundEq2_6D
+end BoundEq3_2D
 
-theorem eq2_6_disc {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ1 : σ Set.univ ≤ 1)
+theorem eq3_2_disc {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ1 : σ Set.univ ≤ 1)
     {κ C D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (ω₀ z : Fin k → ℝ) {J J' : ℕ} (hJ : J' ≤ J)
     (hz : ∀ c, ∀ n : ℤ, z c ≠ ω₀ c + n / 2 ^ J) :
@@ -631,15 +631,15 @@ theorem eq2_6_disc {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone
         Boundary.countedTrunc σ C D κ (dshift ω₀ J a) z j) / (2 ^ J) ^ k ≤
       36 * k * κ * (1 + Real.logb 2 (1 / κ)) * ((1 + C) * D) +
         8 * k * ((1 + C) * D) * 2 ^ J' / 2 ^ J := by
-  exact BoundEq2_6D.eq2_6_disc_aux σ hσm hσ1 hκ0 hκ1 hC hD ω₀ z hJ hz
+  exact BoundEq3_2D.eq3_2_disc_aux σ hσm hσ1 hκ0 hκ1 hC hD ω₀ z hJ hz
 
-theorem eq2_6_untrunc_disc {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ)
+theorem eq3_2_untrunc_disc {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ)
     (hσ1 : σ Set.univ ≤ 1) {κ D₀ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
     (ω₀ z : Fin k → ℝ) (hzD : (2 : ℝ) ^ (-D₀) ≤ σ {z}) {J J' : ℕ} (hJ : J' ≤ J)
     (hz : ∀ c, ∀ n : ℤ, z c ≠ ω₀ c + n / 2 ^ J) :
     (∑ a : Fin k → Fin (2 ^ J), ∑ j ∈ range J',
         Boundary.countedFull σ κ (dshift ω₀ J a) z j) / (2 ^ J) ^ k ≤
       36 * k * κ * (1 + Real.logb 2 (1 / κ)) * D₀ + 8 * k * D₀ * 2 ^ J' / 2 ^ J := by
-  exact BoundEq2_6D.eq2_6_untrunc_disc_aux σ hσm hσ1 hκ0 hκ1 ω₀ z hzD hJ hz
+  exact BoundEq3_2D.eq3_2_untrunc_disc_aux σ hσm hσ1 hκ0 hκ1 ω₀ z hzD hJ hz
 
 end Halving

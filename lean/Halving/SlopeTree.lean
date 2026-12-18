@@ -19,9 +19,9 @@ def GeomHyp (p : ℝ) (CA : ℝ → ℝ) (CI CL : ℝ → ℕ → ℝ) : Prop :=
     ∃ G : ActData (cfg F hm θ hθ) p CA F.b,
       (cfg F hm θ hθ).Lemma4_1Win G.act F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI
 
-theorem eq2_6DiscHyp_holds : Eq2_6DiscHyp :=
+theorem eq3_2DiscHyp_holds : Eq3_2DiscHyp :=
   fun σ hσm hσ1 _ _ hκ0 hκ1 ω₀ z hzD _ _ hJ hz =>
-    eq2_6_untrunc_disc σ hσm hσ1 hκ0 hκ1 ω₀ z hzD hJ hz
+    eq3_2_untrunc_disc σ hσm hσ1 hκ0 hκ1 ω₀ z hzD hJ hz
 
 structure TreeModel where
   N : ℕ
@@ -416,7 +416,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
   have ha00 : 0 < a0 := by rw [ha0]; linarith
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
 
-  obtain ⟨Nf, F, hFev, hFb, hF11⟩ := Flags.lemma2_4_lemma5_1_eq5_2 hp prop_eq2_1_dExp
+  obtain ⟨Nf, F, hFev, hFb, hF11⟩ := Flags.lemma3_2_lemma5_2_eq5_2 hp prop_eq2_1_dExp
     (fun ε hε => by rw [one_div_one_div]; exact hlow_dExp ε hε)
     (fun ε hε => by rw [one_div_one_div]; exact hup_dExp ε hε)
   obtain ⟨m1, hm1⟩ := eventually_atTop.1 (hFev.and (eventually_ge_atTop 2))
@@ -473,7 +473,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
   have hgen := fun m => (hP m).1.2.2.2.1
   have hxm := fun m => (hP m).1.2.2.2.2.1
   have hσm := fun m => (hP m).1.2.2.2.2.2
-  have hsh := fun m => exists_good_shift (F (max m m1)) (hmpos m) eq2_6DiscHyp_holds (hσm m) hκ0 hκ1
+  have hsh := fun m => exists_good_shift (F (max m m1)) (hmpos m) eq3_2DiscHyp_holds (hσm m) hκ0 hκ1
   choose θs hθs hθb using hsh
   let M : ℕ → TreeModel := fun m =>
     ⟨Nf (max m m1), F (max m m1), hmpos m, θs m, hθs m, hgen m, hxm m, hσm m⟩

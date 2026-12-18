@@ -1,6 +1,6 @@
 module
 
-public import Halving.Covariance.Lemma3_2
+public import Halving.Covariance.Lemma7_2
 public import Halving.Covariance.Nested
 
 @[expose] public section
@@ -93,7 +93,7 @@ theorem two_pow_mul_one_div (n r : ℕ) : (2 : ℝ) ^ n * (1 / 2 ^ (n + r)) = 1 
   rw [pow_add]
   field_simp
 
-theorem lemma3_2_local (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
+theorem lemma7_2_local (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
     ∃ C₁₂ : ℝ, 0 < C₁₂ ∧ ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∀ ω₀ : ℝ, 0 < ω₀ →
     ∃ r : ℕ, ∃ χ : ℝ, 0 < χ ∧
     ∀ {Ω : Type u} [Fintype Ω] (σ : Ω → ℝ) (s x y : Ω → ℝ) (f : Ω) (i j : ℕ) (θW θZ : ℝ)
@@ -136,7 +136,7 @@ theorem lemma3_2_local (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (h�
       mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
           {ω | |Wfun s x y j ω - Wfun s x y j f| ≤ 2 ^ ((c : ℤ) - i - j)}) ≤
         C₁₂ / 2 ^ B * mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f) := by
-  obtain ⟨C₁₂, hC, B₀, hB⟩ := lemma3_2.{u, v₁, v₂, v₃, v₄} c ε₀ γ κ₀ hε₀ hγ hκ₀
+  obtain ⟨C₁₂, hC, B₀, hB⟩ := lemma7_2.{u, v₁, v₂, v₃, v₄} c ε₀ γ κ₀ hε₀ hγ hκ₀
   refine ⟨C₁₂, hC, B₀, fun B hB0 ω₀ hω₀ => ?_⟩
   obtain ⟨r, χ, hχ, hmain⟩ := hB B hB0 ω₀ hω₀
   refine ⟨r, χ, hχ, ?_⟩

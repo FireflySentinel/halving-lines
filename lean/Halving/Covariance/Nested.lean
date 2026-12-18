@@ -90,7 +90,7 @@ theorem small_le_h {k i j B : ℕ} (hik : i ≤ k + B) :
   apply zpow_le_zpow_right₀ (by norm_num)
   omega
 
-section Eq3_12
+section Eq7_13
 
 variable {Ω : Type*} [Fintype Ω] {σ : Ω → ℝ} {s x y : Ω → ℝ} {f : Ω}
 
@@ -167,7 +167,7 @@ theorem mem_Fev_self (θW : ℝ) (c j n : ℕ) : f ∈ Fev s x y θW c j n f := 
 
 theorem mem_Gev_self (θZ : ℝ) (B c i j k : ℕ) : f ∈ Gev s x y θZ B c i j k f := ⟨⟨rfl, rfl⟩, rfl⟩
 
-theorem eq3_12_of_bound_mul (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c : ℕ}
+theorem eq7_13_of_bound_mul (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c : ℕ}
     (hBi : B ≤ i) (hki : k ≤ i) (hik : i ≤ k + B) (hcB : c ≤ B) (θW θZ C₁₂ : ℝ)
     (hbound : mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
         {ω | |Wfun s x y j ω - Wfun s x y j f| ≤ 2 ^ ((c : ℤ) - i - j)}) ≤
@@ -211,6 +211,6 @@ theorem eq3_12_of_bound_mul (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h3 hq) hC
     _ = _ := by ring
 
-end Eq3_12
+end Eq7_13
 
 end Halving.Covariance

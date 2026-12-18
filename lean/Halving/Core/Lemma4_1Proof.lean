@@ -8,7 +8,7 @@ namespace Halving
 
 open Finset
 
-def BandMult {n : ℕ} (v : Fin n → ℝ) (b₁ : ℕ) : Prop :=
+def DyadicMult {n : ℕ} (v : Fin n → ℝ) (b₁ : ℕ) : Prop :=
   (∀ t, v t ≠ 0) ∧ ∀ (pos : Bool) (i : ℤ),
     (univ.filter fun t => (0 < v t ↔ pos = true) ∧
       (2 : ℝ) ^ i ≤ |v t| ∧ |v t| < (2 : ℝ) ^ (i + 1)).card ≤ b₁
@@ -2225,7 +2225,7 @@ lemma inB_ordConnected (pos : Bool) (k : ℤ) : ({u | inB u pos k} : Set ℝ).Or
 lemma inB_of_log {u : ℝ} (hu : u ≠ 0) : inB u (decide (0 < u)) (Int.log 2 |u|) := by
   refine ⟨by simp, zpow_log_le (abs_pos.2 hu), lt_zpow_log_succ _⟩
 
-lemma card_inB_fin {n : ℕ} (u : Fin n → ℝ) (b₁ : ℕ) (hb : BandMult u b₁) (pos : Bool) (k : ℤ) :
+lemma card_inB_fin {n : ℕ} (u : Fin n → ℝ) (b₁ : ℕ) (hb : DyadicMult u b₁) (pos : Bool) (k : ℤ) :
     (univ.filter (fun t : Fin n => inB (u t) pos k)).card ≤ b₁ := by
   have := hb.2 pos k
   convert this using 2
@@ -2273,7 +2273,7 @@ lemma exists_perturb (T : TSys ι n) (x₀ : ℝ) (u : Fin n → ℝ) (hu : ∀ 
       _ ≤ (|T.s t| + 1) * η₀ := mul_le_mul (by linarith) hη' (abs_nonneg _) (by positivity)
       _ ≤ |u t| / 2 := by linarith [hη₀t t]
 
-lemma card_inB_perturb (u u' : Fin n → ℝ) (b₁ : ℕ) (hu : BandMult u b₁)
+lemma card_inB_perturb (u u' : Fin n → ℝ) (b₁ : ℕ) (hu : DyadicMult u b₁)
     (h : ∀ t, |u' t - u t| ≤ |u t| / 2) (pos : Bool) (k : ℤ) :
     (univ.filter (fun t : Fin n => inB (u' t) pos k)).card ≤ 3 * b₁ := by
   have hsub : univ.filter (fun t : Fin n => inB (u' t) pos k) ⊆
@@ -2332,8 +2332,8 @@ lemma card_inB_perturb (u u' : Fin n → ℝ) (b₁ : ℕ) (hu : BandMult u b₁
         (univ.filter (fun t : Fin n => inB (u t) pos k))
   omega
 
-lemma bandMult_two_zpow_mul {v : Fin n → ℝ} {b₁ : ℕ} (hv : BandMult v b₁) (j : ℤ) :
-    BandMult (fun t => (2:ℝ) ^ j * v t) b₁ := by
+lemma dyadicMult_two_zpow_mul {v : Fin n → ℝ} {b₁ : ℕ} (hv : DyadicMult v b₁) (j : ℤ) :
+    DyadicMult (fun t => (2:ℝ) ^ j * v t) b₁ := by
   have h2 := two_zpow_pos j
   refine ⟨fun t => mul_ne_zero h2.ne' (hv.1 t), fun pos i => ?_⟩
   refine le_trans (le_of_eq ?_) (hv.2 pos (i - j))
@@ -2359,15 +2359,15 @@ lemma bandMult_two_zpow_mul {v : Fin n → ℝ} {b₁ : ℕ} (hv : BandMult v b�
   · rintro ⟨h1, h3, h4⟩
     exact ⟨h1, mul_le_mul_of_nonneg_left h3 h2.le, mul_lt_mul_of_pos_left h4 h2⟩
 
-lemma bandMult_of_slope (T : TSys ι n) (s₀ : ℝ) (b₁ : ℕ)
-    (hB : BandMult (fun t => T.s t - s₀) b₁) :
-    ∃ x₀ y₀ : ℝ, BandMult (fun t => T.a t - T.s t * x₀ + y₀) (3 * b₁) := by
+lemma dyadicMult_of_slope (T : TSys ι n) (s₀ : ℝ) (b₁ : ℕ)
+    (hB : DyadicMult (fun t => T.s t - s₀) b₁) :
+    ∃ x₀ y₀ : ℝ, DyadicMult (fun t => T.a t - T.s t * x₀ + y₀) (3 * b₁) := by
   obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt (∑ t, 2 * |T.a t| / |T.s t - s₀|)
     (by norm_num : (1:ℝ) < 2)
   have hRpos : (0:ℝ) < (2:ℝ) ^ (m:ℤ) := two_zpow_pos m
   have hRm : (2:ℝ) ^ (m:ℤ) = (2:ℝ) ^ m := zpow_natCast 2 m
-  have hBu : BandMult (fun t => (2:ℝ) ^ (m:ℤ) * (T.s t - s₀)) b₁ :=
-    bandMult_two_zpow_mul hB m
+  have hBu : DyadicMult (fun t => (2:ℝ) ^ (m:ℤ) * (T.s t - s₀)) b₁ :=
+    dyadicMult_two_zpow_mul hB m
   have hclose : ∀ t, |(T.a t - T.s t * (-(2:ℝ) ^ (m:ℤ)) + (-(2:ℝ) ^ (m:ℤ) * s₀)) -
       (2:ℝ) ^ (m:ℤ) * (T.s t - s₀)| ≤ |(2:ℝ) ^ (m:ℤ) * (T.s t - s₀)| / 2 := by
     intro t
@@ -2962,7 +2962,7 @@ lemma sum_pair_le (P Q : ι) (C : Prop) :
 theorem case2_bound (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ) (K : ℕ)
     (hK : 1 ≤ K) (hn : 2 ^ K ≤ n) (hsupp : (univ.filter (fun i => T.μ i ≠ 0)).card ≤ 2 * n + 1)
     (x₀ y₀ : ℝ) (b₁ : ℕ)
-    (hB : BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) :
+    (hB : DyadicMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) :
     T.adjDistSum ≤ Ccore K (2 * (4 * (3 * (b₁:ℝ)) + 3) + 4) 2 *
       (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 *
       (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) * T.mass univ := by
@@ -3299,7 +3299,7 @@ lemma final_numeric {ξ : ℝ} (hξ : 0 < ξ) {K : ℕ} (hK : 0 < K) (hKξ : ((K
 theorem lemma4_1_height {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
       T.Valid → T.FixedRank → ∀ x₀ y₀ : ℝ,
-      BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁ →
+      DyadicMult (fun t => T.a t - T.s t * x₀ + y₀) b₁ →
       T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ := by
   set K : ℕ := ⌈8 / ξ⌉₊ + 1 with hKdef
   have hK : 1 ≤ K := by omega
@@ -3373,13 +3373,13 @@ theorem lemma4_1_height {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
 theorem lemma4_1_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
       T.Valid → T.FixedRank → ∀ s₀ x₀ y₀ : ℝ,
-      (BandMult (fun t => T.s t - s₀) b₁ ∨ BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) →
+      (DyadicMult (fun t => T.s t - s₀) b₁ ∨ DyadicMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) →
       T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ := by
   obtain ⟨C, hC, h⟩ := lemma4_1_height hξ (3 * b₁)
   refine ⟨C, hC, ?_⟩
   intro ι _ _ n T hv hr s₀ x₀ y₀ hB
   rcases hB with h1 | h2
-  · obtain ⟨x₀', y₀', h1'⟩ := bandMult_of_slope T s₀ b₁ h1
+  · obtain ⟨x₀', y₀', h1'⟩ := dyadicMult_of_slope T s₀ b₁ h1
     exact h T hv hr x₀' y₀' h1'
   · exact h T hv hr x₀ y₀ ⟨h2.1, fun pos i => (h2.2 pos i).trans (by omega)⟩
 
@@ -3390,7 +3390,7 @@ end Lemma4_1Proof
 theorem lemma4_1_sparse_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
       T.Valid → T.FixedRank → ∀ s₀ x₀ y₀ : ℝ,
-      (BandMult (fun t => T.s t - s₀) b₁ ∨ BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) →
+      (DyadicMult (fun t => T.s t - s₀) b₁ ∨ DyadicMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) →
       T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ :=
   Lemma4_1Proof.lemma4_1_main hξ b₁
 

@@ -1,7 +1,7 @@
 module
 
 public import Halving.LowerBound.Info
-public import Halving.LowerBound.Lemma5_3
+public import Halving.LowerBound.Lemma6_1
 public import Halving.LowerBound.Leaves
 
 @[expose] public section
@@ -21,15 +21,15 @@ theorem telescope_cost (r : ℕ → ℝ) (n : ℕ) (hr : ∀ k ≤ n, 0 < r k) (
   have : logb 2 (r 0) ≤ 0 := logb_nonpos (by norm_num) (hr 0 (Nat.zero_le _)).le h0
   linarith
 
-theorem eq6_3 (d dq C C7 W L Et Ev Ez M Dd Erf eB e6_2 e6_1 : ℝ) (hd1 : d < 1)
+theorem eq5_9 (d dq C C7 W L Et Ev Ez M Dd Erf eB e5_7 e5_6 : ℝ) (hd1 : d < 1)
     (hdq : dq ≤ d) (hC : 1 ≤ C) (hC7 : 0 ≤ C7) (hW : 0 ≤ W) (hEt0 : 0 ≤ Et) (hEt : Et ≤ L)
-    (hEz0 : 0 ≤ Ez) (heB : 0 ≤ eB) (he6_2 : 0 ≤ e6_2) (he6_1 : 0 ≤ e6_1)
-    (hlow : dq * Et + Ev - eB ≤ Erf) (hup : Erf ≤ d * (Et + Ev + Ez) + e6_2)
-    (h26 : Ez ≤ M + Dd + e6_1) (hM : M ≤ C * C7 * W) (hDd : Dd ≤ C7 * W) :
+    (hEz0 : 0 ≤ Ez) (heB : 0 ≤ eB) (he5_7 : 0 ≤ e5_7) (he5_6 : 0 ≤ e5_6)
+    (hlow : dq * Et + Ev - eB ≤ Erf) (hup : Erf ≤ d * (Et + Ev + Ez) + e5_7)
+    (h26 : Ez ≤ M + Dd + e5_6) (hM : M ≤ C * C7 * W) (hDd : Dd ≤ C7 * W) :
     Ev + Ez ≤ (1 + 2 / (1 - d)) * (1 + 2 * C7) *
-      (C * W + (d - dq) * L + e6_1 + eB + e6_2) := by
+      (C * W + (d - dq) * L + e5_6 + eB + e5_7) := by
   have hβ : 0 < 1 - d := by linarith
-  set Y := C * W + (d - dq) * L + e6_1 + eB + e6_2 with hY
+  set Y := C * W + (d - dq) * L + e5_6 + eB + e5_7 with hY
   have hCW : W ≤ C * W := by nlinarith
   have hdL : 0 ≤ (d - dq) * L := mul_nonneg (by linarith) (by linarith)
   have hY0 : 0 ≤ Y := by nlinarith
@@ -48,20 +48,20 @@ theorem eq6_3 (d dq C C7 W L Et Ev Ez M Dd Erf eB e6_2 e6_1 : ℝ) (hd1 : d < 1)
       + (1 + 2 * C7) * Y := by ring
   rw [e]; linarith
 
-theorem eq6_10 (d dq c10 C Et Ev Ez M Hh Dd Erf Ang Vert Space e6_2 e6_1 e5_3 e6_8 e5_4 : ℝ)
+theorem eq6_5 (d dq c10 C Et Ev Ez M Hh Dd Erf Ang Vert Space e5_7 e5_6 e6_1 e6_3 e5_4 : ℝ)
     (hd : 0 ≤ d)
     (htele : Ang + Vert + Space ≤ Erf)
-    (h24 : Erf ≤ d * (Et + Ev + Ez) + e6_2)
-    (h26 : Ez ≤ M + Dd + e6_1)
-    (h27 : M - Hh - e5_3 ≤ Space)
-    (h28 : dq * Et + c10 * C * Dd - e6_8 ≤ Ang)
+    (h24 : Erf ≤ d * (Et + Ev + Ez) + e5_7)
+    (h26 : Ez ≤ M + Dd + e5_6)
+    (h27 : M - Hh - e6_1 ≤ Space)
+    (h28 : dq * Et + c10 * C * Dd - e6_3 ≤ Ang)
     (h13 : Ev - e5_4 ≤ Vert) :
     (1 - d) * M + (c10 * C - d) * Dd + (1 - d) * Ev - (d - dq) * Et
-        - (e6_2 + d * e6_1 + e5_3 + e6_8 + e5_4) ≤ Hh := by
+        - (e5_7 + d * e5_6 + e6_1 + e6_3 + e5_4) ≤ Hh := by
   have := mul_le_mul_of_nonneg_left h26 hd
   nlinarith
 
-theorem thm2_2_lower (d dq c10 C g0 W L Et Ev M Hh Dd err eg η1 η2 : ℝ) (hd0 : 0 ≤ d) (hd1 : d < 1)
+theorem prop3_6 (d dq c10 C g0 W L Et Ev M Hh Dd err eg η1 η2 : ℝ) (hd0 : 0 ≤ d) (hd1 : d < 1)
     (hdq : dq ≤ d)
     (h31 : (1 - d) * M + (c10 * C - d) * Dd + (1 - d) * Ev - (d - dq) * Et - err ≤ Hh)
     (hC : 1 ≤ c10 * C - d) (hD0 : 0 ≤ Dd) (hEv : 0 ≤ Ev) (hEt : Et ≤ L)

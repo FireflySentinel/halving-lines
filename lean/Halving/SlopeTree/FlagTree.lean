@@ -518,7 +518,7 @@ end Near
 noncomputable def dsh {k : ℕ} (ω₀ : Fin k → ℝ) (J : ℕ) (a : Fin k → Fin (2 ^ J)) : Fin k → ℝ :=
   fun c => ω₀ c + (a c : ℝ) / 2 ^ J
 
-def Eq2_6DiscHyp : Prop :=
+def Eq3_2DiscHyp : Prop :=
   ∀ {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ), Monotone σ → σ Set.univ ≤ 1 →
     ∀ {κ D₀ : ℝ}, 0 < κ → κ ≤ 1 → ∀ (ω₀ z : Fin k → ℝ), (2 : ℝ) ^ (-D₀) ≤ σ {z} →
     ∀ {J J' : ℕ}, J' ≤ J → (∀ c, ∀ n : ℤ, z c ≠ ω₀ c + n / 2 ^ J) →

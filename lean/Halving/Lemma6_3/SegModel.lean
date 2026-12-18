@@ -2,7 +2,7 @@ module
 
 public import Halving.Rectangles.Prob
 public import Halving.Rectangles.PathInfo
-public import Halving.Rectangles.Lemma6_1
+public import Halving.Rectangles.Lemma5_4
 public import Halving.Rectangles.Grid
 public import Halving.Rectangles.Rules
 public import Halving.LowerBound
@@ -232,7 +232,7 @@ theorem h_eq5_1_of_rdata (hq : 0 < q) (l : ℕ) (h : Finset Ω) (hpos : 0 < PH M
   rw [rI_hAt]
   linarith
 
-theorem eq6_8_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax ctK : ℝ)
+theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax ctK : ℝ)
     (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2) (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax)
     (hctK : 0 < ctK) (hthr : c2 * (C * Dmax / 2) < ctK / 6)
     (Dl : ℕ → Ω → ℝ) (hDmeas : MeasR M Dl) (hD0 : ∀ l ω, 0 ≤ Dl l ω) (hDmax : ∀ l ω, Dl l ω ≤ Dmax)
@@ -391,7 +391,7 @@ theorem eq6_8_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
         M.toFilt.am (3 * l) ω * ∑ j, cpr M.μ F J l (F l ω) j * cst (rI R) (rJ R) l (F l ω) j := by
       nlinarith
     exact le_of_mul_le_mul_left this hPpos
-  have main := eq6_8 F J (rI R) (rJ R) hp hp1 Lm q Cq c3 c5 α c2 C Dmax ctK hq hCq hc5 hc3 hα
+  have main := eq6_3 F J (rI R) (rJ R) hp hp1 Lm q Cq c3 c5 α c2 C Dmax ctK hq hCq hc5 hc3 hα
     hc2 hC hDm0 hctK hthr Dl' hD0' hDmax' Oc' good' eNG hNG' (fun l ω => M.al l ω) hR h10 hgood2
     hL52
   rw [hF, hJ, Etot_eq, AngCost_eq] at main

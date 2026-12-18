@@ -154,7 +154,7 @@ lemma exists_perturb (z : Fin k → ℝ) (M : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     rw [add_sub_cancel_left, div_le_iff₀ hM]
     linarith
 
-theorem eq2_6_half (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ0 : ∀ S, 0 ≤ σ S)
+theorem eq3_2_half (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ0 : ∀ S, 0 ≤ σ S)
     (hσ1 : σ Set.univ ≤ 1) {κ C D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (z : Fin k → ℝ) {J J' : ℕ} (hJ : J' ≤ J) :
     (∑ a : Fin k → Fin (2 ^ J), ∑ j ∈ range J', countedTrunc σ C D κ (nshift (J + 1) a) z j) /
@@ -251,7 +251,7 @@ theorem eq2_6_half (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ0
     push_cast
     field_simp
     ring
-  have hmain := eq2_6_disc σ hσm hσ1 (by linarith : 0 < 2 * κ) (by linarith : 2 * κ ≤ 1) hC hD
+  have hmain := eq3_2_disc σ hσm hσ1 (by linarith : 0 < 2 * κ) (by linarith : 2 * κ ≤ 1) hC hD
     ω₀ z' (by omega : J' ≤ J + 1) hz''
   rw [← hsum3] at hmain
   have hpos : (0 : ℝ) < ((2 : ℝ) ^ J) ^ k := by positivity
@@ -294,12 +294,12 @@ theorem Kgrid_le {κ C : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2) (hC : 0 ≤ 
     field_simp; ring
   nlinarith
 
-theorem eq2_6_half_two (σ : Set (Fin 2 → ℝ) → ℝ) (hσm : Monotone σ) (hσ0 : ∀ S, 0 ≤ σ S)
+theorem eq3_2_half_two (σ : Set (Fin 2 → ℝ) → ℝ) (hσm : Monotone σ) (hσ0 : ∀ S, 0 ≤ σ S)
     (hσ1 : σ Set.univ ≤ 1) {κ C D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (z : Fin 2 → ℝ) {J J' : ℕ} (hJ : J' ≤ J) :
     (∑ a : Fin 2 → Fin (2 ^ J), ∑ j ∈ range J', countedTrunc σ C D κ (nshift (J + 1) a) z j) /
         ((2 : ℝ) ^ J) ^ 2 ≤ Kgrid κ C J' J * D := by
-  refine (eq2_6_half σ hσm hσ0 hσ1 hκ0 hκ1 hC hD z hJ).trans (le_of_eq ?_)
+  refine (eq3_2_half σ hσm hσ0 hσ1 hκ0 hκ1 hC hD z hJ).trans (le_of_eq ?_)
   unfold Kgrid
   push_cast
   ring
@@ -525,7 +525,7 @@ theorem sum_Bterm_le (prev : Fin N → C → List (SegRec N)) {κ D : ℝ} (hκ0
     Fintype.sum_equiv (piFinTwoEquiv fun _ => Fin (2 ^ π.J)).symm _ _ fun a => by
       simp only [Bterm, svec_eq]
   rw [e]
-  have := eq2_6_half_two (σN π prev l h c v) (σN_mono π _ _ _ _ _) (σN_nonneg π _ _ _ _ _)
+  have := eq3_2_half_two (σN π prev l h c v) (σN_mono π _ _ _ _ _) (σN_nonneg π _ _ _ _ _)
     (σN_univ_le π _ _ _ _ _) hκ0 hκ1 hC hD (zN π h c v p) hJt
   rwa [div_le_iff₀ (by positivity)] at this
 

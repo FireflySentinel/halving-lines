@@ -208,7 +208,7 @@ theorem logb_le_two_pow (m : ℕ) : Real.logb 2 m ≤ 2 ^ m := by
     rw [this]; exact h1
   linarith
 
-theorem exists_good_shift (h18 : Eq2_6DiscHyp) (hσ : ∀ j ≤ F.T, 0 < F.σ j ∧ F.σ j < 1)
+theorem exists_good_shift (h18 : Eq3_2DiscHyp) (hσ : ∀ j ≤ F.T, 0 < F.σ j ∧ F.σ j < 1)
     {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) :
     ∃ θ : ℝ, ∃ hθ : RootOK F θ, ∀ {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card (Fl F)),
       (tree (cfg F hm θ hθ)).E (fun f => ∑ i ∈ range ((cfg F hm θ hθ).stopD hτ f),

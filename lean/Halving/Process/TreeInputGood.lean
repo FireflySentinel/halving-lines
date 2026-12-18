@@ -1,7 +1,7 @@
 module
 
 public import Halving.Process.TreeInput
-public import Halving.Thm2_2.Hyp
+public import Halving.Prop3_8.Hyp
 
 @[expose] public section
 
@@ -91,7 +91,7 @@ theorem mass_bound {l : ℕ} {g : M.Φ} {a : ℝ} (ha : 0 ≤ a) (U : Set ℝ) (
   · intro f _ _
     exact (M.T.μ_pos f).le
 
-theorem hGood_holds : Thm2_2.HGood := by
+theorem hGood_holds : Prop3_8.HGood := by
   intro lam0 α γ r0 hl0 hl1 hα hγ
   refine ⟨min α 1, γ, lt_min hα one_pos, min_le_right _ _, hγ, ?_⟩
   intro M σ e1 e2 e3 e4 l p c hsel

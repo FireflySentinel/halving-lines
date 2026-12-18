@@ -3,7 +3,7 @@ module
 public import Halving.Core.DFun
 public import Halving.Core.DExp
 public import Halving.Core.Power
-public import Halving.Core.Lemma5_4
+public import Halving.Core.Lemma2_2
 public import Halving.Core.Lemma4_1
 public import Halving.Forks.Bands
 
@@ -25,7 +25,7 @@ theorem CL_lemma4_1_nonneg (ξ : ℝ) (b : ℕ) : 0 ≤ CL_lemma4_1 ξ b := by
 
 theorem CL_lemma4_1_spec {ξ : ℝ} (h : 0 < ξ) (b : ℕ) {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ}
     (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (s₀ : ℝ)
-    (hB : BandMult (fun t => T.s t - s₀) b) :
+    (hB : DyadicMult (fun t => T.s t - s₀) b) :
     T.adjDistSum ≤ CL_lemma4_1 ξ b * (n : ℝ) ^ ξ * T.mass univ := by
   have e : CL_lemma4_1 ξ b = Classical.choose (lemma4_1_sparse h b) := dif_pos h
   rw [e]
@@ -126,7 +126,7 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
     intro t t'
     rw [hT, rkSys_markedSet, rkSys_markedSet, rkSys_mass, rkSys_mass,
       DFunAux.card_marked C (hgen _ (hmemE t)), DFunAux.card_marked C (hgen _ (hmemE t'))]
-  have hB : BandMult (fun t => T.s t - s₀) b1 := by
+  have hB : DyadicMult (fun t => T.s t - s₀) b1 := by
     refine ⟨fun t => sub_ne_zero.2 (hne _ (hmemE t)), fun pos i => ?_⟩
     refine le_trans ?_ (hband pos i)
     rw [← Finset.card_map e.toEmbedding]

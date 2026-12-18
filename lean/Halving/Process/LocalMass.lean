@@ -17,7 +17,7 @@ open Finset Flags
 
 theorem flag_R_eq5_1 {p : ℝ} (hp : 1 ≤ p) (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) :
     ∃ Cq : ℝ, 0 < Cq ∧ ∀ {N : ℕ} (F : FlagSetup N), R_eq5_1 F.r q Cq := by
-  obtain ⟨C, hC0, hC⟩ := lemma5_1_eq5_1 hp h4 hq
+  obtain ⟨C, hC0, hC⟩ := lemma5_2_eq5_1 hp h4 hq
   refine ⟨C + 1, by linarith, ?_⟩
   intro N F U I hI ι _ J hJ hJI hdisj
   have h1 := hC F U I hI ι J hJ hJI hdisj

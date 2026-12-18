@@ -1,7 +1,7 @@
 module
 
 public import Halving.Process.TreeInput
-public import Halving.Prop6_2.Averages
+public import Halving.Prop3_7.Averages
 
 @[expose] public section
 

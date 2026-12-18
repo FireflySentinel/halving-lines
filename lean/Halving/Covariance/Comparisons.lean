@@ -246,7 +246,7 @@ theorem step_all (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω
     (avg μ E (fun ω => covf μ T a ā κ R (b₁ - bν) (z ω - w₀)))
   linarith
 
-theorem lemma3_2_final (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
+theorem lemma7_2_final (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     (hb : ∀ ω, 0 ≤ b ω ∧ b ω ≤ 1) (hwz : ∀ ω, w ω = z ω - a ω * b ω) {α γ' : Type*}
     {ah : Ω → α} {wh : Ω → γ'} {ρ χ w₀ : ℝ} (hρ1 : ρ ≤ 1)
     (hwh : ∀ ω ω', wh ω = wh ω' → |w ω - w ω'| ≤ ρ)
@@ -313,7 +313,7 @@ theorem core_arith {X Y₂ D P κ e u : ℝ} (h1 : |X - 0| ≤ e) (h2 : |X - Y�
     div_le_div_of_nonneg_left (by linarith [abs_nonneg X]) hu hD
   linarith
 
-theorem lemma3_2_core (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
+theorem lemma7_2_core (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     (hb : ∀ ω, 0 ≤ b ω ∧ b ω ≤ 1) (hwz : ∀ ω, w ω = z ω - a ω * b ω)
     {α β γ' δ : Type*} {ah : Ω → α} {bh : Ω → β} {wh : Ω → γ'} {zh : Ω → δ}
     {ρ χ R h κ w₀ ā b₁ b₂ v₀ κ₀ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
@@ -388,7 +388,7 @@ theorem lemma3_2_core (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : �
       linarith
   have hD : κ₀ * v₀ ≤ (b₁ - b₂) * V := mul_le_mul hΔ hV hv₀.le (by linarith)
   have hP := core_arith hE₁ hE₂ hlow hD (mul_pos hκ₀ hv₀)
-  have hfin := lemma3_2_final (w₀ := w₀) hμ ha hb hwz hρ1 hwh Set.inter_subset_left hpos₂ hkl₂ c
+  have hfin := lemma7_2_final (w₀ := w₀) hμ ha hb hwz hρ1 hwh Set.inter_subset_left hpos₂ hkl₂ c
   refine hfin.trans (mul_le_mul_of_nonneg_right ?_ (mass_nonneg hμ H))
   linarith
 

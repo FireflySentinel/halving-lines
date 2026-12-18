@@ -25,7 +25,7 @@ def Yof (π : Proc N Φ C) (x0 y0 : ℝ) (g : Φ) : ℝ :=
 def condH (π : Proc N Φ C) (l : ℕ) (g : Φ) : Φ → ℝ :=
   fun g' => if g' ∈ hAt π.model l g then π.model.μ g' / π.model.toFilt.am (3 * l) g else 0
 
-def HypL55 (π : Proc N Φ C) (q c2 c3 c5 α : ℝ) : Prop :=
+def HypL62 (π : Proc N Φ C) (q c2 c3 c5 α : ℝ) : Prop :=
   ∀ (l : ℕ) (g : Φ) (u0 : ℝ), 0 ≤ u0 → 0 < π.model.μ g → ∀ (x0 y0 : ℝ) (Fs : Finset Φ),
     DispHyp (condH π l g) Fs (Yof π x0 y0) α u0 →
     (∑ g' ∈ hAt π.model l g with (2 : ℝ) ^ (-(c2 * u0)) < π.model.toFilt.cond (3 * l) g',

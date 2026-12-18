@@ -14,7 +14,7 @@ section Log
 
 variable {Ω : Type*} [Fintype Ω] {σ : Ω → ℝ} {s x y : Ω → ℝ} {f : Ω}
 
-theorem eq3_12_of_bound (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c : ℕ}
+theorem eq7_13_of_bound (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c : ℕ}
     (hBi : B ≤ i) (hki : k ≤ i) (hik : i ≤ k + B) (hcB : c ≤ B) (θW θZ C₁₂ : ℝ) (hC : 0 < C₁₂)
     (hbound : mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
         {ω | |Wfun s x y j ω - Wfun s x y j f| ≤ 2 ^ ((c : ℤ) - i - j)}) ≤
@@ -27,7 +27,7 @@ theorem eq3_12_of_bound (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c
         Real.logb 2 (mass σ (cellEv s i f ∩ Gev s x y θZ B c i j k f) /
           mass σ (Gev s x y θZ B c i j k f)) ≤
       fval σ s x y θW c j i f - fval σ s x y θW c j (i - B) f := by
-  have hmul := eq3_12_of_bound_mul hσ hf hBi hki hik hcB θW θZ C₁₂ hbound hNB1 hNB2
+  have hmul := eq7_13_of_bound_mul hσ hf hBi hki hik hcB θW θZ C₁₂ hbound hNB1 hNB2
   have hF : 0 < mass σ (Fev s x y θW c j i f) := mass_pos_of_mem hσ (mem_Fev_self θW c j i) hf
   have hF' : 0 < mass σ (Fev s x y θW c j (i - B) f) :=
     mass_pos_of_mem hσ (mem_Fev_self θW c j (i - B)) hf
@@ -45,7 +45,7 @@ theorem eq3_12_of_bound (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c
 
 end Log
 
-structure Lemma3_2Local {Ω : Type*} [Fintype Ω] (ε₀ γ κ₀ ω₀ χ : ℝ) (B r : ℕ) (σ : Ω → ℝ)
+structure Lemma7_2Local {Ω : Type*} [Fintype Ω] (ε₀ γ κ₀ ω₀ χ : ℝ) (B r : ℕ) (σ : Ω → ℝ)
     (s x y : Ω → ℝ) (f : Ω) (i j : ℕ) (θW θZ : ℝ) {α β γ' δ : Type*} (ah : Ω → α) (bh : Ω → β)
     (wh : Ω → γ') (zh : Ω → δ) (β₁ β₂ : β) (J₁ J₂ : Set ℝ) : Prop where
   nonneg : ∀ ω, 0 ≤ σ ω
@@ -82,13 +82,13 @@ structure Lemma3_2Local {Ω : Type*} [Fintype Ω] (ε₀ γ κ₀ ω₀ χ : ℝ
       (Pev s x i j f ∩ (Tev s x y θZ B i j f ∩ {ω' | bh ω' = bh ω ∧ zh ω' = zh ω}))
       (Pev s x i j f ∩ Tev s x y θZ B i j f)) ≤ χ
 
-theorem eq3_12 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
+theorem eq7_13 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
     ∃ C₁₂ : ℝ, 0 < C₁₂ ∧ ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∀ ω₀ : ℝ, 0 < ω₀ →
     ∃ r : ℕ, ∃ χ : ℝ, 0 < χ ∧
     ∀ {Ω : Type u} [Fintype Ω] (σ : Ω → ℝ) (s x y : Ω → ℝ) (f : Ω) (i j k : ℕ)
       (θW θZi θZk : ℝ) {α : Type v₁} {β : Type v₂} {γ' : Type v₃} {δ : Type v₄}
       (ah : Ω → α) (bh : Ω → β) (wh : Ω → γ') (zh : Ω → δ) (β₁ β₂ : β) (J₁ J₂ : Set ℝ),
-      Lemma3_2Local ε₀ γ κ₀ ω₀ χ B r σ s x y f i j θW θZi ah bh wh zh β₁ β₂ J₁ J₂ →
+      Lemma7_2Local ε₀ γ κ₀ ω₀ χ B r σ s x y f i j θW θZi ah bh wh zh β₁ β₂ J₁ J₂ →
       B ≤ i → k ≤ i → i ≤ k + B →
       Interior θZk (2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j)) (3 / 2 ^ (c / 2)) (Zfun s x y k f) →
       Interior θW (2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j)) ((2 ^ (c / 2) + 2) / 2 ^ c)
@@ -97,7 +97,7 @@ theorem eq3_12 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < 
           Real.logb 2 (mass σ (cellEv s i f ∩ Gev s x y θZk B c i j k f) /
             mass σ (Gev s x y θZk B c i j k f)) ≤
         fval σ s x y θW c j i f - fval σ s x y θW c j (i - B) f := by
-  obtain ⟨C₁₂, hC, B₀, hB⟩ := lemma3_2_local.{u, v₁, v₂, v₃, v₄} c ε₀ γ κ₀ hε₀ hγ hκ₀
+  obtain ⟨C₁₂, hC, B₀, hB⟩ := lemma7_2_local.{u, v₁, v₂, v₃, v₄} c ε₀ γ κ₀ hε₀ hγ hκ₀
   refine ⟨C₁₂, hC, max B₀ c, fun B hB0 ω₀ hω₀ => ?_⟩
   obtain ⟨r, χ, hχ, hmain⟩ := hB B (le_of_max_le_left hB0) ω₀ hω₀
   refine ⟨r, χ, hχ, ?_⟩
@@ -105,7 +105,7 @@ theorem eq3_12 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < 
   have hbound := hmain σ s x y f i j θW θZi ah bh wh zh β₁ β₂ J₁ J₂ hL.nonneg hL.sample hL.fine_a
     hL.fine_b hL.fine_w hL.fine_z hL.interior_H hL.interior_T hL.sep_J hL.mass_J₁ hL.mass_J₂
     hL.sep_B hL.pos₁ hL.pos₂ hL.kl₁ hL.kl₂ hL.kl₁' hL.kl₂'
-  exact eq3_12_of_bound hL.nonneg hL.sample hBi hki hik (le_of_max_le_right hB0) θW θZk C₁₂ hC
+  exact eq7_13_of_bound hL.nonneg hL.sample hBi hki hik (le_of_max_le_right hB0) θW θZk C₁₂ hC
     hbound hNB1 hNB2
 
 end Halving.Covariance
