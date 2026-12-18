@@ -182,7 +182,7 @@ theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P :
     (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2)
     (ht : ∀ T ∈ kSets S k, t ≠ sepSlope S k T) :
     (kSets S k).card ≤
-      (swapSlopes C (k - 1)).card + 1 + ((swapSlopes C (S.card - k - 1)).card + 1) := by
+      (transpositionSlopes C (k - 1)).card + 1 + ((transpositionSlopes C (S.card - k - 1)).card + 1) := by
   classical
   have hPS : ∀ r, P r ∈ S := by
     intro r; rw [hSP]; exact mem_map_of_mem _ (mem_univ r)

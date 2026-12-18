@@ -117,11 +117,11 @@ theorem sl_mem_tieSlopes [Fintype ι] (C : Sweep ι) (i j : ι) : sl C i j ∈ t
   unfold tieSlopes
   exact mem_image.mpr ⟨(i, j), mem_univ _, rfl⟩
 
-def SwapPair [Fintype ι] (C : Sweep ι) (a : ℕ) (i j : ι) : Prop :=
+def Transposition [Fintype ι] (C : Sweep ι) (a : ℕ) (i j : ι) : Prop :=
   i ≠ j ∧ (∀ r, r ≠ i → r ≠ j → C.val r (sl C i j) ≠ C.val i (sl C i j)) ∧
     (univ.filter fun r => C.val i (sl C i j) < C.val r (sl C i j)).card = a
-theorem SwapPair.marked_iff [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
-    (h : SwapPair C a i j) {ε : ℝ}
+theorem Transposition.marked_iff [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
+    (h : Transposition C a i j) {ε : ℝ}
     (hsep : ∀ r, sl C i r ≠ sl C i j → ε ≤ |sl C i r - sl C i j|)
     {s : ℝ} (hs : |s - sl C i j| < ε) :
     i ∈ C.marked (a + 1) s ↔ ¬ C.val i s < C.val j s := by
@@ -167,8 +167,8 @@ theorem SwapPair.marked_iff [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
   · simp only [hj, ↓reduceIte, not_true_eq_false, iff_false]; omega
   · simp only [hj, ↓reduceIte, not_false_eq_true, iff_true]; omega
 
-theorem SwapPair.flip [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
-    (h : SwapPair C a i j) {δ : ℝ} (hδ : 0 < δ)
+theorem Transposition.flip [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
+    (h : Transposition C a i j) {δ : ℝ} (hδ : 0 < δ)
     (hsep : ∀ r, sl C i r ≠ sl C i j → 2 * δ ≤ |sl C i r - sl C i j|) :
     ¬ (i ∈ C.marked (a + 1) (sl C i j - δ) ↔ i ∈ C.marked (a + 1) (sl C i j + δ)) := by
   have hlo : |sl C i j - δ - sl C i j| < 2 * δ := by
@@ -193,14 +193,14 @@ theorem SwapPair.flip [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
     exact h1 (by linarith)
 
 open Classical in
-noncomputable def swapSlopes [Fintype ι] (C : Sweep ι) (a : ℕ) : Finset ℝ :=
-  ((univ : Finset (ι × ι)).filter fun ij => SwapPair C a ij.1 ij.2).image
+noncomputable def transpositionSlopes [Fintype ι] (C : Sweep ι) (a : ℕ) : Finset ℝ :=
+  ((univ : Finset (ι × ι)).filter fun ij => Transposition C a ij.1 ij.2).image
     fun ij => sl C ij.1 ij.2
 
-theorem mem_swapSlopes [Fintype ι] {C : Sweep ι} {a : ℕ} {σ : ℝ} :
-    σ ∈ swapSlopes C a ↔ ∃ i j, SwapPair C a i j ∧ sl C i j = σ := by
+theorem mem_transpositionSlopes [Fintype ι] {C : Sweep ι} {a : ℕ} {σ : ℝ} :
+    σ ∈ transpositionSlopes C a ↔ ∃ i j, Transposition C a i j ∧ sl C i j = σ := by
   classical
-  unfold swapSlopes
+  unfold transpositionSlopes
   simp only [mem_image, mem_filter, mem_univ, true_and, Prod.exists]
 
 def NoTriple (C : Sweep ι) : Prop :=
@@ -210,7 +210,7 @@ theorem marked_step [Fintype ι] {C : Sweep ι} (hC : NoTriple C) {k : ℕ} {s t
     (hs : C.Generic s) (ht : C.Generic t) (hst : s < t)
     (hone : ∀ i r, i ≠ r → s < sl C i r → sl C i r < t → sl C i r = σ)
     (hne : C.marked k s ≠ C.marked k t) :
-    σ ∈ swapSlopes C (k - 1) ∧ s < σ ∧ σ < t := by
+    σ ∈ transpositionSlopes C (k - 1) ∧ s < σ ∧ σ < t := by
   classical
   have hcard : (C.marked k s).card = (C.marked k t).card := by
     rw [C.card_marked hs, C.card_marked ht]
@@ -297,13 +297,13 @@ theorem marked_step [Fintype ι] {C : Sweep ι} (hC : NoTriple C) {k : ℕ} {s t
     simp [val_sl C hij]
   rw [hAs] at his
   rw [hAt, card_insert_of_notMem hjA] at hit
-  refine ⟨mem_swapSlopes.mpr ⟨i, j, ⟨hij, hno, ?_⟩, rfl⟩, hσs⟩
+  refine ⟨mem_transpositionSlopes.mpr ⟨i, j, ⟨hij, hno, ?_⟩, rfl⟩, hσs⟩
   omega
 
 theorem marked_eq [Fintype ι] {C : Sweep ι} (hC : NoTriple C) (k : ℕ) {t : ℝ}
     (ht : C.Generic t) :
     ∀ n : ℕ, ∀ s : ℝ, ((tieSlopes C).filter fun z => s < z ∧ z < t).card = n →
-      C.Generic s → s < t → (∀ σ ∈ swapSlopes C (k - 1), ¬ (s < σ ∧ σ < t)) →
+      C.Generic s → s < t → (∀ σ ∈ transpositionSlopes C (k - 1), ¬ (s < σ ∧ σ < t)) →
       C.marked k s = C.marked k t := by
   classical
   intro n
@@ -365,10 +365,10 @@ theorem marked_eq [Fintype ι] {C : Sweep ι} (hC : NoTriple C) (k : ℕ) {t : �
     exact lt_irrefl _ hσ1
 
 theorem exists_markedSets [Fintype ι] {C : Sweep ι} (hC : NoTriple C) (k : ℕ) :
-    ∃ M : Finset (Finset ι), M.card ≤ (swapSlopes C (k - 1)).card + 1 ∧
+    ∃ M : Finset (Finset ι), M.card ≤ (transpositionSlopes C (k - 1)).card + 1 ∧
       ∀ s, C.Generic s → C.marked k s ∈ M := by
   classical
-  set H := swapSlopes C (k - 1) with hH
+  set H := transpositionSlopes C (k - 1) with hH
   have same : ∀ a b, C.Generic a → C.Generic b → a < b →
       (H.filter fun σ => σ < a).card = (H.filter fun σ => σ < b).card →
       C.marked k a = C.marked k b := by

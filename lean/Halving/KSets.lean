@@ -57,15 +57,15 @@ theorem exists_threshold {ι : Type*} [Fintype ι] (C : Sweep ι) (k : ℕ) (s :
       have h2 := neg_abs_le (C.val i s)
       linarith
 
-theorem swapSlopes_card_le_rank (ε : ℝ) (hε : 0 < ε) :
+theorem card_transpositionSlopes_le (ε : ℝ) (hε : 0 < ε) :
     ∃ K : ℝ, 0 < K ∧ ∀ {N : ℕ} (C : Sweep (Fin N)) {a r : ℕ}, a + 1 ≤ N →
-      (a + 1 ≤ r ∨ N - (a + 1) ≤ r) → ((swapSlopes C a).card : ℝ) ≤ K * N * (r : ℝ) ^ ε := by
+      (a + 1 ≤ r ∨ N - (a + 1) ≤ r) → ((transpositionSlopes C a).card : ℝ) ≤ K * N * (r : ℝ) ^ ε := by
   have hq : 1 / dExp < 1 + ε := by rw [dExp_eq_one]; linarith
   obtain ⟨Cq, hCq, hsh⟩ := lemma2_2_shallow hq
   refine ⟨Cq * 2 ^ ε, by positivity, ?_⟩
   intro N C a r haN hr
   classical
-  set H := swapSlopes C a
+  set H := transpositionSlopes C a
   set m := H.card with hm
   rcases Nat.eq_zero_or_pos m with hm0 | hmpos
   · rw [hm0, Nat.cast_zero]
@@ -80,7 +80,7 @@ theorem swapSlopes_card_le_rank (ε : ℝ) (hε : 0 < ε) :
     exact hF z hz z' hz' hzz
   have hHF : ∀ σ ∈ H, σ ∈ tieSlopes C := by
     intro σ hσ
-    obtain ⟨i, j, -, e⟩ := mem_swapSlopes.mp hσ
+    obtain ⟨i, j, -, e⟩ := mem_transpositionSlopes.mp hσ
     rw [← e]
     exact sl_mem_tieSlopes C i j
   set Q : Finset ℝ := H.image (fun σ => σ - δ) ∪ H.image (fun σ => σ + δ)
@@ -198,7 +198,7 @@ theorem swapSlopes_card_le_rank (ε : ℝ) (hε : 0 < ε) :
     exact_mod_cast key
   have hact_ge : ∀ j, 1 ≤ T.act (lo j) (hi j) := by
     intro j
-    obtain ⟨i, i', hv', hsl⟩ := mem_swapSlopes.mp (hσH j)
+    obtain ⟨i, i', hv', hsl⟩ := mem_transpositionSlopes.mp (hσH j)
     have hfl := hv'.flip hδ
       (fun r hr => hsep _ (sl_mem_tieSlopes C i r) _ (sl_mem_tieSlopes C i i') hr)
     rw [hsl] at hfl
@@ -267,7 +267,7 @@ open KSets in
 theorem kSets_upper (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ S : Finset Pt, NoThreeCollinear S → ∀ k : ℕ, 1 ≤ k → 2 * k ≤ S.card →
       ((kSets S k).card : ℝ) ≤ C * S.card * (k : ℝ) ^ ε := by
-  obtain ⟨K, hK, hb⟩ := swapSlopes_card_le_rank ε hε
+  obtain ⟨K, hK, hb⟩ := card_transpositionSlopes_le ε hε
   refine ⟨2 * K + 2, by positivity, fun S hS k hk1 hkn => ?_⟩
   have hn : 0 < S.card := by omega
   obtain ⟨P, hPinj, t, C, hSP, htB, hx, hy⟩ := exists_shear S ((kSets S k).image (sepSlope S k))
@@ -283,7 +283,7 @@ theorem kSets_upper (ε : ℝ) (hε : 0 < ε) :
     one_le_mul_of_one_le_of_one_le (by exact_mod_cast hn)
       (Real.one_le_rpow (by exact_mod_cast hk1) hε.le)
   have hle' : ((kSets S k).card : ℝ) ≤
-      (swapSlopes C (k - 1)).card + 1 + ((swapSlopes C (S.card - k - 1)).card + 1) := by
+      (transpositionSlopes C (k - 1)).card + 1 + ((transpositionSlopes C (S.card - k - 1)).card + 1) := by
     exact_mod_cast hle
   nlinarith
 
