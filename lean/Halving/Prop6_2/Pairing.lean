@@ -3,34 +3,6 @@ module
 public import Halving.Prop6_2.Resampling
 public import Halving.Prop6_2.LabelExclusion
 
-/-!
-# Proposition 6.2 (prop:upper), the pairing step
-
-The proof of Proposition 6.2, paragraphs 6–9: for a remaining sample at depth
-`j`, group by the label `e`, the parent `Q_j` and the chosen horizontal half `U_1`; the weight of
-`U_1` at this split is at most `σ(U_2)/ln 2` (`U_2` the opposite half); if `σ_e(U_2) ≤ 2^{-D}`
-every flag of `U_2` stops at depth `j+1`, otherwise Proposition 3.1 forces `j ∈ 𝒳(f')` for every
-`f' ∈ U_2`.
-
-All objects are those of the process of §6.1 (`Process.Proc`) in the flag form of `HorizInfo`
-(`HorizInfo`: `sameV` = `U_1`, `other` = `U_2`, `Eq3_7.Qat` = `{e} ∩ Q_j`, `sig` = the law `σ` given the
-history at the start of the segment, `xN` = the normalised abscissa, `NearMid` = the first
-exclusion, `BeBig` = the second exclusion with `ν` in place of `ε₁`, `aSeg` = `a_l`).
-
-* `transport`: the weight `log₂(1/p_x)` of one half, sent to the opposite half, has density at most
-  `1/ln 2`.
-* `xsep`: a sample outside the first exclusion and a flag of the opposite half are separated
-  horizontally by at least `κ_x 2^{-j}`.
-* `Rset`: the set `ℛ_j(f)` of (3.2); `Qat_sub_Rset`: `{e} ∩ Q_j ⊆ ℛ_j(f)`.
-* `heavy_pair2`: in the second case both horizontal children of `X_j` have `σ`-mass at least
-  `2^{-ΛK}`.
-* `leafDepth_other`: in the first case every flag of `U_2` reaches its leaf at depth `j+1`.
-* `Prop31At` (explicit hypothesis): Proposition 3.1 applied at the start of every segment.
-* `case2`: (6.7) and Proposition 3.1 give `j ∈ 𝒳(f')`.
-* `rest_le`: the weight of the remaining samples of one segment index is at most
-  `(1/ln 2) Σ_{f'} σ(f') (1{selected} + |𝒳(f')|)`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -47,12 +19,6 @@ open Finset Process HorizInfo
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-! ## Transport of the horizontal information to the opposite half -/
-
-/-- **The weight of one half is carried by the opposite half.**  For every `g ∈ R` let `A g ∋ g`
-be its half and `B g` the opposite half, with `A g = B g'` whenever `g' ∈ B g`.  Then the weights
-`μ(g) log₂((μ(A g) + μ(B g))/μ(A g))` add up to at most `1/ln 2` times the mass of the flags lying
-in some `B g`. -/
 theorem transport {ι : Type*} [Fintype ι] (μ : ι → ℝ) (hμ : ∀ x, 0 < μ x)
     (R : Finset ι) (A B : ι → Finset ι) (hself : ∀ g ∈ R, g ∈ A g)
     (hAB : ∀ g ∈ R, ∀ g' ∈ B g, A g = B g') :
@@ -119,17 +85,12 @@ theorem transport {ι : Type*} [Fintype ι] (μ : ι → ℝ) (hμ : ∀ x, 0 < 
           refine le_of_eq (sum_eq_zero fun g hg => ?_)
           rw [if_neg (fun h => hex ⟨g, hg, h⟩)]
 
-/-! ## Horizontal separation -/
-
-/-- The horizontal index of `Q_j` is the dyadic cell of the normalised abscissa. -/
 theorem Qc_fst_dcell (π : Proc N Φ C) (l : ℕ) (g : Φ) (j : ℕ) (g' : Φ) :
     (Qc π l g j g').1 = Covariance.dcell j (xN π l g g') := by
   simp only [Qc, Proc.cellAt, Rectangles.dyadicCell]
   unfold Covariance.dcell xN
   rw [mul_div_assoc]
 
-/-- Two points in the same dyadic cell of depth `j` but in different children lie on opposite
-sides of the line between the children. -/
 theorem half_side {t t' : ℝ} {j : ℕ} (h0 : Covariance.dcell j t = Covariance.dcell j t')
     (h1 : Covariance.dcell (j + 1) t ≠ Covariance.dcell (j + 1) t') :
     (t < Covariance.dleft j t + 1 / 2 ^ (j + 1) ∧ Covariance.dleft j t + 1 / 2 ^ (j + 1) ≤ t') ∨
@@ -167,9 +128,6 @@ theorem half_side {t t' : ℝ} {j : ℕ} (h0 : Covariance.dcell j t = Covariance
     · rw [lt_div_iff₀ hpos]; linarith
     · rw [div_le_iff₀ hpos]; linarith
 
-/-- **Horizontal separation of the pair**: outside the first exclusion
-`|x_P - (x_j + 2^{-j-1})| < κ_x 2^{-j}`, every flag of the opposite half is at horizontal distance
-at least `κ_x 2^{-j}` (normalised coordinates). -/
 theorem xsep {π : Proc N Φ C} {κx : ℝ} {l j : ℕ} {g g' : Φ} (hnm : ¬ NearMid π κx l g j)
     (hg' : g' ∈ other π l g j) : κx / 2 ^ j ≤ |xN π l g g - xN π l g g'| := by
   unfold NearMid at hnm
@@ -189,19 +147,12 @@ theorem xsep {π : Proc N Φ C} {κx : ℝ} {l j : ℕ} {g g' : Φ} (hnm : ¬ Ne
     rw [abs_of_pos (by linarith)]
     linarith
 
-/-! ## The set `ℛ_j(f)` -/
-
-/-- **`ℛ_j(f)` of (3.2)** for the flag `g` at the start of segment `l+1` (the law `σ` is that given
-the history): the flags with the same history, the same final slope cell `S_n`, the same horizontal
-cell `X_j` and sheared height `y - s_J x` (`J` the final cell) within the height
-`rootH/2^j = 2Aρ|J|/2^j` of `Q_j`, that is `A 2^{-n-j}` in the normalised coordinates. -/
 def Rset (π : Proc N Φ C) (l : ℕ) (g : Φ) (j : ℕ) : Finset Φ :=
   univ.filter fun g' => π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g ∧
     (Qc π l g j g').1 = (Qc π l g j g).1 ∧
     |π.sy (π.cOf l g) (π.P g') - π.sy (π.cOf l g) (π.P g)| ≤
       π.rootH (π.hist l g) (π.cOf l g) / 2 ^ j
 
-/-- `{e} ∩ Q_j ⊆ ℛ_j(f)`. -/
 theorem Qat_sub_Rset {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) :
     Eq3_7.Qat π l g j ⊆ Rset π l g j := by
   intro g' hg'
@@ -228,11 +179,6 @@ theorem Qat_sub_Rset {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (j : �
   rw [le_div_iff₀ hp]
   linarith
 
-/-! ## (6.7) and the two children of `X_j` -/
-
-/-- **Second case: both horizontal children of `X_j` are heavy.**  The chosen half contains the
-regular leaf (`σ_e`-mass at least `2^{-CD}`), the opposite half has `σ_e`-mass more than `2^{-D}`,
-and `σ(e) ≥ 2^{-a_l-νK}` with `a_l ≤ c_a K`. -/
 theorem heavy_pair2 {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep : C → ℕ}
     {ν K ca δK Λ : ℝ} {l : ℕ} {g : Φ} {j : ℕ} (hreg : Proc.Regular hH l g)
     (hj : j < Proc.leafDepth hH l g) (hbe : ¬ BeBig π T dep ν K l g)
@@ -248,14 +194,14 @@ theorem heavy_pair2 {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} 
   set Z := ∑ x ∈ π.atom l g, π.μ x with hZdef
   set D := π.Dsc l g with hDdef
   have hδK : 0 ≤ δK := hD0.trans hD
-  -- σ(e) ≥ 2^{-(c_a K + ν K)}
+
   have hse : (2 : ℝ) ^ (-(ca * K + ν * K)) ≤ Z / hm π l g := by
     have h1 : (2 : ℝ) ^ (-(aSeg π T dep l g + ν * K)) ≤ sigEl π l g := not_lt.1 hbe
     have h2 : (2 : ℝ) ^ (-(ca * K + ν * K)) ≤ (2 : ℝ) ^ (-(aSeg π T dep l g + ν * K)) :=
       Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
     exact h2.trans (h1.trans (Eq3_7.sigEl_le hs))
   have hsep0 : 0 ≤ Z / hm π l g := div_nonneg hZ.le hhm.le
-  -- the two thresholds
+
   have hθ1 : (2 : ℝ) ^ (-(Λ * K)) ≤ (2 : ℝ) ^ (-(π.Cc * D)) * (2 : ℝ) ^ (-(ca * K + ν * K)) := by
     rw [← Real.rpow_add two_pos]
     apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
@@ -269,7 +215,7 @@ theorem heavy_pair2 {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} 
   set n := Xn π l g j g with hn
   have hpar : ∀ x, Xn π l g (j + 1) x / 2 = Xn π l g j x := fun x =>
     (Eq3_7.dyadic_Xn π l g).parent j x
-  -- the child of the leaf
+
   have hc1 : (2 : ℝ) ^ (-(Λ * K)) ≤
       MutualInfo.mass (sig π l g) (Xn π l g (j + 1)) (Xn π l g (j + 1) g) := by
     have hsub : ∀ x ∈ Eq3_7.leafset hH l g, Xn π l g (j + 1) x = Xn π l g (j + 1) g := by
@@ -292,7 +238,6 @@ theorem heavy_pair2 {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} 
       _ = Proc.leafMass hH l g * Z / hm π l g := by ring
       _ ≤ (∑ x ∈ Eq3_7.leafset hH l g, π.μ x) / hm π l g :=
           div_le_div_of_nonneg_right hleaf hhm.le
-  -- the opposite child
   have hc2 : (2 : ℝ) ^ (-(Λ * K)) ≤ (∑ x ∈ other π l g j, π.μ x) / hm π l g := by
     have h0 : 0 ≤ (2 : ℝ) ^ (-D) := Real.rpow_nonneg (by norm_num) _
     calc (2 : ℝ) ^ (-(Λ * K)) ≤ (2 : ℝ) ^ (-D) * (2 : ℝ) ^ (-(ca * K + ν * K)) := hθ2
@@ -331,15 +276,12 @@ theorem heavy_pair2 {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} 
     rw [hh'] at hc1
     exact ⟨hc2', hc1⟩
 
-/-! ## First case: the opposite half stops at the next level -/
-
 theorem Qc_le' {π : Proc N Φ C} {l : ℕ} {g : Φ} {j k : ℕ} (hjk : j ≤ k) {g' : Φ}
     (h : Qc π l g k g' = Qc π l g k g) : Qc π l g j g' = Qc π l g j g := by
   induction k, hjk using Nat.le_induction with
   | base => exact h
   | succ k _ ih => exact ih (Rectangles.dyadicCell_nest _ _ _ _ _ k _ _ h)
 
-/-- The points of the root set in the cell `Q_j(P)`. -/
 def ptsQ (π : Proc N Φ C) (l : ℕ) (g : Φ) (j : ℕ) : Finset (Fin N) :=
   (π.locOf l g).filter fun p =>
     π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) j p = Qc π l g j g
@@ -357,8 +299,6 @@ theorem card_node_eq {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (j : �
     rw [mem_filter] at hp
     exact ⟨⟨p, hp.1⟩, by rw [mem_filter]; exact ⟨mem_univ _, hp.2⟩, rfl⟩
 
-/-- **First case.**  If `σ_e(U_2) ≤ 2^{-D}` at a level `j` above the leaf of `P`, every flag of the
-opposite half `U_2` reaches its leaf at depth `j+1`. -/
 theorem leafDepth_other {π : Proc N Φ C} (hH : π.Hyp) {l j : ℕ} {g g' : Φ}
     (hs : π.selected l g) (hj : j < Proc.leafDepth hH l g) (hg' : g' ∈ other π l g j)
     (hsmall : ∑ x ∈ other π l g j, π.μ x ≤
@@ -411,16 +351,6 @@ theorem leafDepth_other {π : Proc N Φ C} (hH : π.Hyp) {l j : ℕ} {g g' : Φ}
     · rw [Eq3_7.mass_eq hH hs' m, hAe, hQat m hm', hDe, ← Eq3_7.mass_eq hH hs m]; exact hng.1
     · rw [card_node_eq hH l g' m, hpts m hm', ← card_node_eq hH l g m]; exact hng.2
 
-/-! ## Proposition 3.1 at the start of the segments -/
-
-/-- **Proposition 3.1 applied at the start of every segment** (explicit hypothesis).  For the
-process `π` and segment index `l` (segment `l+1`), with `σ` the law of the flag given the history
-(`sig`), the normalised coordinates of `HorizInfo` (start slope cell and root of the segment `[0,1)`),
-the slope tree stopped at the final cells, `a_* = a_l` (`aSeg`), the exceptional set `ℰ` (`Eset π l`)
-and the exceptional depths `𝒳(f)` (`Xset π l f`): for a flag `f` of a selected segment
-(Proposition 4.5 gives `|𝒢(f)| ≥ gK`, `a_l ≤ ΛK` and (3.4)), `f ∉ ℰ`, both children of `X_j(f)`
-of `σ`-mass at least `2^{-ΛK}`, and `f' ∈ ℛ_j(f)` with `|x(f) - x(f')| ≥ κ_x 2^{-j}` and
-`j ∉ 𝒳(f) ∪ 𝒳(f')`, (3.5) holds: `-log σ(ℛ_j(f)) ≥ a_* + 4νK`. -/
 def Prop31At (π : Proc N Φ C) (T : Segments.FlagTree Φ) (dep : C → ℕ) (ν Λ κx K : ℝ)
     (Eset : Proc N Φ C → ℕ → Φ → Prop) (Xset : Proc N Φ C → ℕ → Φ → Finset ℕ) : Prop :=
   ∀ l g g' j, π.selected l g → ¬ Eset π l g → j ∉ Xset π l g → j ∉ Xset π l g' →
@@ -429,9 +359,6 @@ def Prop31At (π : Proc N Φ C) (T : Segments.FlagTree Φ) (dep : C → ℕ) (ν
     g' ∈ Rset π l g j → κx / 2 ^ j ≤ |xN π l g g - xN π l g g'| →
     aSeg π T dep l g + 4 * ν * K ≤ -Real.logb 2 ((∑ x ∈ Rset π l g j, π.μ x) / hm π l g)
 
-/-- **Second case.**  If `σ_e(U_2) > 2^{-D}` at a remaining sample, every flag `f'` of the opposite
-half has `j ∈ 𝒳(f')`: otherwise Proposition 3.1 would give `-log σ(ℛ_j(f)) ≥ a_l + 4νK`, while
-(6.7) gives `-log σ(ℛ_j(f)) < a_l + νK + D ≤ a_l + 2νK`. -/
 theorem case2 {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep : C → ℕ}
     {ν Λ κx K ca δK : ℝ} {Eset : Proc N Φ C → ℕ → Φ → Prop}
     {Xset : Proc N Φ C → ℕ → Φ → Finset ℕ} (hP : Prop31At π T dep ν Λ κx K Eset Xset)
@@ -474,10 +401,6 @@ theorem case2 {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep :
   rw [Real.logb_rpow two_pos (by norm_num)] at hlog
   linarith
 
-/-! ## The remaining samples of one segment index -/
-
-/-- The samples kept after the four exclusions of the proof: not near the line between the
-children of `X_j`, label not excluded by (6.6), `f ∉ ℰ`, `j ∉ 𝒳(f)`. -/
 def Rest (π : Proc N Φ C) (T : Segments.FlagTree Φ) (dep : C → ℕ) (ν κx K : ℝ)
     (Eset : Proc N Φ C → ℕ → Φ → Prop) (Xset : Proc N Φ C → ℕ → Φ → Finset ℕ) (l : ℕ) (g : Φ)
     (j : ℕ) : Prop :=
@@ -487,9 +410,6 @@ theorem self_mem_sameV' {π : Proc N Φ C} {l : ℕ} {g : Φ} (hs : π.selected 
     g ∈ sameV π l g j :=
   mem_filter.2 ⟨π.self_mem_atom l g hs, rfl, rfl⟩
 
-/-- **The remaining samples of one segment index** (the last two paragraphs of the proof before the
-summation): their horizontal weight is at most `1/ln 2` times the mass of the selected flags plus
-the mass-weighted number of exceptional depths. -/
 theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep : C → ℕ}
     {ν Λ κx K ca : ℝ} {Eset : Proc N Φ C → ℕ → Φ → Prop}
     {Xset : Proc N Φ C → ℕ → Φ → Finset ℕ} (hP : Prop31At π T dep ν Λ κx K Eset Xset)
@@ -501,7 +421,7 @@ theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep
       1 / Real.log 2 * ∑ g', π.μ g' *
         ((if π.selected l g' then (1 : ℝ) else 0) + ((Xset π l g').card : ℝ)) := by
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  -- the remaining weight-carrying samples at depth j
+
   set R : ℕ → Finset Φ := fun j => univ.filter fun g =>
     Rest π T dep ν κx K Eset Xset l g j ∧ Proc.Regular hH l g ∧ j < Proc.leafDepth hH l g
     with hRdef
@@ -525,7 +445,7 @@ theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep
           hg (by rw [hRdef, mem_filter]; exact ⟨mem_univ _, hr, h⟩)
         rw [if_neg this, mul_zero]
       · rw [if_neg hr, mul_zero]
-  -- the indicator of the flags reached from a remaining sample
+
   have hind : ∀ j g', (if ∃ g ∈ R j, g' ∈ other π l g j then (1 : ℝ) else 0) ≤
       (if π.selected l g' ∧ Proc.leafDepth hH l g' = j + 1 then (1 : ℝ) else 0) +
         (if j ∈ Xset π l g' then (1 : ℝ) else 0) := by
@@ -549,7 +469,7 @@ theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep
           hD0 hD hδν hΛ
         rw [if_pos hXg]; linarith
     · rw [if_neg hex]; linarith
-  -- one depth
+
   have hj1 : ∀ j, ∑ g, π.μ g *
       (if Rest π T dep ν κx K Eset Xset l g j then hw hH l g j else 0) ≤
       1 / Real.log 2 * ∑ g', π.μ g' *
@@ -567,7 +487,7 @@ theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep
       exact Eq3_7.sameV_eq_other hg.2.2.1.1 hg'
     · refine mul_le_mul_of_nonneg_left (sum_le_sum fun g' _ => ?_) (by positivity)
       exact mul_le_mul_of_nonneg_left (hind j g') (π.μ_pos g').le
-  -- summing over the depths
+
   have hsel : ∀ g', ∑ j ∈ range Jmax,
       (if π.selected l g' ∧ Proc.leafDepth hH l g' = j + 1 then (1 : ℝ) else 0) ≤
         if π.selected l g' then 1 else 0 := by

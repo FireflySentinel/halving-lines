@@ -2,27 +2,6 @@ module
 
 public import Halving.Segments.Base
 
-/-!
-# Lemma 4.4: positions with repeated contact
-
-Setting: a `FlagTree` whose keys are the dyadic digits of a normalised slope `x ω ∈ [0,1)`,
-i.e. `key i ω = ⌊x ω * 2^i⌋`; the point labelling `P`; a stopping level `τ` (the end cell
-`E`); a threshold `Θ = a₀ L` with all cells strictly before `τ` of mass more than `2^{-Θ}`.
-
-A *major* position is a level `i < τ` whose smaller branch has probability at least `λ₀`.
-A *good* position (`GoodAt`) is a major position such that, given the parent cell and `P`,
-each of the two halves contains a cell of depth `i + 1 + r` of conditional probability at least
-`α`, the two cells being separated by at least `γ` times the parent width.
-
-The inputs from other sections are taken as explicit hypotheses in pathwise form:
-* (4.3) for `λ₀`: the expected actual information at non-major positions is at most `ε16`;
-* Corollary 4.3: `H(E | P) = E[∑_{i<τ} infoP]` is at least `c4_3` (see `sum_infoP` for the telescoping);
-* (2.6), one-dimensional, for the chosen shift: the expected `P`-conditional information at the
-  levels where the slope lies within `κ` (relative) of the midline of its cell is at most `η`.
-
-The conclusion `good_positions` is the lower bound for the expected number of good positions.
--/
-
 @[expose] public section
 
 namespace Halving.Segments
@@ -32,9 +11,6 @@ open scoped Classical
 
 noncomputable section
 
-/-! ### Real inequalities -/
-
-/-- Gibbs' inequality for two points: binary entropy is at most the cross-entropy. -/
 theorem binEntropy_le_cross {q r : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
     (h1 : 0 < q → 0 < r) (h2 : q < 1 → r < 1) :
     binEntropy q ≤ q * (-log r) + (1 - q) * (-log (1 - r)) := by
@@ -58,7 +34,6 @@ theorem binEntropy_le_cross {q r : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (hr0 : 0
   simp only [mul_neg]
   linarith
 
-/-- Outside `[a, 1-a]` the binary entropy is at most its value at `a ≤ 1/2`. -/
 theorem binEntropy_le_of_out {q a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1 / 2) (hq0 : 0 ≤ q)
     (hq1 : q ≤ 1) (h : q < a ∨ 1 - a < q) : binEntropy q ≤ binEntropy a := by
   have hm := binEntropy_strictMonoOn.monotoneOn
@@ -71,8 +46,6 @@ theorem binEntropy_le_of_out {q a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1 / 2) (hq0
 theorem neg_logb_one_sub_pos {a : ℝ} (h0 : 0 < a) (h1 : a < 1) : 0 < -logb 2 (1 - a) := by
   have := logb_neg (b := 2) one_lt_two (by linarith) (by linarith : 1 - a < 1)
   linarith
-
-/-! ### Integer division by powers of two -/
 
 theorem int_div_bounds {v D c : ℤ} (hD : 0 < D) (h : v / D = c) : c * D ≤ v ∧ v < c * D + D := by
   have h1 := Int.mul_ediv_add_emod v D
@@ -90,8 +63,6 @@ theorem int_div_eq_of_bounds {v D c : ℤ} (hD : 0 < D) (h1 : c * D ≤ v) (h2 :
 namespace FlagTree
 
 variable {Ω : Type*} [Fintype Ω] (T : FlagTree Ω) {β : Type*} (P : Ω → β)
-
-/-! ### Expectation algebra -/
 
 theorem E_add (f g : Ω → ℝ) : T.E (fun ω => f ω + g ω) = T.E f + T.E g := by
   simp only [E, mul_add, sum_add_distrib]
@@ -111,8 +82,6 @@ theorem E_nonneg {f : Ω → ℝ} (h : ∀ ω, 0 ≤ f ω) : 0 ≤ T.E f :=
 theorem E_sum {ι : Type*} (s : Finset ι) (f : ι → Ω → ℝ) :
     T.E (fun ω => ∑ i ∈ s, f i ω) = ∑ i ∈ s, T.E (f i) := by
   simp only [E, mul_sum]; exact sum_comm
-
-/-! ### Sums along paths -/
 
 theorem sum_range_eq_sum_ite (n N : ℕ) (hn : n ≤ N) (f : ℕ → ℝ) :
     ∑ i ∈ range n, f i = ∑ i ∈ range N, (if i < n then f i else 0) := by
@@ -155,7 +124,6 @@ theorem sum_ite_le_of_cellP (i : ℕ) (Q : Ω → Prop) [DecidablePred Q] (g g' 
     · exact hfib ω₀ hq
     · simp [hq] at hp
 
-/-- Level-by-level fiber comparison, summed along the paths up to a stopping level. -/
 theorem path_le (τ : Ω → ℕ) (hτ : T.IsStop τ) (Q : ℕ → Ω → Prop) [∀ i ω, Decidable (Q i ω)]
     (g g' : ℕ → Ω → ℝ)
     (hQ : ∀ i ω ω', ω' ∈ T.cellP P i ω → (Q i ω' ↔ Q i ω))
@@ -170,8 +138,6 @@ theorem path_le (τ : Ω → ℕ) (hτ : T.IsStop τ) (Q : ℕ → Ω → Prop) 
     rw [hτ i ω ω' ((T.mem_cellP P).1 h).2, hQ i ω ω' h]
   · intro ω₀ hq
     exact hfib i ω₀ hq.1 hq.2
-
-/-! ### Conditional splits -/
 
 theorem mem_cell_of_mem_cellP {i : ℕ} {ω ω' : Ω} (h : ω' ∈ T.cellP P i ω) :
     ω' ∈ T.cellP triv i ω := (T.mem_cell).2 ((T.mem_cellP P).1 h).2
@@ -207,9 +173,6 @@ theorem leftP_lt_one_iff (i : ℕ) (ω : Ω) :
   · rintro ⟨ω', h1, h2⟩
     exact div_pos (T.mass_pos (mem_filter.2 ⟨h1, h2⟩)) (T.cmP_pos P i ω)
 
-/-- Conditioning on `P` does not increase the information of a fork: on every
-`P`-conditional cell the weighted conditional information is at most the weighted actual
-information. -/
 theorem gibbs_cell (i : ℕ) (ω₀ : Ω) :
     ∑ ω ∈ T.cellP P i ω₀, T.μ ω * T.infoP P i ω ≤ ∑ ω ∈ T.cellP P i ω₀, T.μ ω * T.J i ω := by
   rw [T.sum_cellP_infoP P]
@@ -235,7 +198,6 @@ theorem gibbs_cell (i : ℕ) (ω₀ : Ω) :
   rw [e]
   exact div_le_div_of_nonneg_right hg (log_pos one_lt_two).le
 
-/-- At a balanced fork the conditional information is at least `-log(1-α)`. -/
 theorem infoP_ge_of_bal {i : ℕ} {ω : Ω} {a : ℝ} (h1 : a ≤ T.leftP P i ω)
     (h2 : T.leftP P i ω ≤ 1 - a) : -logb 2 (1 - a) ≤ T.infoP P i ω := by
   unfold infoP
@@ -247,10 +209,6 @@ theorem infoP_ge_of_bal {i : ℕ} {ω : Ω} {a : ℝ} (h1 : a ≤ T.leftP P i ω
   have := logb_le_logb_of_le (by norm_num : (1:ℝ) < 2) hp hle
   linarith
 
-/-! ### The count of major positions -/
-
-/-- Along each path the number of positions before `τ` whose smaller branch has probability at
-least `lam` is at most `Θ / (-log(1-lam)) + 1`. -/
 theorem count_major_le (τ : Ω → ℕ) (Θ : ℝ) (hΘ : 0 ≤ Θ)
     (hthr : ∀ ω i, i < τ ω → (2 : ℝ) ^ (-Θ) < T.cm i ω) (lam : ℝ) (hl : 0 < lam)
     (hl' : lam < 1) (ω : Ω) :
@@ -285,14 +243,9 @@ theorem count_major_le (τ : Ω → ℕ) (Θ : ℝ) (hΘ : 0 ≤ Θ)
     have h4 : (if lam ≤ T.sb n ω then (1 : ℝ) else 0) ≤ 1 := by split_ifs <;> norm_num
     linarith
 
-/-! ### Near the midline, and good positions -/
-
-/-- The slope of `ω` lies within `κ` (relative to the width of its level-`i` cell) of the
-midline of that cell. -/
 def Near (x : Ω → ℝ) (κ : ℝ) (i : ℕ) (ω : Ω) : Prop :=
   |x ω * 2 ^ i - ((T.key i ω : ℝ) + 1 / 2)| < κ
 
-/-- `P`-conditional mass of the flags near the midline of the level-`i` cell. -/
 def nearMass (x : Ω → ℝ) (κ : ℝ) (i : ℕ) (ω : Ω) : ℝ :=
   T.mass ((T.cellP P i ω).filter (T.Near x κ i)) / T.cmP P i ω
 
@@ -300,10 +253,6 @@ theorem nearMass_congr (x : Ω → ℝ) (κ : ℝ) {i : ℕ} {ω ω' : Ω} (h : 
     T.nearMass P x κ i ω' = T.nearMass P x κ i ω := by
   unfold nearMass; rw [T.cellP_congr P h, T.cmP_congr P h]
 
-/-- A good position: major (smaller branch at least `lam`), and given the parent cell and `P`
-the left and the right half each contain a depth-`(i+1+r)` cell (keys `kL`, `kR`) of conditional
-probability at least `α`; the gap between the two cells is at least `γ` parent widths
-(a parent width is `2^{r+1}` fine widths). -/
 def GoodAt (lam α γ : ℝ) (r i : ℕ) (ω : Ω) : Prop :=
   lam ≤ T.sb i ω ∧ ∃ kL kR : ℤ, kL / 2 ^ r = 2 * T.key i ω ∧ kR / 2 ^ r = 2 * T.key i ω + 1 ∧
     α * T.cmP P i ω ≤ T.mass ((T.cellP P i ω).filter fun ω' => T.key (i + 1 + r) ω' = kL) ∧
@@ -323,7 +272,6 @@ theorem key_add_div (j r : ℕ) (ω : Ω) : T.key (j + r) ω / 2 ^ r = T.key j �
     rw [pow_succ', ← Int.ediv_ediv_of_nonneg (by norm_num : (0 : ℤ) ≤ 2),
       show j + (r + 1) = (j + r) + 1 by omega, T.key_succ, ih]
 
-/-- Pigeonhole over the `2^r` fine cells inside a child cell. -/
 theorem exists_heavy_fine (j r : ℕ) (c : ℤ) (G : Finset Ω)
     (hG : ∀ ω ∈ G, T.key (j + 1) ω = c) (hpos : 0 < T.mass G) :
     ∃ v : ℤ, v / 2 ^ r = c ∧
@@ -401,8 +349,6 @@ theorem fine_key_gt (i r : ℕ) (ω : Ω) :
   have := Int.lt_floor_add_one (x ω * 2 ^ (i + 1 + r))
   linarith
 
-/-- A major, balanced position whose midline neighbourhood carries conditional mass less than
-`α₁/2` is good, with `α = α₁ / 2^{r+1}` and `γ = κ`, provided `κ 2^r ≥ 1`. -/
 theorem goodAt_of_bal {lam α1 κ : ℝ} {r i : ℕ} {ω : Ω} (hlam : lam ≤ T.sb i ω)
     (hb1 : α1 ≤ T.leftP P i ω) (hb2 : T.leftP P i ω ≤ 1 - α1)
     (hn : T.nearMass P x κ i ω < α1 / 2) (hα1 : 0 < α1) (hκr : 1 ≤ κ * 2 ^ r) :
@@ -414,7 +360,7 @@ theorem goodAt_of_bal {lam α1 κ : ℝ} {r i : ℕ} {ω : Ω} (hlam : lam ≤ T
   have hnear : T.mass (F.filter (T.Near x κ i)) < α1 / 2 * M := by
     unfold nearMass at hn; rw [div_lt_iff₀ hM] at hn; exact hn
   have hkF : ∀ ω' ∈ F, T.key i ω' = k := fun ω' h => ((T.mem_cellP P).1 h).2
-  -- the far parts of the two halves
+
   set GL := F.filter fun ω' => T.IsLeft i ω' ∧ ¬ T.Near x κ i ω' with hGL
   set GR := F.filter fun ω' => ¬ T.IsLeft i ω' ∧ ¬ T.Near x κ i ω' with hGR
   have hmGL : α1 / 2 * M < T.mass GL := by
@@ -456,8 +402,7 @@ theorem goodAt_of_bal {lam α1 κ : ℝ} {r i : ℕ} {ω : Ω} (hlam : lam ≤ T
     have := hy.2.1; rw [not_isLeft_iff] at this; rw [this, hkF y hy.1]) (by linarith)
   have h2r : (0 : ℝ) < 2 ^ r := by positivity
   refine ⟨hlam, vL, vR, hvL, hvR, ?_, ?_, ?_⟩
-  · -- mass of the left fine cell
-    have hsub : (GL.filter fun ω => T.key (i + 1 + r) ω = vL) ⊆
+  · have hsub : (GL.filter fun ω => T.key (i + 1 + r) ω = vL) ⊆
         F.filter fun ω' => T.key (i + 1 + r) ω' = vL := by
       intro y hy; rw [mem_filter] at hy ⊢; exact ⟨(mem_filter.1 hy.1).1, hy.2⟩
     have := T.mass_mono hsub
@@ -471,8 +416,7 @@ theorem goodAt_of_bal {lam α1 κ : ℝ} {r i : ℕ} {ω : Ω} (hlam : lam ≤ T
     have e : α1 / 2 ^ (r + 1) * M = (α1 / 2 * M) / 2 ^ r := by rw [pow_succ]; field_simp
     rw [e, div_le_iff₀ h2r]
     nlinarith
-  · -- separation
-    rw [mem_filter] at hyL hyR
+  · rw [mem_filter] at hyL hyR
     have hyL1 := mem_filter.1 hyL.1
     have hyR1 := mem_filter.1 hyR.1
     have bL := T.left_far_bound x hkey hyL1.2.1 hyL1.2.2
@@ -492,10 +436,6 @@ theorem goodAt_of_bal {lam α1 κ : ℝ} {r i : ℕ} {ω : Ω} (hlam : lam ≤ T
     nlinarith
 
 omit hkey in
-/-- **Lemma 4.4.** Lower bound for the expected number of good positions.  With
-`c₀ = -log(1-λ₀)` and `c₁ = -log(1-α₁)`,
-`E #good ≥ c4_3 - ε16 - h(α₁)(Θ/c₀ + 1) - 2η/(α₁ c₁)`, where `h` is the binary entropy in bits;
-good positions use `α = α₁/2^{r+1}`, `γ = κ` and fine depth `i + 1 + r`. -/
 theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω * 2 ^ i⌋)
     (τ : Ω → ℕ) (hτ : T.IsStop τ) (Θ : ℝ) (hΘ : 0 ≤ Θ)
     (hthr : ∀ ω i, i < τ ω → (2 : ℝ) ^ (-Θ) < T.cm i ω)
@@ -517,21 +457,21 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
   have hc1 : 0 < c1 := neg_logb_one_sub_pos hα1 (by linarith)
   have hlog2 : 0 < log 2 := log_pos one_lt_two
   have hhα0 : 0 ≤ hα := div_nonneg (binEntropy_nonneg hα1.le (by linarith)) hlog2.le
-  -- measurability on conditional cells
+
   have mmaj : ∀ i ω ω', ω' ∈ T.cellP P i ω → T.sb i ω' = T.sb i ω :=
     fun i ω ω' h => T.sb_congr ((T.mem_cellP P).1 h).2
   have mleft : ∀ i ω ω', ω' ∈ T.cellP P i ω → T.leftP P i ω' = T.leftP P i ω :=
     fun i ω ω' h => T.leftP_congr P h
   have mnear : ∀ i ω ω', ω' ∈ T.cellP P i ω → T.nearMass P x κ i ω' = T.nearMass P x κ i ω :=
     fun i ω ω' h => T.nearMass_congr P x κ h
-  -- (A) non-major positions
+
   have hA : T.E (fun ω => ∑ i ∈ range (τ ω), if T.sb i ω < lam0 then T.infoP P i ω else 0)
       ≤ ε16 := by
     refine le_trans (T.path_le P τ hτ (fun i ω => T.sb i ω < lam0) (fun i => T.infoP P i)
       (fun i => T.J i) ?_ ?_) h16
     · intro i ω ω' h; rw [mmaj i ω ω' h]
     · intro i ω₀ _ _; exact T.gibbs_cell P i ω₀
-  -- (B) major, unbalanced
+
   have hB : T.E (fun ω => ∑ i ∈ range (τ ω),
       if lam0 ≤ T.sb i ω ∧ ¬ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1)
       then T.infoP P i ω else 0) ≤ hα * (Θ / c0 + 1) := by
@@ -569,7 +509,7 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
                 (T.count_major_le τ Θ hΘ hthr lam0 hlam0 hlam0' ω) hhα0
       calc _ ≤ T.E (fun _ => hα * (Θ / c0 + 1)) := T.E_mono this
         _ = _ := T.E_const _
-  -- (C) major, balanced: information at most one bit
+
   have hC : T.E (fun ω => ∑ i ∈ range (τ ω),
       if lam0 ≤ T.sb i ω ∧ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1)
       then T.infoP P i ω else 0) ≤
@@ -585,7 +525,7 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
       have : binEntropy (T.leftP P i ω₀) / log 2 ≤ 1 := by
         rw [div_le_one hlog2]; exact binEntropy_le_log_two
       nlinarith [T.cmP_pos P i ω₀]
-  -- (D) major, balanced, heavy near the midline
+
   have hD : T.E (fun ω => ∑ i ∈ range (τ ω),
       if lam0 ≤ T.sb i ω ∧ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1) ∧
         α1 / 2 ≤ T.nearMass P x κ i ω then 1 else 0) ≤
@@ -610,7 +550,7 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
       rw [le_div_iff₀ hM] at h3
       rw [div_mul_eq_mul_div, le_div_iff₀ hα1]
       nlinarith
-  -- pathwise identities and bounds
+
   have P1 : ∀ ω, ∑ i ∈ range (τ ω), T.infoP P i ω =
       (∑ i ∈ range (τ ω), if T.sb i ω < lam0 then T.infoP P i ω else 0) +
       (∑ i ∈ range (τ ω), if lam0 ≤ T.sb i ω ∧
@@ -676,7 +616,7 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
         linarith
     · rw [if_neg hq]
       apply add_nonneg <;> (split_ifs <;> norm_num)
-  -- combine
+
   have e1 := congrArg T.E (funext P1)
   rw [T.E_add, T.E_add] at e1
   have i3 := T.E_mono P3

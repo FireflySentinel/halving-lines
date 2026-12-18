@@ -3,19 +3,6 @@ module
 public import Halving.Prop6_2.RandomChoices
 public import Halving.Prop3_1
 
-/-!
-# Proposition 6.2: Proposition 3.1 at the start of the segments
-
-Proposition 3.1 (`Prop3_1.prop3_1`) is applied, at the start of every segment `l+1` and for every
-history `h` after `l` segments, to the law `σ` of the flag given `h` on the atom
-`{g // hist l g = h}`, with the normalised coordinates of §6.3 (start slope cell and root
-rectangle of the segment `[0,1)`), the stopping depth = relative depth of the final cell, and the
-major cells of the tree model.  The exceptional set `ℰ` and depths `𝒳` are chosen by
-`Classical.choose` from the data of the segment (`sdOf`), so they only depend on the first segments
-and on the shifts of the segment (`Eset62_ss`, `Xset62_ss`); (3.2) gives `Eset62_mass`,
-`Xset62_mass`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -32,9 +19,6 @@ open Finset Process HorizInfo
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-! ## Proposition 3.1 for fixed `B, C_B, K` -/
-
-/-- The conclusion of Proposition 3.1 for given `E, 𝒳`. -/
 def P31Body {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ] (α γ gg κx A Λ ε : ℝ) (r0 B : ℕ) (CB : ℝ)
     (K : ℕ) (σ : Ω → ℝ) (P : Ω → ρ) (x y S : Ω → ℝ) (n : Ω → ℕ) (major : ℕ → ℤ → Prop)
     (E : Set Ω) (X : Ω → Finset ℕ) : Prop :=
@@ -45,14 +29,12 @@ def P31Body {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ] (α γ gg κx A Λ ε :
     κx / 2 ^ j ≤ |x f - x f'| → j ∉ X f → j ∉ X f' →
       a + 4 * Prop3_1.nu α gg * K ≤ -Real.logb 2 (Covariance.mass σ (Prop3_1.Rset x y S n A j f))
 
-/-- **Proposition 3.1 for fixed `B`, `C_B` and `K`.** -/
 def P31Concl (α γ gg κx A Λ ε : ℝ) (r0 B : ℕ) (CB : ℝ) (K : ℕ) : Prop :=
   ∀ {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ] (σ : Ω → ℝ) (P : Ω → ρ) (x y S : Ω → ℝ)
     (n : Ω → ℕ) (major : ℕ → ℤ → Prop),
     Prop3_1.Hyp σ P x y S n major K →
     ∃ (E : Set Ω) (X : Ω → Finset ℕ), P31Body α γ gg κx A Λ ε r0 B CB K σ P x y S n major E X
 
-/-- **Proposition 3.1** (`Prop3_1.prop3_1`) in the form `P31Concl`. -/
 theorem exists_P31Concl {α γ gg κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : α ≤ 1 / 2)
     (hγ0 : 0 < γ) (hγ1 : γ < 1) (hr0 : 1 ≤ r0) (hg0 : 0 < gg) (hg1 : gg < 1) (hκ0 : 0 < κx)
     (hκ1 : κx < 1) (hA : 1 ≤ A) (hΛ : 1 ≤ Λ) (hε : 0 < ε) :
@@ -66,11 +48,6 @@ theorem exists_P31Concl {α γ gg κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) 
   obtain ⟨E, X, h1, h2, h3⟩ := hK K hK' σ P x y S n major hy
   exact ⟨E, X, h1, h2, h3⟩
 
-/-! ## The data of a segment -/
-
-/-- The data of segment `l+1` of a process, as functions of the flag: the history after `l`
-segments, the flag weights, the points, the normalised coordinates, the relative depth of the
-final cell and the major positions. -/
 structure SD (N : ℕ) (Φ H : Type) where
   hist : Φ → H
   μ : Φ → ℝ
@@ -85,17 +62,13 @@ namespace SD
 
 variable {H : Type} (d : SD N Φ H)
 
-/-- The atom of the history `h`. -/
 abbrev Om (h : H) : Type := {g : Φ // d.hist g = h}
 
-/-- One fixed `Fintype` instance on the atoms (classical decidability), used everywhere. -/
 noncomputable instance (priority := high) instFintypeOm (h : H) : Fintype (d.Om h) :=
   @Subtype.fintype Φ (fun g => d.hist g = h) (fun _ => Classical.propDecidable _) _
 
-/-- Its mass. -/
 def hm (h : H) : ℝ := ∑ g ∈ univ.filter (fun g => d.hist g = h), d.μ g
 
-/-- The law `σ` given the history `h`. -/
 def σ (h : H) (f : d.Om h) : ℝ := d.μ f.1 / d.hm h
 
 def Pf (h : H) (f : d.Om h) : Fin N := d.P f.1
@@ -104,17 +77,14 @@ def yf (h : H) (f : d.Om h) : ℝ := d.y f.1
 def Sf (h : H) (f : d.Om h) : ℝ := d.S f.1
 def nf (h : H) (f : d.Om h) : ℕ := d.n f.1
 
-/-- The major cells: depth `i` and index `k` of a major position of some flag of the atom. -/
 def major (h : H) (i : ℕ) (k : ℤ) : Prop :=
   ∃ f : d.Om h, Covariance.dcell i (d.S f.1) = k ∧ d.maj i f.1
 
-/-- The hypotheses of §3 on the atom of `h`. -/
 def Hy (h : H) (K : ℕ) : Prop :=
   Prop3_1.Hyp (d.σ h) (d.Pf h) (d.xf h) (d.yf h) (d.Sf h) (d.nf h) (d.major h) K
 
 variable {α γ gg κx A Λ ε : ℝ} {r0 B : ℕ} {CB : ℝ} {K : ℕ}
 
-/-- The exceptional set and depths chosen by Proposition 3.1 on the atom of `h`. -/
 def EX (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (h : H) :
     Set (d.Om h) × (d.Om h → Finset ℕ) :=
   if hy : d.Hy h K then
@@ -131,11 +101,9 @@ theorem EX_spec (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (h : H) (hy : d.H
   exact Classical.choose_spec (Classical.choose_spec
     (hP (d.σ h) (d.Pf h) (d.xf h) (d.yf h) (d.Sf h) (d.nf h) (d.major h) hy))
 
-/-- `f ∈ ℰ` for the flag `g` at its own history. -/
 def Eg (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (g : Φ) : Prop :=
   (⟨g, rfl⟩ : d.Om (d.hist g)) ∈ (d.EX hP (d.hist g)).1
 
-/-- `𝒳(f)` for the flag `g` at its own history. -/
 def Xg (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (g : Φ) : Finset ℕ :=
   (d.EX hP (d.hist g)).2 ⟨g, rfl⟩
 
@@ -150,12 +118,9 @@ theorem Xg_eq (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) {g g' : Φ} (e : d.
     d.Xg hP g' = (d.EX hP (d.hist g)).2 ⟨g', e⟩ :=
   (d.EX_cast hP e g' rfl).1
 
-/-! ### Summing over the histories -/
-
 theorem hm_pos (hμ : ∀ g, 0 < d.μ g) (g : Φ) : 0 < d.hm (d.hist g) :=
   lt_of_lt_of_le (hμ g) (single_le_sum (fun g' _ => (hμ g').le) (mem_filter.2 ⟨mem_univ _, rfl⟩))
 
-/-- A sum over the flags regrouped by the histories, with the law `σ` of each atom. -/
 theorem sum_by_hist (hμ : ∀ g, 0 < d.μ g) (F : ∀ h : H, d.Om h → ℝ) :
     ∑ g, d.μ g * F (d.hist g) ⟨g, rfl⟩ =
       ∑ h ∈ univ.image d.hist, d.hm h * ∑ f : d.Om h, d.σ h f * F h f := by
@@ -194,7 +159,6 @@ theorem sum_hm (hμ : ∀ g, 0 < d.μ g) : ∑ h ∈ univ.image d.hist, d.hm h =
   unfold hm
   exact sum_fiberwise_of_maps_to (fun g _ => mem_image_of_mem d.hist (mem_univ g)) d.μ
 
-/-- **(3.2), first half, summed over the histories**: `Σ μ(g) 1{g ∈ ℰ} ≤ ε Σ μ`. -/
 theorem sum_Eg_le (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0 < d.μ g)
     (hy : ∀ g, d.Hy (d.hist g) K) (hε : 0 ≤ ε) :
     ∑ g, d.μ g * (if d.Eg hP g then (1 : ℝ) else 0) ≤ ε * ∑ g, d.μ g := by
@@ -215,7 +179,6 @@ theorem sum_Eg_le (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0
   · rw [if_pos hf, Set.indicator_of_mem hf, mul_one]
   · rw [if_neg hf, Set.indicator_of_notMem hf, mul_zero]
 
-/-- **(3.2), second half, summed over the histories**: `Σ μ(g) |𝒳(g)| ≤ C_B Σ μ`. -/
 theorem sum_Xg_le (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0 < d.μ g)
     (hy : ∀ g, d.Hy (d.hist g) K) (hCB : 0 ≤ CB) :
     ∑ g, d.μ g * ((d.Xg hP g).card : ℝ) ≤ CB * ∑ g, d.μ g := by
@@ -232,10 +195,6 @@ theorem sum_Xg_le (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0
 
 end SD
 
-/-! ## The data of segment `l+1` of a process -/
-
-/-- **The data of segment `l+1`** of the process `π` (§6.3 coordinates, `dep` the depth of the
-angle cells, major positions with smaller branch `≥ λ₀` in the flag tree `T` of the tree model). -/
 def sdOf (π : Proc N Φ C) (l : ℕ) (T : Segments.FlagTree Φ) (dep : C → ℕ) (lam0 : ℝ) :
     SD N Φ (C × List (SegRec N)) where
   hist := π.hist l
@@ -246,7 +205,6 @@ def sdOf (π : Proc N Φ C) (l : ℕ) (T : Segments.FlagTree Φ) (dep : C → �
   S := fun g => sN π l g g
   n := fun g => nE π l g dep
   maj := fun i g => i < nE π l g dep ∧ lam0 ≤ T.sb (d0 π l g dep + i) g
-
 theorem sdOf_ss {l : ℕ} {π₁ π₂ : Proc N Φ C} (hS : SameShift l π₁ π₂) (T : Segments.FlagTree Φ)
     (dep : C → ℕ) (lam0 : ℝ) : sdOf π₁ l T dep lam0 = sdOf π₂ l T dep lam0 := by
   have hh : π₁.hist l = π₂.hist l := Eq3_7.ss_hist hS
@@ -280,12 +238,10 @@ theorem sdOf_ss {l : ℕ} {π₁ π₂ : Proc N Φ C} (hS : SameShift l π₁ π
 
 variable {α γ gg κx A Λ ε : ℝ} {r0 B : ℕ} {CB : ℝ} {K : ℕ}
 
-/-- **`ℰ` of Proposition 3.1** at the start of segment `l+1`. -/
 def Eset62 (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (T : Segments.FlagTree Φ) (dep : C → ℕ)
     (lam0 : ℝ) : Proc N Φ C → ℕ → Φ → Prop :=
   fun π l g => (sdOf π l T dep lam0).Eg hP g
 
-/-- **`𝒳(f)` of Proposition 3.1** at the start of segment `l+1`. -/
 def Xset62 (hP : P31Concl α γ gg κx A Λ ε r0 B CB K) (T : Segments.FlagTree Φ) (dep : C → ℕ)
     (lam0 : ℝ) : Proc N Φ C → ℕ → Φ → Finset ℕ :=
   fun π l g => (sdOf π l T dep lam0).Xg hP g

@@ -3,33 +3,6 @@ module
 public import Halving.Prop6_2.Prop3_1Concl
 public import Halving.Process.TreeInputLink
 
-/-!
-# Proposition 4.5 at the start of the segments, on the input of a tree model
-
-For a process `π` on the input `TreeInput.treeInput M σ` of a tree model `M` and a selected segment
-`l+1` of the flag `g`, the three facts that Proposition 3.1 uses on the atom of the history
-`h = π.hist l g` (law `σ` given `h`, normalised slope `sN`, relative depth `n = nE`), with
-`Λ₀ = σ.Lam` and `a_l = aSeg`:
-
-* at least `g K` good positions (`Prop3_1.Gset`);
-* `0 ≤ a_l ≤ Λ₀ K`;
-* the covering condition (3.4) with `a_* = a_l` (`Prop3_1.Cover`).
-
-They are `prop4_5_A45`, in the form of the hypothesis `h45` of `prop31At_of` (`h45_A45`).
-
-The positions of segment `l+1` are the absolute depths `[dpt l g, dpt (l+1) g)`; when
-`dpt (l+1) g = i_s` is a major position, they are the positions `[i_{s-K}, i_s)` of the complete
-segment ending before `i_s` (`win_eq_A45`, `Segments.PathData.win`); relative position `p` is absolute
-depth `dpt l g + p`.  The relative slope cells are the keys of the flag tree shifted by the start
-cell (`scell_A45`), and a flag with the point of `g` and the slope cell of `g` at a depth below the
-start of the segment has the history of `g` (`hist_eq_A45`): the history is a function of the point
-and the earlier angle cells.  So under `σ` the conditional masses given the point and a slope cell
-are those of the flag tree divided by the mass of the atom (`mass_atom_A45`), a good position of
-the tree model (`M.good`, `Segments.FlagTree.GoodAt`) at absolute depth `dpt l g + p` is a good position `p` of §3
-(`good_A45`), and the three facts are part of the selection `Segments.PathData.Sel` of
-Proposition 4.5.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -44,14 +17,10 @@ namespace Prop6_2
 
 open Finset Process HorizInfo TreeInput SlopeTree
 
-/-! ## Two facts for any process -/
-
 section General
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-- With the dyadic angle cells of `Link`, the relative dyadic cells of the normalised slope are
-the keys of `T` shifted by the start cell. -/
 theorem dcell_sN_link {π : Proc N Φ C} {T : Segments.FlagTree Φ} {θs : ℝ} {dep : C → ℕ}
     {ky : C → ℤ} (hL : Link π T θs dep ky) (l : ℕ) (g y : Φ) (t : ℕ) :
     Covariance.dcell t (sN π l g y) = T.key (d0 π l g dep + t) y - 2 ^ t * ky (c0 π l g) := by
@@ -66,8 +35,6 @@ theorem dcell_sN_link {π : Proc N Φ C} {T : Segments.FlagTree Φ} {θs : ℝ} 
     ring
   rw [e, Int.floor_sub_intCast]
 
-/-- **The mass under `σ` of a set of flags of the atom** is its mass divided by the mass of the
-atom. -/
 theorem mass_atom_A45 (π : Proc N Φ C) (l : ℕ) (T : Segments.FlagTree Φ) (dep : C → ℕ) (lam0 : ℝ)
     (g : Φ) (s : Finset Φ) (hs : ∀ x ∈ s, π.hist l x = π.hist l g) :
     Covariance.mass ((sdOf π l T dep lam0).σ (π.hist l g)) {f | f.1 ∈ s} =
@@ -101,8 +68,6 @@ theorem mass_atom_A45 (π : Proc N Φ C) (l : ℕ) (T : Segments.FlagTree Φ) (d
 
 end General
 
-/-! ## The segments of the process on the input of a tree model -/
-
 section A
 
 variable {M : TreeModel} {σ : SegPar}
@@ -120,13 +85,11 @@ theorem cOf_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M
   unfold Proc.cOf
   exact cell_A π hI (l + 1) g
 
-/-- The start of segment `l+1` is the absolute depth `dpt l g`. -/
 theorem d0_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (l : ℕ) (g : M.Φ) :
     d0 π l g Prod.fst = dpt M σ l g := by
   unfold d0
   rw [c0_A45 π hI, cF_fst_A45]
 
-/-- The relative depth of the end cell of segment `l+1`. -/
 theorem nE_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (l : ℕ) (g : M.Φ) :
     nE π l g Prod.fst = dpt M σ (l + 1) g - dpt M σ l g := by
   unfold nE
@@ -138,9 +101,6 @@ theorem end_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M
   have := dpt_mono (σ := σ) l g
   omega
 
-/-- **The history is a function of the point and the earlier angle cells**: a flag with the point
-of `g` and the slope cell of `g` at a depth `D` at least the start of segment `l+1` has the
-history of `g` after `l` segments. -/
 theorem hist_eq_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l D : ℕ}
     {g g' : M.Φ} (hD : dpt M σ l g ≤ D) (hP : π.P g' = π.P g)
     (hk : M.T.key D g' = M.T.key D g) : π.hist l g' = π.hist l g := by
@@ -155,15 +115,11 @@ theorem hist_eq_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
   · rw [Proc.hist_fst, Proc.hist_fst]
     exact hcell
   · rw [Proc.hist_snd, Proc.hist_snd, hP, hcell]
-
-/-- The relative dyadic cells of the normalised slope are the keys of `M.T` at the absolute depths,
-shifted by the start cell. -/
 theorem dcell_sN_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (l : ℕ)
     (g y : M.Φ) (t : ℕ) :
     Covariance.dcell t (sN π l g y) = M.T.key (dpt M σ l g + t) y - 2 ^ t * (cF M σ l g).2 := by
   rw [dcell_sN_link (link_A π hI), d0_A45 π hI, c0_A45 π hI]
 
-/-- The slope cells `S_t` of §3 on the atom of `h = π.hist l g`. -/
 theorem scell_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (l : ℕ) (g : M.Φ)
     (f : (sdOf π l M.T Prod.fst σ.lam0).Om (π.hist l g)) (t : ℕ) :
     Prop3_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) t f =
@@ -172,11 +128,6 @@ theorem scell_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput
   show Covariance.dcell t (sN π l f.1 f.1) = _
   rw [sN_hist e, dcell_sN_A45 π hI]
 
-/-! ### The positions of a segment -/
-
-/-- **The positions of a complete segment.**  For `l ≥ 1`, when segment `l+1` ends before a major
-position `i_s = dpt (l+1) g` below the stopping level, the complete segment `[i_{s-K}, i_s)` is
-`[dpt l g, dpt (l+1) g)`. -/
 theorem win_eq_A45 {l : ℕ} (hl : 1 ≤ l) {g : M.Φ} (hlt : dpt M σ (l + 1) g < M.stop g) :
     (pth M σ g).win σ.K (dpt M σ (l + 1) g) = Ico (dpt M σ l g) (dpt M σ (l + 1) g) := by
   obtain ⟨-, hmc⟩ := dpt_maj (σ := σ) (l := l + 1) (by rw [bM_succ]; omega) hlt
@@ -191,7 +142,6 @@ theorem win_eq_A45 {l : ℕ} (hl : 1 ≤ l) {g : M.Φ} (hlt : dpt M σ (l + 1) g
     have := (dpt_le_iff (σ := σ) (l := m + 1) (show i < M.stop g by omega)).1 h1
     exact ⟨h2, by omega⟩
 
-/-- **`a_l` is the information of the complete segment** `[i_{s-K}, i_s)`. -/
 theorem aSeg_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} (hl : 1 ≤ l)
     {g : M.Φ} (hlt : dpt M σ (l + 1) g < M.stop g) :
     aSeg π M.T Prod.fst l g = (pth M σ g).winInfo σ.K (dpt M σ (l + 1) g) := by
@@ -199,12 +149,6 @@ theorem aSeg_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
   rw [win_eq_A45 hl hlt, end_A45 π hI, d0_A45 π hI]
   rfl
 
-/-! ### Good positions -/
-
-/-- **Goodness is unchanged under `σ`**: a good position of the tree model at absolute depth
-`dpt l g + i` of segment `l+1` is the good position `i` of §3 on the atom of the history of `g`
-(the cells `kL, kR` are shifted by the start cell, the conditional masses are divided by the mass of
-the atom). -/
 theorem good_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} {g : M.Φ}
     {i : ℕ} (hi : i < nE π l g Prod.fst)
     (hgood : M.good σ.lam0 σ.α σ.γ σ.r0 (dpt M σ l g + i) g) :
@@ -227,7 +171,7 @@ theorem good_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
     intro f'
     show π.P f'.1 = π.P g ↔ _
     rw [hP]
-  -- the flags of the conditional cell of `g` at depth `dpt l g + i` have the history of `g`
+
   have hcellH : ∀ x ∈ M.T.cellP M.pt (dpt M σ l g + i) g, π.hist l x = π.hist l g := by
     intro x hx
     rw [Segments.FlagTree.mem_cellP] at hx
@@ -296,8 +240,6 @@ theorem good_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
   · push_cast
     linarith
 
-/-- A good position of segment `l+1` of `g`, shifted by the start `dpt l g`, is a good position of §3
-on the atom of the history of `g`. -/
 theorem mem_Gset_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ}
     {g : M.Φ} {p : ℕ} (hp : p ∈ Ico (dpt M σ l g) (dpt M σ (l + 1) g))
     (hgood : (pth M σ g).good p) :
@@ -314,14 +256,6 @@ theorem mem_Gset_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeIn
   rw [show dpt M σ l g + (p - dpt M σ l g) = p by omega]
   exact hgood
 
-/-! ## Proposition 4.5 on the atom -/
-
-/-- **Proposition 4.5 at the start of a selected segment** `l+1` of `g`, for a process on the input
-of the tree model, on the atom of the history `h = π.hist l g` (law `σ` given `h`): with `Λ₀ = σ.Lam`
-and `ν = c_* g/8` (`Prop3_1.nu σ.α σ.g1`),
-1. at least `g K` good positions (`Prop3_1.Gset`);
-2. `0 ≤ a_l ≤ Λ₀ K`;
-3. the covering condition (3.4) with `a_* = a_l` and `Λ = Λ₀`. -/
 theorem prop4_5_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} {g : M.Φ}
     (hsel : π.selected l g) (hΛ : 0 ≤ σ.Lam) :
     σ.g1 * σ.K ≤ ((Prop3_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
@@ -337,8 +271,7 @@ theorem prop4_5_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
   have hwin := win_eq_A45 hl hlt
   have haS := aSeg_A45 π hI hl hlt
   refine ⟨?_, ?_, ?_, ?_⟩
-  · -- (1) the good positions
-    refine hg.trans (Nat.cast_le.2 ?_)
+  · refine hg.trans (Nat.cast_le.2 ?_)
     apply Finset.card_le_card_of_injOn (fun p => p - dpt M σ l g)
     · intro p hp0
       rw [Finset.mem_coe, mem_filter, hwin] at hp0
@@ -347,14 +280,11 @@ theorem prop4_5_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
       rw [Finset.mem_coe, mem_filter, hwin, mem_Ico] at hp0 hp0'
       have he1 : p - dpt M σ l g = p' - dpt M σ l g := he0
       omega
-  · -- (2) `0 ≤ a_l`
-    unfold aSeg
+  · unfold aSeg
     exact sum_nonneg fun p _ => M.T.infoP_nonneg _ p g
-  · -- (2) `a_l ≤ Λ₀ K`
-    rw [haS]
+  · rw [haS]
     exact ha
-  · -- (3) the covering condition (3.4)
-    unfold Prop3_1.Cover
+  · unfold Prop3_1.Cover
     intro E hE1 hE2
     have hEn : ∀ p ∈ E, p + σ.B + dpt M σ l g ≤ dpt M σ (l + 1) g := by
       intro p hp
@@ -400,8 +330,6 @@ theorem prop4_5_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
       have he1 : p - dpt M σ l g = p' - dpt M σ l g := he0
       omega
 
-/-- **The hypothesis `h45` of `prop31At_of`** for a process on the input of a tree model (with
-`K = σ.K`, `Λ = Λ₀ = σ.Lam`). -/
 theorem h45_A45 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (hΛ : 0 ≤ σ.Lam) :
     ∀ l g, π.selected l g →
       σ.g1 * σ.K ≤ ((Prop3_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))

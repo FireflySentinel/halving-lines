@@ -2,18 +2,6 @@ module
 
 public import Halving.Flags.Basic
 
-/-!
-# §5, proof of (5.1): the auxiliary fixed-rank system
-
-For a slope interval `I` and a label set `U`, keep the points of `U` and add one auxiliary point
-for each exchange in `I` with exactly one end in `U`: when a mark enters `U` from outside, an
-auxiliary point loses its mark at that step; when a mark leaves `U`, an auxiliary point gains its
-mark at that step.  The auxiliary points are lines with very negative, resp. very positive slope
-`x`, crossing the separating values between the prescribed consecutive states.  The resulting
-threshold system has fixed rank on the states of `I`, and the activity of the block of any
-`K ⊆ I` is `|A_K ∩ U| + #{exchanges in K with exactly one end in U}`.  Then (2.1) applies.
--/
-
 @[expose] public section
 
 namespace Halving.Flags
@@ -41,8 +29,6 @@ lemma cut_key (hac : a ≤ c) (hcb : c ≤ b)
   calc |θ α - θ c| + 1 = (|θ α - θ c| + 1) / |σ α - σ c| * |σ α - σ c| := by field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_right hterm hpos.le
 
-/-- A line of slope `X ≤ -K` above the separating values at the states `a, …, c` and below at
-`c+1, …, b`. -/
 lemma cut_before_of (hac : a ≤ c) (hcb : c ≤ b)
     (hmono : ∀ α β, a ≤ α → α < β → β ≤ b → σ α < σ β) {K : ℝ}
     (hK : ∀ α, a ≤ α → α ≤ b → α ≠ c → |θ α - θ c| + 1 ≤ K * |σ α - σ c|) (X : ℝ) (hX : K ≤ -X) :
@@ -66,8 +52,6 @@ lemma cut_before_of (hac : a ≤ c) (hcb : c ≤ b)
     have h' := mul_le_mul_of_nonneg_right hX (by linarith : (0:ℝ) ≤ σ α - σ c)
     nlinarith
 
-/-- A line of slope `X ≥ K` below the separating values at the states `a, …, c` and above at
-`c+1, …, b`. -/
 lemma cut_after_of (hac : a ≤ c) (hcb : c ≤ b)
     (hmono : ∀ α β, a ≤ α → α < β → β ≤ b → σ α < σ β) {K : ℝ}
     (hK : ∀ α, a ≤ α → α ≤ b → α ≠ c → |θ α - θ c| + 1 ≤ K * |σ α - σ c|) (X : ℝ) (hX : K ≤ X) :
@@ -141,10 +125,8 @@ theorem crossSteps_eq_empty {K : Set ℝ} (U : Finset (Fin N)) (h : S.exSteps K 
     S.crossSteps K U = ∅ := by
   ext j; simp [mem_crossSteps, h]
 
-/-- First state of the block of exchanges in `K`. -/
 noncomputable def lo (K : Set ℝ) (h : (S.exSteps K).Nonempty) : ℕ := (S.exSteps K).min' h
 
-/-- Last state of the block of exchanges in `K`. -/
 noncomputable def hi (K : Set ℝ) (h : (S.exSteps K).Nonempty) : ℕ := (S.exSteps K).max' h + 1
 
 variable {S}
@@ -170,7 +152,6 @@ theorem hi_le_hi {K K' : Set ℝ} (hKK : K ⊆ K') (h : (S.exSteps K).Nonempty)
     (h' : (S.exSteps K').Nonempty) : S.hi K h ≤ S.hi K' h' :=
   lt_hi (S.exSteps_mono hKK (Finset.max'_mem _ h))
 
-/-- Every exchange of the block of an interval `K` has its slope in `K`. -/
 theorem mem_exSteps_of_block {K : Set ℝ} (hK : K.OrdConnected) (h : (S.exSteps K).Nonempty)
     {j : ℕ} (h1 : S.lo K h ≤ j) (h2 : j < S.hi K h) (hx : S.IsEx j) : j ∈ S.exSteps K := by
   have hm1 := (S.mem_exSteps).mp (Finset.min'_mem _ h)
@@ -184,7 +165,6 @@ theorem σ_mono_block {K : Set ℝ} (h : (S.exSteps K).Nonempty) :
     ∀ α β, S.lo K h ≤ α → α < β → β ≤ S.hi K h → S.σ α < S.σ β :=
   fun _ _ _ hαβ hβ => S.σ_lt_σ hαβ (hβ.trans (hi_le_T h))
 
-/-- A point changes its marking on the block of `K` iff it takes part in an exchange in `K`. -/
 theorem changes_iff {K : Set ℝ} (hK : K.OrdConnected) (h : (S.exSteps K).Nonempty) (i : Fin N) :
     (∃ α ∈ Finset.Icc (S.lo K h) (S.hi K h), ∃ α' ∈ Finset.Icc (S.lo K h) (S.hi K h),
       i ∈ S.M α ∧ i ∉ S.M α') ↔ i ∈ S.active K := by
@@ -211,13 +191,9 @@ theorem changes_iff {K : Set ℝ} (hK : K.OrdConnected) (h : (S.exSteps K).Nonem
 
 variable (S)
 
-/-- Points of the auxiliary system: labels in `U` and exchanges in `I` with one end in `U`. -/
 abbrev AuxPt (U : Finset (Fin N)) (I : Set ℝ) : Type :=
   {i // i ∈ U} ⊕ {j // j ∈ S.crossSteps I U}
 
-/-- The lines of the auxiliary points switch at their own step: the auxiliary point of an
-exchange bringing a mark into `U` is marked exactly up to that step, the other kind exactly
-after it. -/
 def AuxSpec (U : Finset (Fin N)) (I : Set ℝ) (a b : ℕ) (L : ℕ → ℝ × ℝ) : Prop :=
   ∀ j ∈ S.crossSteps I U, ∀ α, a ≤ α → α ≤ b →
     (S.θ α < S.σ α * (L j).1 - (L j).2 ↔ (S.inn j ∈ U ↔ α ≤ j)) ∧
@@ -296,7 +272,6 @@ theorem exists_auxSpec (U : Finset (Fin N)) {I : Set ℝ} (h : (S.exSteps I).Non
     rw [habsX, habsX] at this
     exact_mod_cast (by linarith : (j : ℝ) = j')
 
-/-- Coordinates of the auxiliary system. -/
 def auxX (U : Finset (Fin N)) (I : Set ℝ) (L : ℕ → ℝ × ℝ) : S.AuxPt U I → ℝ :=
   Sum.elim (fun i => S.x i.1) (fun j => (L j.1).1)
 

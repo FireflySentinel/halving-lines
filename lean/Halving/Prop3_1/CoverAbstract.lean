@@ -2,25 +2,12 @@ module
 
 public import Mathlib
 
-/-!
-# Proposition 3.1: the greedy choice of intervals
-
-Auxiliary lemmas for the covering argument in the proof of Proposition 3.1 (`Prop3_1/Covering.lean`,
-(3.14)): from the last good position satisfying (3.13) take `[i-B, i)`, discard the good positions in
-it, and repeat on the earlier ones (`prop3_1_greedy`); the increments of a nondecreasing function over
-the chosen intervals (`prop3_1_telescope`); (3.13) at a position (`Sat_eq3_13`).
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Finset
 
-/-! ### Auxiliary lemmas for the covering argument -/
-
-/-- The greedy choice: from the last element i of S below m take it as an endpoint, discard
-the elements of S in [i - B, i), and repeat below i - B. -/
 theorem prop3_1_greedy (S : Finset ℕ) (B : ℕ) (hSB : ∀ s ∈ S, B ≤ s) (m : ℕ) :
     ∃ E : Finset ℕ, E ⊆ S ∧ (∀ a ∈ E, a < m) ∧
       (∀ a ∈ E, ∀ b ∈ E, a < b → a + B ≤ b) ∧
@@ -57,7 +44,6 @@ theorem prop3_1_greedy (S : Finset ℕ) (B : ℕ) (hSB : ∀ s ∈ S, B ≤ s) (
       intro s hs hsm
       exact absurd ⟨s, Finset.mem_filter.2 ⟨hs, hsm⟩⟩ hne
 
-/-- Increments of a monotone function over separated intervals [a - B, a]. -/
 theorem prop3_1_telescope (f : ℕ → ℝ) (n B : ℕ) (hf : ∀ i i', i ≤ i' → i' ≤ n → f i ≤ f i')
     (E : Finset ℕ) : ∀ m, m ≤ n → (∀ a ∈ E, B ≤ a ∧ a ≤ m) →
       (∀ a ∈ E, ∀ b ∈ E, a < b → a + B ≤ b) →
@@ -82,7 +68,6 @@ theorem prop3_1_telescope (f : ℕ → ℝ) (n B : ℕ) (hf : ∀ i i', i ≤ i'
     have h2 : f a ≤ f m := hf a m haE.2 hm
     linarith
 
-/-- (3.13) at position `i`. -/
 def Sat_eq3_13 (f : ℕ → ℝ) (good : ℕ → Prop) [DecidablePred good] (B : ℕ) (C14 cstar : ℝ)
     (i : ℕ) : Prop :=
   B ≤ i ∧ (B : ℝ) - C14 - 10 * Real.logb 2 B + cstar * ((Ico (i - B) i).filter good).card ≤

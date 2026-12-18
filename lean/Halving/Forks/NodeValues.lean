@@ -2,22 +2,12 @@ module
 
 public import Halving.Forks.Cor4_3
 
-/-!
-# §4.2: node values from the activity of slope intervals
-
-The node value s(V) of a cell V of a representative tree is the activity from the first
-window start to the last window end among its representatives.  From the monotonicity of the
-activity, the activity of the windows (at least 2b) and (2.1) for disjoint subintervals we
-obtain the bounds on s and (A), for every choice of representatives.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
 open Finset Real
 
-/-- Activity of slope intervals, with (2.1) for disjoint subintervals. -/
 structure ActData {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) (p : ℝ) (CA : ℝ → ℝ)
     (b : ℝ) where
   act : ℝ → ℝ → ℝ
@@ -25,14 +15,11 @@ structure ActData {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) 
   act_le_one : ∀ x y, act x y ≤ 1
   act_mono : ∀ x y x' y', x' ≤ x → y ≤ y' → act x y ≤ act x' y'
   act_win : ∀ t, 2 * b ≤ act (C.u t) (C.v t)
-  /-- (2.1): disjoint subintervals of [x, y]. -/
   h4 : ∀ q, p < q → ∀ (κ : Type) (s : Finset κ) (J : κ → ℝ × ℝ) (x y : ℝ),
     (∀ i ∈ s, x ≤ (J i).1 ∧ (J i).1 ≤ (J i).2 ∧ (J i).2 ≤ y) →
     (∀ i ∈ s, ∀ j ∈ s, i ≠ j → (J i).2 ≤ (J j).1 ∨ (J j).2 ≤ (J i).1) →
     ∑ i ∈ s, act (J i).1 (J i).2 ^ q ≤ CA q * act x y ^ q
 
-
-/-- The activity data seen from the configuration with representatives ω. -/
 def ActData.withRep {Φ : Type} [Fintype Φ] [DecidableEq Φ] {C : FlagConfig Φ} {p : ℝ}
     {CA : ℝ → ℝ} {b : ℝ} (G : ActData C p CA b) (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) :
     ActData (C.withRep ω hω) p CA b where
@@ -64,7 +51,6 @@ theorem r_mono {t t' : Fin C.m} (h : t ≤ t') : C.r t ≤ C.r t' := by
   · exact le_trans (C.hr t).2 (le_trans (C.disj t t' h) (C.hr t').1)
   · rw [h]
 
-/-- Representative cells are contiguous in the window order. -/
 theorem rep_contig {n : ℕ} {t1 t2 t3 : Fin C.m} (h12 : t1 ≤ t2) (h23 : t2 ≤ t3)
     (h1 : t1 ∈ C.repTree.node n t3) : t2 ∈ C.repTree.node n t3 := by
   change t1 ∈ Finset.univ.filter (fun j => cidx C.θ n (C.r j) = cidx C.θ n (C.r t3)) at h1
@@ -76,7 +62,6 @@ theorem rep_contig {n : ℕ} {t1 t2 t3 : Fin C.m} (h12 : t1 ≤ t2) (h23 : t2 �
   rw [cidx_eq_iff]
   exact ⟨le_trans m1.1 (C.r_mono h12), lt_of_le_of_lt (C.r_mono h23) m3.2⟩
 
-/-- Two disjoint nonempty contiguous sets of windows are ordered. -/
 theorem contig_order {V W : Finset (Fin C.m)}
     (hVc : ∀ a b c, a ≤ b → b ≤ c → a ∈ V → c ∈ V → b ∈ V)
     (hWc : ∀ a b c, a ≤ b → b ≤ c → a ∈ W → c ∈ W → b ∈ W)
@@ -109,7 +94,6 @@ namespace FlagConfig
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 variable {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b)
 
-/-- The node value of a set of representatives: the activity of its span. -/
 noncomputable def sval (V : Finset (Fin C.m)) : ℝ :=
   if h : V.Nonempty then G.act (C.u (V.min' h)) (C.v (V.max' h)) else 0
 
@@ -143,7 +127,6 @@ theorem sval_root : C.sval G Finset.univ ≤ 1 := by
   · exact G.act_le_one _ _
   · norm_num
 
-/-- (A) for the representative tree, from (2.1). -/
 theorem hypA_of_act (hb : 0 < b) {q : ℝ} (hq : p < q) (hq0 : 0 < q) :
     C.repTree.HypA (C.sval G) q (CA q) := by
   classical
@@ -151,7 +134,7 @@ theorem hypA_of_act (hb : 0 < b) {q : ℝ} (hq : p < q) (hq0 : 0 < q) :
   set V := C.repTree.node n i with hVdef
   have hV := C.node_nonempty n i
   have hsV : 0 < C.sval G V := lt_of_lt_of_le (by linarith) (C.sval_ge G n i)
-  -- each member of F is a nonempty contiguous cell
+
   have hmem : ∀ W ∈ F, W.Nonempty ∧ (∃ n' j, W = C.repTree.node n' j) ∧ W ⊆ V := by
     intro W hW
     obtain ⟨⟨n', j, rfl⟩, hsub, _⟩ := hF W hW
@@ -205,7 +188,6 @@ namespace FlagConfig
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 variable {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b)
 
-/-- The data of Lemma 4.2 from the activity, (2.1), and (B) for every choice of representatives. -/
 noncomputable def lemma4_2data (hb : 0 < b) (hp : 0 < p) {CB : ℝ → ℝ}
     (hB : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) (ξ : ℝ), 0 < ξ →
       (C.withRep ω hω).repTree.HypB (C.sval G) ξ (CB ξ)) :

@@ -3,24 +3,12 @@ module
 public import Halving.Defs
 public import Halving.Sweep
 
-/-!
-# From halving lines to the activity function
-
-A generic shear `(x, y) ↦ (x + t y, y)` preserves orientations and makes all `x`-coordinates
-distinct.  Distinct halving lines have distinct slopes; around each such slope a small generic
-interval contains a change of the rank-`n/2` marked set.  Hence `n` points with `X ≥ 1` halving
-lines give `X` disjoint intervals of activity at least one point, i.e. `1/n ≤ A X`.
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Finset
 
-/-! ### Slopes and values of a sweep -/
-
-/-- The slope at which the values of `i` and `j` coincide. -/
 private noncomputable def sl {ι : Type*} (C : Sweep ι) (i j : ι) : ℝ :=
   (C.y j - C.y i) / (C.x j - C.x i)
 
@@ -42,7 +30,6 @@ private lemma generic_of_ne_sl {ι : Type*} (C : Sweep ι) {s : ℝ}
   rw [eq_div_iff hd]
   linear_combination -hab
 
-/-- A finite set of reals is uniformly separated. -/
 private lemma exists_sep (F : Finset ℝ) :
     ∃ ε > 0, ∀ a ∈ F, ∀ b ∈ F, a ≠ b → ε ≤ |a - b| := by
   classical
@@ -59,7 +46,6 @@ private lemma exists_sep (F : Finset ℝ) :
     intro a ha b hb hab
     exact absurd ⟨_, mem_image.mpr ⟨(a, b), by simp [ha, hb, hab], rfl⟩⟩ hne
 
-/-- An affine function of the slope keeps its sign on a window around `s0` that avoids its zero. -/
 private lemma sign_keep {a b s0 s ε : ℝ} (hs : |s - s0| < ε) (h0 : s0 * a - b ≠ 0)
     (hsep : b / a ≠ s0 → ε ≤ |b / a - s0|) : (0 < s * a - b ↔ 0 < s0 * a - b) := by
   by_cases ha : a = 0
@@ -88,10 +74,6 @@ private lemma sign_keep {a b s0 s ε : ℝ} (hs : |s - s0| < ε) (h0 : s0 * a - 
   · intro h; by_contra h'; rw [not_lt] at h'; nlinarith
   · intro h; by_contra h'; rw [not_lt] at h'; nlinarith
 
-/-! ### Halving pairs in value space -/
-
-/-- `i, j` is a halving pair of the sweep: at the slope where their values tie, no other point
-ties with them and `m` points lie strictly above and `m` strictly below, `2 m + 2 = n`. -/
 private def HV {ι : Type*} [Fintype ι] (C : Sweep ι) (i j : ι) : Prop :=
   i ≠ j ∧ (∀ r, r ≠ i → r ≠ j → C.val r (sl C i j) ≠ C.val i (sl C i j)) ∧
     ∃ m : ℕ, 2 * m + 2 = Fintype.card ι ∧
@@ -139,8 +121,6 @@ private lemma HV_unique {ι : Type*} [Fintype ι] (C : Sweep ι) {i j i' j' : ι
   · exact Or.inr ⟨rfl, rfl⟩
   · exact absurd rfl hne
 
-/-- Near the tie slope of a halving pair `i, j`, the point `i` is marked exactly when `j` is
-not above it. -/
 private lemma marked_iff {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep ι) {i j : ι}
     (h : HV C i j) {ε : ℝ} (hsep : ∀ r, sl C i r ≠ sl C i j → ε ≤ |sl C i r - sl C i j|)
     {s : ℝ} (hs : |s - sl C i j| < ε) :
@@ -193,7 +173,6 @@ private lemma marked_iff {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep �
   · simp only [hj, ↓reduceIte, not_true_eq_false, iff_false]; omega
   · simp only [hj, ↓reduceIte, not_false_eq_true, iff_true]; omega
 
-/-- The first point of a halving pair is active on a small window around the tie slope. -/
 private lemma active_of_HV {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep ι) {i j : ι}
     (h : HV C i j) {δ : ℝ} (hδ : 0 < δ)
     (hsep : ∀ r, sl C i r ≠ sl C i j → 2 * δ ≤ |sl C i r - sl C i j|)
@@ -229,10 +208,6 @@ private lemma active_of_HV {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep
     · rw [m1]; intro hlt; linarith
     · rw [m2, not_not]; linarith
 
-/-! ### From the point set to the sweep -/
-
-/-- After the shear `(X, Y) ↦ (X + t Y, Y)`, the value gap at the tie slope of `i, j` is the
-orientation of `P i, P j, P r` up to the factor `-(x j - x i)`. -/
 private lemma orient_val {ι : Type*} (C : Sweep ι) (P : ι → Pt) (t : ℝ)
     (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2)
     {i j : ι} (hij : i ≠ j) (r : ι) :
@@ -241,7 +216,6 @@ private lemma orient_val {ι : Type*} (C : Sweep ι) (P : ι → Pt) (t : ℝ)
   have h1 : sl C i j * (C.x j - C.x i) = C.y j - C.y i := div_mul_cancel₀ _ hd
   simp only [Sweep.val, orient, hx, hy] at h1 ⊢
   linear_combination ((P r).1 + t * (P r).2 - ((P i).1 + t * (P i).2)) * h1
-
 private lemma HV_of_isHalving {n : ℕ} (C : Sweep (Fin n)) (P : Fin n → Pt) (t : ℝ)
     (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2)
     (hPinj : Function.Injective P) {S : Finset Pt} (hSP : S = univ.map ⟨P, hPinj⟩)
@@ -300,12 +274,11 @@ private lemma HV_of_isHalving {n : ℕ} (C : Sweep (Fin n)) (P : Fin n → Pt) (
         · intro hh; nlinarith
       rw [e1, e2]; omega
 
-/-- `1 / |S| ∈ AValues X` where `X` is the number of halving lines (when `X ≠ 0`). -/
 theorem inv_card_mem_AValues {S : Finset Pt} (hS : NoThreeCollinear S)
     (hX : (halvingLines S).card ≠ 0) :
     (1 : ℝ) / S.card ∈ AValues (halvingLines S).card := by
   classical
-  -- enumerate `S`
+
   let P : Fin S.card → Pt := fun r => (S.equivFin.symm r : Pt)
   have hPinj : Function.Injective P := Subtype.val_injective.comp S.equivFin.symm.injective
   have hsurj : ∀ p ∈ S, ∃ r, P r = p := fun p hp => ⟨S.equivFin ⟨p, hp⟩, by simp [P]⟩
@@ -315,7 +288,6 @@ theorem inv_card_mem_AValues {S : Finset Pt} (hS : NoThreeCollinear S)
     constructor
     · intro hp; exact hsurj p hp
     · rintro ⟨r, rfl⟩; exact (S.equivFin.symm r).2
-  -- a shear making the `x`-coordinates distinct
   obtain ⟨t, ht⟩ := Infinite.exists_notMem_finset
     ((univ : Finset (Fin S.card × Fin S.card)).image
       fun ij => -((P ij.1).1 - (P ij.2).1) / ((P ij.1).2 - (P ij.2).2))
@@ -336,7 +308,7 @@ theorem inv_card_mem_AValues {S : Finset Pt} (hS : NoThreeCollinear S)
   let C : Sweep (Fin S.card) := ⟨fun r => (P r).1 + t * (P r).2, fun r => (P r).2, hxinj⟩
   have hHV : ∀ i j, IsHalving S (P i) (P j) → HV C i j := fun i j h =>
     HV_of_isHalving C P t (fun _ => rfl) (fun _ => rfl) hPinj hSP hS h
-  -- critical slopes and their separation
+
   let F : Finset ℝ := (univ : Finset (Fin S.card × Fin S.card)).image fun ij => sl C ij.1 ij.2
   have hslF : ∀ a b, sl C a b ∈ F := fun a b => mem_image.mpr ⟨(a, b), mem_univ _, rfl⟩
   obtain ⟨ε, hε, hF⟩ := exists_sep F
@@ -351,7 +323,7 @@ theorem inv_card_mem_AValues {S : Finset Pt} (hS : NoThreeCollinear S)
     have := hF _ (hslF a b) _ hs0 hne
     rw [← hab, hs] at this
     linarith
-  -- halving slopes
+
   let H : Finset ℝ := ((univ : Finset (Fin S.card × Fin S.card)).filter
     fun ij => HV C ij.1 ij.2).image fun ij => sl C ij.1 ij.2
   have hHF : ∀ s ∈ H, ∃ i j, HV C i j ∧ sl C i j = s := by
@@ -382,7 +354,7 @@ theorem inv_card_mem_AValues {S : Finset Pt} (hS : NoThreeCollinear S)
     rcases HV_unique C hv hv' hs'.symm with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1, h2]
     · rw [h1, h2, pair_comm]
-  -- the intervals
+
   let σ : Fin (halvingLines S).card → ℝ := fun a => H.orderEmbOfFin rfl (Fin.castLE hle a)
   have hσH : ∀ a, σ a ∈ H := fun a => H.orderEmbOfFin_mem rfl _
   have hσmono : StrictMono σ := fun a b hab =>
@@ -403,7 +375,7 @@ theorem inv_card_mem_AValues {S : Finset Pt} (hS : NoThreeCollinear S)
         have h2 := hF _ (hHsubF _ (hσH a)) _ (hHsubF _ (hσH b)) (ne_of_lt h1)
         rw [abs_sub_comm, abs_of_pos (sub_pos.mpr h1)] at h2
         linarith }
-  -- `S` is nonempty
+
   have hNpos : 0 < S.card := by
     obtain ⟨T, hT⟩ := card_pos.mp (Nat.pos_of_ne_zero hX)
     unfold halvingLines at hT

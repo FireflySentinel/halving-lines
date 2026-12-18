@@ -3,31 +3,6 @@ module
 public import Halving.MutualInfo.Tree
 public import Halving.MutualInfo.Numeric
 
-/-!
-# Lemma 3.3: the mutual information needed for local conditional independence
-
-Fix a segment and its flag distribution `σ` (here `μ` on a finite set `Ω` of flags).
-
-* **First term of (3.7), estimate (3.10).**  For fixed `j` the conditioning partitions
-  `U_i = (X_j, S_i, coarse W_j-cell)` are nested in `i`, `U_{i+B+r}` determines the fine
-  variables `A_i = (S_{i+r}, fine W_j-cell)`.  Averaged over the flags, the first term of (3.7) with
-  `B_ν = X_{j+r}` is `I(X_{j+r}; A_i | U_i)` (`sum_klCond`, `cmi_comm`), which is at most
-  `H(X_{j+r}|U_i) - H(X_{j+r}|U_{i+B+r})`; summed over `i` this is at most
-  `(B+r) H(X_{j+r} | X_j)` (`sum_cmi_le`).  The comparison holds inside each value of `X_j`
-  (restricted measures), and summing over the nodes with two heavy children uses the entropy bound in the proof of Lemma 3.3:
-  `first_terms_le`.
-* **Second term of (3.7), estimate (3.11).**  For fixed `i` the partitions `V_j = (S_i, X_j, T)` are
-  nested in `j`.  The second term at the sample's `T` is at most the sum over all `T`, i.e. the
-  conditional expectation of the divergence (`second_term_le`); its average is
-  `I(S_{i+r}; X_{j+r}, fine Z_i-cell | V_j)`, summed over `j` at most `(B+r) H(S_{i+r} | S_i) ≤ (B+r) r`,
-  and over the main angular positions (at most `K` on each path) at most `(B+r) r K`:
-  `second_terms_le`.
-* **Weights.**  With horizontal weight densities at most `c σ` (`c = 2C/Z + 1/ln 2` from the origin-end density in the proof of Proposition 6.2 and
-  the bound at the end of the second flag), placed only on nodes with two heavy children, the weighted number of
-  positions where a term of (3.7) exceeds `χ` is bounded by Markov's inequality:
-  `weighted_count_le` and the assembled `lemma3_3_count`.
--/
-
 @[expose] public section
 
 namespace Halving.MutualInfo
@@ -52,7 +27,6 @@ theorem Determines.prod {W : Ω → α} {V : Ω → β} {U : Ω → γ} (h₁ : 
 
 theorem Determines.refl (W : Ω → α) : Determines W W := fun _ _ h => h
 
-/-- `I(A;Y|Z) = I(Y;A|Z)`. -/
 theorem cmi_comm (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) : cmi μ A Y Z = cmi μ Y A Z := by
   unfold cmi
   rw [cell_congr (μ := μ) (W := pr A (pr Y Z)) (V := pr Y (pr A Z))
@@ -65,13 +39,11 @@ theorem cmi_comm (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) : cmi μ A Y Z 
   refine Finset.sum_congr rfl fun ω _ => ?_
   rw [mul_comm (cell μ (pr A Z) ω)]
 
-/-- `I(Y;A|Z) ≤ H(Y|Z) - H(Y|U')` when `U'` determines `(A, Z)`. -/
 theorem cmi_le_sub (hμ : ∀ ω, 0 ≤ μ ω) (Y : Ω → α) (A : Ω → β) (Z : Ω → γ) {U' : Ω → δ}
     (h : Determines U' (pr A Z)) : cmi μ Y A Z ≤ condEnt μ Y Z - condEnt μ Y U' := by
   rw [cmi_eq_sub hμ]
   linarith [condEnt_anti hμ Y h]
 
-/-- Telescoping with lag `L` for a nonincreasing nonnegative sequence. -/
 theorem sum_sub_shift_le (h : ℕ → ℝ) (hanti : ∀ i, h (i + 1) ≤ h i) (hnn : ∀ i, 0 ≤ h i)
     (L N : ℕ) : ∑ i ∈ range N, (h i - h (i + L)) ≤ L * h 0 := by
   have key : ∑ i ∈ range N, (h i - h (i + L)) = ∑ i ∈ range L, (h i - h (N + i)) := by
@@ -103,9 +75,6 @@ theorem determines_zero {U : ℕ → Ω → γ} (hU : ∀ i, Determines (U (i + 
   have := determines_shift hU 0 i
   rwa [zero_add] at this
 
-/-- The telescoping estimate behind (3.10) and (3.11): if the conditioning partitions `U_i` are
-nested, `U_0` determines `X₀` and `U_{i+L}` determines `A_i`, then
-`∑_i I(Y; A_i | U_i) ≤ L · H(Y | X₀)`. -/
 theorem sum_cmi_le (hμ : ∀ ω, 0 ≤ μ ω) (Y : Ω → α) (X0 : Ω → β) (U : ℕ → Ω → γ)
     (A : ℕ → Ω → δ) (L : ℕ) (hU : ∀ i, Determines (U (i + 1)) (U i))
     (hU0 : Determines (U 0) X0) (hA : ∀ i, Determines (U (i + L)) (A i)) (N : ℕ) :
@@ -124,11 +93,9 @@ end Basics
 
 section Restrict
 
-/-- `μ` restricted to an event. -/
 def restrict (μ : Ω → ℝ) (P : Ω → Prop) [DecidablePred P] : Ω → ℝ :=
   fun ω => if P ω then μ ω else 0
 
-/-- The event `P` is a function of `Z`. -/
 def Respects (Z : Ω → α) (P : Ω → Prop) : Prop := ∀ ω ω', Z ω = Z ω' → (P ω ↔ P ω')
 
 variable {P : Ω → Prop} [DecidablePred P]
@@ -163,8 +130,6 @@ theorem klCond_restrict (A : Ω → α) (Y : Ω → β) {Z : Ω → γ} (hP : Re
     mass_restrict (W := pr A Z) (fun ω' h => (hP ω' ω (Prod.mk.inj h).2).2 hω),
     mass_restrict (W := Z) (fun ω' h => (hP ω' ω h).2 hω)]
 
-/-- The restricted average of the divergence is the conditional mutual information of the
-restricted measure. -/
 theorem sum_restrict_klCond (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) {Z : Ω → γ}
     (hP : Respects Z P) :
     ∑ ω, restrict μ P ω * klCond μ A Y Z ω = cmi (restrict μ P) A Y Z := by
@@ -183,7 +148,6 @@ theorem condEnt_restrict (X : Ω → α) {Y : Ω → β} (hP : Respects Y P) :
   · rw [cell_restrict hP hω, cell_restrict (hP.of_determines (determines_pr_snd X Y)) hω]
   · simp [restrict, hω]
 
-/-- The tower property restricted to an event that is a function of `G`. -/
 theorem sum_restrict_condExp (hμ : ∀ ω, 0 ≤ μ ω) {G : Ω → α} (hP : Respects G P)
     (F : Ω → ℝ) :
     ∑ ω, restrict μ P ω * condExp μ G F ω = ∑ ω, restrict μ P ω * F ω := by
@@ -205,13 +169,6 @@ end Restrict
 section FirstTerm
 
 open Classical in
-/-- **(3.10) summed over `i`, then over the horizontal nodes with both children of probability at least `θ` (proof of
-Proposition 6.2), using the entropy bound in the proof of Lemma 3.3.**
-For each `j` let `U j i` (`i = 0, 1, …`) be the nested partitions `(X_j, S_i, coarse W_j-cell)` and
-`A j i` the fine variables `(S_{i+r}, fine W_j-cell)`, determined by `U j (i + L)` (`L = B + r`).
-The first term of (3.7), with `B_ν = X_{j+r}`, averaged over the flags whose `X_j` has two
-children of probability at least `θ`, summed over all `i < N` and `j < J`, is at most
-`L (r log₂(1/θ) + 2^{r+1}/ln 2)`. -/
 theorem first_terms_le (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ ω = 1) (X : ℕ → Ω → ℕ)
     (hX : DyadicCells X) {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (r L J N : ℕ)
     (U : ℕ → ℕ → Ω → γ) (A : ℕ → ℕ → Ω → δ)
@@ -256,9 +213,6 @@ end FirstTerm
 
 section SecondTerm
 
-/-- The second term of (3.7) at the sample `ω`: the conditional average, given `G`, of the divergence
-on the sample's cell `V ω` only.  Summing over all cells bounds it by the full conditional
-average. -/
 theorem second_term_le (hμ : ∀ ω, 0 ≤ μ ω) (G : Ω → α) (A : Ω → β) (Y : Ω → γ) (V : Ω → δ)
     (ω : Ω) :
     condExp μ G (fun ω' => if V ω' = V ω then klCond μ A Y V ω' else 0) ω ≤
@@ -276,7 +230,6 @@ theorem second_term_nonneg (hμ : ∀ ω, 0 ≤ μ ω) (G : Ω → α) (A : Ω �
     · exact klCond_nonneg hμ A Y V ω'
     · exact le_rfl) ω
 
-/-- `H(S_{k+r} | S_k) ≤ r` (times the mass) for dyadic angular cells. -/
 theorem condEnt_dyadic_le (hμ : ∀ ω, 0 ≤ μ ω) (S : ℕ → Ω → ℕ) (hS : DyadicCells S) (k r : ℕ) :
     condEnt μ (S (k + r)) (S k) ≤ r * ∑ ω, μ ω := by
   have h := condEnt_le_logb_card hμ (S (k + r)) (S k) (fun ω => S (k + r) ω % 2 ^ r)
@@ -294,12 +247,6 @@ theorem condEnt_dyadic_le (hμ : ∀ ω, 0 ≤ μ ω) (S : ℕ → Ω → ℕ) (
   exact h
 
 open Classical in
-/-- **(3.11) summed over `j`, then over the main angular positions.**  For each `i` let `V i j`
-(`j = 0, 1, …`) be the nested partitions `(S_i, X_j, T)` (`T` the coarse `Z_i`-cell), `Y i j` the fine
-variables `(X_{j+r}, fine Z_i-cell)` determined by `V i (j + L)`, and `G i j` the conditioning
-`(S_i, X_j, H, X_{j+r})` of the outer average in (3.7).  If every path meets at most `K` main
-positions `i < I`, the second terms of (3.7) at the main positions, summed over `j < J` and
-averaged, are at most `L r K`. -/
 theorem second_terms_le (hμ : ∀ ω, 0 ≤ μ ω) (S : ℕ → Ω → ℕ) (hS : DyadicCells S)
     (main : ℕ → ℕ → Prop) {K : ℝ} (r L I J : ℕ)
     (hK : ∀ ω, ∑ i ∈ range I, (if main i (S i ω) then (1:ℝ) else 0) ≤ K)

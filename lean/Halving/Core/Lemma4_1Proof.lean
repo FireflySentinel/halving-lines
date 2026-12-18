@@ -2,33 +2,12 @@ module
 
 public import Halving.Core.System
 
-/-!
-# Lemma 4.1 (sparse sampling), proof of the paper
-
-The first alternative is reduced to the second: for `x₀ = -R`, `y₀ = -R s₀` with `R` a large
-power of two, `a(s) - s x₀ + y₀ = R (s - s₀) + a(s)` has multiplicity at most `3 b₁`
-(`bandMult_of_slope`). Under the second alternative, the transfers between consecutive states
-are coupled proportionally. In the coordinates `b = -1/X`, `c = Y/X` (`X = x - x₀`,
-`Y = y - y₀`), the points of mass at least `θ` are split on each axis at a largest
-gap between successive distinct coordinates, recursively; a point receives a digit when it
-enters a child of relative mass less than `τ`, and its code is the sum of its merged digits
-weighted by `4⁻¹, 4⁻², …`. The code is a bounded potential of bounded variation, and every
-transfer outside the bands assigned to its endpoints raises the code by a fixed amount. The
-remaining transfers (bands assigned to the endpoints, light points, crossing or
-zero-parameter transfers) are bounded separately. Before this, the number of points of positive
-mass is reduced to `O(M)`.
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Finset
 
-/-! ## Lemma 4.1 (sparse sampling): definitions -/
-
-/-- The values `v t` are nonzero and each sign/dyadic band `[2^i, 2^{i+1})` contains at most
-`b₁` of the absolute values. -/
 def BandMult {n : ℕ} (v : Fin n → ℝ) (b₁ : ℕ) : Prop :=
   (∀ t, v t ≠ 0) ∧ ∀ (pos : Bool) (i : ℤ),
     (univ.filter fun t => (0 < v t ↔ pos = true) ∧
@@ -38,19 +17,14 @@ namespace TSys
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 
-/-- Sum of the distances between consecutive states. -/
 noncomputable def adjDistSum (T : TSys ι n) : ℝ :=
   ∑ t : Fin n, if h : t.val + 1 < n then T.dist t ⟨t.val + 1, h⟩ else 0
-
 end TSys
-
 namespace Lemma4_1Proof
 
 set_option linter.unusedSectionVars false
 
 section PartA
-
-/-! ### Powers of two -/
 
 lemma two_zpow_pos (j : ℤ) : (0:ℝ) < (2:ℝ) ^ j := zpow_pos (by norm_num) j
 
@@ -68,17 +42,8 @@ lemma lt_zpow_log_succ (r : ℝ) : r < (2:ℝ) ^ (Int.log 2 r + 1) := by
   have := Int.lt_zpow_succ_log_self (R := ℝ) (b := 2) (by norm_num) r
   exact_mod_cast this
 
-/-! ### Codes of digit strings
-
-A digit slot is a pair (axis, rank): `false` for the `b`-axis, `true` for the `c`-axis, and the
-rank of the split on that axis.  For the band index `i` of the parameter, a `b`-digit at a
-split of level `Lb k` has key `Lb k` and a `c`-digit at a split of level `Lc k` has key
-`Lc k + i`; digits are ordered by increasing key, `b` first at equal keys, and by rank on each
-axis. -/
-
 variable (Lb Lc : ℕ → ℤ)
 
-/-- The position of a digit slot in the merged order for the band index `i`. -/
 def rk (i : ℤ) (a : Bool × ℕ) : ℤ ×ₗ ℕ :=
   toLex (if a.1 then 2 * (Lc a.2 + i) + 1 else 2 * Lb a.2, a.2)
 
@@ -134,7 +99,6 @@ lemma rk_inj (i : ℤ) {a b : Bool × ℕ} (h : rk Lb Lc i a = rk Lb Lc i b) : a
   · exfalso; omega
   · rw [h.2]
 
-/-- Position (starting from 1) of a slot in the merged string. -/
 noncomputable def lpos (S : Finset (Bool × ℕ)) (i : ℤ) (a : Bool × ℕ) : ℕ :=
   1 + (S.filter (fun b => rk Lb Lc i b < rk Lb Lc i a)).card
 
@@ -189,8 +153,6 @@ lemma sum_lpos_le (S : Finset (Bool × ℕ)) (i : ℤ) (T : Finset (Bool × ℕ)
   apply sum_quarter_pow_le
   intro k hk; obtain ⟨a, ha, rfl⟩ := mem_image.1 hk; exact hN a ha
 
-/-- The code of a signed digit string at band index `i`: the signed digits multiplied by
-`4⁻¹, 4⁻², …` in the merged order. -/
 noncomputable def score (S : Finset (Bool × ℕ)) (sg : Bool × ℕ → ℝ) (i : ℤ) : ℝ :=
   ∑ a ∈ S, sg a * (1/4:ℝ) ^ (lpos Lb Lc S i a)
 
@@ -231,8 +193,6 @@ lemma sum_split (S : Finset (Bool × ℕ)) (i : ℤ) (a₀ : Bool × ℕ) (ha₀
   rw [this, sum_insert (by simp)]
   ring
 
-/-- The gap of the code across an edge whose strings agree up to a distinguishing digit that
-is negative at the start and positive at the end. -/
 lemma score_gap (SP SQ : Finset (Bool × ℕ)) (sgP sgQ : Bool × ℕ → ℝ) (i : ℤ)
     (hsgP : ∀ a, |sgP a| ≤ 1) (hsgQ : ∀ a, |sgQ a| ≤ 1)
     (aP aQ : Bool × ℕ) (haP : aP ∈ SP) (haQ : aQ ∈ SQ) (hsP : sgP aP = -1) (hsQ : sgQ aQ = 1)
@@ -295,16 +255,12 @@ lemma rk_lt_iff_of_cross {i i' : ℤ} (S : Finset (Bool × ℕ))
   · have := h y x hb ha; rw [rk_tf, rk_tf]; omega
   · rw [rk_tt, rk_tt]
 
-/-! ### The code as a function of the parameter -/
-
-/-- Signs with the `c`-digits reversed for negative parameters. -/
 noncomputable def sgv (sgb sgc : ℕ → ℝ) (v : ℝ) (a : Bool × ℕ) : ℝ :=
   if a.1 then (if 0 < v then sgc a.2 else -sgc a.2) else sgb a.2
 
 noncomputable def Gv (S : Finset (Bool × ℕ)) (sgb sgc : ℕ → ℝ) (v : ℝ) : ℝ :=
   if v = 0 then 0 else score Lb Lc S (sgv sgb sgc v) (Int.log 2 |v|)
 
-/-- The parameter values at which the merged order of the digits of `S` may change. -/
 noncomputable def Dset (S : Finset (Bool × ℕ)) : Finset ℝ :=
   insert 0 ((S ×ˢ S).image (fun p => (2:ℝ) ^ (Lb p.1.2 - Lc p.2.2)) ∪
     (S ×ˢ S).image (fun p => -(2:ℝ) ^ (Lb p.1.2 - Lc p.2.2)))
@@ -319,7 +275,6 @@ lemma card_Dset (S : Finset (Bool × ℕ)) : (Dset Lb Lc S).card ≤ 1 + 2 * S.c
   have h4 := card_image_le (s := S ×ˢ S) (f := fun p => -(2:ℝ) ^ (Lb p.1.2 - Lc p.2.2))
   rw [card_product] at h3 h4
   nlinarith
-
 lemma abs_sgv_le {sgb sgc : ℕ → ℝ} (hsgb : ∀ j, |sgb j| ≤ 1) (hsgc : ∀ j, |sgc j| ≤ 1)
     (v : ℝ) (a : Bool × ℕ) : |sgv sgb sgc v a| ≤ 1 := by
   unfold sgv; split_ifs
@@ -393,7 +348,6 @@ lemma Gv_eq_of_no_D {S : Finset (Bool × ℕ)} {sgb sgc : ℕ → ℝ} {v v' : �
         linarith
     · intro h; omega
 
-/-- Oscillation weight of the code over a parameter interval. -/
 noncomputable def oscW (D : Finset ℝ) (x z : ℝ) : ℝ :=
   if x ≠ z ∧ ∃ d ∈ D, min x z ≤ d ∧ d ≤ max x z then 2/3 else 0
 
@@ -429,8 +383,6 @@ lemma Gv_osc (S : Finset (Bool × ℕ)) {sgb sgc : ℕ → ℝ} (hsgb : ∀ j, |
         have e2 := hconst y x (le_trans (min_le_right _ _) h1) h2 (le_max_left _ _)
         exact ⟨by rw [e2]; simp, by rw [← e1]; simp⟩
 
-/-- Each value is met by at most two non-degenerate consecutive intervals of a monotone or
-antitone sequence. -/
 lemma card_hit_le_two (n : ℕ) (w : ℕ → ℝ)
     (hw : (∀ t t', t ≤ t' → t' < n → w t ≤ w t') ∨ (∀ t t', t ≤ t' → t' < n → w t' ≤ w t))
     (d : ℝ) :
@@ -530,8 +482,6 @@ section Flags
 
 open Classical
 
-/-! ### Chains of mass drops -/
-
 lemma chain_aux (g : ℤ → ℝ) (hg : ∀ j j', j ≤ j' → g j' ≤ g j) (W : ℝ) (hW : ∀ j, g j ≤ W)
     (r : ℝ) (hr : 0 ≤ r) :
     ∀ J : Finset ℤ, (∀ j ∈ J, g j ≤ r * g (j-1)) → ∀ a ∈ J, (∀ x ∈ J, x ≤ a) →
@@ -618,24 +568,12 @@ lemma card_le_of_chain_log (g : ℤ → ℝ) (hg : ∀ j j', j ≤ j' → g j' �
   have h7 : (m:ℝ) ≤ Real.log (W / θ) / τ := by rw [le_div_iff₀ hτ0]; linarith
   linarith
 
-
-
-/-! ### Splitting at the largest gaps
-
-The points of a finite set `H` are split on one axis (coordinate `p`) at a largest gap between
-successive distinct coordinates, and the split is repeated in both children.  A gap is named by
-its left end `u` (a *cut*).  Cuts are ordered by decreasing length, from left to right at equal
-lengths; the split across the cut of rank `k` in this order is the `k`-th split.  The node
-containing `R` just before the `k`-th split is the set `clu R k` of the points separated from
-`R` only by cuts of rank at least `k`. -/
-
 section tree
 
 open Classical
 
 variable {ι : Type*} [Fintype ι]
 
-/-- `u` lies in the half-open interval between `a` and `b`. -/
 def Btw (a b u : ℝ) : Prop := min a b ≤ u ∧ u < max a b
 
 lemma btw_iff {a b u : ℝ} : Btw a b u ↔ (a ≤ u ∧ u < b) ∨ (b ≤ u ∧ u < a) := by
@@ -672,18 +610,14 @@ lemma btw_tri {a b c u : ℝ} (h : Btw a c u) : Btw a b u ∨ Btw b c u := by
 
 variable (μ : ι → ℝ) (H : Finset ι) (p : ι → ℝ)
 
-/-- The values of the coordinate on `H`. -/
 noncomputable def Vals : Finset ℝ := H.image p
 
-/-- The cuts: values followed by a larger value. -/
 noncomputable def Cuts : Finset ℝ := (Vals H p).filter (fun u => ∃ w ∈ Vals H p, u < w)
 
-/-- The next value after `u`. -/
 noncomputable def nxt (u : ℝ) : ℝ :=
   if h : ((Vals H p).filter (fun w => u < w)).Nonempty then
     ((Vals H p).filter (fun w => u < w)).min' h else u
 
-/-- The length of the gap at the cut `u`. -/
 noncomputable def gap (u : ℝ) : ℝ := nxt H p u - u
 
 lemma nxt_spec {u : ℝ} (hu : u ∈ Cuts H p) :
@@ -704,7 +638,6 @@ lemma mem_vals {R : ι} (hR : R ∈ H) : p R ∈ Vals H p := mem_image_of_mem p 
 lemma mem_cuts {R Q : ι} (hR : R ∈ H) (hQ : Q ∈ H) (h : p R < p Q) : p R ∈ Cuts H p :=
   mem_filter.2 ⟨mem_vals H p hR, p Q, mem_vals H p hQ, h⟩
 
-/-- The order of the splits: larger gaps first, from left to right at equal gaps. -/
 def Bef (u u' : ℝ) : Prop := gap H p u' < gap H p u ∨ (gap H p u = gap H p u' ∧ u < u')
 
 lemma bef_irrefl (u : ℝ) : ¬ Bef H p u u := by
@@ -729,7 +662,6 @@ lemma bef_total {u u' : ℝ} (h : u ≠ u') : Bef H p u u' ∨ Bef H p u' u := b
     · right; right; exact ⟨hg.symm, hu⟩
   · left; left; exact hg
 
-/-- The rank of a cut: the number of cuts split before it. -/
 noncomputable def rank (u : ℝ) : ℕ := ((Cuts H p).filter (fun u' => Bef H p u' u)).card
 
 lemma rank_lt_of_bef {u u' : ℝ} (hu : u ∈ Cuts H p) (h : Bef H p u u') :
@@ -768,7 +700,6 @@ lemma rank_lt_card {u : ℝ} (hu : u ∈ Cuts H p) : rank H p u < H.card := by
   have h2 : (Cuts H p).card ≤ H.card := (card_filter_le _ _).trans card_image_le
   omega
 
-/-- The node containing `R` before the `k`-th split. -/
 noncomputable def clu (R : ι) (k : ℕ) : Finset ι :=
   H.filter (fun R' => ∀ u ∈ Cuts H p, Btw (p R) (p R') u → k ≤ rank H p u)
 
@@ -805,7 +736,6 @@ lemma clu_disj {P Q : ι} {u : ℝ} (hu : u ∈ Cuts H p) (hb : Btw (p P) (p Q) 
   · have := hR1.2 u hu h; omega
   · have := hR2.2 u hu (btw_symm.1 h); omega
 
-/-- The sum of the gaps between two values is the distance between them. -/
 lemma span_le_sum : ∀ (N : ℕ) (a z : ℝ), a ∈ Vals H p → z ∈ Vals H p → a ≤ z →
     ((Vals H p).filter (fun w => a ≤ w ∧ w < z)).card ≤ N →
     z - a ≤ ∑ u ∈ (Cuts H p).filter (fun u => a ≤ u ∧ u < z), gap H p u := by
@@ -854,8 +784,6 @@ lemma span_le_sum : ∀ (N : ℕ) (a z : ℝ), a ∈ Vals H p → z ∈ Vals H p
     · subst heq; simp only [sub_self]
       exact sum_nonneg (fun u hu => (gap_pos H p (mem_filter.1 hu).1).le)
 
-/-- The split separating two points: the first cut between them, which is a largest gap
-between them. -/
 lemma sep_cut {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hpq : p P < p Q) :
     ∃ u ∈ Cuts H p, p P ≤ u ∧ u < p Q ∧
       (∀ u' ∈ Cuts H p, Btw (p P) (p Q) u' → rank H p u ≤ rank H p u') ∧
@@ -887,15 +815,12 @@ lemma sep_cut {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hpq : p P < p Q) :
       _ ≤ H.card * gap H p u := mul_le_mul_of_nonneg_right hDc (gap_pos H p hu.1).le
   · have := (nxt_spec H p hu.1).2.2 (p Q) (mem_vals H p hQ) hb'.2
     unfold gap; linarith [hb'.1]
-
-/-- The sign of the digit at the `k`-th split: `-1` in the left child, `+1` in the right child. -/
 noncomputable def lsgT (R : ι) (k : ℕ) : ℝ :=
   if ∃ u ∈ Cuts H p, rank H p u = k ∧ p R ≤ u then -1 else 1
 
 lemma abs_lsgT_le (R : ι) (k : ℕ) : |lsgT H p R k| ≤ 1 := by
   unfold lsgT; split_ifs <;> norm_num
 
-/-- The level of the `k`-th split: minus the dyadic logarithm of its gap. -/
 noncomputable def levT (k : ℕ) : ℤ :=
   if h : ∃ u ∈ Cuts H p, rank H p u = k then -Int.log 2 (gap H p h.choose) else 0
 
@@ -906,7 +831,6 @@ lemma levT_eq {u : ℝ} (hu : u ∈ Cuts H p) : levT H p (rank H p u) = -Int.log
   have := rank_inj H p h.choose_spec.1 hu h.choose_spec.2
   rw [this]
 
-/-- Levels do not decrease along the order of the splits. -/
 lemma levT_mono {k k' : ℕ} (hk : ∃ u ∈ Cuts H p, rank H p u = k)
     (hk' : ∃ u ∈ Cuts H p, rank H p u = k') (h : k ≤ k') : levT H p k ≤ levT H p k' := by
   obtain ⟨u, hu, rfl⟩ := hk
@@ -915,15 +839,11 @@ lemma levT_mono {k k' : ℕ} (hk : ∃ u ∈ Cuts H p, rank H p u = k)
   have := Int.log_mono_right (b := 2) (gap_pos H p hu') (gap_anti_rank H p hu hu' h)
   omega
 
-/-- The separation of two points on one axis at the `r`-th split, the first point going to the
-left child. -/
 def SepAt (P Q : ι) (r : ℕ) : Prop :=
   (∀ k ≤ r, clu H p P k = clu H p Q k) ∧ Disjoint (clu H p P (r+1)) (clu H p Q (r+1)) ∧
     (∃ u ∈ Cuts H p, rank H p u = r) ∧ lsgT H p P r = -1 ∧ lsgT H p Q r = 1 ∧
     ∀ k < r, lsgT H p P k = lsgT H p Q k
 
-/-- Two points of `H` with `p P < p Q` are separated at the split across a largest gap between
-them; this gap is at least `(p Q - p P) / |H|`. -/
 theorem sepAt_of_lt {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hpq : p P < p Q) :
     ∃ u ∈ Cuts H p, SepAt H p P Q (rank H p u) ∧
       p Q - p P ≤ H.card * gap H p u ∧ gap H p u ≤ p Q - p P := by
@@ -952,9 +872,6 @@ theorem sepAt_of_lt {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hpq : p P < p Q) :
     · rw [if_pos hc, if_pos (e.1 hc)]
     · rw [if_neg hc, if_neg (fun h => hc (e.2 h))]
 
-/-! ### Masses of the nodes -/
-
-/-- The mass of the node containing `R` before the `k`-th split. -/
 noncomputable def gm (R : ι) (k : ℕ) : ℝ := ∑ R' ∈ clu H p R k, μ R'
 
 lemma gm_anti (hμ : ∀ i, 0 ≤ μ i) (R : ι) {k k' : ℕ} (h : k ≤ k') :
@@ -970,7 +887,6 @@ lemma le_gm (hμ : ∀ i, 0 ≤ μ i) {R : ι} (hR : R ∈ H) (k : ℕ) : μ R �
 lemma gm_nonneg (hμ : ∀ i, 0 ≤ μ i) (R : ι) (k : ℕ) : 0 ≤ gm μ H p R k :=
   sum_nonneg (fun i _ => hμ i)
 
-/-- At the separating split the two children have total mass at most that of the parent. -/
 lemma gm_split (hμ : ∀ i, 0 ≤ μ i) {P Q : ι} {r : ℕ} (h0 : clu H p P r = clu H p Q r)
     (hd : Disjoint (clu H p P (r+1)) (clu H p Q (r+1))) :
     gm μ H p P (r+1) + gm μ H p Q (r+1) ≤ gm μ H p P r := by
@@ -982,7 +898,6 @@ lemma gm_split (hμ : ∀ i, 0 ≤ μ i) {P Q : ι} {r : ℕ} (h0 : clu H p P r 
   · exact clu_anti H p P (Nat.le_succ r) hR
   · rw [h0]; exact clu_anti H p Q (Nat.le_succ r) hR
 
-/-- A drop of the node mass happens only at the rank of a cut. -/
 lemma cut_of_drop (hμ : ∀ i, 0 ≤ μ i) {R : ι} {k : ℕ} (h : gm μ H p R (k+1) < gm μ H p R k) :
     ∃ u ∈ Cuts H p, rank H p u = k := by
   have hne : ¬ clu H p R k ⊆ clu H p R (k+1) := by
@@ -996,10 +911,8 @@ lemma cut_of_drop (hμ : ∀ i, 0 ≤ μ i) {R : ι} {k : ℕ} (h : gm μ H p R 
   obtain ⟨u, hu, hb, hlt⟩ := h2 h1.1
   exact ⟨u, hu, le_antisymm (by omega) (h1.2 u hu hb)⟩
 
-/-- A significant split: the child entered has relative mass at most `1 - τ`. -/
 def sigT (τ : ℝ) (R : ι) (k : ℕ) : Prop := gm μ H p R (k+1) ≤ (1 - τ) * gm μ H p R k
 
-/-- A digit: the child entered has relative mass less than `τ`. -/
 def digT (τ : ℝ) (R : ι) (k : ℕ) : Prop := gm μ H p R (k+1) < τ * gm μ H p R k
 
 lemma sigT_of_digT (hμ : ∀ i, 0 ≤ μ i) {τ : ℝ} (hτ : τ ≤ 1/2) {R : ι} {k : ℕ}
@@ -1020,8 +933,6 @@ lemma sigT_congr {P Q : ι} {k : ℕ} (τ : ℝ) (h0 : clu H p P k = clu H p Q k
     (sigT μ H p τ P k ↔ sigT μ H p τ Q k) ∧ (digT μ H p τ P k ↔ digT μ H p τ Q k) := by
   unfold sigT digT gm; rw [h0, h1]; exact ⟨Iff.rfl, Iff.rfl⟩
 
-/-- At most `K` digits for a point of mass at least `θ` when `τ ^ K` times the total mass is
-less than `θ`. -/
 lemma card_digT_le (hμ : ∀ i, 0 ≤ μ i) {τ θ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) (K : ℕ)
     (hK : τ ^ K * (∑ i, μ i) < θ) {R : ι} (hR : R ∈ H) (hθR : θ ≤ μ R) (J : Finset ℕ)
     (hJ : ∀ k ∈ J, digT μ H p τ R k) : J.card ≤ K := by
@@ -1037,7 +948,6 @@ lemma card_digT_le (hμ : ∀ i, 0 ≤ μ i) {τ θ : ℝ} (hτ0 : 0 ≤ τ) (h�
       exact ⟨hθR.trans (le_gm μ H p hμ hR k), (hJ k hk).le⟩)
   rwa [card_image_of_injective _ (fun a b h => by simpa using h)] at h
 
-/-- The number of significant splits of a point of mass at least `θ`. -/
 lemma card_sigT_le (hμ : ∀ i, 0 ≤ μ i) {τ θ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) (hθ : 0 < θ)
     (hθW : θ ≤ ∑ i, μ i) {R : ι} (hR : R ∈ H) (hθR : θ ≤ μ R) (J : Finset ℕ)
     (hJ : ∀ k ∈ J, sigT μ H p τ R k) :
@@ -1056,11 +966,6 @@ lemma card_sigT_le (hμ : ∀ i, 0 ≤ μ i) {τ θ : ℝ} (hτ0 : 0 < τ) (hτ1
 
 end tree
 
-/-! ### Key comparison -/
-
-/-- The separating keys of an edge on the two axes differ by at most `log₂ m + 2`, where `m`
-is the number of points: each separating gap is between the coordinate difference divided by
-`m` and the coordinate difference, and the slope of the edge is its parameter. -/
 lemma key_close {db dc gb gc vv : ℝ} {m : ℕ} (hm : 0 < m) (hv : 0 < vv)
     (hdc : dc = vv * db) (hgb1 : db ≤ m * gb) (hgb2 : gb ≤ db) (hgc1 : dc ≤ m * gc)
     (hgc2 : gc ≤ dc) (hgb : 0 < gb) (hgc : 0 < gc) :
@@ -1240,7 +1145,6 @@ lemma adjDistSum_eq : T.adjDistSum = ∑ t ∈ range (n-1), (DN T) t := by
 lemma DN_le_mass (hv : T.Valid) (t : ℕ) : (DN T) t ≤ T.mass univ :=
   sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun i _ _ => hv.hμ i)
 
-/-- Telescoping of the potential: the weighted score increments along transfers are bounded. -/
 lemma potential (hv : T.Valid) (hr : T.FixedRank) (f : ι → ℝ → ℝ) (hf : ∀ R s, |f R s| ≤ 1/3)
     (ω : ι → ℕ → ℝ)
     (hω : ∀ R t, t + 1 < n → ∀ s, sN T t ≤ s → s ≤ sN T (t+1) →
@@ -1317,7 +1221,6 @@ lemma potential (hv : T.Valid) (hr : T.FixedRank) (f : ι → ℝ → ℝ) (hf :
         have h1 := hΦb (n-1); have h2 := hΦb 0
         rw [abs_le] at h1 h2; linarith
 
-
 end tsys
 
 section part
@@ -1365,8 +1268,6 @@ lemma sum_zero_of_meets (hv : T.Valid) {t : ℕ} (Y : ι → ι → Prop) [∀ P
   · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
     simp [this]
 
-
-/-- The transport at points outside `H`: each point takes part in a step with at most its mass. -/
 lemma light_bound (hv : T.Valid) (hr : T.FixedRank) (H : Finset ι) :
     ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * (if P ∉ H ∨ Q ∉ H then 1 else 0) ≤
       (n:ℝ) * ∑ R ∈ univ \ H, T.μ R := by
@@ -1408,7 +1309,6 @@ lemma light_bound (hv : T.Valid) (hr : T.FixedRank) (H : Finset ι) :
     _ ≤ n * ∑ R ∈ univ \ H, T.μ R :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.sub_le n 1) h0
 
-
 end part
 
 end Marks
@@ -1419,11 +1319,8 @@ open Classical
 
 variable {ι : Type*} [Fintype ι]
 
-/-! ### Digit strings of the points -/
-
 variable (μ : ι → ℝ) (H : Finset ι) (b c : ι → ℝ) (τ : ℝ) (N : ℕ)
 
-/-- The digit slots of a point: its digits on the two axes (none outside `H`). -/
 noncomputable def lset (R : ι) : Finset (Bool × ℕ) :=
   if R ∈ H then ((univ : Finset Bool) ×ˢ range N).filter
     (fun a => if a.1 then digT μ H c τ R a.2 else digT μ H b τ R a.2) else ∅
@@ -1436,7 +1333,6 @@ lemma mem_lset_t (R : ι) (k : ℕ) :
     (true, k) ∈ lset μ H b c τ N R ↔ R ∈ H ∧ k < N ∧ digT μ H c τ R k := by
   unfold lset; split_ifs with hR <;> simp [hR]
 
-/-- The code of a point at the parameter value `v`. -/
 noncomputable def GR (R : ι) (v : ℝ) : ℝ :=
   Gv (levT H b) (levT H c) (lset μ H b c τ N R) (lsgT H b R) (lsgT H c R) v
 
@@ -1485,8 +1381,6 @@ lemma card_lset_le (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
     subst ha2
     exact ((mem_lset_t μ H b c τ N R _).1 ha1).2.2
   omega
-
-/-! ### The code across an edge -/
 
 lemma gap_finish (P Q : ι) (vs : ℝ) (hvs : vs ≠ 0) (rb rc : ℕ)
     (hcb : ∀ k < rb, ((false, k) ∈ lset μ H b c τ N P ↔ (false, k) ∈ lset μ H b c τ N Q) ∧
@@ -1552,8 +1446,6 @@ lemma gap_finish (P Q : ι) (vs : ℝ) (hvs : vs ≠ 0) (rb rc : ℕ)
   rw [if_neg hvs, if_neg hvs]
   linarith
 
-/-- The comparison of two digits on one axis is the comparison of their ranks, levels being
-nondecreasing along the splits. -/
 lemma lex_mono_iff {L : ℕ → ℤ} {k k' : ℕ} (hmono : k ≤ k' → L k ≤ L k')
     (hmono' : k' ≤ k → L k' ≤ L k) : (L k < L k' ∨ (L k = L k' ∧ k < k')) ↔ k < k' := by
   constructor
@@ -1565,10 +1457,6 @@ lemma lex_mono_iff {L : ℕ → ℤ} {k k' : ℕ} (hmono : k ≤ k' → L k ≤ 
     · exact Or.inl h1
     · exact Or.inr ⟨h1, h⟩
 
-/-- **The edge estimate.** Let `P → Q` be an edge between points of `H`, separated at the
-splits `rb` and `rc` of the two axes (both oriented in the direction of the edge), whose keys
-are within `Dw`. If neither endpoint has significant splits on the two axes with keys within
-`Dw`, then the code increases along the edge by at least `(4/3) 4^{-|S_P|}`. -/
 theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (hN : H.card ≤ N)
     (P Q : ι) (hP : P ∈ H) (hQ : Q ∈ H) (hPμ : 0 < μ P) (hQμ : 0 < μ Q)
     (vs : ℝ) (hvs : vs ≠ 0) (Dw : ℤ) (rb rc : ℕ) (hsb : SepAt H b P Q rb)
@@ -1578,7 +1466,7 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
       |levT H b k - (levT H c k' + Int.log 2 |vs|)| ≤ Dw → False) :
     (4/3) * (1/4:ℝ) ^ (lset μ H b c τ N P).card ≤
       GR μ H b c τ N Q vs - GR μ H b c τ N P vs := by
-  -- the separation on the c-axis, oriented along the edge
+
   have hcd : (∀ k ≤ rc, clu H c P k = clu H c Q k) ∧
       Disjoint (clu H c P (rc+1)) (clu H c Q (rc+1)) ∧ (∃ u ∈ Cuts H c, rank H c u = rc) ∧
       (if 0 < vs then lsgT H c P rc else -lsgT H c P rc) = -1 ∧
@@ -1596,7 +1484,7 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
         fun k hk => (h6 k hk).symm⟩
   obtain ⟨hclub, hdisjb, hcutb, hsPb, hsQb, hcomb⟩ := hsb
   obtain ⟨hcluc, hdisjc, hcutc, hsPc, hsQc, hcomc⟩ := hcd
-  -- masses at the separating splits
+
   have hGb := gm_split μ H b hμ (hclub rb le_rfl) hdisjb
   have hGc := gm_split μ H c hμ (hcluc rc le_rfl) hdisjc
   have eb : gm μ H b Q rb = gm μ H b P rb := by unfold gm; rw [hclub rb le_rfl]
@@ -1607,7 +1495,6 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
   have g4 := gm_nonneg μ H c hμ Q (rc+1)
   have g5 := gm_nonneg μ H b hμ P rb
   have g6 := gm_nonneg μ H c hμ P rc
-  -- the common part of the strings
   have comb : ∀ k < rb, ((false, k) ∈ lset μ H b c τ N P ↔ (false, k) ∈ lset μ H b c τ N Q) ∧
       lsgT H b P k = lsgT H b Q k := by
     intro k hk
@@ -1620,7 +1507,6 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
     have hd := (sigT_congr μ H c τ (hcluc k hk.le) (hcluc (k+1) hk)).2
     rw [mem_lset_t, mem_lset_t]
     exact ⟨⟨fun h => ⟨hQ, h.2.1, hd.1 h.2.2⟩, fun h => ⟨hP, h.2.1, hd.2 h.2.2⟩⟩, hcomc k hk⟩
-  -- digits are significant and sit at ranks of cuts
   have sigb : ∀ R k, (false, k) ∈ lset μ H b c τ N R → sigT μ H b τ R k := fun R k h =>
     sigT_of_digT μ H b hμ hτ ((mem_lset_f μ H b c τ N R k).1 h).2.2
   have sigc : ∀ R k, (true, k) ∈ lset μ H b c τ N R → sigT μ H c τ R k := fun R k h =>
@@ -1647,8 +1533,7 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
       k ≤ k' → (levT H c) k ≤ (levT H c) k' := fun k k' hk hk' h => levT_mono H c hk hk' h
   rw [abs_le] at hkey
   by_cases hPb : sigT μ H b τ P rb
-  · -- the start carries the b-digit, the end the c-digit
-    have hnPc : ¬ sigT μ H c τ P rc := fun h => hnb P (Or.inl rfl) rb rc hPb h (abs_le.2 hkey)
+  · have hnPc : ¬ sigT μ H c τ P rc := fun h => hnb P (Or.inl rfl) rb rc hPb h (abs_le.2 hkey)
     have hQc : sigT μ H c τ Q rc := by
       by_contra hQc
       unfold sigT at hnPc hQc; push_neg at hnPc hQc
@@ -1704,8 +1589,7 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
           exact hnb Q (Or.inr rfl) k rc hsk hQc (abs_le.2 ⟨by omega, by omega⟩)
       · have hck := cutQ c k (sigc Q k ha)
         rw [ttc k rc hck hcutc]; simp
-  · -- the end carries the b-digit, the start the c-digit
-    have hQb : sigT μ H b τ Q rb := by
+  · have hQb : sigT μ H b τ Q rb := by
       by_contra hQb
       unfold sigT at hPb hQb; push_neg at hPb hQb
       rw [eb] at hQb
@@ -1766,7 +1650,6 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
           have hm := monoc k rc hck hcutc h.le
           exact hnb Q (Or.inr rfl) rb k hQb hsk (abs_le.2 ⟨by omega, by omega⟩)
 
-/-- The separating splits of an edge on the two axes, and the comparison of their keys. -/
 theorem sep_both {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hb : b P < b Q) {vs : ℝ} (hvs : vs ≠ 0)
     (hbc : c Q - c P = vs * (b Q - b P)) :
     ∃ rb rc, SepAt H b P Q rb ∧ (if 0 < vs then SepAt H c P Q rc else SepAt H c Q P rc) ∧
@@ -1802,9 +1685,7 @@ section Segments
 
 open Classical
 
-/-- The increase of the code along a good edge: at most `6K` digits. -/
 noncomputable def cgap (K : ℕ) : ℝ := (4/3) * (1/4:ℝ) ^ (6 * K)
-/-- The bound for the variation of the potential. -/
 noncomputable def B0 (K : ℕ) : ℝ := 2/3 + (4/3) * (1 + 2 * (6 * (K:ℝ)) ^ 2)
 noncomputable def Ccore (K : ℕ) (KB K0 : ℝ) : ℝ := (1 / cgap K) * (B0 K + K0 + 6 + KB)
 
@@ -1830,12 +1711,6 @@ lemma triple_lin (g0 g1 g2 g3 : ℕ → ι → ι → ℝ) (c : ℝ) (s : Finset
   simp only [sum_sub_distrib, sum_add_distrib, mul_sum]
 
 set_option maxHeartbeats 1000000 in
-/-- **The transport bound.** For coordinates `b, c` and monotone parameters `v` along which
-every edge satisfies `c_Q - c_P = v (b_Q - b_P)`, with the mass of edges in a band at a point
-bounded by `ρ` and the remaining edges (decreasing `b` or zero parameter) of mass at most
-`K0 W`, the total transport is at most a constant times
-`(1 + 3 M^{1/K} log M)^2 (2 (log₂(2M+1) + 2) + 1) W`, provided at most `2M + 1` points have
-positive mass. -/
 theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ)
     (K : ℕ) (hK : 1 ≤ K) (hn : 2 ^ K ≤ n)
     (hsupp : (univ.filter (fun i => T.μ i ≠ 0)).card ≤ 2 * n + 1)
@@ -1877,7 +1752,6 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
   have hn8 : (8:ℝ) ≤ (n:ℝ)^3 := by
     have := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2) hnr 3
     norm_num at this; linarith
-  -- the light points have mass less than θ
   set θ := 2 * W / (n:ℝ)^3 with hθ
   have hθpos : 0 < θ := by positivity
   have hθW : θ ≤ W := by
@@ -1904,7 +1778,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
   have hlogn : 0 ≤ Real.log n := Real.log_nonneg (by linarith)
   have hS1 : 1 ≤ S := by
     have := mul_nonneg (by linarith : (0:ℝ) ≤ 3 * ρn) hlogn; linarith
-  -- the number of significant splits
+
   have hsig : ∀ (p : ι → ℝ) (R : ι), R ∈ H → ∀ (J : Finset ℕ),
       (∀ k ∈ J, sigT T.μ H p τ R k) → (J.card : ℝ) ≤ S := by
     intro p R hR J hJ
@@ -1931,7 +1805,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
     rw [em_total hv hr (by omega)]
   have hE0 : 0 ≤ E := sum_nonneg (fun t _ => sum_nonneg (fun P _ =>
     sum_nonneg (fun Q _ => em_nonneg hv t P Q)))
-  -- the potential bound
+
   have hcardD : ∀ R, (((Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)).card : ℕ) : ℝ) ≤
       1 + 2 * (6 * (K:ℝ)) ^ 2 := by
     intro R
@@ -1977,7 +1851,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
           linarith
       _ = B0 K * W := by
           unfold B0; rw [← sum_mul, hWsum]; ring
-  -- indicator families
+
   set Sb : ι → Finset ℕ := fun R => (range N).filter (sigT T.μ H b τ R) with hSb
   set Sc : ι → Finset ℕ := fun R => (range N).filter (sigT T.μ H c τ R) with hSc
   set tup : ι → Finset ((ℕ × ℕ) × ℤ) := fun R =>
@@ -1998,7 +1872,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
   have hIl0 : ∀ t P Q, 0 ≤ Il t P Q := by intro t P Q; simp only [hIl]; split_ifs <;> norm_num
   have hcg := cgap_le K hK
   have hcg0 := cgap_pos K
-  -- the per-edge inequality
+
   have hedge : ∀ t ∈ range (n-1), ∀ P Q,
       cgap K * em T t P Q - (em T t P Q * I0 t P Q + em T t P Q * Il t P Q +
         em T t P Q * Ib t P Q) ≤ em T t P Q * (f Q (sstar T P Q) - f P (sstar T P Q)) := by
@@ -2092,7 +1966,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
         have := mul_nonneg hem (hIb0 t P Q)
         linarith
       linarith
-  -- summing up
+
   have hsum : ∑ t ∈ range (n-1), ∑ P, ∑ Q, (cgap K * em T t P Q -
       (em T t P Q * I0 t P Q + em T t P Q * Il t P Q + em T t P Q * Ib t P Q)) ≤
       ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * (f Q (sstar T P Q) - f P (sstar T P Q)) :=
@@ -2106,7 +1980,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
       (fun t P Q => em T t P Q * Ib t P Q) (cgap K) (range (n-1))
   rw [hsplit] at hsum
   have hA0 : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * I0 t P Q ≤ K0 * W := hbad0
-  -- the light points
+
   have hAl : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * Il t P Q ≤ 6 * W := by
     have h1 := light_bound hv hr H
     have h2 : ∑ R ∈ univ \ H, T.μ R ≤ ((2 * n + 1 : ℕ) : ℝ) * θ := by
@@ -2137,7 +2011,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
     have h5 : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * Il t P Q =
         ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * (if P ∉ H ∨ Q ∉ H then 1 else 0) := rfl
     linarith
-  -- the assigned bands
+
   have hρ0 : ∀ R, 0 ≤ ρ R := by
     intro R
     refine le_trans ?_ (hband R 0)
@@ -2181,7 +2055,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
       _ = S ^ 2 * (2 * Dw + 1) * ∑ R, ρ R := by rw [mul_sum]
       _ ≤ S ^ 2 * (2 * Dw + 1) * (KB * W) :=
           mul_le_mul_of_nonneg_left hρ (by positivity)
-  -- final algebra
+
   rw [hE]
   have hfinal : cgap K * E ≤ B0 K * W + K0 * W + 6 * W + S ^ 2 * (2 * Dw + 1) * (KB * W) := by
     linarith
@@ -2223,9 +2097,6 @@ end Segments
 section Rectangles
 
 open Classical
-
-
-/-! ### Sequences that are monotone or antitone on an initial segment -/
 
 def MonoOn (n : ℕ) (w : ℕ → ℝ) : Prop :=
   (∀ t t', t ≤ t' → t' < n → w t ≤ w t') ∨ (∀ t t', t ≤ t' → t' < n → w t' ≤ w t)
@@ -2326,8 +2197,6 @@ lemma sum_convex_tele (S : Finset ℕ) (hS : ∀ a ∈ S, ∀ b ∈ S, ∀ c, a 
   rw [this]
   linarith [hg1 (S.min' hne + 0), hg0 (S.min' hne + (S.max' hne + 1 - S.min' hne))]
 
-/-! ### Signed dyadic bands -/
-
 def inB (u : ℝ) (pos : Bool) (k : ℤ) : Prop :=
   (0 < u ↔ pos = true) ∧ (2:ℝ) ^ k ≤ |u| ∧ |u| < (2:ℝ) ^ (k + 1)
 
@@ -2367,7 +2236,6 @@ end Rectangles
 section Covariance
 
 open Classical
-
 
 section perturb
 
@@ -2464,7 +2332,6 @@ lemma card_inB_perturb (u u' : Fin n → ℝ) (b₁ : ℕ) (hu : BandMult u b₁
         (univ.filter (fun t : Fin n => inB (u t) pos k))
   omega
 
-/-- Multiplying by a power of two shifts the dyadic bands. -/
 lemma bandMult_two_zpow_mul {v : Fin n → ℝ} {b₁ : ℕ} (hv : BandMult v b₁) (j : ℤ) :
     BandMult (fun t => (2:ℝ) ^ j * v t) b₁ := by
   have h2 := two_zpow_pos j
@@ -2492,11 +2359,6 @@ lemma bandMult_two_zpow_mul {v : Fin n → ℝ} {b₁ : ℕ} (hv : BandMult v b�
   · rintro ⟨h1, h3, h4⟩
     exact ⟨h1, mul_le_mul_of_nonneg_left h3 h2.le, mul_lt_mul_of_pos_left h4 h2⟩
 
-/-- **The first alternative implies the second.** If `s - s₀` has dyadic-band multiplicity at
-most `b₁`, take a power of two `R` with `|a(s_t)| ≤ R |s_t - s₀| / 2` for all `t`, and
-`x₀ = -R`, `y₀ = -R s₀`. Then `a(s) - s x₀ + y₀ = R (s - s₀) + a(s)`: each term keeps its sign
-and its band index moves by at most one from that of `R (s - s₀)`, whose bands are those of
-`s - s₀` shifted by `log₂ R`. So the multiplicity is at most `3 b₁`. -/
 lemma bandMult_of_slope (T : TSys ι n) (s₀ : ℝ) (b₁ : ℕ)
     (hB : BandMult (fun t => T.s t - s₀) b₁) :
     ∃ x₀ y₀ : ℝ, BandMult (fun t => T.a t - T.s t * x₀ + y₀) (3 * b₁) := by
@@ -2542,7 +2404,6 @@ lemma sN_monoOn (hv : T.Valid) (g : ℝ → ℝ) (hg : Monotone g ∨ Antitone g
   · exact Or.inl (fun t t' h1 h2 => hm (sN_le hv h1 h2))
   · exact Or.inr (fun t t' h1 h2 => hm (sN_le hv h1 h2))
 
-/-- Parameters of a point relative to the base point (x₁, y₀). -/
 def v2 (T : TSys ι n) (x₁ y₀ : ℝ) (R : ι) (s : ℝ) : ℝ := s * (T.x R - x₁) - (T.y R - y₀)
 noncomputable def b2 (T : TSys ι n) (x₁ : ℝ) (R : ι) : ℝ := -1 / (T.x R - x₁)
 noncomputable def c2 (T : TSys ι n) (x₁ y₀ : ℝ) (R : ι) : ℝ := (T.y R - y₀) / (T.x R - x₁)
@@ -2724,7 +2585,6 @@ section MutualInfo
 
 open Classical
 
-
 section band2
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} {T : TSys ι n}
@@ -2886,8 +2746,7 @@ lemma band2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀ R, T.x
   have hT1r : (T1.card : ℝ) ≤ 2 := by exact_mod_cast hT1
   have hT2r : (T2.card : ℝ) ≤ 2 * b' := by exact_mod_cast hT2
   rcases lt_or_gt_of_ne (sub_ne_zero.2 (hX R)) with hneg | hpos
-  · -- the point lies left of the base point: its parameter decreases
-    have hA : ∀ t ∈ T3, R ∈ LN T t → ν t = 0 ∧ T.μ R ≤ crossAt T x₁ t R := by
+  · have hA : ∀ t ∈ T3, R ∈ LN T t → ν t = 0 ∧ T.μ R ≤ crossAt T x₁ t R := by
       intro t ht hRL
       simp only [hT3def, hRun, mem_filter, mem_range] at ht
       have ht1 : t + 1 < n := by omega
@@ -2977,8 +2836,7 @@ lemma band2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀ R, T.x
           nlinarith [mul_le_mul_of_nonneg_left hT1r hμ, mul_le_mul_of_nonneg_left hT2r hμ,
             mul_le_mul_of_nonneg_left c1 hμ, mul_le_mul_of_nonneg_left c2 hμ,
             mul_le_mul_of_nonneg_left htele hμ]
-  · -- the point lies right of the base point: its parameter increases
-    have hA : ∀ t ∈ T3, R ∈ GN T t → ν t = 0 ∧ T.μ R ≤ crossAt T x₁ t R := by
+  · have hA : ∀ t ∈ T3, R ∈ GN T t → ν t = 0 ∧ T.μ R ≤ crossAt T x₁ t R := by
       intro t ht hRG
       simp only [hT3def, hRun, mem_filter, mem_range] at ht
       have ht1 : t + 1 < n := by omega
@@ -3077,7 +2935,6 @@ end MutualInfo
 section Likelihood
 
 open Classical
-
 
 section case2final
 
@@ -3255,17 +3112,8 @@ end case2final
 
 end Likelihood
 
-
 section PartR
 
-/-! ### Reduction to `O(M)` points
-
-The total mass, the marked mass at each state and the lost mass at each step are `O(M)` linear
-functionals of the masses; a basic solution keeps them with at most `2M + 1` points of positive
-mass (Carathéodory). -/
-
-/-- Keep the masses of finitely many sets and the total mass with at most `m + 1` points of
-positive mass. -/
 theorem reduce_weights {ι : Type*} [Fintype ι] [DecidableEq ι] (m : ℕ) (sets : Fin m → Finset ι)
     (μ : ι → ℝ) (hμ : ∀ i, 0 ≤ μ i) (hW : 0 < ∑ i, μ i) :
     ∃ μ' : ι → ℝ, (∀ i, 0 ≤ μ' i) ∧ (∀ k, ∑ i ∈ sets k, μ' i = ∑ i ∈ sets k, μ i) ∧
@@ -3338,12 +3186,10 @@ theorem reduce_weights {ι : Type*} [Fintype ι] [DecidableEq ι] (m : ℕ) (set
       simpa using this
     omega
 
-
 section reduce
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ}
 
-/-- The same threshold system with new masses. -/
 def withMass (T : TSys ι n) (μ' : ι → ℝ) : TSys ι n := { T with μ := μ' }
 
 theorem reduce_tsys (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ) :
@@ -3450,9 +3296,6 @@ lemma final_numeric {ξ : ℝ} (hξ : 0 < ξ) {K : ℕ} (hK : 0 < K) (hKξ : ((K
     _ ≤ (1 + 24/ξ)^2 * (13 + 16/ξ) * (n:ℝ)^ξ :=
         mul_le_mul_of_nonneg_left hP3 (by positivity)
 
-/-- **Lemma 4.1 under the second alternative**: with dyadic-band multiplicity at most `b₁` of
-`a(s) - s x₀ + y₀`, the consecutive distances sum to at most `C_{ξ,b₁} M^ξ W`; the constant does
-not depend on the reference point `(x₀, y₀)`. -/
 theorem lemma4_1_height {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
       T.Valid → T.FixedRank → ∀ x₀ y₀ : ℝ,
@@ -3527,9 +3370,6 @@ theorem lemma4_1_height {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
             _ ≤ max (2 ^ K) (A * Cn) * (n:ℝ) ^ ξ :=
                 mul_le_mul hCmax hnξ (by norm_num) (le_trans (by positivity) hCmax)
 
-/-- **Lemma 4.1.** The first alternative implies the second with multiplicity `3 b₁`
-(`bandMult_of_slope`), and a multiplicity bound `b₁` is also one by `3 b₁`; the constant of
-`lemma4_1_height` for `3 b₁` does not depend on the reference point. -/
 theorem lemma4_1_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
       T.Valid → T.FixedRank → ∀ s₀ x₀ y₀ : ℝ,
@@ -3547,15 +3387,11 @@ end PartK
 
 end Lemma4_1Proof
 
-/-- **Lemma 4.1** (the proof of the paper): with dyadic-band multiplicity at most `b₁` either
-of `s - s₀` or of `a(s) - s x₀ + y₀`, the consecutive distances sum to at most
-`C_{ξ,b₁} M^ξ W`. -/
 theorem lemma4_1_sparse_main {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
       T.Valid → T.FixedRank → ∀ s₀ x₀ y₀ : ℝ,
       (BandMult (fun t => T.s t - s₀) b₁ ∨ BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) →
       T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ :=
   Lemma4_1Proof.lemma4_1_main hξ b₁
-
 
 end Halving

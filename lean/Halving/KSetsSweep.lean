@@ -2,23 +2,6 @@ module
 
 public import Halving.Exponent
 
-/-!
-# Swaps at a fixed rank
-
-For a sweep `C` the values of two points `i ≠ j` coincide at the slope `sl C i j`.  The pair is a
-*swap pair with `a` points above* when at this slope no other point ties with `i` and exactly `a`
-points have a strictly larger value than `i`.
-
-* Distinct swap pairs with the same `a` have distinct tie slopes (`SwapPair.unique`).
-* On a small generic window around the tie slope, `i` is active at rank `a + 1`
-  (`SwapPair.active`); hence `N` points with `X` such tie slopes give `1 / N ∈ AValues X`
-  (`inv_mem_AValues`).
-* If no three values ever tie, the rank-`k` marked set is the same at two generic slopes between
-  which there is no tie slope of a swap pair with `k - 1` points above (`marked_eq`).  Hence the
-  rank-`k` marked sets at generic slopes are at most one more than these tie slopes
-  (`exists_markedSets`).
--/
-
 @[expose] public section
 
 namespace Halving
@@ -29,9 +12,6 @@ open Finset
 
 variable {ι : Type*}
 
-/-! ### Tie slopes -/
-
-/-- The slope at which the values of `i` and `j` coincide. -/
 noncomputable def sl (C : Sweep ι) (i j : ι) : ℝ :=
   (C.y j - C.y i) / (C.x j - C.x i)
 
@@ -71,7 +51,6 @@ theorem sl_ne_of_generic (C : Sweep ι) {s : ℝ} (hs : C.Generic s) {i j : ι} 
   rw [e] at this
   exact this.symm
 
-/-- Away from the tie slope of `i, r`, the order of their values is the same at `s` and `σ`. -/
 theorem order_keep (C : Sweep ι) {i r : ι} (hir : i ≠ r) {σ s : ℝ}
     (h : 0 < (s - sl C i r) * (σ - sl C i r)) :
     (C.val i s < C.val r s ↔ C.val i σ < C.val r σ) := by
@@ -104,7 +83,6 @@ theorem pos_of_window {s σ z ε : ℝ} (hs : |s - σ| < ε) (hz : ε ≤ |z - �
   · rw [abs_of_neg h] at hz
     exact mul_pos (by linarith) (by linarith)
 
-/-- A finite set of reals is uniformly separated. -/
 theorem exists_sep (F : Finset ℝ) :
     ∃ ε > 0, ∀ a ∈ F, ∀ b ∈ F, a ≠ b → ε ≤ |a - b| := by
   classical
@@ -121,7 +99,6 @@ theorem exists_sep (F : Finset ℝ) :
     intro a ha b hb hab
     exact absurd ⟨_, mem_image.mpr ⟨(a, b), by simp [ha, hb, hab], rfl⟩⟩ hne
 
-/-- A finite family of positive reals has a positive lower bound. -/
 theorem exists_pos_le [Fintype ι] (f : ι → ℝ) (hf : ∀ r, 0 < f r) : ∃ ε > 0, ∀ r, ε ≤ f r := by
   classical
   by_cases h : (univ : Finset ι).Nonempty
@@ -133,23 +110,16 @@ theorem exists_pos_le [Fintype ι] (f : ι → ℝ) (hf : ∀ r, 0 < f r) : ∃ 
   · exact ⟨1, one_pos, fun r => absurd ⟨r, mem_univ r⟩ h⟩
 
 open Classical in
-/-- All tie slopes. -/
 noncomputable def tieSlopes [Fintype ι] (C : Sweep ι) : Finset ℝ :=
   (univ : Finset (ι × ι)).image fun ij => sl C ij.1 ij.2
-
 theorem sl_mem_tieSlopes [Fintype ι] (C : Sweep ι) (i j : ι) : sl C i j ∈ tieSlopes C := by
   classical
   unfold tieSlopes
   exact mem_image.mpr ⟨(i, j), mem_univ _, rfl⟩
 
-/-! ### Swap pairs -/
-
-/-- `i, j` is a swap pair with `a` points above: at the tie slope of `i, j` no other point ties
-with `i`, and exactly `a` points have a strictly larger value than `i`. -/
 def SwapPair [Fintype ι] (C : Sweep ι) (a : ℕ) (i j : ι) : Prop :=
   i ≠ j ∧ (∀ r, r ≠ i → r ≠ j → C.val r (sl C i j) ≠ C.val i (sl C i j)) ∧
     (univ.filter fun r => C.val i (sl C i j) < C.val r (sl C i j)).card = a
-
 theorem SwapPair.not_lt [Fintype ι] {C : Sweep ι} {a : ℕ} {i j i' j' : ι}
     (h : SwapPair C a i j) (h' : SwapPair C a i' j') (hs : sl C i j = sl C i' j') :
     ¬ C.val i (sl C i j) < C.val i' (sl C i j) := by
@@ -177,8 +147,6 @@ theorem SwapPair.not_lt [Fintype ι] {C : Sweep ι} {a : ℕ} {i j i' j' : ι}
   rw [card_insert_of_notMem h2, card_insert_of_notMem h1, hU', hU] at hc
   omega
 
-/-- Two swap pairs with the same number of points above and the same tie slope are the same
-unordered pair. -/
 theorem SwapPair.unique [Fintype ι] {C : Sweep ι} {a : ℕ} {i j i' j' : ι}
     (h : SwapPair C a i j) (h' : SwapPair C a i' j') (hs : sl C i j = sl C i' j') :
     (i' = i ∧ j' = j) ∨ (i' = j ∧ j' = i) := by
@@ -201,8 +169,6 @@ theorem SwapPair.unique [Fintype ι] {C : Sweep ι} {a : ℕ} {i j i' j' : ι}
   · exact Or.inr ⟨rfl, rfl⟩
   · exact absurd rfl hne
 
-/-- Near the tie slope of a swap pair `i, j` with `a` points above, `i` has rank at most `a + 1`
-exactly when `j` is not above it. -/
 theorem SwapPair.marked_iff [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
     (h : SwapPair C a i j) {ε : ℝ}
     (hsep : ∀ r, sl C i r ≠ sl C i j → ε ≤ |sl C i r - sl C i j|)
@@ -250,8 +216,6 @@ theorem SwapPair.marked_iff [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
   · simp only [hj, ↓reduceIte, not_true_eq_false, iff_false]; omega
   · simp only [hj, ↓reduceIte, not_false_eq_true, iff_true]; omega
 
-/-- The first point of a swap pair with `a` points above is active at rank `a + 1` on a small window
-around the tie slope. -/
 theorem SwapPair.active [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
     (h : SwapPair C a i j) {δ : ℝ} (hδ : 0 < δ)
     (hsep : ∀ r, sl C i r ≠ sl C i j → 2 * δ ≤ |sl C i r - sl C i j|)
@@ -283,7 +247,6 @@ theorem SwapPair.active [Fintype ι] {C : Sweep ι} {a : ℕ} {i j : ι}
     · rw [m2, not_not]; linarith
 
 open Classical in
-/-- The tie slopes of the swap pairs with `a` points above. -/
 noncomputable def swapSlopes [Fintype ι] (C : Sweep ι) (a : ℕ) : Finset ℝ :=
   ((univ : Finset (ι × ι)).filter fun ij => SwapPair C a ij.1 ij.2).image
     fun ij => sl C ij.1 ij.2
@@ -294,8 +257,6 @@ theorem mem_swapSlopes [Fintype ι] {C : Sweep ι} {a : ℕ} {σ : ℝ} :
   unfold swapSlopes
   simp only [mem_image, mem_filter, mem_univ, true_and, Prod.exists]
 
-/-- `N` points with `X` tie slopes of swap pairs with `a` points above give `1 / N ∈ AValues X`:
-one small window around each such slope, all active at rank `a + 1`. -/
 theorem inv_mem_AValues {N : ℕ} (hN : 0 < N) (C : Sweep (Fin N)) (a : ℕ) :
     (1 : ℝ) / N ∈ AValues (swapSlopes C a).card := by
   classical
@@ -354,15 +315,9 @@ theorem inv_mem_AValues {N : ℕ} (hN : 0 < N) (C : Sweep (Fin N)) (a : ℕ) :
   rw [one_div_mul_cancel hn]
   exact_mod_cast hpos
 
-/-! ### Marked sets between swaps -/
-
-/-- No three values tie at one slope. -/
 def NoTriple (C : Sweep ι) : Prop :=
   ∀ s : ℝ, ∀ i j r : ι, i ≠ j → i ≠ r → j ≠ r → C.val i s = C.val j s → C.val i s ≠ C.val r s
 
-/-- If all tie slopes strictly between the generic slopes `s < t` equal `σ` and the rank-`k`
-marked sets at `s` and `t` differ, then `σ` lies in `(s, t)` and is the tie slope of a swap pair
-with `k - 1` points above. -/
 theorem marked_step [Fintype ι] {C : Sweep ι} (hC : NoTriple C) {k : ℕ} {s t σ : ℝ}
     (hs : C.Generic s) (ht : C.Generic t) (hst : s < t)
     (hone : ∀ i r, i ≠ r → s < sl C i r → sl C i r < t → sl C i r = σ)
@@ -376,7 +331,6 @@ theorem marked_step [Fintype ι] {C : Sweep ι} (hC : NoTriple C) {k : ℕ} {s t
     push Not at hc
     exact hne (eq_of_subset_of_card_le (fun r hr => hc r hr) hcard.ge)
   rw [C.mem_marked] at his hit
-  -- away from `σ`, the order relative to `i` is the same at all slopes of `[s, t]`
   have hout : ∀ r, r ≠ i → sl C i r ≠ σ → ∀ u, s ≤ u → u ≤ t →
       (C.val i u < C.val r u ↔ C.val i s < C.val r s) := by
     intro r hri hrσ u hsu hut
@@ -391,7 +345,7 @@ theorem marked_step [Fintype ι] {C : Sweep ι} (hC : NoTriple C) {k : ℕ} {s t
     rcases h3 with h3 | h3
     · exact mul_pos (by linarith) (by linarith)
     · exact mul_pos_of_neg_of_neg (by linarith) (by linarith)
-  -- a point above `i` at `t` but not at `s`
+
   obtain ⟨j, hjt, hjs⟩ : ∃ j, C.val i t < C.val j t ∧ ¬ C.val i s < C.val j s := by
     by_contra hc
     push Not at hc
@@ -458,8 +412,6 @@ theorem marked_step [Fintype ι] {C : Sweep ι} (hC : NoTriple C) {k : ℕ} {s t
   refine ⟨mem_swapSlopes.mpr ⟨i, j, ⟨hij, hno, ?_⟩, rfl⟩, hσs⟩
   omega
 
-/-- Between two generic slopes `s < t` with no tie slope of a swap pair with `k - 1` points above
-strictly between them, the rank-`k` marked set does not change. -/
 theorem marked_eq [Fintype ι] {C : Sweep ι} (hC : NoTriple C) (k : ℕ) {t : ℝ}
     (ht : C.Generic t) :
     ∀ n : ℕ, ∀ s : ℝ, ((tieSlopes C).filter fun z => s < z ∧ z < t).card = n →
@@ -524,8 +476,6 @@ theorem marked_eq [Fintype ι] {C : Sweep ι} (hC : NoTriple C) (k : ℕ) {t : �
         (hTe ⟨sl C i r, mem_filter.mpr ⟨sl_mem_tieSlopes C i r, h1, h2⟩⟩).elim) hne
     exact lt_irrefl _ hσ1
 
-/-- The rank-`k` marked sets at generic slopes are at most one more than the tie slopes of swap
-pairs with `k - 1` points above. -/
 theorem exists_markedSets [Fintype ι] {C : Sweep ι} (hC : NoTriple C) (k : ℕ) :
     ∃ M : Finset (Finset ι), M.card ≤ (swapSlopes C (k - 1)).card + 1 ∧
       ∀ s, C.Generic s → C.marked k s ∈ M := by

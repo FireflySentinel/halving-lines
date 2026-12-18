@@ -2,18 +2,6 @@ module
 
 public import Halving.Marks.Lemma5_5Basic
 
-/-!
-# Lemma 5.5 (§5.2): the combinatorial core
-
-`Lemma5_5.weighted` is the final application of (5.1) and (2.5) with the weights on `𝒥` multiplied by
-`2^{c}`.  `Lemma5_5.core` produces the batch `𝒥` of cells of the proof: total conditional probability
-at least `3α/4 - O(2^{-ξu₀})` and `∑_{J∈𝒥} r(J)^q ≤ C₆ 2^{-c₄ u₀} r(I)^q`.  As in the paper: removal of
-the large cells, groups of retained mass `≍ 2^{-u₀}`, representatives with distinct bands (Hall),
-(2.1) and Lemma 4.1 along every second representative, discarding the groups with
-`w_g > 2^{-a₀u₀}`, Hölder over the at most `2^{u₀}` groups and Lemma 5.4 in each remaining group,
-with `a₀ = (1+d)/2`, `d = 1/p`, `ξ = (1-a₀)/2`, `c₄ = (p-1)(a₀-d)`.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -21,11 +9,8 @@ namespace Lemma5_5
 
 open Finset Real
 
-/-- `a₀ = (1 + d)/2` with `d = 1/p`; so `1/q < d < a₀ < 1` for `q > p > 1`. -/
 noncomputable def a0 (p : ℝ) : ℝ := (1 + 1 / p) / 2
-/-- `ξ = (1 - a₀)/2 ∈ (0, 1 - a₀)`, used with Lemma 4.1. -/
 noncomputable def xi (p : ℝ) : ℝ := (1 - a0 p) / 2
-/-- The exponent `c₄ = (p - 1)(a₀ - d)`. -/
 noncomputable def c4 (p : ℝ) : ℝ := (p - 1) * (a0 p - 1 / p)
 
 theorem two_rpow_pos (x : ℝ) : 0 < (2:ℝ) ^ x := rpow_pos_of_pos (by norm_num) x
@@ -35,15 +20,12 @@ theorem two_rpow_le {x y : ℝ} (h : x ≤ y) : (2:ℝ) ^ x ≤ (2:ℝ) ^ y :=
 
 theorem two_rpow_mul (x y : ℝ) : (2:ℝ) ^ x * (2:ℝ) ^ y = (2:ℝ) ^ (x + y) :=
   (rpow_add (by norm_num) x y).symm
-
 theorem two_rpow_rpow (x y : ℝ) : ((2:ℝ) ^ x) ^ y = (2:ℝ) ^ (x * y) :=
   (rpow_mul (by norm_num) x y).symm
 
 theorem scaled_rpow (x : ℝ) {rI : ℝ} (hrI : 0 ≤ rI) (q : ℝ) :
     ((2:ℝ) ^ x * rI) ^ q = (2:ℝ) ^ (x * q) * rI ^ q := by
   rw [mul_rpow (two_rpow_pos x).le hrI, two_rpow_rpow]
-
-/-! ### Final application of (5.1) and (2.5) -/
 
 theorem weighted {n : ℕ} (pr r : Fin n → ℝ) {rI q C10 C6 c : ℝ} (𝒥 : Finset (Fin n))
     (hpr0 : ∀ J, 0 ≤ pr J) (hpr1 : ∑ J, pr J = 1) (hr0 : ∀ J, 0 ≤ r J)
@@ -107,8 +89,6 @@ theorem weighted {n : ℕ} (pr r : Fin n → ℝ) {rI q C10 C6 c : ℝ} (𝒥 : 
   rw [hH, one_div, inv_mul_le_iff₀ hq]
   linarith
 
-/-! ### Removal of the large cells -/
-
 theorem removal {n : ℕ} (pr r : Fin n → ℝ) {rI q C10 ε θ c : ℝ} (hr0 : ∀ J, 0 ≤ r J)
     (hq : 0 < q) (hθ : 0 < θ) (hε0 : 0 ≤ ε)
     (h10 : ∑ J, r J ^ q ≤ C10 * rI ^ q)
@@ -151,8 +131,6 @@ theorem removal {n : ℕ} (pr r : Fin n → ℝ) {rI q C10 ε θ c : ℝ} (hr0 :
         have h6 := mul_le_mul_of_nonneg_left h5 hε0
         linarith
 
-/-! ### Flags and cells -/
-
 theorem sum_flags {n : ℕ} {Φ : Type} [Fintype Φ] [DecidableEq Φ] (ν : Φ → ℝ)
     (cell : Φ → Fin n) (G : Finset Φ) (P : Fin n → Prop) [DecidablePred P] :
     ∑ J ∈ univ.filter P, ∑ f ∈ G.filter (fun f => cell f = J), ν f =
@@ -180,8 +158,6 @@ theorem sum_flags_R {n : ℕ} {Φ : Type} [Fintype Φ] [DecidableEq Φ] (ν : Φ
       ∑ f ∈ G.filter (fun f => P (cell f) ∧ cell f ∈ R), ν f := by
   rw [← sum_filter, filter_filter]
   exact sum_flags ν cell G (fun J => P J ∧ J ∈ R)
-
-/-! ### The core -/
 
 set_option maxHeartbeats 4000000 in
 theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (hα : 0 < α)
@@ -212,8 +188,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       ∑ J ∈ 𝒥, r J ^ q ≤
         2 ^ (p + 1) * (C5 * (2 * C4 + 1) + 1) * (2:ℝ) ^ (-(c4 p * u0)) * rI ^ q := by
   classical
-  ------------------------------------------------------------------
-  -- numerical facts: 1/q < d = 1/p < a₀ < 1, ξ = (1 - a₀)/2, c₄ = (p-1)(a₀-d)
+
   have hq0 : 0 < q := by linarith
   have hqq : 1 ≤ q := by linarith
   have hp0 : 0 < p := by linarith
@@ -228,8 +203,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
   have hc40 : 0 ≤ c4 p := by unfold c4; exact mul_nonneg (by linarith) (by linarith)
   have hqne : q ≠ 0 := hq0.ne'
   have hrIq : 0 < rI ^ q := rpow_pos_of_pos hrI q
-  ------------------------------------------------------------------
-  -- scales
+
   set L : ℝ := (2:ℝ) ^ (-u0) with hLdef
   set ε : ℝ := (2:ℝ) ^ (-((2 * p + 3) * u0)) with hεdef
   set θ : ℝ := (2:ℝ) ^ (-(2 * u0)) * rI with hθdef
@@ -246,8 +220,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
   have hLinv : L * (2:ℝ) ^ u0 = 1 := by
     rw [hLdef, two_rpow_mul, neg_add_cancel, rpow_zero]
   have h2u0 : 1 ≤ (2:ℝ) ^ u0 := one_le_rpow (by norm_num) hu0
-  ------------------------------------------------------------------
-  -- masses of flags
+
   have hr0 : ∀ J, 0 ≤ r J := fun J => (ha0 J).trans (har J)
   have hsumν : ∑ f, ν f = 1 := by
     rw [← hpr1, ← sum_fiberwise_of_maps_to (s := univ) (t := univ) (g := cell)
@@ -266,8 +239,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
   have hsummG : ∑ J, mG J = ∑ f ∈ G, ν f := by
     have := sum_flags ν cell G (fun _ => True)
     simpa using this
-  ------------------------------------------------------------------
-  -- retained cells and their masses
+
   set R : Finset (Fin n) := univ.filter (fun J => pr J ≤ ε ∧ r J ≤ θ) with hRdef
   set m : Fin n → ℝ := fun J => if J ∈ R then mG J else 0 with hmdef
   have hm0 : ∀ J, 0 ≤ m J := fun J => by
@@ -306,8 +278,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
         ∑ J ∈ univ.filter (fun J => ¬ (pr J ≤ ε ∧ r J ≤ θ)), pr J :=
       sum_le_sum fun J _ => hmGpr J
     linarith
-  ------------------------------------------------------------------
-  -- groups
+
   obtain ⟨g, hgdef⟩ : ∃ g : Fin n → ℕ, g = gidx m L := ⟨_, rfl⟩
   obtain ⟨M, hMdef⟩ : ∃ M : ℕ, M = gnum m L := ⟨_, rfl⟩
   have hMle : 2 * L * M ≤ ∑ J, m J := by rw [hMdef]; exact gnum_le m hm0 hL
@@ -334,8 +305,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
   have hmflags : ∀ k : ℕ, ∑ J ∈ univ.filter (fun J => g J = k), m J =
       ∑ f ∈ G.filter (fun f => g (cell f) = k ∧ cell f ∈ R), ν f := fun k =>
     sum_flags_R ν cell G R (fun J => g J = k)
-  ------------------------------------------------------------------
-  -- representatives with distinct bands (Hall)
+
   set Fk : Fin M → Finset Φ := fun k => G.filter (fun f => g (cell f) = (k : ℕ) ∧ cell f ∈ R)
     with hFkdef
   set tk : Fin M → Finset (Bool × ℤ) := fun k => (Fk k).image (fun f => band (z f)) with htkdef
@@ -409,8 +379,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     apply hglt
     rw [(hrepC i (hij.trans hj)).1, (hrepC j hj).1]
     exact hij
-  ------------------------------------------------------------------
-  -- sequences of every other representative
+
   have hseq : ∀ e kk : ℕ, (kk = 0 ∨ 2 * kk + e < M) →
       StrictMono (cell ∘ fun i : Fin (kk + 1) => repN (2 * (i : ℕ) + e)) ∧
       (∀ i : Fin (kk + 1), repN (2 * (i : ℕ) + e) ∈ G) ∧
@@ -445,7 +414,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
   have hwN0 : ∀ j, 0 ≤ wN j := fun j => hdst _ _
   have hke : (N + 1) / 2 = 0 ∨ 2 * ((N + 1) / 2) + 0 < M := by omega
   have hko : N / 2 = 0 ∨ 2 * (N / 2) + 1 < M := by omega
-  -- (2.1) along the two sequences
+
   have hS4 : ∑ j ∈ range N, sN j ^ q ≤ 2 * C4 * rI ^ q := by
     rw [sum_range_even_odd (fun j => sN j ^ q) N]
     obtain ⟨he1, -, -⟩ := hseq 0 _ hke
@@ -457,7 +426,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     simp only [add_zero] at he
     simp only [hsNdef]
     linarith
-  -- Lemma 4.1 along the two sequences
+
   have hxiM : ∀ kk : ℕ, kk ≤ M → ((kk : ℝ) + 1) ^ (xi p) ≤ 2 * (2:ℝ) ^ (xi p * u0) := by
     intro kk hkk
     have h1 : (kk : ℝ) + 1 ≤ 2 * (2:ℝ) ^ u0 := by
@@ -488,8 +457,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
         C3 * (2 * (2:ℝ) ^ (xi p * u0)) * rI := by gcongr
     simp only [hwNdef]
     linarith
-  ------------------------------------------------------------------
-  -- the batch 𝒥
+
   set mid : Finset (Fin n) := univ.filter (fun J => 1 ≤ g J ∧ g J + 2 ≤ M) with hmiddef
   set 𝒥 : Finset (Fin n) :=
     univ.filter (fun J => J ∈ R ∧ 1 ≤ g J ∧ g J + 2 ≤ M ∧ wN (g J - 1) ≤ η) with h𝒥def
@@ -503,7 +471,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     simp only [h𝒥def, mem_filter, mem_univ, true_and] at hJ
     rw [mem_range]
     omega
-  -- loss from the discarded groups
+
   have hdisc : ∑ J ∈ mid, m J * (wN (g J - 1) / η) ≤ 3 * L / η * ∑ j ∈ range N, wN j := by
     rw [← sum_fiberwise_of_maps_to hmapsmid, mul_sum]
     apply sum_le_sum
@@ -557,7 +525,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       intro J _ _
       exact (hm0 J).trans (hmpr J)
     linarith
-  -- discarding the groups with w_g > 2^{-a₀u₀} loses O(2^{-(1-a₀-ξ)u₀}) = O(2^{-ξu₀})
+
   have hdisc' : 3 * L / η * (4 * C3 * (2:ℝ) ^ (xi p * u0) * rI) ≤
       12 * C3 * (2:ℝ) ^ (-(xi p * u0)) := by
     have e1 : 3 * L / η * (4 * C3 * (2:ℝ) ^ (xi p * u0) * rI) =
@@ -578,14 +546,13 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     have h2 : C10 * L ≤ C10 * (2:ℝ) ^ (-(xi p * u0)) := mul_le_mul_of_nonneg_left hL4 (by linarith)
     have h3 : 7 * L ≤ 7 * (2:ℝ) ^ (-(xi p * u0)) := by linarith
     nlinarith
-  ------------------------------------------------------------------
-  -- the bound on ∑_{𝒥} r^q
+
   refine ⟨𝒥, hpart1, ?_⟩
   have hR𝒥 : ∀ J ∈ 𝒥, J ∈ R ∧ 1 ≤ g J ∧ g J + 2 ≤ M ∧ wN (g J - 1) ≤ η := by
     intro J hJ
     simpa only [h𝒥def, mem_filter, mem_univ, true_and] using hJ
   have hθR : ∀ J ∈ R, r J ≤ θ := fun J hJ => (mem_filter.1 hJ).2.2
-  -- per-cell split
+
   have hcell : ∀ J ∈ 𝒥, r J ^ q ≤ 2 ^ q * (a J ^ q + min (b' J) θ ^ q) := by
     intro J hJ
     have hrθ := hθR J (hR𝒥 J hJ).1
@@ -596,7 +563,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     calc r J ^ q ≤ (a J + min (b' J) θ) ^ q := rpow_le_rpow (hr0 J) h1 hq0.le
       _ ≤ 2 ^ q * (a J ^ q + min (b' J) θ ^ q) :=
           add_rpow_le (ha0 J) (le_min (hb0 J) hθ.le) hq0.le
-  -- the B' part
+
   have hBpart : ∑ J ∈ 𝒥, min (b' J) θ ^ q ≤ (2:ℝ) ^ (-(c4 p * u0)) * rI ^ q := by
     have h1 : ∑ J ∈ 𝒥, min (b' J) θ ^ q ≤ ∑ J ∈ 𝒥, θ ^ (q - 1) * b' J := by
       apply sum_le_sum
@@ -623,7 +590,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     rw [h3] at h2
     have := mul_le_mul_of_nonneg_right h4 hrIq.le
     linarith
-  -- the A part via Lemma 5.4
+
   have hA5 : ∀ j ∈ range N, ∑ J ∈ 𝒥.filter (fun J => g J - 1 = j), a J ^ q ≤
       C5 * (if wN j ≤ η then sN j * max (wN j) θ ^ (q - 1) else 0) := by
     intro j hj
@@ -651,7 +618,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       obtain ⟨-, -, -, hw'⟩ := hR𝒥 J hJ.1
       rw [hJ.2] at hw'
       exact absurd hw' hw
-  -- Hölder over the at most 2^{u₀} groups: ∑ s_g ≤ (1 + 2C₄) 2^{(1-1/q)u₀} r(I)
+
   have hHold : ∑ j ∈ range N, sN j ≤ (1 + 2 * C4) * ((2:ℝ) ^ ((q - 1) / q * u0) * rI) := by
     have h1 : (∑ j ∈ range N, sN j) ^ q ≤ (N : ℝ) ^ (q - 1) * ∑ j ∈ range N, sN j ^ q := by
       have := Real.rpow_sum_le_const_mul_sum_rpow_of_nonneg (range N) hqq (fun j _ => hsN0 j)
@@ -673,7 +640,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
               (rpow_nonneg (two_rpow_pos _).le _)
         _ = 2 * C4 * (((2:ℝ) ^ u0) ^ (q - 1) * rI ^ q) := by ring
     exact le_of_rpow_le (mul_nonneg (two_rpow_pos _).le hrI.le) (by linarith) hqq h4
-  -- in a retained group max(w_g, 2^{-2u₀}) ≤ 2^{-a₀u₀}
+
   have hA5' : ∀ j ∈ range N, (if wN j ≤ η then sN j * max (wN j) θ ^ (q - 1) else 0) ≤
       η ^ (q - 1) * sN j := by
     intro j _
@@ -683,7 +650,6 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
         (rpow_le_rpow (le_trans hθ.le (le_max_right _ _)) (max_le hw hθη) (by linarith))
         (hsN0 j)
     · exact mul_nonneg (rpow_nonneg hη.le _) (hsN0 j)
-  -- 2^{-a₀(q-1)u₀} 2^{(1-1/q)u₀} ≤ 2^{-c₄u₀}, since (q-1)(a₀-1/q) ≥ (p-1)(a₀-d) = c₄
   have hExp : η ^ (q - 1) * ((2:ℝ) ^ ((q - 1) / q * u0) * rI) ≤
       (2:ℝ) ^ (-(c4 p * u0)) * rI ^ q := by
     have e1 : η ^ (q - 1) * ((2:ℝ) ^ ((q - 1) / q * u0) * rI) =

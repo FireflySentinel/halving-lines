@@ -2,19 +2,6 @@ module
 
 public import Halving.Forks.SegmentStarts
 
-/-!
-# §4.2: the representative tree, divided into pieces of bounded probability drop
-
-Proof of (4.3) for the representative tree (first part of the proof of Lemma 4.2).
-
-Each path is divided into pieces: starting at a node V, a piece ends at the first descendant W
-whose probability is at most exp (-κ) times that of V (or at a leaf).  For an exit W of a piece
-put x_W = s(W)/s(V) and π_W = |W|/|V|.  Then Σ x_W^q ≤ C_q by (A), and Σ x_W^r ≤ C_r exp κ by
-(A), (B), since the nodes before the exits are covered by at most exp κ paths.  The exits with
-π_W < l form the class 𝒜, the others the class ℬ; the comparison (2.5) is applied within each
-class, with the weights x^r on 𝒜 and x^q on ℬ.  The rare forks are charged to the exits of 𝒜.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
@@ -37,8 +24,6 @@ theorem piece_exp_lt_one {x : ℝ} (hx : x < 0) : Real.exp x < 1 := by
   have := Real.exp_lt_exp.mpr hx
   rwa [Real.exp_zero] at this
 
-/-- A sum of exp (-ρ u) over a finite set, from the numbers of elements with u below each
-integer. -/
 theorem piece_bins {α : Type*} (S : Finset α) (u : α → ℝ) (hu : ∀ E ∈ S, 0 ≤ u E)
     {A B β ρ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B) (hβρ : β < ρ) (hρ : 0 < ρ)
     (hcnt : ∀ j : ℕ, ((S.filter (fun E => u E < (j : ℝ) + 1)).card : ℝ) ≤
@@ -99,8 +84,6 @@ theorem piece_drop_lt {ι : Type*} {v : Finset ι → ℝ} {V E : Finset ι} (hV
   have := mul_lt_mul_of_pos_left h (Real.exp_pos (-x))
   rwa [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul] at this
 
-/-- The two-way split at a fork: the information of the fork is at most twice the information
-of its children of relative mass below l, once l ≤ exp (-1). -/
 theorem piece_fork_nonneg {c w l : ℝ} (h : 0 ≤ c) (hcw : c ≤ w) :
     0 ≤ c * (2 * (if c < l * w then Real.log (w / c) else 0)) := by
   split_ifs
@@ -152,7 +135,6 @@ theorem piece_fork {c1 c2 w l : ℝ} (h1 : 0 ≤ c1) (h2 : 0 ≤ c2) (hw : c1 + 
   · have := piece_fork1 h2 h1 (by linarith) hw0 hl1 h
     linarith
 
-/-- The probability of a cell, in units of one representative; the pieces are cut by it. -/
 noncomputable def pcard {ι : Type*} (W : Finset ι) : ℝ := (W.card : ℝ)
 
 namespace NodeTree
@@ -165,27 +147,20 @@ theorem piece_anti (v : Finset ι → ℝ) (hmono : ∀ n i, v (T.node (n + 1) i
   | base => exact le_rfl
   | succ m _ ih => exact (hmono m i).trans ih
 
-/-- The information of the piece of the path of i started at depth a. -/
 noncomputable def pJ (κ : ℝ) (i : ι) (a : ℕ) : ℝ :=
   Real.log (((T.node a i).card : ℝ) / (T.exitNode pcard κ a i).card)
 
-/-- The exit of the piece of the path of i started at depth a has conditional probability
-below l (class 𝒜). -/
 def pA (κ l : ℝ) (i : ι) (a : ℕ) : Prop :=
   ((T.exitNode pcard κ a i).card : ℝ) < l * (T.node a i).card
 
 noncomputable instance pA_dec (κ l : ℝ) (i : ι) (a : ℕ) : Decidable (T.pA κ l i a) := by
   unfold pA; infer_instance
 
-/-- log (1 / x_W) for the exit W of the piece of the path of i started at depth a. -/
 noncomputable def pu (v : Finset ι → ℝ) (κ : ℝ) (i : ι) (a : ℕ) : ℝ :=
   vdrop v (T.node a i) (T.exitNode pcard κ a i)
 
-/-- The total information of the exits of class 𝒜 (m times H_*). -/
 noncomputable def pH (κ l : ℝ) : ℝ :=
   ∑ i, ∑ a ∈ T.starts pcard κ i, (if T.pA κ l i a then T.pJ κ i a else 0)
-
-/-! ### Exits of one piece -/
 
 section start
 
@@ -225,8 +200,6 @@ theorem piece_hang_congr (v : Finset ι → ℝ) {p p' : ℕ × ι} (hp : p ∈ 
   simp only [Finset.coe_filter, Finset.mem_Ico, Set.mem_setOf_eq] at hm
   exact hsib m hm.1.2
 
-/-- The exits of value at least t s(V) hang below the deepest nodes of the piece: siblings
-along their paths or their children. -/
 theorem piece_exits_count_B (hσ : ∀ W, 0 ≤ σ W) {v : Finset ι → ℝ} {ξ CB : ℝ}
     (hB : T.HypB v ξ CB) {t : ℝ} (ht : 0 < t) :
     (((T.exits σ κ a i0).filter (fun E => t * v (T.node a i0) ≤ v E)).card : ℝ)
@@ -287,7 +260,6 @@ theorem piece_drop_nonneg (v : Finset ι → ℝ) (hpos : ∀ n i, 0 < v (T.node
   rw [le_div_iff₀ (hpos _ _), one_mul]
   exact T.piece_anti v hmono j (T.lt_ex σ κ haD).le
 
-/-- Σ x_W^ρ ≤ C for the exits of a piece, from (A) at an exponent q₁ < ρ. -/
 theorem piece_sum_q {v : Finset ι → ℝ} (hpos : ∀ n i, 0 < v (T.node n i))
     (hmono : ∀ n i, v (T.node (n + 1) i) ≤ v (T.node n i)) {q₁ CA ρ : ℝ}
     (hA : T.HypA v q₁ CA) (hρ : q₁ < ρ) (hρ0 : 0 < ρ) :
@@ -319,7 +291,6 @@ theorem piece_sum_q {v : Finset ι → ℝ} (hpos : ∀ n i, 0 < v (T.node n i))
   rw [zero_div, add_zero] at hb
   exact hb
 
-/-- The comparison (2.5) within a class of exits of a piece, with comparison weights w. -/
 theorem piece_gibbs (P : Finset ι → Prop) [DecidablePred P] (w : Finset ι → ℝ) {Z : ℝ}
     (hw : ∀ E ∈ T.exits σ κ a i0, 0 < w E) (hZ : ∑ E ∈ T.exits σ κ a i0, w E ≤ Z) :
     ∑ i ∈ (T.node a i0).filter (fun j => P (T.exitNode σ κ a j)),
@@ -397,7 +368,6 @@ section card
 variable {T} {κ : ℝ} {a : ℕ} {i0 : ι} (ha : T.st pcard κ i0 a = a) (haD : a < T.D)
 include ha haD
 
-/-- The nodes of a piece before its exits lie on at most exp κ paths. -/
 theorem piece_deep_card (hκ : 0 < κ) :
     ((T.deepSets pcard κ a i0).card : ℝ) ≤ Real.exp κ := by
   have hV : (0 : ℝ) < (T.node a i0).card := by exact_mod_cast T.node_card_pos a i0
@@ -440,7 +410,6 @@ theorem piece_deep_card (hκ : 0 < κ) :
     _ ≤ 1 * Real.exp κ := mul_le_mul_of_nonneg_right h4 (Real.exp_pos _).le
     _ = Real.exp κ := one_mul _
 
-/-- Σ x_W^ρ ≤ C exp κ for the exits of a piece, from (A) and (B) with 1 + ξ < ρ. -/
 theorem piece_sum_r {v : Finset ι → ℝ} (hpos : ∀ n i, 0 < v (T.node n i))
     (hmono : ∀ n i, v (T.node (n + 1) i) ≤ v (T.node n i)) {ξ CB ρ : ℝ}
     (hB : T.HypB v ξ CB) (hρ : 1 + ξ < ρ) (hρ0 : 0 < ρ) (hκ : 0 < κ) :
@@ -479,8 +448,6 @@ theorem piece_sum_r {v : Finset ι → ℝ} (hpos : ∀ n i, 0 < v (T.node n i))
         mul_le_mul_of_nonneg_right hD hX
     _ = Real.exp κ * CB * Real.exp ((1 + ξ) * ((j : ℝ) + 1)) + 2 * Real.exp κ := by ring
 
-/-- The estimate of one piece: the entropy of its exits, with the class 𝒜 counted q/r times,
-against q log (1/x) and the logarithms of the two sums of powers. -/
 theorem piece_seg {v : Finset ι → ℝ} {l q r Zq Zr : ℝ} (hr : 0 < r) (hq : 0 ≤ q)
     (hZq1 : 1 ≤ Zq) (hZr1 : 1 ≤ Zr)
     (hZq : ∑ E ∈ T.exits pcard κ a i0, Real.exp (-(q * vdrop v (T.node a i0) E)) ≤ Zq)
@@ -562,8 +529,6 @@ theorem piece_seg {v : Finset ι → ℝ} {l q r Zq Zr : ℝ} (hr : 0 < r) (hq :
 
 end card
 
-/-! ### Summing over the pieces of all paths -/
-
 theorem piece_sumJ (κ : ℝ) (i : ι) :
     ∑ a ∈ T.starts pcard κ i, T.pJ κ i a = Real.log (Fintype.card ι) := by
   rw [← T.sum_inc i, T.sum_by_starts pcard κ i]
@@ -588,7 +553,6 @@ theorem piece_pH_nonneg (κ l : ℝ) : 0 ≤ T.pH κ l := by
   · exact T.piece_pJ_nonneg κ i (T.start_mem pcard κ ha).2
   · exact le_rfl
 
-/-- The logarithms of the activity ratios telescope along each path. -/
 theorem piece_sum_pu {v : Finset ι → ℝ} {b κ : ℝ} (hb : 0 < b)
     (hs2b : ∀ n i, 2 * b ≤ v (T.node n i)) (hmono : ∀ n i, v (T.node (n + 1) i) ≤ v (T.node n i))
     (hroot : v Finset.univ ≤ 1) (i : ι) :
@@ -611,7 +575,6 @@ theorem piece_sum_pu {v : Finset ι → ℝ} {b κ : ℝ} (hb : 0 < b)
   rw [T.node_zero] at h0
   nlinarith
 
-/-- The estimates of the pieces, summed over all pieces of all paths. -/
 theorem piece_total {v : Finset ι → ℝ} {b κ l q r Zq Zr : ℝ} (hb : 0 < b)
     (hs2b : ∀ n i, 2 * b ≤ v (T.node n i)) (hmono : ∀ n i, v (T.node (n + 1) i) ≤ v (T.node n i))
     (hroot : v Finset.univ ≤ 1) (hr : 0 < r) (hq : 0 ≤ q) (hZq1 : 1 ≤ Zq) (hZr1 : 1 ≤ Zr)
@@ -657,8 +620,6 @@ theorem piece_total {v : Finset ι → ℝ} {b κ l q r Zq Zr : ℝ} (hb : 0 < b
   have h2 := mul_le_mul_of_nonneg_left (T.piece_sum_pu (κ := κ) hb hs2b hmono hroot i) hq
   linarith
 
-/-! ### The rare forks -/
-
 theorem piece_split (n : ℕ) (i1 : ι) (F : Finset ι → ℝ) :
     ∑ i ∈ T.node n i1, F (T.node (n + 1) i) =
       ((T.node (n + 1) i1).card : ℝ) * F (T.node (n + 1) i1) +
@@ -678,8 +639,6 @@ theorem piece_split (n : ℕ) (i1 : ι) (F : Finset ι → ℝ) :
     Finset.sum_congr rfl (fun i hi => by rw [T.sib_eq_node hi])
   rw [hf1, hf2, s1, s2, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]
 
-/-- At a fork whose smaller child has relative mass below l, the information is at most twice
-the information carried into that child. -/
 theorem piece_rare_node {l : ℝ} (hl1 : l ≤ Real.exp (-1)) (n : ℕ) (i1 : ι) :
     ∑ i ∈ T.node n i1, (if T.rare l n i then T.inc n i else 0)
       ≤ ∑ i ∈ T.node n i1, 2 * (if ((T.node (n + 1) i).card : ℝ) < l * (T.node n i).card
@@ -737,8 +696,6 @@ theorem piece_rare_le {l : ℝ} (hl1 : l ≤ Real.exp (-1)) :
   obtain ⟨i1, _, rfl⟩ := Finset.mem_image.mp hW
   exact T.piece_rare_node hl1 n i1
 
-/-- Along each path, a step into a child of relative mass below l ≤ exp (-κ) ends a piece, and
-its exit is of class 𝒜. -/
 theorem piece_rare_leaf {l κ : ℝ} (hlκ : l ≤ Real.exp (-κ)) (hl0 : 0 ≤ l) (i : ι) :
     ∑ n ∈ Finset.range T.D,
         2 * (if ((T.node (n + 1) i).card : ℝ) < l * (T.node n i).card then T.inc n i else 0)
@@ -800,7 +757,6 @@ theorem piece_rare_pH {κ l : ℝ} (hl0 : 0 ≤ l) (hl1 : l ≤ Real.exp (-1))
   rw [Finset.mul_sum]
   exact Finset.sum_le_sum fun i _ => T.piece_rare_leaf hlκ hl0 i
 
-/-- On each path the exits of class 𝒜 number at most log m / M when l = exp (-M). -/
 theorem piece_countA {κ l M : ℝ} (hl : l = Real.exp (-M)) (i : ι) :
     M * (((T.starts pcard κ i).filter (fun a => T.pA κ l i a)).card : ℝ) ≤
       Real.log (Fintype.card ι) := by
@@ -828,7 +784,6 @@ theorem piece_countA {κ l M : ℝ} (hl : l = Real.exp (-M)) (i : ι) :
           (fun a ha _ => T.piece_pJ_nonneg κ i (T.start_mem pcard κ ha).2)
 
 set_option maxHeartbeats 1000000 in
-/-- (4.3) for the representative tree, in uniform form. -/
 theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 < η) :
     ∃ l : ℝ, 0 < l ∧ l ≤ 1 ∧ ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {ι : Type} [Fintype ι] [DecidableEq ι]
       (T : NodeTree ι) (s : Finset ι → ℝ) (b : ℝ), 0 < b → (∀ n i, 2 * b ≤ s (T.node n i)) →
@@ -840,7 +795,7 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
   have hp0 : 0 < p := by linarith
   have hp1 : 0 < p - 1 := by linarith
   obtain ⟨d, hd⟩ : ∃ d, d = 1 / p := ⟨_, rfl⟩
-  -- the exponent r < p used for the exits of class 𝒜
+
   obtain ⟨r, hr_def⟩ : ∃ r, r = (p + 1) / 2 := ⟨_, rfl⟩
   have hr1 : 1 < r := by rw [hr_def]; linarith
   have hr0 : 0 < r := by linarith
@@ -850,7 +805,7 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
     rw [hr_def]; linarith
   obtain ⟨θ, hθ_def⟩ : ∃ θ, θ = η * γ / 10 := ⟨_, rfl⟩
   have hθ : 0 < θ := by rw [hθ_def]; positivity
-  -- the exponent q > p used for the exits of class ℬ
+
   obtain ⟨ε, hε_def⟩ : ∃ ε, ε = min 1 (θ * p / 2) := ⟨_, rfl⟩
   have hε : 0 < ε := by rw [hε_def]; exact lt_min one_pos (by positivity)
   have hε2 : 2 * ε ≤ θ * p := by
@@ -866,7 +821,7 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
     ⟨_, rfl⟩
   have hZq1 : 1 ≤ Zq := by rw [hZq_def]; exact le_max_left _ _
   obtain ⟨Kq, hKq_def⟩ : ∃ Kq, Kq = 1 + q / r + Real.log Zq := ⟨_, rfl⟩
-  -- the probability drop exp κ of a piece
+
   obtain ⟨κ, hκ_def⟩ : ∃ κ, κ = max 1 (Kq / θ) := ⟨_, rfl⟩
   have hκ1 : 1 ≤ κ := by rw [hκ_def]; exact le_max_left _ _
   have hκ : 0 < κ := by linarith
@@ -881,7 +836,7 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
       (1 - Real.exp (1 + ξ - r)) + 2 * Real.exp κ / (1 - Real.exp (-r))) := ⟨_, rfl⟩
   have hZr1 : 1 ≤ Zr := by rw [hZr_def]; exact le_max_left _ _
   obtain ⟨Kr, hKr_def⟩ : ∃ Kr, Kr = q / r * Real.log Zr := ⟨_, rfl⟩
-  -- the threshold l = exp (-M) of the rare forks
+
   obtain ⟨M, hM_def⟩ : ∃ M, M = max κ (Kr / θ) := ⟨_, rfl⟩
   have hMκ : κ ≤ M := by rw [hM_def]; exact le_max_left _ _
   have hKrM : Kr ≤ θ * M := by

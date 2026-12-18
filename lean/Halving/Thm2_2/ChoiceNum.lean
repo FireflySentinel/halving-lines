@@ -3,13 +3,6 @@ module
 public import Halving.Thm2_2.Contradiction
 public import Halving.SlopeTree.Geom
 
-/-!
-# Proof of Theorem 2.2: numerical lemmas for the choice of the parameters
-
-Used in `Halving/Thm2_2/ChoiceCases.lean`, `Halving/Thm2_2/ChoiceInst.lean` and `Halving/Thm2_2/Choice.lean`
-(`dExp_eq_one_of`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -23,8 +16,6 @@ namespace Halving
 namespace Thm2_2
 
 open Finset Process SlopeTree TreeInput Packing
-
-/-! ## Numerical lemmas -/
 
 theorem exists_pow_small {θ : ℝ} (hθ : 0 < θ) :
     ∃ k : ℕ, 1 ≤ k ∧ 576 * ((k : ℝ) + 1) / 2 ^ k ≤ θ := by
@@ -87,8 +78,6 @@ theorem Dbar_eq {δ K : ℝ} (hδK : 0 < δ * K) {R : ℕ} (hR : 1 ≤ R) :
   have : (2 : ℝ) ^ R - 1 ≠ 0 := by linarith
   field_simp
 
-/-- The number of segments `n`: every path has fewer than `b_n` major positions, and
-`n ≤ C_s L₂/K`, `C_s = 1/c_t + 3`. -/
 theorem exists_n (M : TreeModel) (σ : SegPar) (hlam0 : 0 < σ.lam0) (hlam01 : σ.lam0 < 1)
     (hK : 1 ≤ σ.K) (hL1 : 1 ≤ M.L2) (hLK : (σ.K : ℝ) ≤ M.L2) :
     ∃ n : ℕ, 1 ≤ n ∧ (∀ g, (pth M σ g).nM < bM σ.o σ.K n) ∧
@@ -126,7 +115,6 @@ theorem exists_n (M : TreeModel) (σ : SegPar) (hlam0 : 0 < σ.lam0) (hlam01 : �
     apply div_le_div_of_nonneg_right _ hKr.le
     linarith
 
-/-- The point masses (hypothesis `hpt` of Theorem 2.2): `c ≥ m^8`. -/
 theorem hpt0_of (M : TreeModel) (hm2 : 2 ≤ M.F.m) (hN : M.F.m ^ 10 ≤ M.N)
     (hb : (M.F.m : ℝ) ^ (-(dExp + 1)) ≤ M.F.b) {δK : ℝ} (hδK : δK ≤ 7 * M.L2) :
     (1 / (M.F.c : ℝ)) * (2 : ℝ) ^ ((1 - (1 - (1 + dExp) / 2) / 2) * M.L2) ≤ (2 : ℝ) ^ (-δK) := by
@@ -140,7 +128,7 @@ theorem hpt0_of (M : TreeModel) (hm2 : 2 ≤ M.F.m) (hN : M.F.m ^ 10 ≤ M.N)
   have hc0 : (0 : ℝ) < M.F.c := by exact_mod_cast M.F.c_pos
   have hd1 := dExp_le_one
   have hd12 := half_le_dExp
-  -- c ≥ m^8
+
   have hbN : (M.F.b : ℝ) * M.N = M.F.c := by
     unfold Flags.FlagSetup.b; field_simp
   have hN' : ((M.F.m : ℝ) ^ (10 : ℝ)) ≤ M.N := by
@@ -154,7 +142,7 @@ theorem hpt0_of (M : TreeModel) (hm2 : 2 ≤ M.F.m) (hN : M.F.m ^ 10 ≤ M.N)
     rw [← Real.rpow_add hm0, hbN] at h1
     refine le_trans ?_ h1
     exact Real.rpow_le_rpow_of_exponent_le hm1 (by linarith)
-  -- in base 2
+
   have hm2L : (M.F.m : ℝ) = (2 : ℝ) ^ M.L2 := by
     unfold TreeModel.L2; rw [Real.rpow_logb two_pos (by norm_num) hm0]
   have h1 : 1 / (M.F.c : ℝ) ≤ (2 : ℝ) ^ (-(8 * M.L2)) := by
@@ -172,8 +160,6 @@ theorem hpt0_of (M : TreeModel) (hm2 : 2 ≤ M.F.m) (hN : M.F.m ^ 10 ≤ M.N)
     _ = (2 : ℝ) ^ (-(7 * M.L2)) := by rw [← Real.rpow_add (by norm_num)]; ring_nf
     _ ≤ (2 : ℝ) ^ (-δK) := Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith)
 
-
-/-- The term `c n` against `t L₂` with `n ≤ C_s L₂/K`. -/
 theorem lin_nL {c n Cs L2 K t : ℝ} (hc : 0 ≤ c) (hn : n ≤ Cs * (L2 / K)) (hK : 0 < K)
     (hL : 0 ≤ L2) (h : c * Cs ≤ t * K) : c * n ≤ t * L2 := by
   have h1 := mul_le_mul_of_nonneg_left hn hc
@@ -182,7 +168,6 @@ theorem lin_nL {c n Cs L2 K t : ℝ} (hc : 0 ≤ c) (hn : n ≤ Cs * (L2 / K)) (
   have e2 : t * K * (L2 / K) = t * L2 := by field_simp
   linarith
 
-/-- The scales of the process are at least `δK 2^{-R}`. -/
 theorem Dsc_ge {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] (π : Proc N Φ C)
     {D0 : ℝ} (hδ : 0 < π.δK) (hD : D0 * 2 ^ π.nR ≤ π.δK) (l : ℕ) (g : Φ) : D0 ≤ π.Dsc l g := by
   show D0 ≤ Rectangles.Dh π.δK ((π.θ l (π.hist l g)).2.2 : ℕ)

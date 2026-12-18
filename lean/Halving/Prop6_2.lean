@@ -3,29 +3,6 @@ module
 public import Halving.Prop6_2.Pairing
 public import Halving.Packing
 
-/-!
-# Proposition 6.2 (prop:upper): `ℋ ≤ ζ W_*`
-
-Proposition 6.2 and its proof, on the concrete model: the process of §6.1
-(`Process.Proc`), the random choices as a finite family `π : Θ → Proc` with weights `pθ` in which the
-scale of every segment can be resampled independently (`HorizInfo.Avg`), and `ℋ` the `Hsum` of
-`Halving/Packing.lean` averaged over the family (`avg_Hsum_horizInfo` identifies it with `HorizInfo.Hsum`).
-
-The horizontal weight is split as in the proof:
-1. the first exclusion `|x_P - (x_j + 2^{-j-1})| < κ_x 2^{-j}` (`NearMid`): Lemma 2.6, explicit
-   hypothesis `hNear` (the form of `HorizInfo.Hbad_nearMid_le`);
-2. the labels with `-log σ(e) > a_l + νK` (`BeBig`): `Hbad_beBig_le` (Lemma 2.5, the binary label,
-   Markov for `v_l`, the scale is independent of the event);
-3. `f ∈ ℰ`: `Hbad_indep_le` (at most `C D̄ ε` per starting history);
-4. `j ∈ 𝒳(f)`: `Hbad_X_le` (the different stopping thresholds, `Σ_{D_h ≥ u_j/C} u_j/(Z D_h) ≤ 2C/Z`);
-5. the remaining samples: `Hbad_rest_le` (`Prop6_2.rest_le`, `Halving/Prop6_2/Pairing.lean`: the opposite half, first case
-   `≤ 1/ln 2` per starting history, second case `≤ C_B/ln 2` by Proposition 3.1).
-
-`prop6_2_bound` gives the explicit bound, `prop6_2` the statement `ℋ ≤ ζ W_*` once the six terms
-of the final display of the proof are at most `ζ/6` each, `prop6_2_terms` shows that the terms
-depending on `R` and `K` become small for `R` and then `K` large (`δK = δ K`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -42,9 +19,6 @@ open Finset Process HorizInfo
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-! ## `u_j` in flag form and the horizontal weight -/
-
-/-- `u_j = -log₂ σ_e(X_{j+1}(P) | Q_j(P))` in flag form. -/
 def uF (π : Proc N Φ C) (l : ℕ) (g : Φ) (j : ℕ) : ℝ :=
   -Real.logb 2 ((∑ x ∈ sameV π l g j, π.μ x) / ∑ x ∈ Eq3_7.Qat π l g j, π.μ x)
 
@@ -63,7 +37,6 @@ theorem uF_nonneg {π : Proc N Φ C} {l : ℕ} {g : Φ} (hs : π.selected l g) (
     (div_le_one (lt_of_lt_of_le h1 h2)).2 h2
   have := Real.logb_nonpos (by norm_num : (1 : ℝ) < 2) (div_pos h1 (lt_of_lt_of_le h1 h2)).le h3
   linarith
-
 theorem uF_ss {l : ℕ} {π₁ π₂ : Proc N Φ C} (hS : SameShift l π₁ π₂) : uF π₁ l = uF π₂ l := by
   funext g j
   unfold uF
@@ -88,10 +61,6 @@ theorem hw_le_uF {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) :
     · exact uF_nonneg h'.1 j
     · exact le_rfl
 
-/-! ## `ℋ` of `Halving/Packing.lean` -/
-
-/-- **`ℋ` of `Halving/Packing.lean`**, averaged over the random choices, is the global sum
-`HorizInfo.Hsum` (with `J` bounding all leaf depths). -/
 theorem avg_Hsum_horizInfo {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C)
     (hH : ∀ θ, (π θ).Hyp) (n J : ℕ) (hJ : ∀ θ l g, Proc.leafDepth (hH θ) l g ≤ J) :
     Packing.avg pθ (fun θ => Packing.Hsum (hH θ) n) = HorizInfo.Hsum pθ π hH n J := by
@@ -113,9 +82,6 @@ theorem avg_Hsum_horizInfo {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ 
     symm
     exact sum_eq_zero fun j _ => by rw [if_neg (fun h => hr h.1)]
 
-/-! ## The split of the horizontal weight -/
-
-/-- The weighted sum over ¤(θ, f, l, j)¤. -/
 def Sm {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (L J : ℕ)
     (F : Θ → ℕ → Φ → ℕ → ℝ) : ℝ :=
   ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range L, ∑ j ∈ range J, F θ l g j
@@ -174,10 +140,6 @@ theorem Hsum_le_split {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
   rw [Sm_add5]
   rfl
 
-/-! ## Events independent of the scale -/
-
-/-- **An event independent of the current `D` carries weight at most `C D̄` times its probability**:
-for a predicate `Bd` of the segment that is unchanged when only the scale of the segment changes. -/
 theorem Hbad_indep_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C}
     {hH : ∀ θ, (π θ).Hyp} {L J : ℕ} (hAvg : Avg pθ π L) {Cc δK : ℝ} {nR : ℕ}
     (hCc : ∀ θ, (π θ).Cc = Cc) (hδK : ∀ θ, (π θ).δK = δK) (hnR : ∀ θ, (π θ).nR = nR)
@@ -253,11 +215,6 @@ theorem Hbad_indep_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
         refine sum_congr rfl fun θ _ => sum_congr rfl fun g _ => sum_congr rfl fun l _ => ?_
         split_ifs <;> ring
 
-/-! ## The exceptional depths: the different stopping thresholds -/
-
-/-- **The exceptional depths cost at most `2C/Z` each**: for fixed `f, j` and grids, `u_j` does not
-depend on `D` and counts only if `u_j ≤ CD`, so its mean over the scale is at most
-`Σ_{D_h ≥ u_j/C} u_j/(Z D_h) ≤ 2C/Z`. -/
 theorem Hbad_X_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C}
     {hH : ∀ θ, (π θ).Hyp} {L J : ℕ} (hAvg : Avg pθ π L) {Cc δK : ℝ} {nR : ℕ}
     (hCc : ∀ θ, (π θ).Cc = Cc) (hδK : ∀ θ, (π θ).δK = δK) (hnR : ∀ θ, (π θ).nR = nR)
@@ -367,8 +324,6 @@ theorem Hbad_X_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc 
         refine sum_congr rfl fun θ _ => sum_congr rfl fun g _ => sum_congr rfl fun l _ => ?_
         ring
 
-/-! ## The remaining samples -/
-
 theorem Hbad_rest_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C}
     {hH : ∀ θ, (π θ).Hyp} {L J : ℕ} (hAvg : Avg pθ π L) {T : Segments.FlagTree Φ} {dep : C → ℕ}
     {ν Λ κx K ca : ℝ} {Eset : Proc N Φ C → ℕ → Φ → Prop}
@@ -413,8 +368,6 @@ theorem Hbad_rest_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Pr
         unfold ENsel
         simp only [sum_add_distrib, mul_add]
 
-/-! ## Averages of quantities bounded on every segment -/
-
 theorem avg_seg_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C} {L : ℕ}
     (hp : ∀ θ, 0 ≤ pθ θ) (hp1 : ∑ θ, pθ θ = 1) (F : Θ → ℕ → Φ → ℝ) {c : ℝ}
     (hF : ∀ θ, ∀ l < L, ∑ g, (π θ).μ g * F θ l g ≤ c) :
@@ -441,10 +394,6 @@ theorem ENsel_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N
   unfold ENsel
   simpa using this
 
-/-! ## Proposition 6.2 -/
-
-/-- **Proposition 6.2, explicit bound.**  The horizontal weight `ℋ` (averaged over the random
-choices) is at most the sum of the five contributions of the proof. -/
 theorem prop6_2_bound {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C}
     {hH : ∀ θ, (π θ).Hyp} {n J : ℕ} (hAvg : Avg pθ π n)
     {T : Segments.FlagTree Φ} {θs : ℝ} {dep : C → ℕ} {ky : C → ℤ} (hL : ∀ θ, Link (π θ) T θs dep ky)
@@ -495,9 +444,6 @@ theorem prop6_2_bound {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
     mul_le_mul_of_nonneg_left (by linarith) hl2
   linarith
 
-/-- **Proposition 6.2** (prop:upper): `ℋ ≤ ζ W_*` on the concrete model, once the six terms of
-the final display of the proof are each at most `ζ/6` (with `W_* = D̄ 𝒩` and at most `C_s 𝒩`
-segments). -/
 theorem prop6_2 {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C}
     {hH : ∀ θ, (π θ).Hyp} {n J : ℕ} (hAvg : Avg pθ π n)
     (hJ : ∀ θ l g, Proc.leafDepth (hH θ) l g ≤ J)
@@ -544,7 +490,7 @@ theorem prop6_2 {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N 
   have hνK : 0 < ν * K := mul_pos hν hK
   have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hC0 : 0 ≤ Cc := by linarith
-  -- the six terms
+
   have t1 : ρ1 * EDsel pθ π n ≤ ζ / 6 * W := by
     rw [hED, hW]
     calc ρ1 * (D * ENsel pθ π n) ≤ ρ1 * (D * (Cs * Ncal)) := by

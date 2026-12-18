@@ -4,12 +4,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
-/-!
-# §2.1, §5: numerical lemmas
-
-All logarithms are to base 2.
--/
-
 @[expose] public section
 
 namespace Halving.Flags
@@ -29,7 +23,6 @@ private lemma add_rpow_le_aux (a b q : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 
   rw [h2, Real.mul_rpow (by norm_num) (by positivity), h3]
   linarith
 
-/-- Used for (5.1): `∑ (x_J + y_J)^q ≤ 2^{q-1} (C+1) (X+Y)^q` when `∑ x_J^q ≤ C X^q` and `∑ y_J ≤ Y`. -/
 theorem sum_add_rpow_le {ι : Type*} (s : Finset ι) (x y : ι → ℝ) (hx : ∀ i ∈ s, 0 ≤ x i)
     (hy : ∀ i ∈ s, 0 ≤ y i) (q : ℝ) (hq : 1 ≤ q) (C X Y : ℝ) (hC : 0 ≤ C) (hX : 0 ≤ X) (hY : 0 ≤ Y)
     (hsx : ∑ i ∈ s, x i ^ q ≤ C * X ^ q) (hsy : ∑ i ∈ s, y i ≤ Y) :
@@ -63,7 +56,6 @@ theorem sum_add_rpow_le {ι : Type*} (s : Finset ι) (x y : ι → ℝ) (hx : �
     _ ≤ 2 ^ (q - 1) * ((C + 1) * (X + Y) ^ q) := mul_le_mul_of_nonneg_left h3 hpos
     _ = 2 ^ (q - 1) * (C + 1) * (X + Y) ^ q := by ring
 
-/-- The numerical step of (5.2).  Here `d = 1/p`, `β = 1 - d`, `ℓ = -log z`, `L = log m`. -/
 theorem neglog_r_le (p q K m b r z ε : ℝ) (hp : 1 < p) (hpq : p < q) (hK : 0 < K) (hm : 1 ≤ m)
     (hb : 0 < b) (hbm : m ^ (-(1 / p + ε)) ≤ b) (hr : 0 < r) (hz : 0 < z) (hz1 : z ≤ 1)
     (hzr : z ≤ 2 * r / (m * b) + K * (r / b) ^ q / m) :
@@ -96,8 +88,7 @@ theorem neglog_r_le (p q K m b r z ε : ℝ) (hp : 1 < p) (hpq : p < q) (hK : 0 
     linarith [h.1, h.2]
   have hmb : 0 < m * b := mul_pos hm0 hb
   rcases hcases with h | h
-  · -- first case
-    have h1 : z * (m * b) ≤ 4 * r := by
+  · have h1 : z * (m * b) ≤ 4 * r := by
       rw [le_div_iff₀ hmb] at h
       linarith
     have h2 := Real.logb_le_logb_of_le (b := 2) (by norm_num) (mul_pos hz hmb) h1
@@ -105,8 +96,7 @@ theorem neglog_r_le (p q K m b r z ε : ℝ) (hp : 1 < p) (hpq : p < q) (hK : 0 
       Real.logb_mul (by norm_num) hr.ne', h4] at h2
     nlinarith [mul_nonneg (sub_nonneg.2 hu1.le) (sub_nonneg.2 hM1),
       mul_nonneg (sub_nonneg.2 hvu.le) hlm, mul_nonneg (abs_nonneg (Real.logb 2 (2 * K))) hv.le]
-  · -- second case
-    have h1 : z * m ≤ 2 * K * (r / b) ^ q := by
+  · have h1 : z * m ≤ 2 * K * (r / b) ^ q := by
       rw [le_div_iff₀ hm0] at h
       linarith
     have hrb : 0 < r / b := div_pos hr hb
@@ -169,8 +159,6 @@ private lemma exists_seq_aux (N0 K : ℕ) (hN0 : 0 < N0) (d : Fin K → Fin N0 �
     push_cast
     linarith
 
-/-- Lemma 2.4, the sampling step: `N` independent uniform draws from `N0` points approximate the
-proportions of `K` given sets within `ε`, as soon as `K < 4 ε² N`. -/
 theorem exists_good_sample (N0 N K : ℕ) (hN0 : 0 < N0) (hN : 0 < N) (S : Fin K → Finset (Fin N0))
     (ε : ℝ) (hε : 0 < ε) (hK : (K : ℝ) < 4 * ε ^ 2 * N) :
     ∃ f : Fin N → Fin N0, ∀ i, |((univ.filter fun n => f n ∈ S i).card : ℝ) -

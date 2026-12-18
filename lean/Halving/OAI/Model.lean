@@ -1,4 +1,3 @@
--- Copied from github.com/openai/math, lean/OAI/Combinatorics/HalvingLines/Model.lean, adapted to this project's toolchain.
 module
 
 public import Mathlib

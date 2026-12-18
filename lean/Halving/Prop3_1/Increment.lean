@@ -2,10 +2,6 @@ module
 
 public import Halving.Prop3_1.IncrementAux
 
-/-!
-# (3.13): the increment of `f_i(j)` at a good position without failures
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -22,7 +18,6 @@ open Finset
 
 variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
-/-- `Covariance.eq3_12` (Lemma 3.2 with (3.12)) in the form `Eq3_12Concl`. -/
 theorem exists_Eq3_12Concl (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
     ∃ C12 : ℝ, 0 < C12 ∧ ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∀ ω : ℝ, 0 < ω →
       ∃ r : ℕ, ∃ χ : ℝ, 0 < χ ∧ ∀ (Ω : Type) [Fintype Ω], Eq3_12Concl Ω c ε₀ γ κ₀ ω χ C12 B r := by
@@ -33,10 +28,6 @@ theorem exists_Eq3_12Concl (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀)
   intro σ s x y f i j k θW θZi θZk ah bh wh zh β₁ β₂ J₁ J₂ hL hBi hki hik h1 h2
   exact h σ s x y f i j k θW θZi θZk ah bh wh zh β₁ β₂ J₁ J₂ hL hBi hki hik h1 h2
 
-/-- **(3.13)** (proof of Proposition 3.1).  For a pair `f, f'` in the support with `f' ∈ R_j(f)`
-and `|x(f) - x(f')| ≥ κ_x 2^{-j}`, at a good position `i ≥ B` of `f` where both `D_{ij}` are at
-most `χ`, Lemma 3.4 does not fail, and the boundary exceptions do not occur, (3.13) holds in the
-form `Sat_eq3_13` with `log C_loc` and `c_* = -log₂(1-α)`. -/
 theorem eq3_13_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ}
     {major : ℕ → ℤ → Prop} {K : ℕ} (hH : Hyp σ P x y S n major K)
     {α γ χ ω ε₀ κx C12 A : ℝ} {B c r r0 Nj : ℕ}
@@ -62,7 +53,7 @@ theorem eq3_13_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
   unfold IntE at hint
   simp only [not_or, not_not] at hint
   obtain ⟨hIH, hIT, hIZk, hIW⟩ := hint
-  -- the pair f, f' ∈ R_j(f)
+
   obtain ⟨hsi, hxj, hZc, hWc⟩ := Inc.pair_close' hH hA hR hin.le
   have hHg' : Covariance.gcell (θW j) (2 ^ ((B : ℤ) - i - j)) (Wv x y S j f') =
       Covariance.gcell (θW j) (2 ^ ((B : ℤ) - i - j)) (Wv x y S j f) :=
@@ -70,7 +61,7 @@ theorem eq3_13_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
   have hTg' : Covariance.gcell (θZ i) (2 ^ ((B : ℤ) - i - j)) (Zv x y S i f') =
       Covariance.gcell (θZ i) (2 ^ ((B : ℤ) - i - j)) (Zv x y S i f) :=
     Inc.gcell_eq_of_close hIT hZc hpair
-  -- the two candidate cells of the good position i
+
   obtain ⟨m₁, m₂, -, -, hγm, hc₁, hc₂⟩ := Inc.good_cands hH hf hGi
   have hsep' : ∀ m, α ≤ Likelihood.cavg σ (gPS P S i) (Likelihood.ind (cand S r0 i m)) f →
       ∀ j' ≤ Nj, ω ≤ Likelihood.cavg σ (lV x y S θZ B i j') (Likelihood.ind (cand S r0 i m)) f := by
@@ -107,7 +98,7 @@ theorem eq3_13_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
       Covariance.mass_pos_of_mem hσ ⟨⟨rfl, rfl⟩, rfl⟩ hf
     rw [e1, e2, le_div_iff₀ hpos] at hw
     exact hw
-  -- the hypotheses of Lemma 3.2 (Covariance.Lemma3_2Local)
+
   have hL7 : Covariance.Lemma3_2Local ε₀ γ (κx / 2) ω χ B r σ S x y f i j (θW j) (θZ i)
       (Sn S (i + r)) (Xn x (j + r))
       (fun ω' => gc (θW j) (-((i + j + r : ℕ) : ℤ)) (Wv x y S j ω'))
@@ -157,7 +148,7 @@ theorem eq3_13_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
       kl₂ := (Inc.kl_terms hH θW θZ B r i j ⟨hsi, hxj⟩ hHg' hTg' hD').1
       kl₁' := (Inc.kl_terms hH θW θZ B r i j ⟨rfl, rfl⟩ rfl rfl hD).2
       kl₂' := (Inc.kl_terms hH θW θZ B r i j ⟨hsi, hxj⟩ hHg' hTg' hD').2 }
-  -- Lemma 3.2 with (3.12), Lemma 3.4 and (3.13)
+
   have hS : ∀ t, Likelihood.Meas (Sn S (t + 1)) (Sn S t) := Inc.Sn_meas hH
   set goods := (Ico (i - B) i).filter (fun t => t ∈ Gset σ P S n major α γ r0 f) with hgoods
   have hgoods_mem : ∀ t ∈ goods, t ∈ Ico (i - B) i ∧ major t (scell S t f) ∧

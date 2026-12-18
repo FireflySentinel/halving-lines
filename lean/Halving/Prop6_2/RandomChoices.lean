@@ -3,17 +3,6 @@ module
 public import Halving.Prop6_2
 public import Halving.Process.RandomChoices
 
-/-!
-# Proposition 6.2 for the random choices
-
-The family `Choices.choiceFam` (`Choices.choiceFam`, scales `ω : Fin L → Fin R` with weights `wθ`, shifts chosen
-deterministically from the history) satisfies the resampling hypothesis `HorizInfo.Avg` (only the
-scale of a segment is resampled; `avg_choiceFam`), and the first exclusion of the proof
-(`|x_P - (x_j + 2^{-j-1})| < κ_x 2^{-j}`) is bounded by Lemma 2.6 for the chosen shifts
-(`Choices.bnd_total` with `nearBdry_of_xmid`): `hNear_choiceFam`.  `prop6_2_choiceFam` is Proposition 6.2 for
-this family.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -30,8 +19,6 @@ open Finset Process HorizInfo Choices
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-! ## The weight near the line between the children is a boundary term of Lemma 2.6 -/
-
 theorem Qat_succ_sub_sameV {π : Proc N Φ C} (l : ℕ) (g : Φ) (j : ℕ) :
     Eq3_7.Qat π l g (j + 1) ⊆ sameV π l g j := by
   intro x hx
@@ -41,8 +28,6 @@ theorem Qat_succ_sub_sameV {π : Proc N Φ C} (l : ℕ) (g : Φ) (j : ℕ) :
   rw [mem_filter]
   exact ⟨hx.1, Rectangles.dyadicCell_nest _ _ _ _ _ j _ _ hx.2, congrArg Prod.fst hx.2⟩
 
-/-- **The horizontal weight of the levels near the line between the two children of `X_j` is at
-most the boundary term `bnd` of Lemma 2.6** (`J ≤ J_t` levels). -/
 theorem nearMid_le_bnd {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 0 ≤ π.Cc) {κx : ℝ}
     {l J Jt : ℕ} (hJ : J ≤ Jt) (g : Φ) :
     ∑ j ∈ range J, (if NearMid π κx l g j then HorizInfo.hw hH l g j else 0) ≤
@@ -93,7 +78,7 @@ theorem nearMid_le_bnd {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (hC :
   have hgs : Choices.gshift π l (π.hist l g) =
       Choices.nshift (π.J + 1) (Choices.svec ((π.θ l (π.hist l g)).1, (π.θ l (π.hist l g)).2.1)) :=
     rfl
-  -- the two conditions of the counted term
+
   have hmass : (2 : ℝ) ^ (-π.Dsc l g) ≤ T.mass j x := by
     have hns := Rectangles.Tree.not_stops_of_lt (T := T) hr.2
     unfold Rectangles.Tree.Stops at hns
@@ -115,7 +100,7 @@ theorem nearMid_le_bnd {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (hC :
   · rw [if_pos h0]; exact hb.2
   rw [if_neg h0]
   refine le_min ?_ hb.2
-  -- u_j ≤ log₂(mass_j / mass_{j+1})
+
   have hs' := hr.1.1
   have hZ := Eq3_7.atom_mass_pos hs'
   have hq := Eq3_7.mass_eq hH hs' j
@@ -143,13 +128,10 @@ theorem nearMid_le_bnd {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (hC :
   rw [e]
   linarith
 
-/-! ## The family `Choices.choiceFam` -/
-
 section Fam
 
 variable (I : Input N Φ C) (Pa : Params) {m : ℕ} (κs : Fin m → ℝ) (Jt L : ℕ) [NeZero L]
 
-/-- **The family `Choices.choiceFam` resamples the scale of every segment independently** (`HorizInfo.Avg`). -/
 theorem avg_choiceFam (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) {n : ℕ} (hn : n ≤ L) :
     Avg (wθ L Pa.δK) (choiceFam I Pa κs Jt L) n where
   nonneg := wθ_nonneg hδ hR
@@ -194,9 +176,6 @@ theorem avg_choiceFam (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) {n : ℕ} (hn : n �
     simp only [e1]
     exact hres
 
-/-- **The first exclusion of the proof of Proposition 6.2** for the family `Choices.choiceFam`: the weight of
-the levels where `P` is within `κ_x 2^{-j}` of the line between the children of `X_j` is at most
-`m K_grid(κ_x) E Σ_{selected} D` (Lemma 2.6 for the chosen shifts, `κs i = κ_x`). -/
 theorem hNear_choiceFam (hH : ∀ ω, (choiceFam I Pa κs Jt L ω).Hyp) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR)
     (hC : 0 ≤ Pa.Cc) {J : ℕ} (hJ : J ≤ Jt) (hJt : Jt ≤ Pa.J) (i : Fin m) (hκ0 : 0 < κs i)
     (hκ1 : κs i ≤ 1 / 2) {n : ℕ} (hn : n ≤ L) :
@@ -216,9 +195,6 @@ theorem hNear_choiceFam (hH : ∀ ω, (choiceFam I Pa κs Jt L ω).Hyp) (hδ : 0
   refine h1.trans ((bnd_total I Pa κs Jt L hδ hR hC hJt i hκ0 hκ1 hn).trans (le_of_eq ?_))
   rfl
 
-/-- **Proposition 6.2** (prop:upper) for the random choices: `ℋ ≤ ζ W_*`.  The first
-exclusion is `hNear_choiceFam` (`ρ₁ = m K_grid(κ_x)`, `K_grid ≤ (576κ_x(1+log(1/κ_x)) + 32·2^{J_t}/2^J)(1+C)`
-by `Choices.Kgrid_le`) and the resampling hypothesis is `avg_choiceFam`. -/
 theorem prop6_2_choiceFam (hH : ∀ ω, (choiceFam I Pa κs Jt L ω).Hyp) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR)
     (hC1 : 1 ≤ Pa.Cc) {n J : ℕ} (hn : n ≤ L) (hJJ : J ≤ Jt) (hJt : Jt ≤ Pa.J)
     (hJ : ∀ ω l g, Proc.leafDepth (hH ω) l g ≤ J)

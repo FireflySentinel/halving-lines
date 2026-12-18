@@ -2,15 +2,6 @@ module
 
 public import Halving.Forks.Transfer
 
-/-!
-# §4.2: the terminal cell
-
-The terminal cell E of a flag is the first cell on its path of mass at most τ.  Entropies are
-written as sums over the equally likely flags (N times the entropy): SE = N H(E),
-SEP = N H(E | P).  For Corollary 4.3: H(E | P) ≥ H(t | P) - H(t | E), and every terminal cell
-meets at most τ m + 2 windows.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
@@ -32,14 +23,11 @@ theorem stop_exists {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ) (f : Φ) :
     have : C.realTree.node C.D f = {f} := C.realTree.node_D f
     rw [this, Finset.card_singleton]; exact_mod_cast hτ⟩
 
-/-- The stopping depth. -/
 noncomputable def stopD {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ) (f : Φ) : ℕ :=
   Nat.find (C.stop_exists hτ f)
 
-/-- The terminal cell. -/
 noncomputable def term {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ) (f : Φ) : Finset Φ :=
   C.realTree.node (C.stopD hτ f) f
-
 variable {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ)
 
 theorem stopD_spec (f : Φ) : ((C.term hτ f).card : ℝ) ≤ τ * Fintype.card Φ :=
@@ -86,10 +74,8 @@ theorem term_eq_iff {f g : Φ} : C.term hτ g = C.term hτ f ↔ g ∈ C.term h�
   · intro h; rw [← h]; exact C.mem_term hτ g
   · intro h; exact (C.term_congr hτ h).2
 
-/-- N times H(E). -/
 noncomputable def SE : ℝ := ∑ f, Real.log (Fintype.card Φ / (C.term hτ f).card)
 
-/-- The last hop: the information of the step into the terminal cell. -/
 noncomputable def lastHop (f : Φ) : ℝ := C.realTree.inc (C.stopD hτ f - 1) f
 
 theorem SE_ge (hτ0 : 0 < τ) : Fintype.card Φ * Real.log (1 / τ) ≤ C.SE hτ := by
@@ -129,7 +115,6 @@ theorem log_term (hτ1 : τ < 1) (hτ0 : 0 < τ) (f : Φ) :
   rw [Real.log_div one_ne_zero hτ0.ne', Real.log_one] at this
   linarith
 
-/-- The last hops are controlled by the rare bifurcations and a fixed bound otherwise. -/
 theorem sum_lastHop (hτ1 : τ < 1) {l : ℝ} (hl0 : 0 < l) (hl1 : l ≤ 1) :
     ∑ f, C.lastHop hτ f ≤ Fintype.card Φ * Real.log (1 / l) + C.RR l τ := by
   have hN := C.card_pos'
@@ -151,8 +136,7 @@ theorem sum_lastHop (hτ1 : τ < 1) {l : ℝ} (hl0 : 0 < l) (hl1 : l ≤ 1) :
     by_cases hr : C.realTree.rare l (s - 1) f
     · rw [if_pos ⟨hpre, hr⟩] at hsingle
       unfold lastHop; linarith
-    · -- a non-rare last step carries at most log (1 / l)
-      unfold NodeTree.rare at hr
+    · unfold NodeTree.rare at hr
       push_neg at hr
       have hle : l * (C.realTree.node (s - 1) f).card ≤ (C.realTree.node s f).card := by
         have h1 := min_le_left ((C.realTree.node (s - 1 + 1) f).card : ℝ) ((C.realTree.sib (s - 1) f).card)
@@ -194,16 +178,12 @@ namespace FlagConfig
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 variable {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ)
 
-/-- N times H(E | P), for a labelling pt of the flags by their points. -/
 noncomputable def SEP {Np : ℕ} (pt : Φ → Fin Np) : ℝ :=
   ∑ f, Real.log (((Finset.univ.filter (fun g => pt g = pt f)).card : ℝ) /
     (Finset.univ.filter (fun g => pt g = pt f ∧ C.term hτ g = C.term hτ f)).card)
 
 theorem term_fiber (f : Φ) : Finset.univ.filter (fun g => C.term hτ g = C.term hτ f) = C.term hτ f := by
   ext g; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact C.term_eq_iff hτ
-
-/-- The conditional-independence step: I(t; P | E) ≥ 0, the flag being determined by its
-window and its point. -/
 theorem cond_indep {Np : ℕ} (pt : Φ → Fin Np)
     (hinj : ∀ f g, C.win f = C.win g → pt f = pt g → f = g) :
     ∑ f, (Real.log ((Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f)).card : ℝ)
@@ -257,7 +237,7 @@ theorem cond_indep {Np : ℕ} (pt : Φ → Fin Np)
             have s2 : (∑ i ∈ (E f).image pt, (((E f).filter (fun h => pt h = i)).card : ℝ)) =
                 (E f).card := by exact_mod_cast (Finset.card_eq_sum_card_image pt (E f)).symm
             rw [← Finset.sum_div, ← Finset.sum_div, s1, s2, div_self (hq f).ne', one_mul])
-  -- simplify both sides
+
   have hX : ∀ f, Finset.univ.filter (fun g => E g = E f) = E f := C.term_fiber hτ
   have hXY : ∀ f, Finset.univ.filter (fun g => E g = E f ∧ (C.win g, pt g) = (C.win f, pt f)) = {f} := by
     intro f; ext g
@@ -292,7 +272,6 @@ namespace FlagConfig
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 variable {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ)
 
-/-- I(t; P) ≤ log (Np / F). -/
 theorem IT_le {Np : ℕ} (hNp : 0 < Np) (pt : Φ → Fin Np) :
     ∑ f, Real.log ((Fintype.card Φ : ℝ) / (C.F * (Finset.univ.filter (fun g => pt g = pt f)).card))
       ≤ Fintype.card Φ * Real.log ((Np : ℝ) / C.F) := by
@@ -320,8 +299,6 @@ theorem IT_le {Np : ℕ} (hNp : 0 < Np) (pt : Φ → Fin Np) :
     nsmul_eq_mul, Real.log_div hNp'.ne' hF.ne']
   nlinarith
 
-
-/-- The windows meeting a slope interval number at most its flag count over F, plus two. -/
 theorem win_meet_card {X : Finset Φ} {α β : ℝ} (hX : ∀ g, g ∈ X ↔ α ≤ C.S g ∧ C.S g < β) :
     ((X.image C.win).card : ℝ) ≤ X.card / C.F + 2 := by
   classical
@@ -382,7 +359,6 @@ theorem win_meet_card {X : Finset Φ} {α β : ℝ} (hX : ∀ g, g ∈ X ↔ α 
     rw [le_div_iff₀ hF]; linarith
   linarith
 
-/-- A terminal cell meets at most τ m + 2 windows. -/
 theorem term_win_card (f : Φ) : (((C.term hτ f).image C.win).card : ℝ) ≤ τ * C.m + 2 := by
   have hX : ∀ g, g ∈ C.term hτ f ↔
       C.θ + (cidx C.θ (C.stopD hτ f) (C.S f) : ℝ) * cw (C.stopD hτ f) ≤ C.S g ∧
@@ -401,7 +377,6 @@ theorem term_win_card (f : Φ) : (((C.term hτ f).image C.win).card : ℝ) ≤ �
     rw [div_le_iff₀ hF]; rw [hN] at h2; linarith
   linarith
 
-/-- N H(t | E) ≤ N log (τ m + 2). -/
 theorem HtE_le (hτ0 : 0 < τ) :
     ∑ f, Real.log (((C.term hτ f).card : ℝ) /
         (Finset.univ.filter (fun g => C.win g = C.win f ∧ C.term hτ g = C.term hτ f)).card)
@@ -425,8 +400,6 @@ theorem HtE_le (hτ0 : 0 < τ) :
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
   exact h
 
-/-- The chain rule: H(E | P) ≥ H(t | P) - H(t | E), the flag being determined by its window
-and its point. -/
 theorem SEP_ge_win {Np : ℕ} (pt : Φ → Fin Np)
     (hinj : ∀ f g, C.win f = C.win g → pt f = pt g → f = g) :
     ∑ f, Real.log ((Finset.univ.filter (fun g => pt g = pt f)).card : ℝ)
@@ -460,7 +433,6 @@ theorem SEP_ge_win {Np : ℕ} (pt : Φ → Fin Np)
   rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib] at hsum
   linarith
 
-/-- N H(t | P) ≥ N (log m - log (Np / F)). -/
 theorem HtP_ge {Np : ℕ} (hNp : 0 < Np) (pt : Φ → Fin Np) :
     Fintype.card Φ * (Real.log C.m - Real.log ((Np : ℝ) / C.F)) ≤
       ∑ f, Real.log ((Finset.univ.filter (fun g => pt g = pt f)).card : ℝ) := by

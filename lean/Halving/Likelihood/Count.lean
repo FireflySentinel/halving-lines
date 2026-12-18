@@ -2,25 +2,6 @@ module
 
 public import Halving.Likelihood.Separation
 
-/-!
-# §3.3: localisation to a prefix, expected numbers of exceptional positions, Markov
-
-* `restr μ E` is `μ` restricted to `E`.  When `E` is determined by the coarsest partition (an
-  angle prefix), conditional averages for `restr μ E` and `μ` agree on `E`, so the bounds
-  `mass_sepExc_le` and `mass_ratioExc_le` hold inside each angle prefix
-  (`mass_sepExc_restrict_le`, `mass_ratioExc_restrict_le`): "this maximal inequality can be used
-  separately at every main angle prefix".  For Lemma 3.4 (ii) the bound is first proved inside one
-  prefix `S_k` (`mass_ratioExc_restrict_vals_le`) and summed over the prefixes (`mass_ratioExc_le`).
-* `sum_mass_le_count`: summing these over the positions of a segment (at most `K` per path).
-* `markov_weight`: the Markov step turning a weighted count `≤ ε₃ W_* K` of bad positions into
-  "all but `ε₄ K` good positions satisfy (3.13)" off a set of weight `(ε₃ / ε₄) W_*`.
-* `card_goods_lt_le`: the first `B` physical positions of a segment contain at most `B` good
-  positions.
-* `same_cell`, `fine_cells_sep`: the paired points share the coarse cells `H, T` once
-  `ε₀ 2^B > A + 4`; fine horizontal cells of width `≤ κ_x / 4` around points `κ_x` apart are
-  `κ_x / 2` apart.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -33,7 +14,6 @@ variable {Ω : Type*} [Fintype Ω]
 
 section Restrict
 
-/-- `μ` restricted to `E`. -/
 noncomputable def restr (μ : Ω → ℝ) (E : Ω → Prop) : Ω → ℝ := fun x => μ x * ind E x
 
 theorem restr_nonneg {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (E : Ω → Prop) (ω : Ω) :
@@ -91,7 +71,6 @@ theorem mass_restr_congr {μ : Ω → ℝ} {E F F' : Ω → Prop} (h : ∀ ω, E
     · rw [ind_neg hF, ind_neg (fun h' => hF ((h x hx).2 h'))]
   · rw [ind_neg hx]; ring
 
-/-- `mass_sepExc_le` inside an event `E` determined by the coarsest partition `g 0`. -/
 theorem mass_sepExc_restrict_le {γ δ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)
     (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j)) (gF : Ω → δ) (N : ℕ)
     (hF : ∀ j ≤ N, Meas gF (g j)) (M : ℕ) (cand : Fin M → Ω → Prop) {α ω₀ : ℝ}
@@ -129,8 +108,6 @@ theorem sum_mass_fiber_and {β : Type*} [DecidableEq β] (μ : Ω → ℝ) (G : 
   · intro h
     exact absurd (Finset.mem_image_of_mem G (Finset.mem_univ ω)) h
 
-/-- Lemma 3.4 (ii) inside an event `E` determined by the coarsest partition `g 0` (a prefix `S_k`),
-on which `s = S_i` takes at most `2^B` values. -/
 theorem mass_ratioExc_restrict_vals_le {γ δ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)
     (s : Ω → κ) (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j)) (gF : Ω → δ) (N : ℕ)
     (hF : ∀ j ≤ N, Meas gF (g j)) (B : ℕ) (T : Finset κ) (hT : T.card ≤ 2 ^ B) (u : ℝ)
@@ -156,8 +133,6 @@ theorem mass_ratioExc_restrict_vals_le {γ δ κ : Type*} {μ : Ω → ℝ} (hμ
     simp [restr, ind_neg hn]
   exact hvals x hEx (fun h0 => hx (by simp [restr, h0]))
 
-/-- Lemma 3.4 (ii) inside an event `E` determined by `g 0`, when within every `g 0`-atom (a prefix
-`S_k`) `s = S_i` takes at most `2^B` values: sum the previous bound over the atoms. -/
 theorem mass_ratioExc_restrict_le {γ δ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)
     (s : Ω → κ) (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j)) (gF : Ω → δ) (N : ℕ)
     (hF : ∀ j ≤ N, Meas gF (g j)) (B : ℕ)
@@ -188,9 +163,6 @@ end Restrict
 section Counting
 
 open Classical in
-/-- Expected number of exceptional positions: positions `i ∈ I` with events `Pos i` (the path has
-position `i`) and `Exc i`; if `μ(Pos i ∧ Exc i) ≤ b μ(Pos i)` and every sample has at most `K`
-positions, the expected number of exceptional positions is at most `b K`. -/
 theorem sum_mass_le_count {ι : Type*} (I : Finset ι) {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)
     (Pos Exc : ι → Ω → Prop) {b K : ℝ} (hb : 0 ≤ b)
     (hloc : ∀ i ∈ I, mass μ (fun ω => Pos i ω ∧ Exc i ω) ≤ b * mass μ (Pos i))

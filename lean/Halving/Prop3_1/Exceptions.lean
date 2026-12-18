@@ -2,10 +2,6 @@ module
 
 public import Halving.Prop3_1.Defs
 
-/-!
-# Proposition 3.1: the exceptional sets `ℰ` and `𝒳(f)` ((3.2))
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -24,7 +20,6 @@ variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
 namespace Asm
 
-/-- The failures of Lemma 3.4 of `f` under the grid `ζ`. -/
 def fail34 (σ : Ω → ℝ) (P : Ω → ρ) (x y S : Ω → ℝ) (major : ℕ → ℤ → Prop) (α γ ω : ℝ)
     (r0 B c Jmax Imax : ℕ) {q p : ℕ} (ζ : Grid Jmax Imax q p) (f : Ω) : ℝ :=
   (((range Imax).filter (fun i => good σ P S major α γ r0 i f ∧
@@ -32,7 +27,6 @@ def fail34 (σ : Ω → ℝ) (P : Ω → ρ) (x y S : Ω → ℝ) (major : ℕ �
     (((range Imax).filter (fun i => hasMajor S major B i f ∧
       RatFail σ P x y S (θZ ζ) B c Jmax (kOf S major B i f) i f)).card : ℝ)
 
-/-- The major positions where `D_{ij}(f) > χ` under the grid `ζ`. -/
 def Dcnt (σ : Ω → ℝ) (x y S : Ω → ℝ) (major : ℕ → ℤ → Prop) (χ : ℝ) (B r Jmax Imax : ℕ)
     {q p : ℕ} (ζ : Grid Jmax Imax q p) (j : ℕ) (f : Ω) : ℝ :=
   (((range Imax).filter (fun i => major i (scell S i f) ∧
@@ -65,7 +59,6 @@ theorem Dcnt_nonneg (σ : Ω → ℝ) (x y S : Ω → ℝ) (major : ℕ → ℤ 
     0 ≤ Dcnt σ x y S major χ B r Jmax Imax ζ j f := by
   unfold Dcnt; positivity
 
-/-- Markov for a count: the elements with `Q i` and `t < D i` are at most `Σ_Q D / t`. -/
 theorem card_lt_le {ι : Type*} (s : Finset ι) (Q : ι → Prop) (D : ι → ℝ)
     (hD : ∀ i ∈ s, 0 ≤ D i) {t : ℝ} (ht : 0 < t) :
     ((s.filter (fun i => Q i ∧ t < D i)).card : ℝ) ≤ (∑ i ∈ s, if Q i then D i else 0) / t := by
@@ -78,7 +71,6 @@ theorem card_lt_le {ι : Type*} (s : Finset ι) (Q : ι → Prop) (D : ι → �
     · have := hD i hi; linarith
     · linarith
 
-/-- Rearranging the sums in the bound for `𝒳(f)`. -/
 theorem rearr {κ : Type*} (sj si : Finset ℕ) (Z : Finset κ) (w : κ → ℝ) (A M : ℕ → Prop)
     (D : κ → ℕ → ℕ → ℝ) (χ : ℝ) :
     ∑ j ∈ sj, (if A j then ∑ ζ ∈ Z, w ζ * ((∑ i ∈ si, if M i then D ζ i j else 0) / χ) else 0) =
@@ -107,9 +99,6 @@ theorem rearr {κ : Type*} (sj si : Finset ℕ) (Z : Finset κ) (w : κ → ℝ)
               Finset.sum_eq_zero fun i _ => if_neg (fun h => hA h.2)
             rw [this, zero_div, mul_zero]
 
-/-- **The set `ℰ`** (proof of Proposition 3.1): flags whose expected number of failures in
-Lemma 3.4 exceeds `ηK/16`; by Lemma 3.4 and Markov its mass is at most
-`16 (2^{r₀+1} ω/α + 27/B⁷)/η`.  (The two parts of Lemma 3.4 enter as hypotheses `h34i`, `h34ii`.) -/
 theorem massE_le {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {major : ℕ → ℤ → Prop} {K : ℕ}
     (hσ : ∀ f, 0 ≤ σ f) {α γ ω η : ℝ} (hη : 0 < η) (hK : 0 < (K : ℝ))
     (r0 B c Jmax Imax q p : ℕ) (hpG : ∑ _ζ : Grid Jmax Imax q p, pG Jmax Imax q p = 1)
@@ -169,9 +158,6 @@ theorem massE_le {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {major :
       rw [hbk, htdef]
       field_simp
 
-/-- **The sets `𝒳(f)`** (proof of Proposition 3.1): the admissible `j < Jmax` at which the expected
-number of major positions with `D_{ij}(f) > χ` exceeds `ηK/16`; by Lemma 3.3 (hypothesis `h33`) and
-Markov, `∫ |𝒳(f)| dσ ≤ 16 (B+r)(rΛ + 2^{r+1}/ln 2 + r)/(χη)`. -/
 theorem sumX_le {σ : Ω → ℝ} {x y S : Ω → ℝ} {major : ℕ → ℤ → Prop} {K : ℕ}
     (hσ : ∀ f, 0 ≤ σ f) {Λ χ η : ℝ} (hΛ : 0 ≤ Λ) (hχ : 0 < χ) (hη : 0 < η) (hK : 1 ≤ (K : ℝ))
     (B r Jmax Imax q p : ℕ) (hpG : ∑ _ζ : Grid Jmax Imax q p, pG Jmax Imax q p = 1)
@@ -190,14 +176,14 @@ theorem sumX_le {σ : Ω → ℝ} {x y S : Ω → ℝ} {major : ℕ → ℤ → 
     if major i (scell S i f) ∧ Admissible σ x Λ K j f
     then Dij σ x y S (θW ζ) (θZ ζ) B r i j f else 0 with hXdef
   set T : Ω → ℝ := fun f => ∑ ζ : Grid Jmax Imax q p, pG Jmax Imax q p * (X ζ f / χ) with hT
-  -- Markov in the positions i
+
   have hD : ∀ (ζ : Grid Jmax Imax q p) j f, Dcnt σ x y S major χ B r Jmax Imax ζ j f ≤
       (∑ i ∈ range Imax, if major i (scell S i f) then Dij σ x y S (θW ζ) (θZ ζ) B r i j f
         else 0) / χ := fun ζ j f =>
     card_lt_le (range Imax) (fun i => major i (scell S i f))
       (fun i => Dij σ x y S (θW ζ) (θZ ζ) B r i j f)
       (fun i _ => Dij_nonneg hσ x y S _ _ B r i j f) hχ
-  -- Markov in the depths j, for each flag
+
   have hXf : ∀ f, (((range Jmax).filter (fun j => Admissible σ x Λ K j f ∧
       t < ∑ ζ : Grid Jmax Imax q p,
         pG Jmax Imax q p * Dcnt σ x y S major χ B r Jmax Imax ζ j f)).card : ℝ) ≤ T f / t := by
@@ -222,7 +208,7 @@ theorem sumX_le {σ : Ω → ℝ} {x y S : Ω → ℝ} {major : ℕ → ℤ → 
     · exact Finset.sum_le_sum fun ζ _ =>
         mul_le_mul_of_nonneg_left (hD ζ j f) (pG_nonneg _ _ _ _)
     · exact le_refl 0
-  -- average over the flags
+
   have hsum : ∑ f, σ f * T f ≤ Bnd / χ := by
     have e : ∑ f, σ f * T f = ∑ ζ : Grid Jmax Imax q p, pG Jmax Imax q p *
         ((∑ f, σ f * X ζ f) / χ) := by

@@ -2,21 +2,6 @@ module
 
 public import Halving.Prop6_2.Defs
 
-/-!
-# Proposition 6.2: the averages over the random choices, and the global sums
-
-* `upd π l h a`: the process with the random choice of segment `l+1` at the history `h` replaced
-  by `a` (horizontal shift, vertical shift, scale index); `qa` its law (uniform shifts, the scale
-  law of §6.1).
-* `Avg pθ π Lmax`: the random choices form a finite probability space `Θ` (weights `pθ`), all
-  processes `π θ` share the input and the parameters, and the choice of segment `l+1` at the
-  history of a flag can be resampled independently (product structure).
-* Global sums over `(θ, g, l, j)` weighted by `pθ θ · μ g · hw` (`Hsum` = ℋ of §6.1), the
-  expected total scale `EDsel` and number `ENsel` of selected segments, the vertical information
-  `vInfo`, `Ev` (the `E v` of (6.3)).
-* The grid shifts of §3.2 for `W_j` and `Z_i`: `Zeta`, uniform, `θWz`, `θZz`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -33,36 +18,19 @@ open Finset Process
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-! ## Resampling the random choice of one segment -/
-
-/-- The process with the scale of segment ¤l+1¤ replaced by ¤s¤ (at every history; the shifts
-are kept). -/
 def updS (π : Proc N Φ C) (l : ℕ) (s : Fin π.nR) : Proc N Φ C :=
   { π with θ := fun l' h => ((π.θ l' h).1, (π.θ l' h).2.1, if l' = l then s else (π.θ l' h).2.2) }
 
-/-- Two processes agree on the first ¤l¤ segments and on the shifts of segment ¤l+1¤: same input
-and parameters, the same records after ¤l¤ segments, the same shifts of segment ¤l+1¤ (as
-numbers). -/
 structure SameShift (l : ℕ) (π₁ π₂ : Proc N Φ C) : Prop where
   input : π₁.toInput = π₂.toInput
   params : π₁.toParams = π₂.toParams
   recs : π₁.RecF l = π₂.RecF l
   shx : ∀ h, ((π₁.θ l h).1 : ℕ) = ((π₂.θ l h).1 : ℕ)
   shy : ∀ h, ((π₁.θ l h).2.1 : ℕ) = ((π₂.θ l h).2.1 : ℕ)
-
-/-- Two processes agree up to and including the random choice of segment ¤l+1¤. -/
 structure SameUpTo (l : ℕ) (π₁ π₂ : Proc N Φ C) : Prop extends SameShift l π₁ π₂ where
   sc : ∀ h, ((π₁.θ l h).2.2 : ℕ) = ((π₂.θ l h).2.2 : ℕ)
 
-/-- ¤G¤ depends only on the first ¤l+1¤ segments. -/
 def SegInv (l : ℕ) (G : Proc N Φ C → ℝ) : Prop := ∀ π₁ π₂, SameUpTo l π₁ π₂ → G π₁ = G π₂
-
-/-- The random choices: a finite probability space, all
-processes with the same input and parameters, and, for ¤l < Lmax¤, the scale of segment ¤l+1¤ has
-the law of §6.1 independently of everything before it: for every quantity ¤G¤ depending only on the
-first ¤l+1¤ segments, averaging over the choices equals averaging over the choices with the scale
-of segment ¤l+1¤ resampled (¤updS¤).  (For ¤Θ = Fin Lmax → Fin R¤ with the product of the laws of §6.1 and
-shifts of segment ¤l+1¤ depending on the choices before ¤l+1¤ only.) -/
 structure Avg {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (Lmax : ℕ) : Prop where
   nonneg : ∀ θ, 0 ≤ pθ θ
   total : ∑ θ, pθ θ = 1
@@ -72,42 +40,32 @@ structure Avg {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ
     ∑ θ, pθ θ * G (π θ) =
       ∑ θ, pθ θ * ∑ s : Fin (π θ).nR, Rectangles.prD (π θ).δK (π θ).nR (s : ℕ) * G (updS (π θ) l s)
 
-/-! ## Global sums -/
-
 section Sums
-
 variable {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (hH : ∀ θ, (π θ).Hyp)
 
-/-- **ℋ of §6.1**: the total horizontal weight. -/
 def Hsum (Lmax Jmax : ℕ) : ℝ :=
   ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax, ∑ j ∈ range Jmax, hw (hH θ) l g j
 
-/-- The horizontal weight of the samples `(θ, l, g, j)` in `D`. -/
 def Hbad (Lmax Jmax : ℕ) (D : Θ → ℕ → Φ → ℕ → Prop) : ℝ :=
   ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax, ∑ j ∈ range Jmax,
     if D θ l g j then hw (hH θ) l g j else 0
 
-/-- Expected total scale `D` of the selected segments. -/
 def EDsel (Lmax : ℕ) : ℝ :=
   ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax,
     if (π θ).selected l g then (π θ).Dsc l g else 0
 
-/-- Expected number of selected segments. -/
 def ENsel (Lmax : ℕ) : ℝ :=
   ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax, if (π θ).selected l g then (1 : ℝ) else 0
 
 end Sums
 
-/-- The vertical information `v_l` of segment `l+1` (§6.1): `-log₂ σ(strip | history, end cell)`. -/
 def vInfo (π : Proc N Φ C) (l : ℕ) (g : Φ) : ℝ :=
   -Real.logb 2
     ((∑ g' ∈ univ.filter (fun g' => π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g ∧
         π.vOf l g' = π.vOf l g), π.μ g') /
       ∑ g' ∈ univ.filter (fun g' => π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g), π.μ g')
 
-/-- **`E v` of (6.3)**. -/
 def Ev {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (Lmax : ℕ) : ℝ :=
   ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax, vInfo (π θ) l g
-
 end HorizInfo
 end Halving

@@ -3,23 +3,10 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-/-!
-# §3.3, Proposition 6.2: numerical facts
-
-* `ratioBound B u` is the right side of Lemma 3.4 (ii) for one pair `(k, i)`: `2^{-u} (1 + B ln 2)`.
-* `entropy_term_le`, `entropy_sum_le`: `∑_V m_V (1 + ln(M/m_V)) ≤ M (1 + B ln 2)` over at most `2^B` values.
-* With `u = 10 log₂ B` it is `O(B⁻⁹)`; counted over the at most `Cl K` major positions of a segment
-  and the `B` possible ends it is `O_λ(B⁻⁷ K)`.
-* The number of `W_j`-cells of width `2^{c-n-j}` in a horizontal subcell of `Q_j` is at most
-  `C_A = A + 3`.
-* `Cst · 2^{-ε₁ K} → 0` as `K → ∞` (the discarded weight in Proposition 6.2 is `o_K(1) W_*`).
--/
-
 @[expose] public section
 
 namespace Halving.Likelihood
 
-/-- The right side of Lemma 3.4 (ii) for one pair `(k, i)`: `2^{-u} (1 + B ln 2)`. -/
 noncomputable def ratioBound (B : ℕ) (u : ℝ) : ℝ :=
   (2:ℝ) ^ (-u) * (1 + (B:ℝ) * Real.log 2)
 
@@ -29,7 +16,6 @@ theorem ratioBound_nonneg (B : ℕ) (u : ℝ) : 0 ≤ ratioBound B u := by
   have h2 : 0 ≤ Real.log 2 := (Real.log_pos (by norm_num)).le
   exact mul_nonneg h1 (by have := Nat.cast_nonneg (α := ℝ) B; nlinarith)
 
-/-- One term of the entropy sum: `m (1 + ln(M/m)) ≤ m ln N + M/N` for `0 ≤ m ≤ M`, `N > 0`. -/
 theorem entropy_term_le (m M N : ℝ) (hm : 0 ≤ m) (hmM : m ≤ M) (hN : 0 < N) :
     m * (1 + Real.log (M / m)) ≤ m * Real.log N + M / N := by
   rcases hm.eq_or_lt with h0 | hpos
@@ -50,7 +36,6 @@ theorem entropy_term_le (m M N : ℝ) (hm : 0 ≤ m) (hmM : m ≤ M) (hN : 0 < N
     rw [h2]
     nlinarith [h3, h4]
 
-/-- `∑_V m_V (1 + ln(M/m_V)) ≤ M (1 + B ln 2)` over at most `2^B` values with `∑_V m_V ≤ M`. -/
 theorem entropy_sum_le {κ : Type*} (T : Finset κ) (m : κ → ℝ) (M : ℝ) (B : ℕ)
     (hm : ∀ v ∈ T, 0 ≤ m v) (hmM : ∀ v ∈ T, m v ≤ M) (hsum : ∑ v ∈ T, m v ≤ M)
     (hT : T.card ≤ 2 ^ B) :
@@ -76,7 +61,6 @@ theorem entropy_sum_le {κ : Type*} (T : Finset κ) (m : κ → ℝ) (M : ℝ) (
     mul_le_mul_of_nonneg_right hsum hB
   nlinarith [h2, h3, h4]
 
-/-- Lemma 3.4 with `u = 10 log₂ B`. -/
 theorem ratioBound_tenLog_le (B : ℕ) (hB : 1 ≤ B) :
     ratioBound B (10 * Real.logb 2 B) ≤ 27 / (B:ℝ) ^ 9 := by
   have hB1 : (1:ℝ) ≤ B := by exact_mod_cast hB
@@ -100,7 +84,6 @@ theorem ratioBound_tenLog_le (B : ℕ) (hB : 1 ≤ B) :
   rw [e, one_div, inv_mul_eq_div]
   gcongr
 
-/-- Counting over at most `Cl K` major positions and `B` ends per segment. -/
 theorem ratio_segment_count (Cl K : ℝ) (hCl : 0 ≤ Cl) (hK : 0 ≤ K) (B : ℕ) (hB : 1 ≤ B) :
     (Cl * K * B) * ratioBound B (10 * Real.logb 2 B) ≤ 27 * Cl * K / (B:ℝ) ^ 7 := by
   have hB1 : (1:ℝ) ≤ B := by exact_mod_cast hB

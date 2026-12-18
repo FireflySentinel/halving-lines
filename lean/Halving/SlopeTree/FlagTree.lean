@@ -4,16 +4,6 @@ public import Halving.Forks.Cor4_3
 public import Halving.Segments
 public import Halving.Boundary
 
-/-!
-# The tree model: the uniform flag tree of a `FlagConfig`
-
-For a configuration `C : Forks.FlagConfig Φ` (designated windows, flags, slopes `S`, shift
-`θ`), `tree C` is the flag tree (`Segments.FlagTree`) with equal weights `1/N` and keys
-`cidx θ i (S f)` (the level-`i` cell of the slope).  This file identifies the quantities of §4.2
-(`RR`, `SE`, `SEP`, `stopD`) with the expectations of `Segments.FlagTree`, and compares its term `Near`
-with the term `countedFull` of (2.6).
--/
-
 @[expose] public section
 
 namespace Halving.SlopeTree
@@ -26,7 +16,6 @@ section Tree
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
-/-- The uniform flag tree of `C`: weights `1/N`, keys the shifted dyadic slope cells. -/
 noncomputable def tree : FlagTree Φ where
   μ := fun _ => 1 / (Fintype.card Φ : ℝ)
   μ_pos := fun _ => by have := C.card_pos'; positivity
@@ -41,12 +30,10 @@ noncomputable def tree : FlagTree Φ where
 
 theorem tree_μ (f : Φ) : (tree C).μ f = 1 / (Fintype.card Φ : ℝ) := rfl
 
-/-- The normalised slope `x = (S - θ)/2 ∈ [0, 1)` (root cell of width 2 rescaled to width 1). -/
 noncomputable def xn (f : Φ) : ℝ := (C.S f - C.θ) / 2
 
 theorem tree_key (i : ℕ) (f : Φ) : (tree C).key i f = cidx C.θ i (C.S f) := rfl
 
-/-- The key is the integer part of `x · 2^i` for the normalised slope `x = (S - θ)/2`. -/
 theorem tree_key_floor (i : ℕ) (f : Φ) :
     (tree C).key i f = ⌊xn C f * 2 ^ i⌋ := by
   rw [tree_key]
@@ -149,8 +136,6 @@ theorem sb_lt_iff (l : ℝ) (i : ℕ) (f : Φ) : (tree C).sb i f < l ↔ C.realT
   rw [sb_eq, div_lt_iff₀ h0]
   rfl
 
-/-! ### The stopping level -/
-
 variable {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ)
 
 theorem lt_stopD_iff (n : ℕ) (f : Φ) :
@@ -186,8 +171,6 @@ theorem sum_stopD_eq (f : Φ) (g : ℕ → ℝ) : ∑ i ∈ range (C.stopD hτ f
   have := C.stopD_le_D hτ f
   omega
 
-/-- (4.3) in the form of `Segments`: the expected information at rare forks before stopping is
-`RR / (N log 2)`. -/
 theorem E_rare (l : ℝ) :
     (tree C).E (fun f => ∑ i ∈ range (C.stopD hτ f),
         if (tree C).sb i f < l then (tree C).J i f else 0) =
@@ -211,7 +194,6 @@ theorem E_rare (l : ℝ) :
   unfold FlagConfig.RR
   rw [← Finset.sum_div, div_div, mul_comm (Real.log 2)]
 
-/-- `N H(E)` in the form of `Segments`. -/
 theorem E_J_eq : (tree C).E (fun f => ∑ i ∈ range (C.stopD hτ f), (tree C).J i f) =
     C.SE hτ / (Fintype.card Φ * Real.log 2) := by
   have hN := C.card_pos'
@@ -233,7 +215,6 @@ theorem E_J_eq : (tree C).E (fun f => ∑ i ∈ range (C.stopD hτ f), (tree C).
   unfold FlagConfig.SE
   rw [← Finset.sum_div, div_div, mul_comm (Real.log 2)]
 
-/-- `N H(E | P)` in the form of `Segments`. -/
 theorem E_infoP_eq {Np : ℕ} (pt : Φ → Fin Np) :
     (tree C).E (fun f => ∑ i ∈ range (C.stopD hτ f), (tree C).infoP pt i f) =
       C.SEP hτ pt / (Fintype.card Φ * Real.log 2) := by
@@ -267,18 +248,12 @@ theorem E_infoP_eq {Np : ℕ} (pt : Φ → Fin Np) :
 
 end Tree
 
-
-/-! ### (2.6): the boundary term of `Segments` and `countedFull` -/
-
 section Near
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ]
 
-/-- The normalised slope `S/2`, as a point of `ℝ^1` (root width `2` of the slope cells becomes `1`). -/
 noncomputable def zpt (S : Φ → ℝ) (f : Φ) : Fin 1 → ℝ := fun _ => S f / 2
 
-/-- The conditional law of the normalised slope given the point of the flag (equal weights), as a
-set function on `ℝ^1`. -/
 noncomputable def condLaw {Np : ℕ} (S : Φ → ℝ) (pt : Φ → Fin Np) (f : Φ)
     (A : Set (Fin 1 → ℝ)) : ℝ :=
   ((univ.filter fun g => pt g = pt f ∧ zpt S g ∈ A).card : ℝ) /
@@ -388,7 +363,6 @@ theorem near_aux (w s κ : ℝ) (j : ℕ)
     rw [e]
     exact div_le_div_of_nonneg_right (by linarith) hP.le
 
-/-- Near the midline of the level-`j` cell means near a boundary of the child cell. -/
 theorem nearBdry_of_near (C : FlagConfig Φ) {κ : ℝ} {j : ℕ} {f : Φ}
     (h : (tree C).Near (xn C) κ j f) :
     Boundary.NearBdry κ (fun _ => C.θ / 2) j (zpt C.S f) := by
@@ -459,7 +433,6 @@ theorem lo_shift (w : ℝ) (n : ℤ) (i : ℕ) (y : Fin 1 → ℝ) (c : Fin 1) :
   push_cast
   rw [pow_succ]; field_simp; ring
 
-/-- At levels `≥ 1` the grid shifted by `w + n/2` is the grid shifted by `w`. -/
 theorem countedFull_shift (σ : Set (Fin 1 → ℝ) → ℝ) (κ w : ℝ) (n : ℤ) (i : ℕ) (z : Fin 1 → ℝ) :
     Boundary.countedFull σ κ (fun _ => w + n / 2) z (i + 1) =
       Boundary.countedFull σ κ (fun _ => w) z (i + 1) := by
@@ -473,7 +446,6 @@ theorem countedFull_shift (σ : Set (Fin 1 → ℝ) → ℝ) (κ w : ℝ) (n : �
   · rw [if_pos (hN.2 h), if_pos h]
   · rw [if_neg (fun h' => h (hN.1 h')), if_neg h]
 
-/-- The expected `P` -conditional information of one level is at most one bit. -/
 theorem E_infoP_le_one (C : FlagConfig Φ) (i : ℕ) :
     (tree C).E (fun f => (tree C).infoP pt i f) ≤ 1 := by
   have h := (tree C).sum_le_sum_of_cellP pt i (fun _ => 1) (fun f => (tree C).infoP pt i f)
@@ -492,8 +464,6 @@ theorem E_infoP_le_one (C : FlagConfig Φ) (i : ℕ) :
     have := (tree C).cmP_pos pt i ω₀
     nlinarith
 
-/-- Pathwise: the information at positions near the midline is bounded by the first level plus the
-terms of (2.6) for the grid shifted by `θ/2 + n/2`. -/
 theorem near_sum_le (C : FlagConfig Φ) {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card Φ) (κ : ℝ) (n : ℤ)
     (f : Φ) :
     (∑ i ∈ range (C.stopD hτ f), if (tree C).Near (xn C) κ i f then
@@ -540,15 +510,9 @@ theorem near_sum_le (C : FlagConfig Φ) {τ : ℝ} (hτ : 1 ≤ τ * Fintype.car
 
 end Near
 
-/-! ### The discrete form of (2.6) as an explicit hypothesis -/
-
-/-- The discrete shift with index `a` (the same definition as `Halving.dshift` of
-`Halving/BoundaryDiscrete`). -/
 noncomputable def dsh {k : ℕ} (ω₀ : Fin k → ℝ) (J : ℕ) (a : Fin k → Fin (2 ^ J)) : Fin k → ℝ :=
   fun c => ω₀ c + (a c : ℝ) / 2 ^ J
 
-/-- The statement of `Halving.eq2_6_untrunc_disc` (`Halving/BoundaryDiscrete`: (2.6) for discrete shifts,
-untruncated form), carried as an explicit hypothesis until that file is complete. -/
 def Eq2_6DiscHyp : Prop :=
   ∀ {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ), Monotone σ → σ Set.univ ≤ 1 →
     ∀ {κ D₀ : ℝ}, 0 < κ → κ ≤ 1 → ∀ (ω₀ z : Fin k → ℝ), (2 : ℝ) ^ (-D₀) ≤ σ {z} →

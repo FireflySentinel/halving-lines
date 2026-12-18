@@ -2,25 +2,6 @@ module
 
 public import Halving.MutualInfo.Info
 
-/-!
-# Lemma 3.3: the entropy of horizontal nodes with two heavy children, the bound in the proof of Lemma 3.3
-
-A probability on the infinite dyadic tree is a function `m k n` on the nodes `(k, n)`
-(`n < 2^k`), additive over the two children `(k+1, 2n)`, `(k+1, 2n+1)`, with root mass `1`.
-No bound on the depth is used.  `went r k n` is `Pr(X_k = n) · H(X_{k+r} | X_k = n)` in bits.
-
-The bound in the proof of Lemma 3.3: summing `went r k n` over all nodes whose two children both have probability at
-least `θ` gives at most `r log₂(1/θ) + 2^{r+1} / ln 2`, for every depth bound `J`.
-(With `θ = 2^{-C₁₃ K}` this is `C_{r,C₁₃}(K + 1)`.)
-
-The proof: such nodes number at most `1/θ` (`card_heavyPair_le`); the one-step entropy is at
-most the increment of the truncated potential `m log₂(1 / max(m, θ))` plus `2θ / ln 2`
-(`step_le`); the increments telescope over full levels to at most `log₂(1/θ)`.
-
-Finally `ofCells` builds the tree from nested dyadic cells `X k : Ω → ℕ` on a finite probability
-space and `sum_restrict_condInfo_eq` identifies the restricted conditional entropies.
--/
-
 @[expose] public section
 
 namespace Halving.MutualInfo
@@ -40,7 +21,6 @@ theorem sum_range_two_mul (f : ℕ → ℝ) (N : ℕ) :
   rw [Finset.sum_range_succ, Finset.sum_range_one]
   ring_nf
 
-/-- A probability on the dyadic tree. -/
 structure DyadicTree where
   m : ℕ → ℕ → ℝ
   nonneg : ∀ k n, 0 ≤ m k n
@@ -51,22 +31,17 @@ namespace DyadicTree
 
 variable (T : DyadicTree)
 
-/-- `Pr(X_k = n) · H(X_{k+1} | X_k = n)`. -/
 noncomputable def step (k n : ℕ) : ℝ :=
   T.m (k + 1) (2 * n) * logb 2 (T.m k n / T.m (k + 1) (2 * n)) +
     T.m (k + 1) (2 * n + 1) * logb 2 (T.m k n / T.m (k + 1) (2 * n + 1))
 
-/-- `Pr(X_k = n) · H(X_{k+r} | X_k = n)`. -/
 noncomputable def went (r k n : ℕ) : ℝ :=
   ∑ u ∈ range (2 ^ r), T.m (k + r) (n * 2 ^ r + u) * logb 2 (T.m k n / T.m (k + r) (n * 2 ^ r + u))
 
-/-- Both children of `(k, n)` have probability at least `θ` (the nodes kept in Lemma 3.3, cf. Proposition 6.2). -/
 def HeavyPair (θ : ℝ) (k n : ℕ) : Prop := θ ≤ T.m (k + 1) (2 * n) ∧ θ ≤ T.m (k + 1) (2 * n + 1)
 
-/-- The truncated potential `m log₂(1 / max(m, θ))`. -/
 noncomputable def pot (θ : ℝ) (k n : ℕ) : ℝ := T.m k n * logb 2 (1 / max (T.m k n) θ)
 
-/-- Its increment at a node. -/
 noncomputable def inc (θ : ℝ) (k n : ℕ) : ℝ :=
   T.pot θ (k + 1) (2 * n) + T.pot θ (k + 1) (2 * n + 1) - T.pot θ k n
 
@@ -82,7 +57,6 @@ theorem child_le_left (k n : ℕ) : T.m (k + 1) (2 * n) ≤ T.m k n := by
 theorem child_le_right (k n : ℕ) : T.m (k + 1) (2 * n + 1) ≤ T.m k n := by
   rw [T.split k n]; linarith [T.nonneg (k + 1) (2 * n)]
 
-/-- Mass of a node is the sum over its descendants `t` levels down. -/
 theorem m_eq_sum_desc (k n : ℕ) :
     ∀ t, T.m k n = ∑ u ∈ range (2 ^ t), T.m (k + t) (n * 2 ^ t + u)
   | 0 => by simp
@@ -99,8 +73,6 @@ theorem desc_le (k n t u : ℕ) (hu : u < 2 ^ t) : T.m (k + t) (n * 2 ^ t + u) �
   rw [T.m_eq_sum_desc k n t]
   exact Finset.single_le_sum (f := fun u => T.m (k + t) (n * 2 ^ t + u))
     (fun u _ => T.nonneg _ _) (Finset.mem_range.2 hu)
-
-/-- `c log(a/c) = c log(a/b) + c log(b/c)` for `0 ≤ c ≤ b ≤ a`. -/
 theorem mul_logb_split {a b c : ℝ} (hc : 0 ≤ c) (hcb : c ≤ b) (hba : b ≤ a) :
     c * logb 2 (a / c) = c * logb 2 (a / b) + c * logb 2 (b / c) := by
   rcases hc.eq_or_lt with h | h
@@ -111,7 +83,6 @@ theorem mul_logb_split {a b c : ℝ} (hc : 0 ≤ c) (hcb : c ≤ b) (hba : b ≤
     congr 2
     field_simp
 
-/-- Chain rule along `r` levels. -/
 theorem went_succ (r k n : ℕ) :
     T.went (r + 1) k n = T.went r k n + ∑ u ∈ range (2 ^ r), T.step (k + r) (n * 2 ^ r + u) := by
   unfold went
@@ -179,7 +150,6 @@ theorem inc_nonneg (hθ : 0 < θ) (k n : ℕ) : 0 ≤ T.inc θ k n := by
     rw [← add_mul, ← T.split k n]
   linarith
 
-/-- `c log₂(max(c, θ)/c) ≤ θ / ln 2`. -/
 theorem trunc_le (hθ : 0 < θ) {c : ℝ} (hc : 0 ≤ c) : c * logb 2 (max c θ / c) ≤ θ / log 2 := by
   have hl2 : 0 < log 2 := log_pos (by norm_num)
   rcases hc.eq_or_lt with h | h
@@ -194,7 +164,6 @@ theorem trunc_le (hθ : 0 < θ) {c : ℝ} (hc : 0 ≤ c) : c * logb 2 (max c θ 
       _ = θ - c := by field_simp
       _ ≤ θ := by linarith
 
-/-- One child: `c log₂(m/c) ≤ c (log₂(1/max(c,θ)) - log₂(1/max(m,θ))) + c log₂(max(c,θ)/c)`. -/
 theorem child_term_le (hθ : 0 < θ) {c m : ℝ} (hc : 0 ≤ c) (hcm : c ≤ m) :
     c * logb 2 (m / c) ≤
       c * logb 2 (1 / max c θ) - c * logb 2 (1 / max m θ) + c * logb 2 (max c θ / c) := by
@@ -213,7 +182,6 @@ theorem child_term_le (hθ : 0 < θ) {c m : ℝ} (hc : 0 ≤ c) (hcm : c ≤ m) 
     mul_nonneg h.le (logb_nonneg (by norm_num) ((one_le_div hm).2 (le_max_left _ _)))
   linarith
 
-/-- The one-step entropy is at most the increment of the potential plus `2θ / ln 2`. -/
 theorem step_le (hθ : 0 < θ) (k n : ℕ) : T.step k n ≤ T.inc θ k n + 2 * θ / log 2 := by
   have h0 := child_term_le hθ (T.nonneg (k + 1) (2 * n)) (T.child_le_left k n)
   have h1 := child_term_le hθ (T.nonneg (k + 1) (2 * n + 1)) (T.child_le_right k n)
@@ -227,7 +195,6 @@ theorem step_le (hθ : 0 < θ) (k n : ℕ) : T.step k n ≤ T.inc θ k n + 2 * �
   have : 2 * θ / log 2 = θ / log 2 + θ / log 2 := by ring
   linarith
 
-/-- The increments telescope over full levels. -/
 theorem sum_inc_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
     ∑ k ∈ range J, ∑ n ∈ range (2 ^ k), T.inc θ k n ≤ logb 2 (1 / θ) := by
   have htel : ∀ J, ∑ k ∈ range J, ∑ n ∈ range (2 ^ k), T.inc θ k n =
@@ -256,10 +223,9 @@ section Count
 variable {θ : ℝ}
 
 open Classical in
-/-- At most `1/θ - 1` nodes have two children of probability at least `θ`. -/
 theorem card_heavyPair_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
     θ * (1 + ∑ k ∈ range J, ∑ n ∈ range (2 ^ k), if T.HeavyPair θ k n then (1:ℝ) else 0) ≤ 1 := by
-  -- heavy nodes, dead ends (heavy with no heavy child)
+
   let H : ℕ → ℕ → Prop := fun k n => θ ≤ T.m k n
   let Dd : ℕ → ℕ → Prop := fun k n => H k n ∧ ¬ H (k + 1) (2 * n) ∧ ¬ H (k + 1) (2 * n + 1)
   let A : ℕ → ℝ := fun k => ∑ n ∈ range (2 ^ k), if H k n then (1:ℝ) else 0
@@ -272,7 +238,7 @@ theorem card_heavyPair_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
     intro k n h
     simp only [H, not_le] at h ⊢
     exact ⟨lt_of_le_of_lt (T.child_le_left k n) h, lt_of_le_of_lt (T.child_le_right k n) h⟩
-  -- counting
+
   have hcount : ∀ J, 1 + G J ≤ A J + E J := by
     intro J
     induction J with
@@ -314,7 +280,7 @@ theorem card_heavyPair_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
       simp only [G, E] at ih ⊢
       rw [Finset.sum_range_succ, Finset.sum_range_succ]
       linarith
-  -- mass
+
   have hmass : ∀ J, M J + DM J ≤ 1 := by
     intro J
     induction J with
@@ -375,8 +341,6 @@ theorem card_heavyPair_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
 end Count
 
 open Classical in
-/-- **The entropy bound in the proof of Lemma 3.3.**  For every depth bound `J` and every `r`,
-`∑_{k<J} ∑_{n : both children ≥ θ} Pr(X_k = n) H(X_{k+r} | X_k = n) ≤ r log₂(1/θ) + 2^{r+1}/ln 2`. -/
 theorem sum_went_heavyPair_le {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (r J : ℕ) :
     ∑ k ∈ range J, ∑ n ∈ range (2 ^ k), (if T.HeavyPair θ k n then T.went r k n else 0) ≤
       r * logb 2 (1 / θ) + 2 ^ (r + 1) / log 2 := by
@@ -388,7 +352,7 @@ theorem sum_went_heavyPair_le {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (r J :
     have hG0 : 0 ≤ G := Finset.sum_nonneg fun k _ => Finset.sum_nonneg fun n _ => by
       split_ifs <;> norm_num
     nlinarith
-  -- for each level offset `t`
+
   have ht : ∀ t, ∑ k ∈ range J, ∑ n ∈ range (2 ^ k),
       (if T.HeavyPair θ k n then ∑ u ∈ range (2 ^ t), T.step (k + t) (n * 2 ^ t + u) else 0) ≤
       logb 2 (1 / θ) + 2 ^ t * (2 * θ / log 2) * G := by
@@ -432,7 +396,7 @@ theorem sum_went_heavyPair_le {θ : ℝ} (hθ : 0 < θ) (hθ1 : θ ≤ 1) (r J :
               refine Finset.sum_congr rfl fun k _ => ?_; rw [add_comm k t]
             linarith
           linarith [T.sum_inc_le hθ hθ1 (t + J)]
-  -- sum over the level offsets
+
   have hwent : ∀ k n, (if T.HeavyPair θ k n then T.went r k n else 0) =
       ∑ t ∈ range r, (if T.HeavyPair θ k n then
         ∑ u ∈ range (2 ^ t), T.step (k + t) (n * 2 ^ t + u) else 0) := by
@@ -474,7 +438,6 @@ section Cells
 
 variable {Ω : Type*} [Fintype Ω] {μ : Ω → ℝ}
 
-/-- Nested dyadic cells: `X 0 = 0` and the parent of `X (k+1)` is `X k`. -/
 structure DyadicCells (X : ℕ → Ω → ℕ) : Prop where
   zero : ∀ ω, X 0 ω = 0
   parent : ∀ k ω, X (k + 1) ω / 2 = X k ω
@@ -492,7 +455,6 @@ theorem DyadicCells.lt {X : ℕ → Ω → ℕ} (hX : DyadicCells X) (k : ℕ) (
   rw [zero_add, hX.zero] at h
   exact (Nat.div_eq_zero_iff_lt (by positivity)).1 h
 
-/-- The dyadic tree of a nested family of dyadic cells on a probability space. -/
 noncomputable def ofCells (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ ω = 1) (X : ℕ → Ω → ℕ)
     (hX : DyadicCells X) : DyadicTree where
   m k n := mass μ (X k) n
@@ -514,8 +476,6 @@ noncomputable def ofCells (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ ω = 1)
     unfold mass; simp [hX.zero, hμ1]
 
 open Classical in
-/-- The weighted conditional information of the `r`-level refinement on the nodes satisfying `E`
-equals the tree quantity `∑_{n ∈ E} went r k n`. -/
 theorem sum_restrict_condInfo_eq (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ ω = 1) (X : ℕ → Ω → ℕ)
     (hX : DyadicCells X) (E : ℕ → Prop) (k r : ℕ) :
     ∑ ω, (if E (X k ω) then μ ω else 0) * logb 2 (cell μ (X k) ω / cell μ (X (k + r)) ω) =

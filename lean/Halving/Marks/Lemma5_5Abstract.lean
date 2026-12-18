@@ -2,23 +2,6 @@ module
 
 public import Halving.Marks.Lemma5_5Batch
 
-/-!
-# Lemma 5.5 of §5.2 (abstract form)
-
-`Lemma5_5.lemma5_5_abstract`: with `p = 1/d`, constants `c₂ = 2p+3` (depending only on `p`) and
-`c₃ = c₄(p) α / (3(p+1))`, `c₄ = (p-1)(a₀-d)`, `a₀ = (1+d)/2` (depending only on `p, α`), for every `q ∈ (p, p+1]` and the
-constants `C₁₀, C₄, C₅, C₃(ξ)` of (5.1), (2.1), Lemma 5.4 and Lemma 4.1 there is `K` such that, under (5.7),
-`(1/q) H(π) + c₃ u₀ - K ≤ ∑_J π_J log₂ (r(I,U) / r(J,U))`, i.e. (5.8).
-
-The data: cells `J : Fin n` (in slope order) with conditional probabilities `pr J`, `r J = r(J,U)`,
-activity `a J` of the auxiliary system on `J` and `b' J = B'(J,U)`; flags `Φ` with conditional
-probabilities `ν` (the conditional distribution `π` of the flag), their cell, the projection
-value `z = Y = a(S) - S x₀ + y₀`, a set `F` of flags with `Y ≠ 0` on `F`, `π(F) ≥ α` and
-`π(F ∩ {Y ∈ D'}) ≤ 2^{-u₀}` for every signed dyadic band `D'` (paper, lem:dispersed); and the
-activity `act` and endpoint distance `dst` between the states of two flags in the auxiliary
-system.  The hypotheses (2.1), Lemma 5.4 and Lemma 4.1 are stated for this auxiliary system.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -37,21 +20,21 @@ theorem lemma5_5_abstract :
     (∀ J, 0 ≤ a J) → (∀ J, 0 ≤ b' J) → (∀ J, a J ≤ r J) → (∀ J, r J ≤ a J + b' J) →
     ∑ J, b' J ≤ rI →
     (∀ f f', 0 ≤ act f f') → (∀ f f', 0 ≤ dst f f') →
-    -- (5.1)
+
     ∑ J, r J ^ q ≤ C10 * rI ^ q →
-    -- the set F: Y = z ≠ 0 on F, π(F) ≥ α, π(F ∩ {Y ∈ D'}) ≤ 2^{-u₀} for every signed dyadic band D'
+
     α ≤ ∑ f ∈ F, ν f → (∀ f ∈ F, z f ≠ 0) →
     (∀ D : Bool × ℤ, ∑ f ∈ F.filter (fun f => band (z f) = D), ν f ≤ (2:ℝ) ^ (-u0)) →
-    -- (5.7)
+
     ∑ J ∈ univ.filter (fun J => (2:ℝ) ^ (-(c2 * u0)) < pr J), pr J ≤ α / 4 →
-    -- (2.1) in the auxiliary system
+
     (∀ (k : ℕ) (f : Fin (k + 1) → Φ), StrictMono (cell ∘ f) →
       ∑ i : Fin k, act (f i.castSucc) (f i.succ) ^ q ≤ C4 * rI ^ q) →
-    -- Lemma 5.4 in the auxiliary system
+
     (∀ (f f' : Φ) (S : Finset (Fin n)) (u : ℝ), 0 ≤ u →
       (∀ J ∈ S, cell f < J ∧ J < cell f' ∧ a J ≤ u) →
       ∑ J ∈ S, a J ^ q ≤ C5 * act f f' * max (dst f f') u ^ (q - 1)) →
-    -- Lemma 4.1 in the auxiliary system
+
     (∀ ξ : ℝ, 0 < ξ → ∀ (k : ℕ) (f : Fin (k + 1) → Φ), StrictMono (cell ∘ f) →
       (∀ i, f i ∈ F) → Function.Injective (fun i => band (z (f i))) →
       ∑ i : Fin k, dst (f i.castSucc) (f i.succ) ≤ C3 ξ * ((k : ℝ) + 1) ^ ξ * rI) →
@@ -99,8 +82,7 @@ theorem lemma5_5_abstract :
   have hc3 : 0 ≤ c4 p * α / (3 * (p + 1)) := by positivity
   have hW0 : 0 ≤ logb 2 (C10' + C6) := hlogC.trans hlogW
   by_cases hU : u0 < U0
-  · -- small u₀: (5.1) and (2.5) alone
-    have hbase := weighted pr r (C10 := C10') (C6 := 0) (c := 0) ∅ hpr0 hpr1 hr0 hrpos hrI hq0
+  · have hbase := weighted pr r (C10 := C10') (C6 := 0) (c := 0) ∅ hpr0 hpr1 hr0 hrpos hrI hq0
       (by linarith) le_rfl h10' (by simp)
     simp only [sum_empty, mul_zero, add_zero] at hbase
     rw [← hH, ← hS] at hbase
@@ -110,8 +92,7 @@ theorem lemma5_5_abstract :
       have := mul_le_mul_of_nonneg_right hq1' hlogC
       linarith
     nlinarith
-  · -- large u₀: the batch of Lemma 5.5
-    push Not at hU
+  · push Not at hU
     have h4' : ∀ (k : ℕ) (f : Fin (k + 1) → Φ), StrictMono (cell ∘ f) →
         ∑ i : Fin k, act (f i.castSucc) (f i.succ) ^ q ≤ C4' * rI ^ q := fun k f hf =>
       (h4 k f hf).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hrIq.le)
@@ -145,7 +126,7 @@ theorem lemma5_5_abstract :
       linarith
     obtain ⟨𝒥, hP, hR⟩ := core hp hpq hq1 hα hu0 hC10' hC4' hC5' hC3' pr r a b' rI ν cell z G
       act dst hpr1 hprν hν hrI ha0 hb0 har hrab hbsum hact hdst h10' hG hband h14 h4' h5' h3'
-    -- the dispersion term is at least α/3
+
     have hsmall : B * (2:ℝ) ^ (-(xi p * u0)) ≤ 5 * α / 12 := by
       have h1 : logb 2 (12 * B / (5 * α)) ≤ xi p * u0 := by
         have := le_max_right 0 (logb 2 (12 * B / (5 * α)) / xi p)

@@ -2,10 +2,6 @@ module
 
 public import Halving.Forks.Bins
 
-/-!
-# §4.2: information of a step and rare bifurcations
--/
-
 @[expose] public section
 
 namespace Halving.Forks
@@ -16,12 +12,9 @@ namespace NodeTree
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (T : NodeTree ι)
 
-/-- Information of the step from depth n to depth n + 1 along the path of i. -/
 noncomputable def inc (n : ℕ) (i : ι) : ℝ :=
   Real.log (((T.node n i).card : ℝ) / (T.node (n + 1) i).card)
 
-/-- The bifurcation at the cell node n i is rare: its smaller branch has relative mass
-less than l. -/
 def rare (l : ℝ) (n : ℕ) (i : ι) : Prop :=
   (min ((T.node (n + 1) i).card : ℝ) ((T.sib n i).card : ℝ)) < l * (T.node n i).card
 
@@ -57,7 +50,6 @@ theorem rare_congr {l : ℝ} {n : ℕ} {i j : ι} (hj : j ∈ T.node n i) : T.ra
   · rw [h1, h2]
   · rw [h1, h2, min_comm]
 
-/-- Grouping a sum over a union of cells of depth n by cells. -/
 theorem sum_group {n : ℕ} (S : Finset ι) (hS : ∀ i ∈ S, ∀ j ∈ T.node n i, j ∈ S) (F : ι → ℝ) :
     ∑ i ∈ S, F i = ∑ W ∈ S.image (T.node n), ∑ i ∈ W, F i := by
   rw [← Finset.sum_fiberwise_of_maps_to (g := T.node n) (t := S.image (T.node n))

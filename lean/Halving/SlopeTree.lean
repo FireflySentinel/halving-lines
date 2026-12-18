@@ -5,27 +5,6 @@ public import Halving.BoundaryDiscrete
 public import Halving.SlopeTree.Config
 public import Halving.Forks
 
-/-!
-# The tree models: flags, slope tree, good positions and segments (§2.1, §4)
-
-The objects are concrete, built from the flag setups
-(`Flags.lemma2_4_lemma5_1_eq5_2`, with the hypotheses from §2 supplied by `Halving/Flags/Critical`):
-
-* `TreeModel`: one setup `F : Flags.FlagSetup N` with a shift `θ` of the slope grid.  Its flags
-  `Φ = Fl F` (equal weights), the point `pt` of a flag, the configuration `C` (`Forks.FlagConfig`), the
-  flag tree `T` (`Segments.FlagTree`, keys `cidx θ i S`), the stopping level `stop` (the terminal cell `E`: first
-  cell of mass `≤ m^{-a₀}`, `a₀ = (1 + d)/2`), `L2 = log₂ m`, `Θ = a₀ L2`.
-* `TreeModel.good`, `TreeModel.path`, `TreeModel.nsel`: good positions (`Segments.FlagTree.GoodAt`), the path
-  data (`Segments.FlagTree.pathOf`: major positions `sb ≥ λ₀`), and the number of selected segments
-  (Proposition 4.5, `Segments.PathData.Sel` with `ν = c_* g/8`) that are complete segments for the
-  offset `o` (cuts before the major positions `i_h, i_{h+K}, …`, `h = o + 2`).
-* `treeModels_exist`: the conclusion, in the order of the parameters of §4.3.
-
-Explicit hypothesis: `GeomHyp` (the inputs `ActData`, `Lemma4_1Win`, `Lemma4_1Int` of `Forks.lemma4_2_geom`,
-`cor4_3_geom` for the configuration of a setup).  (2.6) for discrete shifts is `eq2_6_untrunc_disc` of
-`Halving/BoundaryDiscrete` (`eq2_6DiscHyp_holds`).
--/
-
 @[expose] public section
 
 namespace Halving.SlopeTree
@@ -34,21 +13,16 @@ open Finset Real Filter
 open Halving.Flags Halving.Forks Halving.Segments
 open scoped Classical
 
-/-- The inputs of `Forks.lemma4_2_geom` and `cor4_3_geom` for the configuration of a setup: the
-activity of slope intervals with (2.1) (`ActData`), and Lemma 4.1 in the forms `Lemma4_1Win`, `Lemma4_1Int`. -/
 def GeomHyp (p : ℝ) (CA : ℝ → ℝ) (CI CL : ℝ → ℕ → ℝ) : Prop :=
   ∀ (N : ℕ) (F : FlagSetup N) (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ),
     PairGeneric F.x F.y → (∀ i, 0 < F.x i ∧ F.x i < 1) → (∀ j ≤ F.T, 0 < F.σ j ∧ F.σ j < 1) →
     ∃ G : ActData (cfg F hm θ hθ) p CA F.b,
       (cfg F hm θ hθ).Lemma4_1Win G.act F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI
 
-/-- (2.6) for discrete shifts, untruncated form (`Halving/BoundaryDiscrete`), in the form used by
-`exists_good_shift`. -/
 theorem eq2_6DiscHyp_holds : Eq2_6DiscHyp :=
   fun σ hσm hσ1 _ _ hκ0 hκ1 ω₀ z hzD _ _ hJ hz =>
     eq2_6_untrunc_disc σ hσm hσ1 hκ0 hκ1 ω₀ z hzD hJ hz
 
-/-- A setup of §2.1 together with a shift of the slope grid. -/
 structure TreeModel where
   N : ℕ
   F : FlagSetup N
@@ -63,31 +37,23 @@ namespace TreeModel
 
 variable (M : TreeModel)
 
-/-- The flags (equally likely). -/
 abbrev Φ : Type := Fl M.F
 
-/-- The slope configuration (`Forks.FlagConfig`). -/
 noncomputable def C : FlagConfig M.Φ := cfg M.F M.hm M.θ M.hθ
 
-/-- The flag tree (`Segments.FlagTree`). -/
 noncomputable def T : FlagTree M.Φ := tree M.C
 
-/-- The point of a flag. -/
 def pt : M.Φ → Fin M.N := ptF M.F
 
-/-- `log₂ m`. -/
 noncomputable def L2 : ℝ := Real.logb 2 M.F.m
 
-/-- `Θ = a₀ log₂ m`, `a₀ = (1 + d)/2`. -/
 noncomputable def Θ : ℝ := (1 + dExp) / 2 * M.L2
 
-/-- The stopping threshold `m^{-a₀}` (in the form used in `Forks`). -/
 noncomputable def thr : ℝ := Real.exp (-((1 + dExp) / 2 * Real.log M.F.m))
 
 theorem card_Φ : Fintype.card M.Φ = M.F.m * M.F.c := card_Fl M.F
 
 theorem card_pos : (0 : ℝ) < Fintype.card M.Φ := M.C.card_pos'
-
 theorem m_pos : (0 : ℝ) < M.F.m := by exact_mod_cast M.hm
 
 theorem L2_nonneg : 0 ≤ M.L2 :=
@@ -127,7 +93,6 @@ theorem hτ : 1 ≤ M.thr * Fintype.card M.Φ := by
       apply mul_le_mul_of_nonneg_left _ hthr0
       nlinarith
 
-/-- The stopping level: the depth of the terminal cell `E`. -/
 noncomputable def stop : M.Φ → ℕ := M.C.stopD M.hτ
 
 theorem isStop : M.T.IsStop M.stop := SlopeTree.isStop M.C M.hτ
@@ -179,19 +144,14 @@ theorem log_inv_b_le {δ : ℝ} (hb : (M.F.m : ℝ) ^ (-(dExp + δ)) ≤ M.F.b) 
   show _ ≤ (dExp + δ) * Real.log M.F.m
   linarith
 
-/-- Good positions (Lemma 4.4): `Segments.FlagTree.GoodAt` for the point labelling. -/
 def good (lam0 α γ : ℝ) (r : ℕ) (i : ℕ) (f : M.Φ) : Prop := M.T.GoodAt M.pt lam0 α γ r i f
 
-/-- The path data of a flag (§4.3): `Segments.FlagTree.pathOf`. -/
 noncomputable def path (lam0 α γ : ℝ) (r : ℕ) (f : M.Φ) : PathData :=
   M.T.pathOf M.stop lam0 (M.good lam0 α γ r) f
 
-/-- Number of selected segments (Proposition 4.5, `ν = c_* g/8`) along the path of `f` that are
-complete segments for the offset `o`: the segment `[i_{s-K}, i_s)` with `(s - 2) mod K = o`. -/
 noncomputable def nsel (lam0 α γ : ℝ) (r K B : ℕ) (g Λ : ℝ) (o : ℕ) (f : M.Φ) : ℝ :=
   ((M.path lam0 α γ r f).nsel K B g (nuOf α g) Λ o : ℝ)
 end TreeModel
-
 
 namespace TreeModel
 
@@ -208,7 +168,6 @@ theorem L2_ge_one (hm2 : 2 ≤ M.F.m) : 1 ≤ M.L2 := by
   rw [Real.le_logb_iff_rpow_le one_lt_two M.m_pos, Real.rpow_one]
   exact_mod_cast hm2
 
-/-- (4.3) for the model, from `Forks.lemma4_2_geom` (written with `d = dExp`). -/
 theorem rare_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {l l' δ L0 η : ℝ}
     (h6 : ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) (b : ℝ)
       (G : ActData C (1 / dExp) CA b), 0 < b → C.Lemma4_1Win G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
@@ -234,8 +193,6 @@ theorem rare_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {l l' δ L0 
       η * M.L2 * ((Fintype.card M.Φ : ℝ) * Real.log 2) := by rw [M.log_m_eq]; ring
   linarith
 
-/-- Corollary 4.3 for the model, from `Forks.cor4_3_geom` (written with `d = dExp`), in bits:
-`a₀ L ≤ H(E) ≤ a₀ L + η L`, `H(E | P) ≥ (a₀ - d - η) L`. -/
 theorem cor4_3_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {δ L0 η : ℝ}
     (h17 : ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) (b : ℝ)
       (G : ActData C (1 / dExp) CA b) (Np : ℕ) (pt : Φ → Fin Np), 0 < b →
@@ -278,7 +235,6 @@ theorem cor4_3_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {δ L0 η 
   · rw [M.E_J, div_le_iff₀ hpos, eSE]; unfold Θ; linarith
   · rw [M.E_infoP, le_div_iff₀ hpos, eSEP]; linarith
 
-/-- Lemma 4.4 for the model (`Segments.FlagTree.good_positions`). -/
 theorem good_count {lam0 α1 κ ε16 c4_3 η : ℝ} {r : ℕ} (hlam0 : 0 < lam0) (hlam0' : lam0 < 1)
     (hα1 : 0 < α1) (hα1' : α1 ≤ 1 / 2) (hκr : 1 ≤ κ * 2 ^ r)
     (h16 : M.T.E (fun f => ∑ i ∈ range (M.stop f),
@@ -293,7 +249,6 @@ theorem good_count {lam0 α1 κ ε16 c4_3 η : ℝ} {r : ℕ} (hlam0 : 0 < lam0)
   M.T.good_positions M.pt (xn M.C) (fun i f => M.key_floor i f) M.stop M.isStop M.Θ M.Θ_nonneg
     (fun f i h => M.hthr f i h) lam0 α1 κ ε16 c4_3 η r hlam0 hlam0' hα1 hα1' hκr h16 h17 h18
 
-/-- Proposition 4.5 for the model (`Segments.FlagTree.segments_main` and `exists_offset`). -/
 theorem segments {lam0 α γ : ℝ} {r K B Q : ℕ} {g Λ ε1 H G0 : ℝ}
     (hlam0 : 0 < lam0) (hlam01 : lam0 < 1) (hK : 0 < K) (hB : 1 ≤ B) (hg : 0 ≤ g)
     (hν : 0 < nuOf α g) (hΛ : 0 < Λ) (hQB : (Q : ℝ) ≤ 2 * Real.logb 2 B)
@@ -312,13 +267,11 @@ theorem segments {lam0 α γ : ℝ} {r K B Q : ℕ} {g Λ ε1 H G0 : ℝ}
     hν hΛ hQB hQν hQΛ hT hH hG
   exact M.T.exists_offset M.stop lam0 (M.good lam0 α γ r) K B g (nuOf α g) Λ hK _ hmain
 
-/-- Number of major positions along every path: at most `Θ/c₀ + 1`, `c₀ = -log₂(1 - λ₀)`. -/
 theorem nM_le {lam0 α γ : ℝ} {r : ℕ} (hlam0 : 0 < lam0) (hlam01 : lam0 < 1) (f : M.Φ) :
     ((M.path lam0 α γ r f).nM : ℝ) ≤ M.Θ / (-Real.logb 2 (1 - lam0)) + 1 :=
   M.T.nM_le M.stop M.Θ M.Θ_nonneg (fun f i h => M.hthr f i h) lam0 hlam0 hlam01
     (M.good lam0 α γ r) f
 
-/-- The information along a path is at most `log₂ |Φ|`. -/
 theorem sum_J_le_log (f : M.Φ) :
     ∑ i ∈ range (M.stop f), M.T.J i f ≤ Real.logb 2 (Fintype.card M.Φ) := by
   have h1 := M.T.sum_infoP FlagTree.triv (M.stop f) f
@@ -335,8 +288,6 @@ theorem sum_J_le_log (f : M.Φ) :
   rw [one_div, Real.logb_inv] at h2
   linarith
 
-
-/-- The expected information of the levels with `⌈T_i⌉ = t` (proof of Proposition 4.5). -/
 noncomputable def infoAt (lam0 α γ : ℝ) (r t : ℕ) : ℝ :=
   M.T.E (fun f => ∑ i ∈ range (M.stop f),
     if (M.path lam0 α γ r f).HasNext i ∧ ⌈(M.path lam0 α γ r f).Tn i⌉₊ = t then M.T.J i f else 0)
@@ -347,7 +298,6 @@ theorem infoAt_nonneg {lam0 α γ : ℝ} {r : ℕ} (t : ℕ) : 0 ≤ M.infoAt la
     · exact M.T.infoP_nonneg FlagTree.triv i f
     · exact le_rfl
 
-/-- The levels with `⌈T_i⌉ ∈ s`. -/
 theorem sum_infoAt_eq {lam0 α γ : ℝ} {r : ℕ} (s : Finset ℕ) :
     ∑ t ∈ s, M.infoAt lam0 α γ r t = M.T.E (fun f => ∑ i ∈ range (M.stop f),
       if (M.path lam0 α γ r f).HasNext i ∧ ⌈(M.path lam0 α γ r f).Tn i⌉₊ ∈ s
@@ -362,7 +312,6 @@ theorem sum_infoAt_eq {lam0 α γ : ℝ} {r : ℕ} (s : Finset ℕ) :
   · simp [h]
   · simp [h]
 
-/-- `∑_t E[∑_{⌈T_i⌉ = t} ι_i] ≤ log₂ |Φ| ≤ 12 log₂ m`. -/
 theorem sum_infoAt_le {lam0 α γ : ℝ} {r : ℕ} (hN : M.N ≤ 2 * M.F.m ^ 10) (hm2 : 2 ≤ M.F.m)
     (s : Finset ℕ) : ∑ t ∈ s, M.infoAt lam0 α γ r t ≤ 12 * M.L2 := by
   rw [sum_infoAt_eq]
@@ -379,7 +328,6 @@ theorem sum_infoAt_le {lam0 α γ : ℝ} {r : ℕ} (hN : M.N ≤ 2 * M.F.m ^ 10)
         · exact M.T.infoP_nonneg FlagTree.triv i f
     _ = _ := M.T.E_const _
 
-/-- The expected information of the levels with `Q < T_i ≤ x`, `x ≤ K'`. -/
 theorem tail_le {lam0 α γ : ℝ} {r : ℕ} (Q K' : ℕ) {x : ℝ} (hx : x ≤ K') :
     M.T.E (fun f => ∑ i ∈ range (M.stop f),
       if (M.path lam0 α γ r f).HasNext i ∧ (Q : ℝ) < (M.path lam0 α γ r f).Tn i ∧
@@ -397,7 +345,6 @@ theorem tail_le {lam0 α γ : ℝ} {r : ℕ} (Q K' : ℕ) {x : ℝ} (hx : x ≤ 
 
 end TreeModel
 
-/-- `(n + 1)/2^n` is eventually small. -/
 theorem exists_nat_div_two_pow_le {ε : ℝ} (hε : 0 < ε) : ∃ n : ℕ, ((n : ℝ) + 1) / 2 ^ n ≤ ε := by
   have h1 := tendsto_pow_const_div_const_pow_of_one_lt 1 (one_lt_two : (1 : ℝ) < 2)
   have h2 : Tendsto (fun n : ℕ => (1 / 2 : ℝ) ^ n) atTop (nhds 0) :=
@@ -413,7 +360,6 @@ theorem exists_nat_div_two_pow_le {ε : ℝ} (hε : 0 < ε) : ∃ n : ℕ, ((n :
   rw [e]
   exact (le_abs_self _).trans h.le
 
-/-- The binary entropy is small near `0`. -/
 theorem exists_binEntropy_small {ε : ℝ} (hε : 0 < ε) :
     ∃ a : ℝ, 0 < a ∧ a ≤ 1 / 2 ∧ binEntropy a ≤ ε := by
   have hc := Real.binEntropy_continuous.tendsto 0
@@ -428,17 +374,7 @@ theorem exists_binEntropy_small {ε : ℝ} (hε : 0 < ε) :
   rw [Real.dist_eq, sub_zero] at this
   exact (le_abs_self _).trans this.le
 
-
 set_option maxHeartbeats 1000000 in
-/-- **The tree models.**  Assuming `dExp < 1` (the case to be refuted), with the explicit hypothesis
-`GeomHyp` (inputs of `Forks.lemma4_2_geom`): fixed `λ₀, α, γ, r₀`
-(good positions `GoodAt pt λ₀ α γ r₀`, so `c_* = -log(1 - α)`, see
-`TreeModel.infoP_ge_of_good`), `g₀, g` and `Λ₀ ≥ 1` (Proposition 4.5, `ν = c_* g/8`), and a family of
-models `M m` (setups of `m` windows for `m ≥ m₁`, with a chosen slope-grid shift) satisfying
-`b = m^{-d+o(1)}`, (5.2), Corollary 4.3, (4.3), and a subsequence `φ` such that: for every large `B`
-and then every large `K`, along `φ` for large `m` some offset `o < K` has expected number of selected
-segments at least `g₀ 𝒩`, `𝒩 = log₂ m / K`.  The bounds `α ≤ 1/2`, `γ < 1`, `r₀ ≥ 1`, `g < 1` are
-used by Proposition 3.1. -/
 theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} (hCL : ∀ ξ b1, 0 ≤ CL ξ b1)
     (hG : GeomHyp (1 / dExp) CA CI CL) :
     ∃ (lam0 α γ g0 g1 Λ : ℝ) (r0 : ℕ),
@@ -470,7 +406,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
             ∃ m0 : ℕ, ∀ m : ℕ, m0 ≤ m → ∃ o < K,
               g0 * ((M (φ m)).L2 / K) ≤
                 (M (φ m)).T.E ((M (φ m)).nsel lam0 α γ r0 K B g1 Λ o) := by
-  -- exponents
+
   have hdh := half_le_dExp
   have hd0 : 0 < dExp := by linarith
   have hp : 1 < 1 / dExp := by rw [lt_div_iff₀ hd0]; linarith
@@ -479,7 +415,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
   obtain ⟨a0, ha0⟩ : ∃ x : ℝ, x = (1 + dExp) / 2 := ⟨_, rfl⟩
   have ha00 : 0 < a0 := by rw [ha0]; linarith
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  -- the family of flag setups
+
   obtain ⟨Nf, F, hFev, hFb, hF11⟩ := Flags.lemma2_4_lemma5_1_eq5_2 hp prop_eq2_1_dExp
     (fun ε hε => by rw [one_div_one_div]; exact hlow_dExp ε hε)
     (fun ε hε => by rw [one_div_one_div]; exact hup_dExp ε hε)
@@ -487,14 +423,14 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
   have hP := fun m => hm1 (max m m1) (le_max_right m m1)
   have hmpos : ∀ m, 0 < (F (max m m1)).m := fun m => by
     rw [(hP m).1.1]; have := (hP m).2; omega
-  -- Lemma 4.2 at the level of λ₀, and Corollary 4.3
+
   obtain ⟨l1, hl1, δ1, hδ1, L01, h6a⟩ := lemma4_2_geom (1 / dExp) hp CA CI CL hCL
     (show (0 : ℝ) < β / 8 by positivity)
   simp only [one_div_one_div] at h6a
   obtain ⟨δ2, hδ2, L02, h17a⟩ := cor4_3_geom (1 / dExp) hp CA CI CL hCL
     (show (0 : ℝ) < β / 8 by positivity)
   simp only [one_div_one_div] at h17a
-  -- λ₀, α₁, κ, r
+
   obtain ⟨lam0, hlam0⟩ : ∃ x : ℝ, x = min l1 (1 / 2) := ⟨_, rfl⟩
   have hlam00 : 0 < lam0 := by rw [hlam0]; exact lt_min hl1 (by norm_num)
   have hlam01 : lam0 < 1 := by rw [hlam0]; exact lt_of_le_of_lt (min_le_right _ _) (by norm_num)
@@ -533,7 +469,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
     have h1 : α ≤ α1 := by
       rw [hα]; exact div_le_self hα10.le (one_le_pow₀ (by norm_num))
     linarith
-  -- the models: setups with a good shift of the slope grid
+
   have hgen := fun m => (hP m).1.2.2.2.1
   have hxm := fun m => (hP m).1.2.2.2.2.1
   have hσm := fun m => (hP m).1.2.2.2.2.2
@@ -552,7 +488,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
       if (M m).T.Near (xn (M m).C) κ i f then (M m).T.infoP (M m).pt i f else 0) ≤
       2 + 36 * κ * (1 + Real.logb 2 (1 / κ)) * (M m).L2 :=
     fun m => hθb m (M m).hτ
-  -- eventual facts
+
   have hbev : ∀ δ > 0, ∀ᶠ m in atTop,
       Real.log (1 / (M m).F.b) ≤ (dExp + δ) * Real.log (M m).C.m := by
     intro δ hδ
@@ -588,7 +524,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
       (M m).T.E (fun f => ∑ i ∈ range ((M m).stop f), (M m).T.infoP (M m).pt i f) := by
     filter_upwards [hbev δ2 hδ2, hlogev L02] with m hb hL
     exact ((M m).cor4_3_bound h17a (hgeo m) hb ((M m).log_card_le (hMN m) (hM2 m)) hL).2.2
-  -- `g₁`, `ν = c_* g₁/8`
+
   obtain ⟨g1, hg1⟩ : ∃ x : ℝ, x = min (β * c0 / (32 * a0)) (1 / 2) := ⟨_, rfl⟩
   have hg10 : 0 < g1 := by rw [hg1]; exact lt_min (by positivity) (by norm_num)
   have hg11 : g1 < 1 := by rw [hg1]; exact lt_of_le_of_lt (min_le_right _ _) (by norm_num)
@@ -598,7 +534,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
     rw [hν]; unfold nuOf
     have := neg_logb_one_sub_pos hα0 (by linarith)
     positivity
-  -- the subsequence on which the information of the levels with `⌈T_i⌉ = t` converges
+
   let nf : ℕ → ℕ → ℝ := fun m t => (M m).infoAt lam0 α κ n t / (M m).L2
   have hL1 : ∀ m, 1 ≤ (M m).L2 := fun m => (M m).L2_ge_one (hM2 m)
   have hnf0 : ∀ m t, 0 ≤ nf m t := fun m t =>
@@ -608,7 +544,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
     rw [← Finset.sum_div, div_le_iff₀ (by linarith [hL1 m])]
     exact (M m).sum_infoAt_le (hMN m) (hM2 m) _
   obtain ⟨φ, hφ, hgap⟩ := exists_subseq_tail nf 12 hnf0 hnfsum
-  -- `Q` and `Λ₀`
+
   obtain ⟨Q, hQ⟩ := hgap (β * ν / 64) (by positivity)
   obtain ⟨Λ, hΛ⟩ : ∃ x : ℝ, x = max 1 (max (Q : ℝ) (64 / β)) := ⟨_, rfl⟩
   have hΛ1 : 1 ≤ Λ := by rw [hΛ]; exact le_max_left _ _
@@ -617,8 +553,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
   have hΛ0 : 0 < Λ := by linarith
   refine ⟨lam0, α, κ, β / 8, g1, Λ, n, hlam00, hlam01, hα0, hκ0, by positivity, hg10, hαh, hκlt,
     hn1, hg11, hΛ1, M, m1, ?_, fun m => ⟨hM2 m, hMN m⟩, ?_, ?_, ?_, ?_, φ, hφ, ?_⟩
-  · -- the family
-    intro m hm
+  · intro m hm
     have hmax : max m m1 = m := max_eq_left hm
     refine ⟨by rw [hMm m, hmax], ?_, ?_⟩
     · calc m ^ 10 = (max m m1) ^ 10 := by rw [hmax]
@@ -626,15 +561,13 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
     · calc (M m).N = Nf (max m m1) := rfl
         _ ≤ 2 * (max m m1) ^ 10 := (hP m).1.2.2.1
         _ = 2 * m ^ 10 := by rw [hmax]
-  · -- Lemma 2.4: b = m^{-d+o(1)}
-    intro ε hε
+  · intro ε hε
     obtain ⟨K0, hK0⟩ := eventually_atTop.1 (hFb ε hε)
     refine eventually_atTop.2 ⟨K0, fun m hm => ?_⟩
     have h := hK0 (max m m1) (le_trans hm (le_max_left _ _))
     rw [one_div_one_div] at h
     rw [hMm m]; exact h
-  · -- (5.2)
-    intro ε hε
+  · intro ε hε
     obtain ⟨K0, hK0⟩ := eventually_atTop.1 (hF11 ε hε)
     refine eventually_atTop.2 ⟨K0, fun m hm => ?_⟩
     have h := hK0 (max m m1) (le_trans hm (le_max_left _ _))
@@ -644,21 +577,18 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
     unfold TreeModel.L2
     rw [hMm m]
     exact this
-  · -- Corollary 4.3
-    intro η hη
+  · intro η hη
     obtain ⟨δ, hδ, L0, h17⟩ := cor4_3_geom (1 / dExp) hp CA CI CL hCL hη
     simp only [one_div_one_div] at h17
     filter_upwards [hbev δ hδ, hlogev L0] with m hb hL
     exact (M m).cor4_3_bound h17 (hgeo m) hb ((M m).log_card_le (hMN m) (hM2 m)) hL
-  · -- (4.3)
-    intro η hη
+  · intro η hη
     obtain ⟨l, hl, δ, hδ, L0, h6⟩ := lemma4_2_geom (1 / dExp) hp CA CI CL hCL hη
     simp only [one_div_one_div] at h6
     refine ⟨l, hl, ?_⟩
     filter_upwards [hbev δ hδ, hlogev L0] with m hb hL
     exact (M m).rare_bound h6 (hgeo m) le_rfl hb ((M m).log_card_le (hMN m) (hM2 m)) hL
-  · -- the selected segments
-    refine ⟨max (2 ^ Q) (⌈128 * a0 / (c0 * ν * β)⌉₊ + 1), fun B hB =>
+  · refine ⟨max (2 ^ Q) (⌈128 * a0 / (c0 * ν * β)⌉₊ + 1), fun B hB =>
       ⟨max (⌈2 * Q / ν⌉₊) (⌈32 * a0 / (c0 * β)⌉₊ + 1), fun K hK => ?_⟩⟩
     have hB1 : 1 ≤ B := le_trans (Nat.le_add_left 1 _) (le_trans (le_max_right _ _) hB)
     have hBR : 128 * a0 / (c0 * ν * β) ≤ (B : ℝ) := by
@@ -707,7 +637,7 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
     obtain ⟨h16m, h17m, hHm, hLm⟩ := hm0 m (le_trans (le_max_left _ _) hm)
     have hzm := hm0z m (le_trans (le_max_right _ _) hm)
     have hL1m := hL1 (φ m)
-    -- the information of the levels with `Q < T_i ≤ Λ₀ K`
+
     have hT := (M (φ m)).tail_le (lam0 := lam0) (α := α) (γ := κ) (r := n) Q ⌈Λ * K⌉₊
       (Nat.le_ceil (Λ * K))
     have hT' : ∑ t ∈ Ioc Q ⌈Λ * K⌉₊, (M (φ m)).infoAt lam0 α κ n t ≤
@@ -715,24 +645,24 @@ theorem treeModels_exist (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ
       have h : ∑ t ∈ Ioc Q ⌈Λ * K⌉₊, (M (φ m)).infoAt lam0 α κ n t / (M (φ m)).L2 ≤
         β * ν / 64 := hzm
       rwa [← Finset.sum_div, div_le_iff₀ (by linarith)] at h
-    -- the model along the subsequence
+
     set M' := M (φ m) with hM'
     set L := M'.L2 with hL
     have hL0 : 0 ≤ L := M'.L2_nonneg
     have hΘ : M'.Θ = a0 * L := by rw [ha0]; rfl
-    -- good positions
+
     have hG0 := M'.good_count (r := n) (κ := κ) hlam00 hlam01 hα10 hα11 hκr h16m h17m (h18M (φ m))
     rw [← hα] at hG0
-    -- selected segments
+
     obtain ⟨o, ho, hsel⟩ := M'.segments (lam0 := lam0) (α := α) (γ := κ) (r := n) (B := B)
       (Q := Q) (g := g1) (Λ := Λ) hlam00 hlam01 hKpos hB1 hg10.le (hν ▸ hν0) hΛ0 hQB
       (hν ▸ hQν) hΛQ (hT.trans hT') hHm hG0
     refine ⟨o, ho, ?_⟩
     refine le_trans ?_ hsel
     rw [mul_div_assoc', div_le_div_iff_of_pos_right hKR0]
-    -- the arithmetic
+
     rw [← hc0, ← hc1, ← hν, hΘ]
-    -- binary entropy term
+
     set hh := binEntropy α1 / Real.log 2 with hhh
     have hh1 : hh ≤ 1 := by
       rw [hhh, div_le_one hlog2]; exact Real.binEntropy_le_log_two

@@ -3,16 +3,6 @@ module
 public import Halving.Process.RandomChoices
 public import Halving.Lemma5_3
 
-/-!
-# The random choices and Lemma 5.3: the hypothesis `hbd` of `Lemma5_3.hL53`
-
-The near-midline split informations `E_∂` of the proof of Lemma 5.3 (`Lemma5_3.Bflag`,
-`Lemma5_3.Ebdry`: within `2/A` of the parent height from the vertical midline, levels `j < nd`) at
-the point of each flag are at most the boundary term `Choices.bnd` with `κ = 2/A` (Lemma 2.6), so for
-the family `Choices.choiceFam` with `κs i = 2/A` the bound `bnd_total` gives
-`E E_∂ ≤ K_{2.6} E Σ_sel D`, `K_{2.6} = m · Kgrid (2/A) C nd' J` (`hbd_L53`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -29,7 +19,6 @@ open Finset Process
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-- **`E_∂` at a flag is at most its boundary term** (Lemma 2.6 with `κ = 2/A`), for `nd ≤ Jt`. -/
 theorem Bflag_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {nd Jt : ℕ} (hnd : nd ≤ Jt) (l : ℕ) (g : Φ)
     (hδ : 0 < π.δK) (hC : 0 ≤ π.Cc) :
     Lemma5_3.Bflag π hH nd l g ≤ bnd π (2 / π.A) Jt l g := by
@@ -73,9 +62,6 @@ theorem Bflag_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {nd Jt : ℕ} (hnd : nd �
 
 variable (I : Input N Φ C) (Pa : Params) {m : ℕ} (κs : Fin m → ℝ) (Jt L : ℕ) [NeZero L]
 
-/-- **`hbd` of `Lemma5_3.hL53` for the family `choiceFam`** (Lemma 2.6 for the chosen shifts): if one of
-the terms is `κs i = 2/A` (`A ≥ 4`), `nd ≤ Jt ≤ J` and `n ≤ L`, then
-`E E_∂ ≤ K_{2.6} E Σ_sel D` with `K_{2.6} = m · Kgrid (2/A) C Jt J`. -/
 theorem hbd_L53 (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt : Jt ≤ Pa.J)
     (hA : 4 ≤ Pa.A) (i : Fin m) (hκ : κs i = 2 / Pa.A) {nd n : ℕ} (hnd : nd ≤ Jt) (hn : n ≤ L)
     (hH : ∀ ω, (choiceFam I Pa κs Jt L ω).Hyp) :

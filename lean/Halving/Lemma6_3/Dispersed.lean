@@ -2,34 +2,6 @@ module
 
 public import Halving.Lemma6_3.Defs
 
-/-!
-# Lemma 6.3: the hypothesis of Lemma 5.5 on `𝒪` (`HypDisp`)
-
-Proof of `Lemma6_3.HypDisp π hH α` (§6.4, second and third paragraphs
-of the proof of Lemma 6.3, `lem:heavyleaves`).  On `𝒪`, for a class far from the midlines whose
-`σ_e`-probability is at least `2^{-2D}`, take the recorded centre `(x₀, y₀)`.  For a point `P` of
-the class let `j` be the depth of the parent of its leaf, where `P` and the centre separate.  By
-(6.9), `a(S) - S x₀ + y₀ = ρ' |J| (u X - Y)` with `ρ' = 2ρ 2^{-j}`, `u = (S - s_J)/|J| ∈ [0,1]`,
-`|X| < 1`, `|Y| < A` and `max(|X|, |Y|) ≥ κ`.  One of the two fine cells of the good position
-after the segment satisfies `|u X - Y| ≥ t = κ/(1 + 2/γ)` entirely (`LowerBound.one_cell_far`); the
-set `F` of the flags of the class whose `u` lies in that cell has conditional probability `≥ α`
-given the class, and `LowerBound.heavy_disp` gives the hypothesis of Lemma 5.5 with `u₀ = CD/2`.
-
-* `HypGoodPos`: the good position after a selected segment (from the tree model through
-  `TreeInput`).
-* `floor_child`, `axis_sep`, `cellAt_far`, `scaled_far`, `Yof_eq`: the dyadic cells of the
-  spatial tree and the normalisation of (6.9).
-* `mem_class`, `class_fiber`, `class_basic`, `class_tree`, `class_point`: the class of `g` (the
-  history after segment `l+1`) and, for each of its points, the leaf, its parent, the centre, the
-  separation.
-* `sum_sigma_eq`: `σ_e` of a set of root points as a sum over the atom.
-* `hypDisp_holds`: `HypDisp π hH α`.
-* `exists_Nb`, `exists_D0`, `hypDisp_of_scale`: the numerical conditions hold for `D ≥ D₀`, with
-  `D₀` depending only on `A, κ, γ, C` (`C > 4`).
-
-Numbering: equation, lemma and section numbers are those of the paper (`halving_lines.tex`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -44,13 +16,6 @@ namespace Lemma6_3
 
 open Finset Process LowerBound
 
-/-! ### The good position after a selected segment -/
-
-/-- **The good position after a selected segment** (§6.4: "the first position after the segment
-is good"; supplied by the tree model through `TreeInput`).  For every segment index `l`, point `p` and
-end cell `c` such that segment `l+1` is selected, there are two sets `U₁, U₂ ⊆ [0,1]` at distance
-at least `γ`, each carrying conditional probability at least `α` of the normalized slope
-`u = (S - s_c)/|c|` given `P = p` and the end cell `c` after `l+1` segments. -/
 def HypGoodPos {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} (I : Input N Φ C) (α γ : ℝ) : Prop :=
   ∀ (l : ℕ) (p : Fin N) (c : C), I.sel (l + 1) p c = true →
     ∃ U1 U2 : Set ℝ, (∀ u ∈ U1, 0 ≤ u ∧ u ≤ 1) ∧ (∀ u ∈ U2, 0 ≤ u ∧ u ≤ 1) ∧
@@ -62,9 +27,6 @@ def HypGoodPos {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} (I : Input N Φ C) 
         ∑ f ∈ univ.filter (fun f => I.P f = p ∧ I.cell (l + 1) (I.S f) = c ∧
           (I.S f - I.sc c) / I.wc c ∈ U2), I.μ f
 
-/-! ### Dyadic cells -/
-
-/-- The child index of a dyadic interval: `2a` on the left of the midline, `2a+1` on the right. -/
 theorem floor_child {o W u : ℝ} (hW : 0 < W) (j : ℕ) (a : ℤ)
     (hu : ⌊(2 : ℝ) ^ j * (u - o) / W⌋ = a) :
     ⌊(2 : ℝ) ^ (j + 1) * (u - o) / W⌋ =
@@ -85,9 +47,6 @@ theorem floor_child {o W u : ℝ} (hW : 0 < W) (j : ℕ) (a : ℤ)
   · rw [floor_cell_iff (j + 1) hW, Set.mem_Ico, hs, e3, e4]
     exact ⟨not_lt.1 hlt, h2⟩
 
-/-- Two points of the same dyadic interval of depth `j` are closer than its length; if they lie
-in different children and the first is farther than `κ` times the length from the midline, they
-are farther apart than `κ` times the length. -/
 theorem axis_sep {o W κ u u' : ℝ} (hW : 0 < W) (j : ℕ) (a : ℤ)
     (hu : ⌊(2 : ℝ) ^ j * (u - o) / W⌋ = a) (hu' : ⌊(2 : ℝ) ^ j * (u' - o) / W⌋ = a) :
     |u - u'| < W / 2 ^ j ∧
@@ -124,10 +83,6 @@ theorem axis_sep {o W κ u u' : ℝ} (hW : 0 < W) (j : ℕ) (a : ℤ)
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-- **Separation of the centre** in the sheared tree of a segment: if `p₀` lies in the depth-`j`
-cell of `p` but in another child, and `p` is farther than `κ` times the sides from both midlines
-of that cell, then `p` and `p₀` are farther apart than `κ` times the side in one coordinate, and
-closer than the side in both. -/
 theorem cellAt_far (π : Proc N Φ C) {l : ℕ} {h : C × List (SegRec N)} {c : C} {v : ℤ} {j : ℕ}
     {p p0 : Fin N} (hW : 0 < rootW h) (hHt : 0 < π.rootH h c)
     (hj : π.cellAt l h c v j p0 = π.cellAt l h c v j p)
@@ -150,8 +105,6 @@ theorem cellAt_far (π : Proc N Φ C) {l : ℕ} {h : C × List (SegRec N)} {c : 
     exact Or.inr (hy.2 h2 hfy)
   · exact Or.inl (hx.2 h1 hfx)
 
-/-- Normalisation of the separation: in units of the horizontal side `w` and of the sheared
-side `A |c| w`. -/
 theorem scaled_far {κ A w wc dx dy : ℝ} (hκ : 0 < κ) (hA : 1 ≤ A) (hw : 0 < w) (hwc : 0 < wc)
     (hfar : κ * w < |dx| ∨ κ * (A * wc * w) < |dy|) (hdx : |dx| < w) (hdy : |dy| < A * wc * w) :
     κ ≤ max |dx / w| |dy / (wc * w)| ∧ |dx / w| < 1 ∧ |dy / (wc * w)| < A := by
@@ -170,8 +123,6 @@ theorem scaled_far {κ A w wc dx dy : ℝ} (hκ : 0 < κ) (hA : 1 ≤ A) (hw : 0
         _ = κ * (A * (wc * w)) := by ring
     linarith
 
-/-- (6.9), normalised: `a(S) - S x₀ + y₀ = |c| w (u X - Y)` with `u = (S - s_c)/|c|`,
-`X = (x_P - x₀)/w`, `Y = ((y_P - s_c x_P) - (y₀ - s_c x₀))/(|c| w)`. -/
 theorem Yof_eq (π : Proc N Φ C) (c : C) (p0 : Fin N) {w : ℝ} (hw : w ≠ 0) (hwc : π.wc c ≠ 0)
     (f : Φ) :
     Yof π (π.x p0) (π.y p0) f = π.wc c * w * ((π.S f - π.sc c) / π.wc c *
@@ -179,15 +130,10 @@ theorem Yof_eq (π : Proc N Φ C) (c : C) (p0 : Fin N) {w : ℝ} (hw : w ≠ 0) 
   unfold Yof Proc.sy
   field_simp <;> ring
 
-/-! ### The class of a flag on `𝒪` -/
-
-/-- The class of `g` (history cell after segment `l+1`). -/
 theorem mem_class (π : Proc N Φ C) (l : ℕ) (g g' : Φ) :
     g' ∈ hAt π.model (l + 1) g ↔ π.hist (l + 1) g' = π.hist (l + 1) g :=
   (mem_hAt π.model).trans (π.obs3_eq (l + 1) g' g)
 
-/-- The history after `l+1` segments is a function of `P` and the end cell: given `P`, a flag is
-in the class iff its end cell is that of the class. -/
 theorem class_fiber (π : Proc N Φ C) {l : ℕ} {g ω ω' : Φ}
     (hω : π.hist (l + 1) ω = π.hist (l + 1) g) (hP : π.P ω' = π.P ω) :
     π.hist (l + 1) ω' = π.hist (l + 1) g ↔ π.cell (l + 1) (π.S ω') = π.cOf l g := by
@@ -200,7 +146,6 @@ theorem class_fiber (π : Proc N Φ C) {l : ℕ} {g ω ω' : Φ}
       (π.cell (l + 1) (π.S ω), π.RecF (l + 1) (π.P ω) (π.cell (l + 1) (π.S ω)))
     rw [h, h2, hP]
 
-/-- The selection bit of the record is the selection of the segment. -/
 theorem recOf_sel_field (π : Proc N Φ C) (l : ℕ) (g : Φ) :
     (π.recOf l g).sel = π.sel (l + 1) (π.P g) (π.cOf l g) := by
   unfold Proc.recOf Proc.stepRec
@@ -214,8 +159,6 @@ theorem recOf_sel_field (π : Proc N Φ C) (l : ℕ) (g : Φ) :
     simp only [Bool.not_eq_true] at hs
     exact hs.symm
 
-/-- A flag of the class of a selected flag: selected, same history, end cell, strip and record
-of segment `l+1`. -/
 theorem class_basic (π : Proc N Φ C) {l : ℕ} {g ω : Φ} (hs : π.selected l g)
     (hω : π.hist (l + 1) ω = π.hist (l + 1) g) :
     π.selected l ω ∧ π.hist l ω = π.hist l g ∧ π.cOf l ω = π.cOf l g ∧
@@ -225,13 +168,9 @@ theorem class_basic (π : Proc N Φ C) {l : ℕ} {g ω : Φ} (hs : π.selected l
   unfold Proc.selected
   rw [← recOf_sel_field, h3, recOf_sel_field]
   exact hs
-
-/-- The centre recorded for `g` on `𝒪`. -/
 def dispCen {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) : Fin N :=
   π.centre (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) (Proc.good_of_flag hH l g)
 
-/-- **The leaf of a point of the class**: it has information `> CD`, the centre selected by its
-parent is the recorded centre, and its midline flag is that of `g`. -/
 theorem class_tree (π : Proc N Φ C) (hH : π.Hyp) {l : ℕ} {g ω : Φ}
     [Nonempty {q // q ∈ π.locOf l g}] (hO : Proc.Over hH l g)
     (hω : π.hist (l + 1) ω = π.hist (l + 1) g) (hp : π.P ω ∈ π.locOf l g) :
@@ -262,9 +201,6 @@ theorem class_tree (π : Proc N Φ C) (hH : π.Hyp) {l : ℕ} {g ω : Φ}
   unfold Proc.Reg at hreg
   exact not_le.1 (fun h => hreg ⟨hle, h⟩)
 
-/-! ### The points of the class -/
-
-/-- A point as a root point of segment `l+1` of `g` (any root point if it is not one). -/
 def dispQ {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) :
     {q // q ∈ π.locOf l g} :=
   if hp : p ∈ π.locOf l g then ⟨p, hp⟩ else Proc.ptOf hH l g
@@ -272,26 +208,19 @@ def dispQ {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) :
 theorem dispQ_of_mem {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g : Φ} {p : Fin N}
     (hp : p ∈ π.locOf l g) : dispQ hH l g p = ⟨p, hp⟩ := dif_pos hp
 
-/-- The depth of the parent of the leaf of `p`, where `p` and the centre separate. -/
 def dispJ {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) : ℕ :=
   (Proc.treeOf hH l g).leafLevel (π.Dsc l g) (dispQ hH l g p) - 1
 
-/-- The horizontal side `2ρ 2^{-j}` of that parent. -/
 def dispW {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) : ℝ :=
   rootW (π.hist l g) / 2 ^ dispJ hH l g p
 
-/-- `X = (x_P - x₀)/w` of (6.9). -/
 def dispX {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) : ℝ :=
   (π.x p - π.x (dispCen hH l g)) / dispW hH l g p
 
-/-- `Y = ((y_P - s_J x_P) - (y₀ - s_J x₀))/(|J| w)` of (6.9). -/
 def dispY {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) : ℝ :=
   (π.sy (π.cOf l g) p - π.sy (π.cOf l g) (dispCen hH l g)) /
     (π.wc (π.cOf l g) * dispW hH l g p)
 
-/-- **A point of the class**: it is a root point, its leaf is at depth `j+1 ≥ 1` with
-information `> CD`, its parent is heavy with the recorded centre, and in the units of the parent
-`κ ≤ max(|X|, |Y|)`, `|X| < 1`, `|Y| < A`. -/
 theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
     [Nonempty {q // q ∈ π.locOf l g}] (hO : Proc.Over hH l g)
     (hfarL : farLab (π.recOf l g).lab) (hω : π.hist (l + 1) ω = π.hist (l + 1) g)
@@ -318,7 +247,6 @@ theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
   have hCD' : π.Dsc l g + 2 ≤ π.Cc * π.Dsc l g := by
     have : π.Cc * π.Dsc l g = (π.Cc - 1) * π.Dsc l g + π.Dsc l g := by ring
     linarith
-  -- the leaf is not the root
   have hlev1 : 1 ≤ (Proc.treeOf hH l g).leafLevel (π.Dsc l g) (dispQ hH l g (π.P ω)) := by
     by_contra h0
     have h00 : (Proc.treeOf hH l g).leafLevel (π.Dsc l g) (dispQ hH l g (π.P ω)) = 0 := by
@@ -338,7 +266,7 @@ theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
   have hcen' : ((Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P ω))
       ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P ω)) (dispQ hH l g (π.P ω)))).1 =
         dispCen hH l g := hcen
-  -- the midline flag
+
   have hfB : π.farB l (π.hist l g) (π.cOf l g) (π.vOf l g) (Proc.leafDepth hH l g - 1) (π.P g)
       = true := by
     have h := hfarL
@@ -346,7 +274,7 @@ theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
     exact h
   have hfarB : π.farB l (π.hist l g) (π.cOf l g) (π.vOf l g) (dispJ hH l g (π.P ω)) (π.P ω)
       = true := hfarω.trans hfB
-  -- cells of the centre
+
   have hcj : π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) (dispJ hH l g (π.P ω))
       (dispCen hH l g) = π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g)
         (dispJ hH l g (π.P ω)) (π.P ω) := by
@@ -385,7 +313,6 @@ theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
   rw [hrH] at hdy
   exact ⟨hp, hlev, hlight, hHeavy, hcen', scaled_far hκ hH.A_ge hw hwc hfar2 hdx hdy⟩
 
-/-- `σ_e` of a set of root points, as the sum over the flags of the atom. -/
 theorem sum_sigma_eq {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g)
     (L : Finset {q // q ∈ π.locOf l g}) :
     ∑ q ∈ L, (Proc.treeOf hH l g).σ q =
@@ -409,21 +336,13 @@ theorem sum_sigma_eq {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : �
     rw [dispQ_of_mem hH hp] at hq'
     exact ⟨hat, congrArg Subtype.val hq'⟩
 
-/-- `σ_e` as a function of the flag (zero outside the atom). -/
 def dispSig (π : Proc N Φ C) (l : ℕ) (g : Φ) (ω : Φ) : ℝ :=
   if ω ∈ π.atom l g then π.μ ω / ∑ g' ∈ π.atom l g, π.μ g' else 0
 
-/-- The leaf of the point of a flag. -/
 def dispLeaf {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (ω : Φ) :
     Finset {q // q ∈ π.locOf l g} :=
   (Proc.treeOf hH l g).leaf (π.Dsc l g) (dispQ hH l g (π.P ω))
 
-/-! ### The hypothesis of Lemma 5.5 on `𝒪` -/
-
-/-- **§6.4: the hypothesis of Lemma 5.5 on `𝒪`** (`HypDisp`), with `u₀ = CD/2`.  Hypotheses:
-`γ > 0`, `κ > 0`, the good position after the selected segments (`HypGoodPos`), and the numerical
-conditions on the scales: `2(1+A) ≤ t 2^{N_b}` with `t = κ/(1+2/γ)` (each band of (6.9) meets at
-most `N_b` depths), `D ≥ 0`, `(C-1)D ≥ 2`, `4 N_b ≤ 2^{(C/2-2)D}`. -/
 theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < γ) (hκ : 0 < π.κ)
     (hgood : HypGoodPos π.toInput α γ) (Nb : ℕ)
     (hNb : 2 * (1 + π.A) ≤ π.κ / (1 + 2 / γ) * 2 ^ Nb)
@@ -445,7 +364,7 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
     intro ω hω
     obtain ⟨hsel, hh, hc, hv, -⟩ := class_basic π hs ((hmemCl ω).1 hω)
     exact (π.mem_atom l g ω).2 ⟨(π.obs32_eq l ω g).2 ⟨hh, hc, hv⟩, hsel⟩
-  -- the far fine cell for every point of the class
+
   have h12 : (1 + 2 / γ) ≠ 0 := by positivity
   have htt0 : 0 < π.κ / (1 + 2 / γ) := div_pos hκ (by positivity)
   have hchoice : ∀ p : Fin N, ∃ U : Set ℝ, p ∈ Cl.image π.P →
@@ -501,7 +420,7 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
   obtain ⟨Fs, hFs⟩ : ∃ Fs : Finset Φ, Fs = Cl.filter (fun ω =>
       (π.S ω - π.sc (π.cOf l g)) / π.wc (π.cOf l g) ∈ Uf (π.P ω)) := ⟨_, rfl⟩
   have hFsCl : Fs ⊆ Cl := by rw [hFs]; exact filter_subset _ _
-  -- the law `σ_e` on flags
+
   have hσ0 : ∀ ω, 0 ≤ dispSig π l g ω := by
     intro ω; unfold dispSig; split_ifs
     · exact div_nonneg (π.μ_pos ω).le hZ.le
@@ -520,7 +439,7 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
     exact (mem_hAt π.model).symm
   have hClσ : (2 : ℝ) ^ (-(2 * π.Dsc l g)) ≤ ∑ ω ∈ Cl, dispSig π l g ω := by
     rw [hσCl Cl subset_rfl, ← ham]; exact hcl
-  -- `F` has conditional probability at least `α` given the class
+
   have hFα : α * ∑ ω ∈ Cl, dispSig π l g ω ≤ ∑ ω ∈ Fs, dispSig π l g ω := by
     rw [hσCl Cl subset_rfl, hσCl Fs hFsCl, ← mul_div_assoc]
     refine div_le_div_of_nonneg_right ?_ hZ.le
@@ -538,7 +457,7 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
     constructor
     · rintro ⟨⟨h1, h2⟩, h3⟩; exact ⟨⟨h1, by rw [h2]; exact h3⟩, h2⟩
     · rintro ⟨⟨h1, h3⟩, h2⟩; exact ⟨⟨h1, h2⟩, by rw [← h2]; exact h3⟩
-  -- (6.9) between two constant multiples of `ρ |J| 2^{-j}`
+
   have hwc : 0 < π.wc (π.cOf l g) := hH.wc_pos _
   have hW : 0 < rootW (π.hist l g) := π.rootW_pos (Proc.good_of_flag hH l g)
   have hs0 : 0 < π.wc (π.cOf l g) * rootW (π.hist l g) := mul_pos hwc hW
@@ -591,7 +510,7 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
       exact mul_le_mul_of_nonneg_left hlow hs0.le
     · rw [mul_comm (1 + π.A)]
       exact mul_le_mul_of_nonneg_left hup hs0.le
-  -- at most four leaves per depth, each of `σ_e`-mass `< 2^{-CD}`
+
   have hc0X : ((Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P g))
       ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P g)) (dispQ hH l g (π.P g)))).1 =
         dispCen hH l g :=
@@ -650,7 +569,7 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
       rw [h3] at h2
       exact h2
     exact le_trans h1 hlight.le
-  -- `LowerBound.heavy_disp`
+
   have key := heavy_disp (dispSig π l g) hσ0 Cl Fs hFsCl π.Cc (π.Dsc l g) α hClσ hFα
     (Yof π (π.x (dispCen hH l g)) (π.y (dispCen hH l g))) (fun ω => dispJ hH l g (π.P ω))
     (π.κ / (1 + 2 / γ)) (1 + π.A) (π.wc (π.cOf l g) * rootW (π.hist l g)) htt0 hs0 Nb hNb
@@ -669,9 +588,6 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
   rw [hfun]
   exact key
 
-/-! ### The numerical conditions -/
-
-/-- Each band of (6.9) meets at most `N_b` depths: `2(1+A) ≤ t 2^{N_b}` for some `N_b`. -/
 theorem exists_Nb (A t : ℝ) (ht : 0 < t) : ∃ Nb : ℕ, 2 * (1 + A) ≤ t * 2 ^ Nb := by
   obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (2 * (1 + A) / t) (by norm_num : (1 : ℝ) < 2)
   refine ⟨n, ?_⟩
@@ -679,7 +595,6 @@ theorem exists_Nb (A t : ℝ) (ht : 0 < t) : ∃ Nb : ℕ, 2 * (1 + A) ≤ t * 2
   rw [mul_comm t]
   exact hn.le
 
-/-- For `C > 4` the conditions `(C-1)D ≥ 2` and `4N_b ≤ 2^{(C/2-2)D}` hold for `D ≥ D₀`. -/
 theorem exists_D0 (Cc : ℝ) (hC : 4 < Cc) (Nb : ℕ) :
     ∃ D0 : ℝ, 0 ≤ D0 ∧ ∀ D : ℝ, D0 ≤ D →
       0 ≤ D ∧ 2 ≤ (Cc - 1) * D ∧ 4 * (Nb : ℝ) ≤ (2 : ℝ) ^ ((Cc / 2 - 2) * D) := by
@@ -704,7 +619,6 @@ theorem exists_D0 (Cc : ℝ) (hC : 4 < Cc) (Nb : ℕ) :
       mul_le_mul_of_nonneg_left log_two_ge_half hx
     linarith
 
-/-- **`HypDisp` for all scales `D ≥ D₀`**, with `D₀` depending only on `A, κ, γ, C` (`C > 4`). -/
 theorem hypDisp_of_scale {A κ γ Cc : ℝ} (hγ : 0 < γ) (hκ : 0 < κ) (hC : 4 < Cc) :
     ∃ D0 : ℝ, ∀ {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] (π : Proc N Φ C)
       (hH : π.Hyp) (α : ℝ), π.A = A → π.κ = κ → π.Cc = Cc → HypGoodPos π.toInput α γ →
@@ -716,6 +630,5 @@ theorem hypDisp_of_scale {A κ γ Cc : ℝ} (hγ : 0 < γ) (hκ : 0 < κ) (hC : 
     (fun l g => ?_)
   rw [hC']
   exact hD0 _ (hD l g)
-
 end Lemma6_3
 end Halving

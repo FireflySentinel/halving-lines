@@ -2,25 +2,17 @@ module
 
 public import Halving.Core.DExp
 
-/-!
-# (2.1): restriction to a parent interval and the power bound
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Finset
 
-/-! ## Threshold systems: restriction to a parent interval, (2.1) -/
-
 namespace TSys
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 
-/-- Sub-intervals of a parent state interval `[t₀, t₁]`. -/
 def Inside {l : ℕ} (I : SIntervals n l) (t₀ t₁ : Fin n) : Prop := ∀ j, t₀ ≤ I.t₀ j ∧ I.t₁ j ≤ t₁
-
 omit [DecidableEq ι] in
 theorem act_nonneg (T : TSys ι n) (hv : T.Valid) (t₀ t₁ : Fin n) : 0 ≤ T.act t₀ t₁ :=
   Finset.sum_nonneg fun i _ => hv.hμ i
@@ -31,7 +23,6 @@ theorem activeOn_mono (T : TSys ι n) {t₀ t₁ u₀ u₁ : Fin n} (h₀ : t₀
   obtain ⟨t, t', h1, h2, h3, h4, h5, h6⟩ := h
   exact ⟨t, t', h₀.trans h1, h2.trans h₁, h₀.trans h3, h4.trans h₁, h5, h6⟩
 
-/-- The states `t₀, t₀ + 1, …, t₁` re-indexed from `0`. -/
 def stMap (t₀ t₁ : Fin n) (k : Fin (t₁.val - t₀.val + 1)) : Fin n :=
   ⟨t₀.val + k.val, by have := k.isLt; have := t₁.isLt; have := t₀.isLt; omega⟩
 
@@ -41,8 +32,6 @@ theorem stMap_strictMono (t₀ t₁ : Fin n) : StrictMono (stMap t₀ t₁) := b
   omega
 
 open Classical in
-/-- Restriction of `T` to the states of `[t₀, t₁]`, the points inactive on `[t₀, t₁]`
-getting mass zero. -/
 noncomputable def restr (T : TSys ι n) (t₀ t₁ : Fin n) : TSys ι (t₁.val - t₀.val + 1) where
   x := T.x
   y := T.y
@@ -98,7 +87,6 @@ theorem restr_rat (T : TSys ι n) (hrat : T.Rat) (t₀ t₁ : Fin n) : (T.restr 
 
 omit [DecidableEq ι] in
 open Classical in
-/-- The mass of the inactive marked points is the same at all states of `[t₀, t₁]`. -/
 theorem inactive_marked_const (T : TSys ι n) {t₀ t₁ t : Fin n} (h₀ : t₀ ≤ t) (h₁ : t ≤ t₁) :
     ∑ i ∈ T.markedSet t, (if T.ActiveOn t₀ t₁ i then 0 else T.μ i) =
       ∑ i ∈ T.markedSet t₀, (if T.ActiveOn t₀ t₁ i then 0 else T.μ i) := by
@@ -170,8 +158,6 @@ theorem restr_mass_univ (T : TSys ι n) (t₀ t₁ : Fin n) :
   classical
   simp only [mass, act, Finset.sum_filter, restr]
 
-/-- Activity form of `exists_act_le_A`: the minimum over `l` disjoint sub-intervals of a parent
-interval is at most `A l` times the activity of the parent (inactive points deleted). -/
 theorem exists_act_le_A_act (T : TSys ι n) (hv : T.Valid) (hrat : T.Rat) (hrank : T.FixedRank)
     {l : ℕ} (hl : 1 ≤ l) (I : SIntervals n l) {t₀ t₁ : Fin n} (hin : Inside I t₀ t₁) :
     ∃ j, T.act (I.t₀ j) (I.t₁ j) ≤ A l * T.act t₀ t₁ := by
@@ -220,7 +206,6 @@ theorem exists_act_le_A_act (T : TSys ι n) (hv : T.Valid) (hrat : T.Rat) (hrank
   rw [restr_act T h01, e₀, e₁, restr_mass_univ] at hj
   exact hj
 
-/-- Some interval in any nonempty subfamily `S` has activity at most `A |S|` times the parent. -/
 theorem exists_mem_act_le_A_act (T : TSys ι n) (hv : T.Valid) (hrat : T.Rat)
     (hrank : T.FixedRank) {l : ℕ} (I : SIntervals n l) {t₀ t₁ : Fin n} (hin : Inside I t₀ t₁)
     (S : Finset (Fin l)) (hS : S.Nonempty) :
@@ -237,8 +222,6 @@ theorem exists_mem_act_le_A_act (T : TSys ι n) (hv : T.Valid) (hrat : T.Rat)
 
 end TSys
 
-/-- **(2.1)**: for `q > p = 1/d`, `∑_J s_J^q ≤ C_q s_*^q` over disjoint sub-intervals `J` of a parent
-interval of activity `s_*`, in any fixed-rank rational threshold system. -/
 theorem sum_act_rpow_le {q : ℝ} (hq : 1 / dExp < q) :
     ∃ Cq : ℝ, 0 < Cq ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
       T.Valid → T.Rat → T.FixedRank → ∀ {l : ℕ} (I : SIntervals n l) {t₀ t₁ : Fin n},
@@ -273,7 +256,7 @@ theorem sum_act_rpow_le {q : ℝ} (hq : 1 / dExp < q) :
     univ.filter (fun j' => s j < s j' ∨ (s j' = s j ∧ j' ≤ j)) with hSdef
   set r : Fin l → ℕ := fun j => (S j).card with hr
   have hmemS : ∀ j, j ∈ S j := fun j => by simp [hSdef]
-  -- strict monotonicity of the rank along the lexicographic order
+
   have hlt : ∀ j j', (s j' < s j ∨ (s j = s j' ∧ j < j')) → r j < r j' := by
     intro j j' hjj'
     apply Finset.card_lt_card
@@ -304,7 +287,7 @@ theorem sum_act_rpow_le {q : ℝ} (hq : 1 / dExp < q) :
     · exact absurd hrr (hlt j j' (Or.inl h)).ne
   have hs0 : ∀ j, 0 ≤ s j := fun j => T.act_nonneg hv _ _
   have hst0 : 0 ≤ T.act t₀ t₁ := T.act_nonneg hv _ _
-  -- the bound for a single interval
+
   have hone : ∀ j, s j ^ q ≤ C ^ q * f (r j) * T.act t₀ t₁ ^ q := by
     intro j
     obtain ⟨j', hj'S, hj'⟩ :=

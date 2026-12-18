@@ -2,10 +2,6 @@ module
 
 public import Halving.Prop3_1.Defs
 
-/-!
-# The uniform grid shifts of §3.2–3.3: probabilities of the boundary exceptions
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -22,16 +18,11 @@ open Finset
 
 variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
-/-! ## Counting the bad grid shifts: auxiliary lemmas -/
-
-
 namespace Grid
 
-/-- The residue `a` is bad: the fractional part of `(W - a)/P` is within `δ` of an end. -/
 def badP (P : ℕ) (W δ : ℝ) (a : ℕ) : Prop :=
   Int.fract ((W - a) / P) < δ ∨ 1 ≤ Int.fract ((W - a) / P) + δ
 
-/-- In one period of `P` consecutive shifts at most `2δP + 2` are bad. -/
 theorem card_bad_period (P : ℕ) (hP : 0 < P) (W δ : ℝ) (hδ : 0 ≤ δ) :
     (((range P).filter (fun a : ℕ => badP P W δ a)).card : ℝ) ≤ 2 * δ * P + 2 := by
   classical
@@ -115,7 +106,6 @@ theorem card_bad_period (P : ℕ) (hP : 0 < P) (W δ : ℝ) (hδ : 0 ≤ δ) :
   push_cast at this
   nlinarith
 
-/-- The same over `R` periods. -/
 theorem sum_bad_range (R P : ℕ) (hP : 0 < P) (W δ : ℝ) (hδ : 0 ≤ δ) :
     ∑ a ∈ range (R * P), (if badP P W δ a then (1 : ℝ) else 0) ≤ R * (2 * δ * P + 2) := by
   have hPR : (0 : ℝ) < P := by exact_mod_cast hP
@@ -140,8 +130,6 @@ theorem sum_bad_range (R P : ℕ) (hP : 0 < P) (W δ : ℝ) (hδ : 0 ≤ δ) :
     push_cast
     nlinarith
 
-/-- One grid shift `a / 2^q`, `a < 2^(q+p)`: the fraction of shifts for which `v` is not interior
-(margin `δ`, grid width `2^e`) is at most `2δ + 2 · 2^M / 2^q`. -/
 theorem single_coord (v δ : ℝ) (e : ℤ) (p q M : ℕ) (hδ : 0 ≤ δ) (hep : e ≤ p)
     (hM : -(M : ℤ) ≤ e) (hMq : M ≤ q) :
     (∑ x : Fin (2 ^ (q + p)),
@@ -185,7 +173,6 @@ theorem single_coord (v δ : ℝ) (e : ℤ) (p q M : ℕ) (hδ : 0 ≤ δ) (hep 
   rw [div_le_iff₀ (by positivity), hKR]
   nlinarith [mul_le_mul_of_nonneg_left h3 hR0, hsum2]
 
-/-- The average of a function of one coordinate over all functions `Fin n → Fin M`. -/
 theorem avg_pi {n M : ℕ} (hM : 0 < M) (j : Fin n) (G : Fin M → ℝ) :
     (∑ φ : Fin n → Fin M, G (φ j)) / (M : ℝ) ^ n = (∑ x, G x) / M := by
   classical
@@ -255,7 +242,6 @@ theorem sum_pG_snd {Jmax Imax q p : ℕ} (i : Fin Imax) (G : Fin (2 ^ (q + p)) �
           try ring
         rw [key]; ring
 
-/-- A bad first-coordinate grid shift has probability at most `2δ + 2 · 2^M / 2^q`. -/
 theorem bound_fst {Jmax Imax q p : ℕ} (j : Fin Jmax) (v δ : ℝ) (e : ℤ) (M : ℕ) (hδ : 0 ≤ δ)
     (hep : e ≤ p) (hM : -(M : ℤ) ≤ e) (hMq : M ≤ q) :
     ∑ ζ : Grid Jmax Imax q p, pG Jmax Imax q p *
@@ -265,7 +251,6 @@ theorem bound_fst {Jmax Imax q p : ℕ} (j : Fin Jmax) (v δ : ℝ) (e : ℤ) (M
     (fun x => if ¬ Covariance.Interior (((x : ℕ) : ℝ) / 2 ^ q) (2 ^ e) δ v then (1 : ℝ) else 0)
   exact le_trans (le_of_eq h) (single_coord v δ e p q M hδ hep hM hMq)
 
-/-- A bad second-coordinate grid shift has probability at most `2δ + 2 · 2^M / 2^q`. -/
 theorem bound_snd {Jmax Imax q p : ℕ} (i : Fin Imax) (v δ : ℝ) (e : ℤ) (M : ℕ) (hδ : 0 ≤ δ)
     (hep : e ≤ p) (hM : -(M : ℤ) ≤ e) (hMq : M ≤ q) :
     ∑ ζ : Grid Jmax Imax q p, pG Jmax Imax q p *
@@ -277,16 +262,12 @@ theorem bound_snd {Jmax Imax q p : ℕ} (i : Fin Imax) (v δ : ℝ) (e : ℤ) (M
 
 end Grid
 
-/-- The grids form a probability space. -/
 theorem sum_pG (Jmax Imax q p : ℕ) : ∑ _ζ : Grid Jmax Imax q p, pG Jmax Imax q p = 1 := by
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, Grid.card_Grid]
   unfold pG
   have : (0 : ℝ) < ((2 : ℝ) ^ (q + p)) ^ (Jmax + Imax) := by positivity
   field_simp
 
-/-- **The boundary exceptions of §3.3** (interior conditions of Lemma 3.2 with margin `ε₀` and the
-two containments of (3.12)) for a fixed flag and fixed `(i, j, k)` have probability at most
-`4ε₀ + 6·2^{-c/2} + 2(2^{c/2}+2)2^{-c} + 8·2^{Imax+Jmax}/2^q` under the uniform grids. -/
 theorem sum_pG_IntE_le (x y S : Ω → ℝ) (f : Ω) {Jmax Imax q p B c : ℕ} {ε₀ : ℝ} (hε₀ : 0 ≤ ε₀)
     (hp : B + c ≤ p) (hq : Imax + Jmax ≤ q) {i j k : ℕ} (hi : i < Imax) (hj : j < Jmax)
     (hk : k < Imax) :
@@ -360,9 +341,6 @@ theorem sum_pG_IntE_le (x y S : Ω → ℝ) (f : Ω) {Jmax Imax q p B c : ℕ} {
     _ = 4 * ε₀ + 6 / 2 ^ (c / 2) + 2 * ((2 ^ (c / 2) + 2) / 2 ^ c) +
         8 * 2 ^ (Imax + Jmax) / 2 ^ q := by ring
 
-/-- **The last intercept near a grid line** (end of the proof of Proposition 3.1): the
-probability that `W_j(f)` is within `(A+2) 2^{-n-j}` (relative margin `(A+2)2^{-c}`) of the boundary
-of its cell of width `2^{c-n-j}` is at most `2(A+2)2^{-c} + 2·2^{Imax+Jmax}/2^q`. -/
 theorem sum_pG_lastE_le (x y S : Ω → ℝ) (f : Ω) {Jmax Imax q p c : ℕ} {A : ℝ} (hA : 0 ≤ A)
     (hp : c ≤ p) (hq : Imax + Jmax ≤ q) {nn j : ℕ} (hn : nn < Imax) (hj : j < Jmax) :
     ∑ ζ : Grid Jmax Imax q p, pG Jmax Imax q p *

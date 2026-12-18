@@ -6,16 +6,6 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Algebra.BigOperators.Field
 
-/-!
-# Finite information inequalities (base-2 logarithms)
-
-Used in Lemma 5.3, §6.4 of the paper:
-* the Gibbs inequality in the unnormalised form (the first half of (2.5));
-* "expected information ≤ expected code length" for sub-probability codes;
-* the Kraft inequality for prefix-free sets of words with sub-stochastic branch weights;
-* the per-split cost bound obtained from a power sum bound such as (5.1) or (5.4).
--/
-
 @[expose] public section
 
 namespace Halving.LowerBound
@@ -30,7 +20,6 @@ lemma log_two_ge_half : (1 / 2 : ℝ) ≤ Real.log 2 := by
   norm_num at h ⊢
   linarith
 
-/-- Termwise Gibbs inequality: p log₂(q/p) ≤ (q - p) / ln 2. -/
 lemma gibbs_term {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : 0 < p → 0 < q) :
     p * logb 2 (q / p) ≤ (q - p) / Real.log 2 := by
   rcases hp.eq_or_lt with h | h
@@ -44,23 +33,16 @@ lemma gibbs_term {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : 0 < p → 0 < 
     calc p * Real.log (q / p) ≤ p * (q / p - 1) := mul_le_mul_of_nonneg_left hlog hp
       _ = q - p := by field_simp
 
-/-- Gibbs inequality (unnormalised form). -/
 theorem gibbs {ι : Type*} (s : Finset ι) (p q : ι → ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)
     (hq : ∀ i ∈ s, 0 ≤ q i) (hpq : ∀ i ∈ s, 0 < p i → 0 < q i) :
     ∑ i ∈ s, p i * logb 2 (q i / p i) ≤ (∑ i ∈ s, q i - ∑ i ∈ s, p i) / Real.log 2 := by
   rw [← sum_sub_distrib, sum_div]
   exact sum_le_sum fun i hi => gibbs_term (hp i hi) (hq i hi) (hpq i hi)
 
-/-! ### Expected information and codes -/
-
-/-- Mass of the fibre of a labelling. -/
 noncomputable def fibMass {Ω β : Type*} [Fintype Ω] [DecidableEq β] (σ : Ω → ℝ) (L : Ω → β)
     (b : β) : ℝ :=
   ∑ ω with L ω = b, σ ω
 
-/-! ### Kraft inequality for prefix-free sets -/
-
-/-- Weight of the word l read after the prefix acc: the product of the branch weights. -/
 noncomputable def wt {α : Type*} (w : List α → α → ℝ) : List α → List α → ℝ
   | _, [] => 1
   | acc, a :: l => w acc a * wt w (acc ++ [a]) l
@@ -157,7 +139,6 @@ theorem kraft_aux {α : Type*} [Fintype α] [DecidableEq α] (w : List α → α
                   mul_le_mul_of_nonneg_left (hw1 s) this
               _ = wt w [] s := mul_one _
 
-/-- Kraft inequality: a prefix-free finite set of words has total weight at most 1. -/
 theorem kraft {α : Type*} [Fintype α] [DecidableEq α] (w : List α → α → ℝ)
     (hw0 : ∀ s a, 0 ≤ w s a) (hw1 : ∀ s, ∑ a, w s a ≤ 1) (T : Finset (List α))
     (hpf : ∀ t ∈ T, ∀ t' ∈ T, t <+: t' → t = t') :
@@ -168,11 +149,6 @@ theorem kraft {α : Type*} [Fintype α] [DecidableEq α] (w : List α → α →
     (fun t ht => ⟨List.nil_prefix, by simpa using hn t ht⟩) hpf
   simpa [wt] using this
 
-/-! ### Cost of one split from a power-sum bound such as (5.1) or (5.4) -/
-
-/-- If Σ_J r_J^q ≤ C_q r_I^q, then for every probability vector π on the cells,
-Σ π_J log₂ (r_I / r_J) ≥ (1/q) H(π) - (1/q) log₂ C_q.  This is the combination of (5.1)
-(or (5.4), with q = 1) and (2.5) used at every split in §6.4. -/
 theorem split_cost {ι : Type*} (s : Finset ι) (pr r : ι → ℝ) (rI Cq q : ℝ) (hq : 0 < q)
     (hrI : 0 < rI) (hCq : 0 < Cq) (hpr0 : ∀ j ∈ s, 0 ≤ pr j) (hpr1 : ∑ j ∈ s, pr j = 1)
     (hr0 : ∀ j ∈ s, 0 ≤ r j) (hrpos : ∀ j ∈ s, 0 < pr j → 0 < r j)

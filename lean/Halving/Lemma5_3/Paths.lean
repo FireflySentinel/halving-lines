@@ -3,20 +3,6 @@ module
 public import Halving.LowerBound.Lemma5_3
 public import Halving.Rectangles.Grid
 
-/-!
-# Lemma 5.3 for the process: the dyadic tree as a word of child choices
-
-`LowerBound.lemma5_3_local` states Lemma 5.3 for a rectangle tree encoded by its child
-choices `path ω j = (horizontal half, vertical half)`.  Here the nested dyadic cells of a
-`Rectangles.Tree` with integer indices that halve from one depth to the previous one (the shifted
-dyadic grid `Rectangles.dyadicTree` of §6.1) are written in this form: the child choice at depth
-`j` is the parity of the two indices at depth `j+1` (`bits`).  Then the cylinder of the first
-`k` choices is the depth-`k` cell (`pre_bits_eq_iff`), its mass is the cell mass (`cyl_eq`),
-the horizontal child mass is that of (5.5) (`cylH_eq`), and the leaf depth of the tree is a
-stopping time (`leafLevel_stop`).  `sibling` reads off the cells of a sample whose word
-leaves that of another at depth `j` through the other vertical half.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -32,11 +18,9 @@ section Bits
 
 variable {X : Type*} [Fintype X]
 
-/-- The child choice at depth `j`: the parities of the two indices of the depth-`(j+1)` cell. -/
 def bits (cell : ℕ → X → ℤ × ℤ) (x : X) (j : ℕ) : Bool × Bool :=
   (decide ((cell (j + 1) x).1 % 2 = 1), decide ((cell (j + 1) x).2 % 2 = 1))
 
-/-- The indices of the depth-`(j+1)` cell halve to those of the depth-`j` cell. -/
 def Halves (cell : ℕ → X → ℤ × ℤ) : Prop :=
   ∀ j x, (cell (j + 1) x).1 / 2 = (cell j x).1 ∧ (cell (j + 1) x).2 / 2 = (cell j x).2
 
@@ -44,8 +28,6 @@ theorem int_eq_of_parity {a b : ℤ} (h1 : decide (a % 2 = 1) = decide (b % 2 = 
     (h2 : a / 2 = b / 2) : a = b := by
   rcases Int.emod_two_eq_zero_or_one a with ha | ha <;>
     rcases Int.emod_two_eq_zero_or_one b with hb | hb <;> simp [ha, hb] at h1 <;> omega
-
-/-- The first `k` child choices determine the depth-`k` cell and conversely. -/
 theorem pre_bits_eq_iff (cell : ℕ → X → ℤ × ℤ) (h0 : ∀ x y, cell 0 x = cell 0 y)
     (hh : Halves cell) :
     ∀ (k : ℕ) (x y : X), LowerBound.pre (bits cell) y k = LowerBound.pre (bits cell) x k ↔
@@ -78,8 +60,6 @@ theorem pre_bits_eq_iff (cell : ℕ → X → ℤ × ℤ) (h0 : ∀ x y, cell 0 
       rw [(ih x y).2 hk]
       simp only [bits, h]
 
-/-- A word of child choices that leaves the word of `x` at depth `j` through the other vertical
-half of the same horizontal child. -/
 theorem sibling (cell : ℕ → X → ℤ × ℤ) (h0 : ∀ x y, cell 0 x = cell 0 y) (hh : Halves cell)
     {x y : X} {j : ℕ}
     (h : LowerBound.pre (bits cell) y (j + 1) =
@@ -103,7 +83,6 @@ theorem sibling (cell : ℕ → X → ℤ × ℤ) (h0 : ∀ x y, cell 0 x = cell
 
 variable [DecidableEq X]
 
-/-- The cylinder of the first `k` choices of `x` carries the mass of its depth-`k` cell. -/
 theorem cyl_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (k : ℕ) (x : X) :
     LowerBound.cyl (bits T.cell) T.σ (LowerBound.pre (bits T.cell) x k) = T.mass k x := by
   unfold LowerBound.cyl Rectangles.Tree.mass Rectangles.Tree.node
@@ -113,7 +92,6 @@ theorem cyl_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (k : �
   simp only [mem_filter, mem_univ, true_and]
   exact pre_bits_eq_iff T.cell T.root hh k x y
 
-/-- The horizontal child of the depth-`j` cell taken by `x`, as in (5.5). -/
 theorem cylH_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (j : ℕ) (x : X) :
     LowerBound.cylH (bits T.cell) T.σ (LowerBound.pre (bits T.cell) x j) (bits T.cell x j).1 =
       ∑ y ∈ univ.filter (fun y => T.cell j y = T.cell j x ∧
@@ -132,7 +110,6 @@ theorem cylH_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (j : �
     refine ⟨h1, ?_⟩
     simp only [bits, h2]
 
-/-- (5.5) in the word form. -/
 theorem uH_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (j : ℕ) (x : X) :
     LowerBound.uH (bits T.cell) T.σ x j =
       -Real.logb 2 ((∑ y ∈ univ.filter (fun y => T.cell j y = T.cell j x ∧
@@ -140,19 +117,15 @@ theorem uH_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (j : ℕ
   unfold LowerBound.uH
   rw [cylH_eq T hh, cyl_eq T hh]
 
-/-- The information of one split. -/
 theorem infoQ_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (j : ℕ) (x : X) :
     LowerBound.infoQ (bits T.cell) T.σ x j = -Real.logb 2 (T.mass (j + 1) x / T.mass j x) := by
   unfold LowerBound.infoQ
   rw [cyl_eq T hh, cyl_eq T hh]
-
-/-- The leaf information. -/
 theorem Mleaf_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (τ : X → ℕ) (x : X) :
     LowerBound.Mleaf (bits T.cell) T.σ τ x = -Real.logb 2 (T.mass (τ x) x) := by
   unfold LowerBound.Mleaf
   rw [cyl_eq T hh]
 
-/-- The leaf depth is a stopping time of the word. -/
 theorem leafLevel_stop (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (D : ℝ) (x y : X)
     (h : LowerBound.pre (bits T.cell) y (T.leafLevel D x) = LowerBound.pre (bits T.cell) x (T.leafLevel D x)) :
     T.leafLevel D y = T.leafLevel D x :=
@@ -160,8 +133,6 @@ theorem leafLevel_stop (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell)
     ((pre_bits_eq_iff T.cell T.root hh _ x y).1 h))
 
 end Bits
-
-/-! ### The shifted dyadic grid -/
 
 theorem dyadicCell_half (s ox oy wx wy : ℝ) (j : ℕ) (p : ℝ × ℝ) :
     (Rectangles.dyadicCell s ox oy wx wy (j + 1) p).1 / 2 = (Rectangles.dyadicCell s ox oy wx wy j p).1 ∧

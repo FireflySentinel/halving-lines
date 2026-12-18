@@ -4,43 +4,6 @@ public import Halving.Packing
 public import Halving.Marks.Lemma5_2
 public import Halving.Lemma5_3.Paths
 
-/-!
-# Lemma 5.3 on the process of §6.1 — hypothesis `hL53` of `Packing.thm2_2_lower`
-
-Lemma 5.3 (`lem:spatialcost`) of the paper, with its proof.
-
-A selected segment `l+1` of a flag has the conditional law `σ_e` of the point given the history,
-the end cell, the strip and the selection, on the root points of the segment, with the shifted
-dyadic tree `Proc.treeOf` (§6.1).  For every such atom we apply `LowerBound.lemma5_3_local` to this
-tree, written as a word of child choices (`Halving.Lemma5_3.Paths`), and to one family of mark paths of
-Lemma 5.2 for the end cell and the set `U ∩ strip` (`R_paths_eq5_3`, the form (5.3) of
-`Marks.Chain.chains_eq5_3_pw`).  The leaf weights are those of the proof of Lemma 5.3: the
-horizontal child with its conditional probability (5.5), the vertical child with weight one when
-only one vertical choice meets the path and with its conditional probability when both do.
-When both vertical choices meet the path, the sample is within `2/A` of the midline in units of
-the parent height (`near_core`, from `4A ≤ 2^{b₀}`; `nearMid`).  `LowerBound.near_le_B_eq2_6`
-bounds the code length at those levels by the split informations, truncated at `CD`, at the
-levels with parent mass `≥ 2^{-D}` where the sample is that close to the midline, i.e. by the
-sum `E_∂` of the proof (`Bflag`, `Ebdry`); `E_∂` is averaged by Lemma 2.6, which is the explicit
-hypothesis `hbd` (proved for the shifts of the random choices in `Halving/Lemma5_3/RandomChoices.lean`).
-
-Results:
-* `seg_ineq`: for one choice of the random data and one segment index, in expectation over the
-  flags, `𝟙_{N₀}(M - Σ_j u_j) - E_∂ - (2 + 2 log₂ C₁₂) 𝟙_{selected} ≤ 𝟙_{N₀} log(r(I,U)/r(I,U∩V))`
-  (on the other flags the spatial log-ratio is zero);
-* `lemma5_3_proc`: summed over the segments, `ℳ - ℋ - E_∂ - (2 + 2 log₂ C₁₂) E#sel ≤ Space`;
-* `lemma5_3_avg`, `hL53`: averaged over the random choice, in the form of the hypothesis `hL53`
-  of `Packing.thm2_2_lower`, with `e_{5.3} = K_{2.6} E Σ_sel D + (2 + 2 log₂ C₁₂) E #sel`;
-  `hL53_C7`: the same with `E Σ_sel D ≤ C₇ W_*`, `E #sel ≤ C₇ 𝒩`;
-* `flag_R_paths_eq5_3`, `R_paths_of_flags`: the mark paths of Lemma 5.2 for the local mass of
-  a flag setup (`Flags.FlagSetup.r`).
-
-Explicit hypotheses: `Proc.Hyp`, `Proc.Rpos` (§5), the mark paths `R_paths_eq5_3` (given by
-`R_paths_of_flags`), `4A ≤ 2^{b₀}` (`b₀ = ⌈log₂ A⌉ + 2`), a bound `nd` for the depth of the
-regular leaves, and `hbd`: the expectation of `E_∂` over the random choice is at most `K_{2.6}` times
-that of `Σ_sel D` (Lemma 2.6 for the shifts of the random choices).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -55,16 +18,10 @@ namespace Lemma5_3
 
 open Finset Process Packing
 
-/-! ## The mark paths of Lemma 5.2 -/
-
 section Paths
 
 variable {N : ℕ}
 
-/-- (5.3) of Lemma 5.2: for a slope interval `I ⊆ [s_I, s_I + θ]` and a point set `U` there is a
-family of mark paths (polygonal paths to the right with sheared slopes in `[0, θ]`, and single
-points) of total mass `≤ C r(I,U)` such that `r(I, U ∩ Q) ≤ C · (mass of the members meeting Q)`
-for every rectangle `Q = X × Y` in the sheared coordinates. -/
 def R_paths_eq5_3 (x y : Fin N → ℝ) (r : Set ℝ → Finset (Fin N) → ℝ) (C : ℝ) : Prop :=
   ∀ (I : Set ℝ), I.OrdConnected → ∀ (sI θ : ℝ), (∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ) →
     ∀ (U : Finset (Fin N)),
@@ -89,8 +46,6 @@ theorem R_paths_mono {x y : Fin N → ℝ} {r : Set ℝ → Finset (Fin N) → �
   · exact h1 k
   · exact le_rfl
 
-/-- **Lemma 5.2, (5.3)** for the local mass of a flag setup (`Marks.Chain.chains_eq5_3_pw`), with a
-constant `C₁₂ ≥ 1`. -/
 theorem flag_R_paths_eq5_3 :
     ∃ C12 : ℝ, 1 ≤ C12 ∧ ∀ {N : ℕ} (F : Flags.FlagSetup N), R_paths_eq5_3 F.x F.y F.r C12 := by
   obtain ⟨C, hC, h⟩ := Marks.Chain.chains_eq5_3_pw
@@ -102,13 +57,6 @@ theorem flag_R_paths_eq5_3 :
 
 end Paths
 
-/-! ## The geometric step: two vertical halves met by one path -/
-
-/-- The sample `P` (sheared height `yq`) lies in the small rectangle `V` (depth `k ≥ j+1+b₀`)
-met by a mark path at `(xP, yP)`; the path also meets `(xP', yP')` in the other vertical half of
-the same horizontal child at depth `j+1`; the path rises by at most `wc` times the horizontal
-distance.  Root of width `W = 2ρ` and height `H = 2Awcρ`.  Then `P` is within `2/A` of the
-parent height from the midline of its depth-`j` cell. -/
 theorem near_core {A wc ρ X0 Y0 W H xP xP' yq yP yP' : ℝ} {a b b' bj β : ℤ} {j k b0 : ℕ}
     (hA : 1 ≤ A) (hwc : 0 < wc) (hρ : 0 < ρ) (hW : W = 2 * ρ) (hH : H = 2 * (A * wc * ρ))
     (hb0 : 4 * A ≤ 2 ^ b0) (hk : j + 1 + b0 ≤ k)
@@ -177,24 +125,16 @@ theorem near_core {A wc ρ X0 Y0 W H xP xP' yq yP yP' : ℝ} {a b b' bj β : ℤ
     _ ≤ 2 * (A * wc * ρ) / 2 ^ k + wc * (2 * ρ / 2 ^ (j + 1)) := add_le_add hq hmid
     _ ≤ 4 * (wc * ρ / 2 ^ j) := by linarith
 
-
-/-! ## Objects on the flags -/
-
 section Flags
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-- Lemma 5.3: at depth `j` the point `P` of the flag is within `2/A` of the parent height from
-the midline dividing its depth-`j` cell `Q_j(P)` into the two vertical halves. -/
 def nearMid (π : Proc N Φ C) (l : ℕ) (g : Φ) (j : ℕ) : Prop :=
   |π.sy (π.cOf l g) (π.P g) - (π.rootY l (π.hist l g) (π.cOf l g) (π.vOf l g) +
       (((π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) j (π.P g)).2 : ℝ) + 1 / 2) *
         (π.rootH (π.hist l g) (π.cOf l g) / 2 ^ j))| ≤
     2 * (π.rootH (π.hist l g) (π.cOf l g) / 2 ^ j) / π.A
 
-/-- The summand of `E_∂` in the proof of Lemma 5.3 at the point of the flag (segment `l+1`): the
-split informations `min(CD, log(σ_e(Q_j)/σ_e(Q_{j+1})))` at the depths `j < nd` with
-`σ_e(Q_j) ≥ 2^{-D}` at which `P` is within `2/A` of the midline (Lemma 2.6). -/
 def Bflag (π : Proc N Φ C) (hH : π.Hyp) (nd l : ℕ) (g : Φ) : ℝ :=
   ∑ j ∈ range nd,
     if (2 : ℝ) ^ (-π.Dsc l g) ≤ (Proc.treeOf hH l g).mass j (Proc.ptOf hH l g) ∧
@@ -203,11 +143,9 @@ def Bflag (π : Proc N Φ C) (hH : π.Hyp) (nd l : ℕ) (g : Φ) : ℝ :=
         (Proc.treeOf hH l g).mass j (Proc.ptOf hH l g))) (π.Cc * π.Dsc l g)
     else 0
 
-/-- `E E_∂`: the expectation of the near-midline split informations over the selected segments. -/
 def Ebdry (π : Proc N Φ C) (hH : π.Hyp) (nd n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n, if π.selected l g then Bflag π hH nd l g else 0)
 
-/-- The quantity bounded in Lemma 5.3 at a selected flag. -/
 def Ysel (π : Proc N Φ C) (hH : π.Hyp) (C12 : ℝ) (nd l : ℕ) (g : Φ) : ℝ :=
   (if Proc.Regular hH l g then
       -Real.logb 2 (Proc.leafMass hH l g) - ∑ j ∈ range (Proc.leafDepth hH l g), Proc.uInfo hH l g j
@@ -220,7 +158,6 @@ theorem cellAt_le (π : Proc N Φ C) {l : ℕ} {h : C × List (SegRec N)} {c : C
   unfold Proc.cellAt at e ⊢
   exact dyadicCell_le _ _ _ _ _ hjk _ _ e
 
-/-- Off the regular leaves the spatial step does not change the local mass. -/
 theorem rr_succ_of_not_regular (π : Proc N Φ C) (hH : π.Hyp) (l : ℕ) (g : Φ)
     (hr : ¬ Proc.Regular hH l g) : π.rr (3 * l + 2 + 1) g = π.rr (3 * l + 2) g := by
   have hU : (π.recOf l g).U = π.stripOf l g := by
@@ -246,53 +183,41 @@ theorem logb_rr_of_not_regular (π : Proc N Φ C) (hH : π.Hyp) (l : ℕ) (g : �
 
 end Flags
 
-/-! ## One selected segment: the atom of a flag `g₀` -/
-
 section Seg
-
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 variable (π : Proc N Φ C) (hH : π.Hyp) (l : ℕ) (g₀ : Φ)
 
-/-- The leaf depth `τ` in the tree of the atom. -/
 def tau (q : {q // q ∈ π.locOf l g₀}) : ℕ := (Proc.treeOf hH l g₀).leafLevel (π.Dsc l g₀) q
 
-/-- The regular leaves `N₀` (points of positive mass whose leaf has information in `[D, CD]`). -/
 def N0 : Finset {q // q ∈ π.locOf l g₀} :=
   univ.filter fun q => ((Proc.treeOf hH l g₀).mass (tau π hH l g₀ q) q ≤ 2 ^ (-π.Dsc l g₀) ∧
     2 ^ (-(π.Cc * π.Dsc l g₀)) ≤ (Proc.treeOf hH l g₀).mass (tau π hH l g₀ q) q) ∧
     0 < (Proc.treeOf hH l g₀).σ q
 
-/-- The point set `U ∩ strip` before the refinement. -/
 def U0 : Finset (Fin N) := Usp (π.hist l g₀).2 ∩ π.stripOf l g₀
 
-/-- The cell `V` of `b₀` further levels below the leaf. -/
 def Vq (q : {q // q ∈ π.locOf l g₀}) : ℤ × ℤ :=
   π.cellAt l (π.hist l g₀) (π.cOf l g₀) (π.vOf l g₀) (tau π hH l g₀ q + π.b0) q.1
 
-/-- `P ∈ V(q)`, in the sheared coordinates. -/
 def inV (q : {q // q ∈ π.locOf l g₀}) (P : Fin N) : Prop :=
   π.x P ∈ π.VX l (π.hist l g₀) (tau π hH l g₀ q + π.b0) (Vq π hH l g₀ q).1 ∧
     π.y P - π.sc (π.cOf l g₀) * π.x P ∈
       π.VY l (π.hist l g₀) (π.cOf l g₀) (π.vOf l g₀) (tau π hH l g₀ q + π.b0) (Vq π hH l g₀ q).2
 
-/-- `r(I, U)` before the refinement. -/
 def rold : ℝ := π.r (π.Icell (π.cOf l g₀)) (U0 π l g₀)
 
-/-- `r(I, U ∩ V)` after the refinement at the regular leaf of `q`. -/
 def rnew (q : {q // q ∈ π.locOf l g₀}) : ℝ :=
   π.r (π.Icell (π.cOf l g₀)) ((U0 π l g₀).filter fun P =>
     π.x P ∈ π.VX l (π.hist l g₀) (tau π hH l g₀ q + π.b0) (Vq π hH l g₀ q).1 ∧
     π.y P - π.sc (π.cOf l g₀) * π.x P ∈
       π.VY l (π.hist l g₀) (π.cOf l g₀) (π.vOf l g₀) (tau π hH l g₀ q + π.b0) (Vq π hH l g₀ q).2)
 
-/-- `nearMid` for a root point of the atom. -/
 def nearK (q : {q // q ∈ π.locOf l g₀}) (j : ℕ) : Prop :=
   |π.sy (π.cOf l g₀) q.1 - (π.rootY l (π.hist l g₀) (π.cOf l g₀) (π.vOf l g₀) +
       (((π.cellAt l (π.hist l g₀) (π.cOf l g₀) (π.vOf l g₀) j q.1).2 : ℝ) + 1 / 2) *
         (π.rootH (π.hist l g₀) (π.cOf l g₀) / 2 ^ j))| ≤
     2 * (π.rootH (π.hist l g₀) (π.cOf l g₀) / 2 ^ j) / π.A
 
-/-- The summand of `LowerBound.B_eq2_6` at a root point (`Bflag` in the word form). -/
 def bK (nd : ℕ) (q : {q // q ∈ π.locOf l g₀}) : ℝ :=
   ∑ j ∈ range nd,
     if (2 : ℝ) ^ (-π.Dsc l g₀) ≤ LowerBound.cyl (bits (Proc.treeOf hH l g₀).cell)
@@ -302,7 +227,6 @@ def bK (nd : ℕ) (q : {q // q ∈ π.locOf l g₀}) : ℝ :=
         (π.Cc * π.Dsc l g₀)
     else 0
 
-/-- `Ysel` at a root point of the atom. -/
 def YK (C12 : ℝ) (nd : ℕ) (q : {q // q ∈ π.locOf l g₀}) : ℝ :=
   (if q ∈ N0 π hH l g₀ then
       LowerBound.Mleaf (bits (Proc.treeOf hH l g₀).cell) (Proc.treeOf hH l g₀).σ (tau π hH l g₀) q
@@ -315,7 +239,6 @@ theorem halves : Halves (Proc.treeOf hH l g₀).cell := by
   intro j q
   simp only [Proc.treeOf_cell, Proc.cellAt]
   exact dyadicCell_half _ _ _ _ _ j _
-
 theorem atom_facts {g : Φ} (hg : g ∈ π.atom l g₀) :
     π.hist l g = π.hist l g₀ ∧ π.cOf l g = π.cOf l g₀ ∧ π.vOf l g = π.vOf l g₀ ∧
       π.selected l g := by
@@ -323,7 +246,6 @@ theorem atom_facts {g : Φ} (hg : g ∈ π.atom l g₀) :
   obtain ⟨e1, e2, e3⟩ := (π.obs32_eq l g g₀).1 h1
   exact ⟨e1, e2, e3, h2⟩
 
-/-- **Transport** from the tree and point of a flag of the atom to the tree of `g₀`. -/
 theorem tree_transport {β : Sort*} {g : Φ} (hg : g ∈ π.atom l g₀)
     (F : (s : Finset (Fin N)) → Rectangles.Tree {q // q ∈ s} (ℤ × ℤ) → {q // q ∈ s} → β) :
     F (π.locOf l g) (Proc.treeOf hH l g) (Proc.ptOf hH l g) =
@@ -348,7 +270,6 @@ theorem tr_mass {g : Φ} (hg : g ∈ π.atom l g₀) (j : ℕ) :
     (Proc.treeOf hH l g).mass j (Proc.ptOf hH l g) =
       (Proc.treeOf hH l g₀).mass j ⟨π.P g, Proc.atom_sub_loc hH l g₀ g hg⟩ :=
   tree_transport π hH l g₀ hg (fun s T q => T.mass j q)
-
 theorem tr_leafDepth {g : Φ} (hg : g ∈ π.atom l g₀) :
     Proc.leafDepth hH l g = tau π hH l g₀ ⟨π.P g, Proc.atom_sub_loc hH l g₀ g hg⟩ := by
   unfold Proc.leafDepth
@@ -446,7 +367,6 @@ theorem Ysel_eq (hs : π.selected l g₀) (C12 : ℝ) (nd : ℕ) {g : Φ} (hg : 
       tr_sum_uInfo π hH l g₀ hg, tr_rr2 π l g₀ hg, tr_rr3 π hH l g₀ hg hr]
   · rw [if_neg hr, if_neg (fun h => hr ((tr_regular π hH l g₀ hs hg).2 h))]
 
-/-- A root point of positive `σ_e`-mass is the point of a flag of the atom. -/
 theorem exists_flag (hs : π.selected l g₀) {q : {q // q ∈ π.locOf l g₀}}
     (hq : 0 < (Proc.treeOf hH l g₀).σ q) :
     ∃ g, ∃ hg : g ∈ π.atom l g₀,
@@ -460,7 +380,6 @@ theorem exists_flag (hs : π.selected l g₀) {q : {q // q ∈ π.locOf l g₀}}
   obtain ⟨hg1, hg2⟩ := mem_filter.1 hg
   exact ⟨g, hg1, Subtype.ext hg2⟩
 
-/-- The sum over the flags of an atom as the `σ_e`-expectation over its root points. -/
 theorem atom_sum (hs : π.selected l g₀) (F : {q // q ∈ π.locOf l g₀} → ℝ) :
     ∑ g ∈ (π.atom l g₀).attach, π.μ g.1 * F ⟨π.P g.1, Proc.atom_sub_loc hH l g₀ g.1 g.2⟩ =
       (∑ g ∈ π.atom l g₀, π.μ g) * ∑ q, (Proc.treeOf hH l g₀).σ q * F q := by
@@ -487,9 +406,6 @@ theorem atom_sum (hs : π.selected l g₀) (F : {q // q ∈ π.locOf l g₀} →
   rw [e2, Proc.sigmaE_eq hH l g₀ hs q]
   field_simp
 
-/-- The geometric step of the proof of Lemma 5.3 on the atom: a mark path meeting `V(q)` and `V(q')`,
-with `q'` in the other vertical half of the horizontal child of `q` at depth `j+1`, puts `q` within
-`2/A` of the parent height from the midline (`near_core`). -/
 theorem geom_near (hb0 : 4 * π.A ≤ 2 ^ π.b0) {q q' : {q // q ∈ π.locOf l g₀}} {j : ℕ}
     (hj : j < tau π hH l g₀ q) (hj' : j < tau π hH l g₀ q')
     (hc1 : ((Proc.treeOf hH l g₀).cell (j + 1) q').1 = ((Proc.treeOf hH l g₀).cell (j + 1) q).1)
@@ -519,8 +435,6 @@ theorem geom_near (hb0 : 4 * π.A ≤ 2 ^ π.b0) {q q' : {q // q ∈ π.locOf l 
     (show j + 1 + π.b0 ≤ tau π hH l g₀ q + π.b0 by omega) h1.1 h1'.1 h1.2 h1'.2 hc2 hc4 hc3
     hq.2 hP.2 hch
 
-/-- **Lemma 5.3 on one atom** (`LowerBound.lemma5_3_local` and `near_le_B_eq2_6`): the
-`σ_e`-expectation of `YK` is nonpositive. -/
 theorem atom_ineq (hpos : π.Rpos) {C12 : ℝ} (hC12 : 1 ≤ C12)
     (hch : R_paths_eq5_3 π.x π.y π.r C12) (hb0 : 4 * π.A ≤ 2 ^ π.b0) (hCc : 0 ≤ π.Cc)
     (hδ : 0 ≤ π.δK) (nd : ℕ) (hs : π.selected l g₀)
@@ -639,7 +553,6 @@ theorem atom_ineq (hpos : π.Rpos) {C12 : ℝ} (hC12 : 1 ≤ C12)
     (Proc.treeOf hH l g₀).total, mul_one, sum_sub_distrib, sum_sub_distrib, ← hB]
   linarith [L, B]
 
-/-- **Lemma 5.3 on the atom of `g₀`**, summed over the flags of the atom. -/
 theorem local_ineq (hpos : π.Rpos) {C12 : ℝ} (hC12 : 1 ≤ C12)
     (hch : R_paths_eq5_3 π.x π.y π.r C12) (hb0 : 4 * π.A ≤ 2 ^ π.b0) (hCc : 0 ≤ π.Cc)
     (hδ : 0 ≤ π.δK) (nd : ℕ) (hnd : ∀ g, Proc.Regular hH l g → Proc.leafDepth hH l g ≤ nd)
@@ -660,15 +573,10 @@ theorem local_ineq (hpos : π.Rpos) {C12 : ℝ} (hC12 : 1 ≤ C12)
 
 end Seg
 
-
-/-! ## Lemma 5.3 for the process -/
-
 section Main
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-- **Lemma 5.3 for one segment index** (one choice of the random data), in expectation over the
-flags. -/
 theorem seg_ineq (π : Proc N Φ C) (hH : π.Hyp) (hpos : π.Rpos) {C12 : ℝ} (hC12 : 1 ≤ C12)
     (hch : R_paths_eq5_3 π.x π.y π.r C12) (hb0 : 4 * π.A ≤ 2 ^ π.b0) (hCc : 0 ≤ π.Cc)
     (hδ : 0 ≤ π.δK) (nd l : ℕ)
@@ -729,8 +637,6 @@ theorem Ex_sum (π : Proc N Φ C) (s : Finset ℕ) (f : ℕ → Φ → ℝ) :
   simp only [mul_sum]
   rw [sum_comm]
 
-/-- **Lemma 5.3 for one choice of the random data**, summed over the segments:
-`ℳ - ℋ - E_∂ - (2 + 2 log₂ C₁₂) E #sel ≤ Space`. -/
 theorem lemma5_3_proc (π : Proc N Φ C) (hH : π.Hyp) (hpos : π.Rpos) {C12 : ℝ} (hC12 : 1 ≤ C12)
     (hch : R_paths_eq5_3 π.x π.y π.r C12) (hb0 : 4 * π.A ≤ 2 ^ π.b0) (hCc : 0 ≤ π.Cc)
     (hδ : 0 ≤ π.δK) (n nd : ℕ)
@@ -744,10 +650,6 @@ theorem lemma5_3_proc (π : Proc N Φ C) (hH : π.Hyp) (hpos : π.Rpos) {C12 : �
   rw [Ex_sum, Ex_sum, Ex_sum, Ex_sum, Ex_sum]
   exact h
 
-/-- **Lemma 5.3, averaged over the random choice** (the expectation over both the point and the
-shifts), in the form of the hypothesis `hL53` of `Packing.thm2_2_lower`, with
-`e_{5.3} = K_{2.6} E Σ_sel D + (2 + 2 log₂ C₁₂) E #sel`.  Explicit hypothesis `hbd`: Lemma 2.6 for the
-shifts, `E E_∂ ≤ K_{2.6} E Σ_sel D`. -/
 theorem lemma5_3_avg {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw : ∀ θ, 0 ≤ w θ)
     {π : Θ → Proc N Φ C} (hH : ∀ θ, (π θ).Hyp) (hpos : ∀ θ, (π θ).Rpos) {C12 : ℝ}
     (hC12 : 1 ≤ C12) (hch : ∀ θ, R_paths_eq5_3 (π θ).x (π θ).y (π θ).r C12)
@@ -765,7 +667,6 @@ theorem lemma5_3_avg {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw : ∀ θ, 0 �
   rw [avg_sub, avg_sub, avg_sub, avg_smul] at h
   linarith
 
-/-- **`hL53` of `Packing.thm2_2_lower`** (Lemma 5.3) for a family satisfying `HypEq6_2`. -/
 theorem hL53 {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw : ∀ θ, 0 ≤ w θ) {π : Θ → Proc N Φ C}
     {Pa : Params} {q Cq Cv C8 : ℝ} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)

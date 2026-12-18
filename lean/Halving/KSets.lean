@@ -4,24 +4,6 @@ public import Halving.KSetsGeom
 public import Halving.Fekete
 public import Halving.Core
 
-/-!
-# `k`-sets and `k`-edges
-
-For every `ε > 0` there is a constant `C` such that every set of `n` points in the plane with no
-three collinear has at most `C n^{1+ε}` `k`-sets for every `1 ≤ k < n`, and at most `C n^{1+ε}`
-`k`-edges for every `k` (`kSets_kEdges_upper`).
-
-The proof: after a generic shear, a `k`-edge is a swap of the sweep at rank `k + 1` or
-`n - 1 - k`, and a `k`-set is a marked set at rank `k` or the complement of one at rank `n - k`
-(`KSets.kEdges_card_le`, `KSets.kSets_card_le`).  One small window around each swap slope gives
-`1 / n ≤ A X` for `X` swaps at one rank (`KSets.inv_mem_AValues`), and `A m ≤ C m^{-(1-ε)}`
-bounds `X`.
-
-`kSets_kEdges_of_A` assumes the bound on `A` (the conclusion of `A_bound_of_core`),
-`kSets_kEdges_of_core` the statement of `core`, `kSets_kEdges_of_dExp_eq_one` the equation
-`dExp = 1`; `kSets_kEdges_upper` uses `core`.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -30,8 +12,6 @@ open Finset
 
 namespace KSets
 
-/-- Under `A m ≤ C₀ m^{-ρ}`, a sweep of `N` points has at most `(C₀ N)^γ` tie slopes of swap
-pairs with a given number of points above, where `ρ γ = 1`. -/
 theorem swapSlopes_card_le {C₀ ρ γ : ℝ} (hC₀ : 0 < C₀) (hγ : 0 < γ) (hργ : ρ * γ = 1)
     (hA : ∀ m : ℕ, 1 ≤ m → A m ≤ C₀ * (m : ℝ) ^ (-ρ)) {N : ℕ} (hN : 0 < N)
     (C : Sweep (Fin N)) (a : ℕ) :
@@ -65,9 +45,6 @@ theorem swapSlopes_card_le {C₀ ρ γ : ℝ} (hC₀ : 0 < C₀) (hγ : 0 < γ) 
 end KSets
 
 open KSets in
-/-- `k`-sets and `k`-edges from the bound on `A`: for every `ε > 0` there is `C` such that every
-set `S` with no three collinear has at most `C |S|^{1+ε}` `k`-sets for every `1 ≤ k < |S|` and at
-most `C |S|^{1+ε}` `k`-edges for every `k`. -/
 theorem kSets_kEdges_of_A
     (hA : ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 1 ≤ m → A m ≤ C * (m : ℝ) ^ (-(1 - ε)))
     (ε : ℝ) (hε : 0 < ε) :
@@ -85,8 +62,7 @@ theorem kSets_kEdges_of_A
     rwa [Real.mul_rpow hC₀.le (Nat.cast_nonneg _)] at this
   have hC₀γ : 0 ≤ C₀ ^ (1 + ε) := Real.rpow_nonneg hC₀.le _
   refine ⟨2 * C₀ ^ (1 + ε) + 2, by positivity, fun S hS => ⟨fun k hk1 hkn => ?_, fun k => ?_⟩⟩
-  · -- `k`-sets
-    have hn : 0 < S.card := by omega
+  · have hn : 0 < S.card := by omega
     obtain ⟨P, hPinj, t, C, hSP, htB, hx, hy⟩ := exists_shear S ((kSets S k).image (sepSlope S k))
     have ht : ∀ T ∈ kSets S k, t ≠ sepSlope S k T := by
       intro T hT e
@@ -102,8 +78,7 @@ theorem kSets_kEdges_of_A
         (swapSlopes C (k - 1)).card + 1 + ((swapSlopes C (S.card - k - 1)).card + 1) := by
       exact_mod_cast hle
     nlinarith
-  · -- `k`-edges
-    by_cases hn : S.card = 0
+  · by_cases hn : S.card = 0
     · have h0 : (kEdges S k).card = 0 := by
         classical
         unfold kEdges
@@ -124,7 +99,6 @@ theorem kSets_kEdges_of_A
         exact_mod_cast hle
       nlinarith
 
-/-- `k`-sets and `k`-edges from the statement of `core`. -/
 theorem kSets_kEdges_of_core
     (hcore : ∀ ε : ℝ, 0 < ε → ∃ l : ℕ, 2 ≤ l ∧ A l ≤ (l : ℝ) ^ (-(1 - ε))) (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ S : Finset Pt, NoThreeCollinear S →
@@ -132,9 +106,6 @@ theorem kSets_kEdges_of_core
       ∀ k : ℕ, ((kEdges S k).card : ℝ) ≤ C * (S.card : ℝ) ^ (1 + ε) :=
   kSets_kEdges_of_A (A_bound_of_core hcore) ε hε
 
-/-- For every `ε > 0` there is a constant `C` such that every set of `n` points in the plane with
-no three collinear has at most `C n^{1+ε}` `k`-sets for every `1 ≤ k < n`, and at most
-`C n^{1+ε}` `k`-edges for every `k`. -/
 theorem kSets_kEdges_upper (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ S : Finset Pt, NoThreeCollinear S →
       (∀ k : ℕ, 1 ≤ k → k < S.card → ((kSets S k).card : ℝ) ≤ C * (S.card : ℝ) ^ (1 + ε)) ∧

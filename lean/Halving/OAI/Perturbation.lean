@@ -1,4 +1,3 @@
--- Copied from github.com/openai/math, lean/OAI/Combinatorics/HalvingLines/Perturbation.lean, adapted to this project's toolchain.
 module
 
 public import Halving.OAI.Projection

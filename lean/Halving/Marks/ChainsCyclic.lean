@@ -2,22 +2,12 @@ module
 
 public import Mathlib
 
-/-!
-# §5.1: cyclic matchings
-
-For finite sets `L`, `G` of the same size `D > 0`, `shift L G c` sends `L` bijectively onto `G`
-(the `c`-th cyclic matching between their enumerations).  Averaged over `c` in a range whose
-length is a multiple of `D`, the image of a fixed `l ∈ L` is uniform on `G`; hence the uniform
-transfer from `L` to `G` (each pair carrying `1/D`) is the average of these matchings.
--/
-
 @[expose] public section
 
 namespace Halving.Marks.Chain
 
 open Finset
 
-/-- Rotation invariance of a sum over residues. -/
 theorem sum_range_mod_shift (φ : ℕ → ℕ) {D : ℕ} (hD : 0 < D) (j : ℕ) :
     ∑ c ∈ range D, φ ((j + c) % D) = ∑ a ∈ range D, φ a := by
   induction j with
@@ -33,7 +23,6 @@ theorem sum_range_mod_shift (φ : ℕ → ℕ) {D : ℕ} (hD : 0 < D) (j : ℕ) 
     congr 1
     apply sum_congr rfl; intro c _; congr 2; omega
 
-/-- Sum over a range of length a multiple of `D` of a function of residues. -/
 theorem sum_range_mul_mod (φ : ℕ → ℕ) {D : ℕ} (hD : 0 < D) (j q : ℕ) :
     ∑ c ∈ range (D * q), φ ((j + c) % D) = q * ∑ a ∈ range D, φ a := by
   induction q with
@@ -55,14 +44,12 @@ theorem sum_range_getD {V : Type*} (f : V → ℕ) (x : V) : ∀ l : List V,
 
 variable {V : Type*} [DecidableEq V]
 
-/-- The `c`-th cyclic matching of `L` onto `G`. -/
 noncomputable def shift (L G : Finset V) (c : ℕ) (l : V) : V :=
   (G.toList[(L.toList.idxOf l + c) % G.card]?).getD l
 
 theorem idx_lt {L : Finset V} {l : V} (hl : l ∈ L) : L.toList.idxOf l < L.card := by
   have := List.idxOf_lt_length_of_mem (mem_toList.2 hl)
   rwa [length_toList] at this
-
 theorem shift_eq {L G : Finset V} (hc : L.card = G.card) {l : V} (hl : l ∈ L) (c : ℕ) :
     ∃ h : (L.toList.idxOf l + c) % G.card < G.toList.length,
       shift L G c l = G.toList[(L.toList.idxOf l + c) % G.card] := by
@@ -92,7 +79,6 @@ theorem shift_inj {L G : Finset V} (hc : L.card = G.card) (c : ℕ) {l₁ l₂ :
   rw [← a₁, ← a₂]
   congr 1
 
-/-- Averaging the cyclic matchings: the image of a fixed `l ∈ L` is uniform on `G`. -/
 theorem sum_shift {L G : Finset V} (hc : L.card = G.card) {l : V} (hl : l ∈ L) (q : ℕ)
     (f : V → ℕ) : ∑ c ∈ range (G.card * q), f (shift L G c l) = q * ∑ g ∈ G, f g := by
   have hpos : 0 < G.card := hc ▸ card_pos.2 ⟨l, hl⟩
@@ -105,8 +91,6 @@ theorem sum_shift {L G : Finset V} (hc : L.card = G.card) {l : V} (hl : l ∈ L)
   rw [length_toList] at h2
   rw [h2, sum_map_toList]
 
-/-- Averaged pair count: over the cyclic matchings, the number of `l ∈ L` with `P l (shift l)`
-sums to `q` times the number of pairs of `L × G` with `P`. -/
 theorem sum_card_shift {L G : Finset V} (hc : L.card = G.card) (q : ℕ) (P : V → V → Prop)
     [∀ a b, Decidable (P a b)] :
     ∑ c ∈ range (G.card * q), (L.filter fun l => P l (shift L G c l)).card =

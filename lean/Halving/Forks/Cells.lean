@@ -2,28 +2,17 @@ module
 
 public import Halving.Forks.Steps
 
-/-!
-# §4.2: dyadic slope cells
-
-Cells of depth n are the half-open intervals [θ + k 2^(1-n), θ + (k+1) 2^(1-n)), the root cell
-of width 2 starting at the shift θ.  A finite family of distinct slopes in the root cell
-gives a NodeTree.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
 open Finset Real
 
-/-- Width of the cells of depth n. -/
 noncomputable def cw (n : ℕ) : ℝ := 2 / 2 ^ n
 
 theorem cw_pos (n : ℕ) : 0 < cw n := by unfold cw; positivity
 
 theorem cw_succ (n : ℕ) : cw (n + 1) = cw n / 2 := by unfold cw; rw [pow_succ]; ring
-
-/-- Index of the cell of depth n containing x. -/
 noncomputable def cidx (θ : ℝ) (n : ℕ) (x : ℝ) : ℤ := ⌊(x - θ) / cw n⌋
 
 theorem floor_two_mul_div (t : ℝ) : ⌊2 * t⌋ / 2 = ⌊t⌋ := by
@@ -67,7 +56,6 @@ theorem cidx_zero {θ x : ℝ} (h1 : θ ≤ x) (h2 : x < θ + 2) : cidx θ 0 x =
   simp [cw]
   constructor <;> linarith
 
-/-- The tree of dyadic cells of depth n containing the values x i. -/
 noncomputable def cellTree {ι : Type*} [Fintype ι] [DecidableEq ι] (θ : ℝ) (x : ι → ℝ)
     (hroot : ∀ i, θ ≤ x i ∧ x i < θ + 2) (D : ℕ)
     (hsep : ∀ i j, cidx θ D (x i) = cidx θ D (x j) → i = j) : NodeTree ι where
@@ -112,9 +100,6 @@ theorem cellTree_node {ι : Type*} [Fintype ι] [DecidableEq ι] {θ : ℝ} {x :
     (cellTree θ x hroot D hsep).node n i = Finset.univ.filter (fun j => cidx θ n (x j) = cidx θ n (x i)) :=
   rfl
 
-/-! ### Windows and flags -/
-
-/-- The designated windows, flags and representatives of §2.1, seen through the slopes. -/
 structure FlagConfig (Φ : Type) [Fintype Φ] [DecidableEq Φ] where
   m : ℕ
   F : ℕ
@@ -140,10 +125,8 @@ namespace FlagConfig
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
-/-- The real tree of slope cells of the flags. -/
 noncomputable def realTree : NodeTree Φ := cellTree C.θ C.S C.rootS C.D C.sepS
 
-/-- The representative tree. -/
 noncomputable def repTree : NodeTree (Fin C.m) := cellTree C.θ C.r C.rootr C.D C.sepr
 
 theorem card_flags : Fintype.card Φ = C.m * C.F := by
@@ -152,7 +135,6 @@ theorem card_flags : Fintype.card Φ = C.m * C.F := by
   rw [Finset.sum_congr rfl (fun t _ => C.hwin t)]
   simp
 
-/-- At most one window strictly straddles a given point from the left. -/
 theorem straddle_le_one (α : ℝ) :
     (Finset.univ.filter (fun t : Fin C.m => C.u t < α ∧ α ≤ C.v t)).card ≤ 1 := by
   rw [Finset.card_le_one]
@@ -163,8 +145,6 @@ theorem straddle_le_one (α : ℝ) :
   · have := C.disj t t' h; linarith [ht.2, ht'.1]
   · have := C.disj t' t h; linarith [ht.1, ht'.2]
 
-/-- Comparison of flag and representative masses of an interval [α, β): they differ by at
-most two windows. -/
 theorem mass_compare (α β : ℝ) :
     |((Finset.univ.filter (fun f => α ≤ C.S f ∧ C.S f < β)).card : ℝ) / (C.m * C.F) -
       ((Finset.univ.filter (fun t => α ≤ C.r t ∧ C.r t < β)).card : ℝ) / C.m| ≤ 2 / C.m := by
@@ -193,7 +173,7 @@ theorem mass_compare (α β : ℝ) :
     rw [Finset.card_filter]
     push_cast
     rfl
-  -- windows not straddling α or β lie on one side of I
+
   have side : ∀ t : Fin C.m, ¬ (C.u t < α ∧ α ≤ C.v t) → ¬ (C.u t < β ∧ β ≤ C.v t) →
       ∀ x, C.u t ≤ x → x ≤ C.v t → (inI x ↔ inI (C.u t)) := by
     intro t h1 h2 x hx1 hx2
@@ -232,8 +212,7 @@ theorem mass_compare (α β : ℝ) :
       simp only [hstrad, not_or] at hs
       have hside := side t hs.1 hs.2
       by_cases hin : inI (C.u t)
-      · -- the whole window lies in I
-        have hAe : A t = C.F := by
+      · have hAe : A t = C.F := by
           simp only [hA]
           rw [← C.hwin t]
           congr 2
@@ -285,14 +264,10 @@ theorem mass_compare (α β : ℝ) :
 
 end FlagConfig
 
-/-! ### Cells of a cell tree -/
-
 namespace FlagConfig
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
-/-- The configuration whose representative of window t is the slope of the flag ω t of that
-window (one choice of representatives in the proof of Lemma 4.2). -/
 def withRep (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) : FlagConfig Φ where
   m := C.m
   F := C.F
@@ -329,7 +304,6 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] {θ : ℝ} {x : ι → ℝ}
   {hroot : ∀ i, θ ≤ x i ∧ x i < θ + 2} {D : ℕ}
   {hsep : ∀ i j, cidx θ D (x i) = cidx θ D (x j) → i = j}
 
-/-- The leaves in the cell of depth n and index k. -/
 noncomputable def cellSet (θ : ℝ) (x : ι → ℝ) (n : ℕ) (k : ℤ) : Finset ι :=
   Finset.univ.filter (fun i => cidx θ n (x i) = k)
 
@@ -423,8 +397,6 @@ theorem cellSet_card_split (n : ℕ) (k : ℤ) :
   push_cast; ring
 
 end cells
-
-/-! ### Comparing a split of the flags with the split of the representatives -/
 
 theorem log_three_gt_one : 1 < Real.log 3 := by
   rw [Real.lt_log_iff_exp_lt (by norm_num)]

@@ -4,16 +4,6 @@ public import Halving.Prop6_2.Prop3_1Concl
 public import Halving.Prop6_2.VerticalInfo
 public import Halving.Process.TreeInputLink
 
-/-!
-# Proposition 6.2 on the tree model with the random choices
-
-`prop6_2_A`: Proposition 6.2 for the family `Choices.choiceFam` on the input `TreeInput.treeInput M σ` of a tree model.
-Proposition 3.1 is `Prop3_1.prop3_1` (through `P31Concl`, `exists_P31Concl` and `prop31At_of`), the
-link with the flag tree is `TreeInput.link_A`, `Proc.Hyp` is `TreeInput.hyp_A`, and `E v` is bounded by
-(6.3) (`Ev_le`).  The remaining inputs are the hypotheses of §3 on the atoms (`hHy`) and
-Proposition 4.5 on the selected segments (`h45`), stated in the form of `Halving.Prop3_1.Defs`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -50,10 +40,6 @@ section Final
 variable (M : TreeModel) (σp : SegPar) (Pa : Params) {m : ℕ} (κs : Fin m → ℝ) (Jt L : ℕ)
   [NeZero L]
 
-/-- **Proposition 6.2** (prop:upper) on the tree model with the random choices:
-`ℋ ≤ ζ W_*`.  `K_ℕ` is the bound `K` for the number of major positions of a segment in Proposition 3.1 (`P31Concl`, given by
-`exists_P31Concl` for large `B` and `K`), `Λ₀` that of Proposition 4.5, `Λ ≥ Λ₀` that of
-Proposition 3.1 (`Λ = Λ₀ + C + 3` in the paper). -/
 theorem prop6_2_A (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC1 : 1 ≤ Pa.Cc)
     {n J : ℕ} (hn : n ≤ L) (hJJ : J ≤ Jt) (hJt : Jt ≤ Pa.J)
     (hJ : ∀ ω l g, Proc.leafDepth (hyp_A (choiceFam (treeInput M σp) Pa κs Jt L ω) rfl hA) l g ≤ J)

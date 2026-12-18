@@ -6,21 +6,6 @@ public import Mathlib.Topology.Sequences
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
-/-!
-# §4.3: the selected segments (Proposition 4.5)
-
-For each flag `ω` the path data `pathOf` consists of the stopping level `τ ω`, the information
-`J i ω` (`ι_i`), the major positions (`λ₀ ≤ sb`) and the good positions.
-
-* `segments_main`: the sum over the `K` offsets of the expected number of selected segments is at
-  least `G₀ - (K + 1) - (g K + 1)(M/K + 1) - H/Λ - 2(ε₁ + 2 B^{-2} M)/ν`, where `G₀` bounds the
-  expected number of good positions below (Lemma 4.4), `M = Θ/c₀ + 1` bounds the number of major
-  positions on every path, `H` bounds `E ∑_{i<τ} ι_i`, and `ε₁` bounds the expected information of
-  the levels with `Q < T_i ≤ Λ K`.
-* `exists_offset`: some offset achieves the average.
-* `exists_subseq_tail`: the subsequence on which `F_m(Q)` converges (proof of Proposition 4.5).
--/
-
 @[expose] public section
 
 namespace Halving.Segments
@@ -34,15 +19,12 @@ namespace FlagTree
 
 variable {Ω : Type*} [Fintype Ω] (T : FlagTree Ω)
 
-/-- The path data of the flag `ω`: major positions `λ₀ ≤ sb`. -/
 def pathOf (τ : Ω → ℕ) (lam0 : ℝ) (good : ℕ → Ω → Prop) (ω : Ω) : PathData where
   n := τ ω
   J := fun i => T.J i ω
   maj := fun i => lam0 ≤ T.sb i ω
   good := fun i => good i ω
 
-/-- **Proposition 4.5, the expected number of selected segments**, summed over the `K`
-offsets. -/
 theorem segments_main (τ : Ω → ℕ) (hτ : T.IsStop τ) (Θ : ℝ) (hΘ : 0 ≤ Θ)
     (hthr : ∀ ω i, i < τ ω → (2 : ℝ) ^ (-Θ) < T.cm i ω)
     (lam0 : ℝ) (hlam0 : 0 < lam0) (hlam01 : lam0 < 1)
@@ -64,7 +46,7 @@ theorem segments_main (τ : Ω → ℕ) (hτ : T.IsStop τ) (Θ : ℝ) (hΘ : 0 
         (T.pathOf τ lam0 good ω).Tn i ≤ Λ * K then T.J i ω else 0 with hXdef
   set Y : Ω → ℝ := fun ω => ∑ i ∈ range (τ ω), if lam0 ≤ T.sb i ω then T.Dlt B i ω else 0 with hYdef
   set W : Ω → ℝ := fun ω => ∑ i ∈ range (τ ω), T.J i ω with hWdef
-  -- the pathwise counting
+
   have hpt : ∀ ω, (∑ i ∈ range (τ ω), if good i ω then (1 : ℝ) else 0) ≤
       (∑ o ∈ range K, ((T.pathOf τ lam0 good ω).nsel K B g ν Λ o : ℝ)) +
         ((K + 1) + (g * K + 1) * (M0 / K + 1)) + (1 / Λ * W ω + 2 / ν * (X ω + Y ω)) := by
@@ -98,7 +80,7 @@ theorem segments_main (τ : Ω → ℕ) (hτ : T.IsStop τ) (Θ : ℝ) (hΘ : 0 
     have h6 : 2 * (X ω + Y ω) / ν = 2 / ν * (X ω + Y ω) := by ring
     rw [h5, h6] at hc
     linarith
-  -- the expectation of the excess
+
   have hY : T.E Y ≤ 2 / (B : ℝ) ^ 2 * M0 := by
     refine (T.E_sum_Dlt_le τ hτ (fun i ω => lam0 ≤ T.sb i ω)
       (fun i ω ω' h => by rw [T.sb_congr h]) B hB).trans ?_
@@ -116,8 +98,6 @@ theorem segments_main (τ : Ω → ℕ) (hτ : T.IsStop τ) (Θ : ℝ) (hΘ : 0 
     linarith
   linarith
 
-
-/-- Some offset achieves the average. -/
 theorem exists_offset (τ : Ω → ℕ) (lam0 : ℝ) (good : ℕ → Ω → Prop) (K B : ℕ) (g ν Λ : ℝ)
     (hK : 0 < K) (b : ℝ)
     (h : b ≤ ∑ o ∈ range K, T.E (fun ω => ((T.pathOf τ lam0 good ω).nsel K B g ν Λ o : ℝ))) :
@@ -131,14 +111,8 @@ theorem exists_offset (τ : Ω → ℕ) (lam0 : ℝ) (good : ℕ → Ω → Prop
   rw [sum_const, card_range, nsmul_eq_mul] at this
   field_simp at this
   linarith
-
 end FlagTree
 
-/-- **The limits `F(Q)` (proof of Proposition 4.5).**  Let `a m t ≥ 0` (the expected information,
-per `log₂ m`, of the levels `i` with `⌈T_i⌉ = t`) have partial sums `∑_{t<T} a m t ≤ C`.  Along a
-subsequence `a m t` converges for every `t`; then for every `δ > 0` there is `Q` such that for every
-`K` eventually `∑_{Q<t≤K} a m t ≤ δ`, i.e. `F_m(K) - F_m(Q) ≤ δ`.  The choice of `Q` does not depend
-on `K`. -/
 theorem exists_subseq_tail (a : ℕ → ℕ → ℝ) (C : ℝ) (ha0 : ∀ m t, 0 ≤ a m t)
     (hsum : ∀ m T, ∑ t ∈ range T, a m t ≤ C) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ δ : ℝ, 0 < δ → ∃ Q : ℕ, ∀ K : ℕ,
@@ -157,13 +131,13 @@ theorem exists_subseq_tail (a : ℕ → ℕ → ℝ) (C : ℝ) (ha0 : ∀ m t, 0
     exact (continuous_subtype_val.tendsto _).comp h1
   set c : ℕ → ℝ := fun t => (c' t : ℝ) with hc
   have hc0 : ∀ t, 0 ≤ c t := fun t => (c' t).2.1
-  -- the partial sums of the limits are at most `C`
+
   set S : ℕ → ℝ := fun T => ∑ t ∈ range T, c t with hS
   have hcsum : ∀ T, S T ≤ C := fun T =>
     le_of_tendsto' (tendsto_finset_sum _ fun t _ => hlimt t) fun m => hsum (φ m) T
   have hbdd : BddAbove (Set.range S) := ⟨C, by rintro _ ⟨T, rfl⟩; exact hcsum T⟩
   refine ⟨φ, hφ, fun δ hδ => ?_⟩
-  -- the tail of `∑ c_t` after `Q` is less than `δ/2`
+
   obtain ⟨Q, hQ0⟩ : ∃ Q, (⨆ T, S T) - δ / 2 < S Q :=
     exists_lt_of_lt_ciSup (by linarith)
   have hQ : (⨆ T, S T) - δ / 2 < S (Q + 1) := by
@@ -199,7 +173,6 @@ theorem exists_subseq_tail (a : ℕ → ℕ → ℝ) (C : ℝ) (ha0 : ∀ m t, 0
   · refine ⟨0, fun m _ => ?_⟩
     rw [Finset.Ioc_eq_empty_of_le (show K ≤ Q by omega), sum_empty]
     exact hδ.le
-
 
 end
 

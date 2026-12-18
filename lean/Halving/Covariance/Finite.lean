@@ -6,21 +6,6 @@ public import Mathlib.Algebra.Order.Chebyshev
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.Order.Group.Indicator
 
-/-!
-# Finite weighted sample spaces (for §3 of the paper)
-
-A sample space is a finite type Ω with nonnegative weights μ : Ω → ℝ (no normalization is
-needed).  Events are sets.  We use
-
-* mass μ E        : μ(E);
-* avg μ E Φ       : the conditional average 𝔼[Φ | E];
-* kl μ X E F      : the relative entropy in bits D_KL(𝓛(X | E) ‖ 𝓛(X | F)).
-
-The two properties of the relative entropy used in §3 are proved here: it is nonnegative, and
-it controls the difference of conditional averages of bounded functions
-(abs_avg_sub_le_kl_of_near).
--/
-
 @[expose] public section
 
 namespace Halving.Covariance
@@ -29,21 +14,16 @@ open Finset
 
 variable {Ω : Type*} [Fintype Ω]
 
-/-- The mass μ(E) of an event E. -/
 noncomputable def mass (μ : Ω → ℝ) (E : Set Ω) : ℝ := ∑ ω, E.indicator μ ω
 
-/-- The conditional average 𝔼[Φ | E] (it is 0 when μ(E) = 0). -/
 noncomputable def avg (μ : Ω → ℝ) (E : Set Ω) (Φ : Ω → ℝ) : ℝ :=
   (∑ ω, E.indicator μ ω * Φ ω) / mass μ E
 
-/-- The relative entropy in bits D_KL(𝓛(X | E) ‖ 𝓛(X | F)) of the conditional law of X
-given E with respect to the conditional law of X given F. -/
 noncomputable def kl {α : Type*} (μ : Ω → ℝ) (X : Ω → α) (E F : Set Ω) : ℝ :=
   avg μ E fun ω => Real.logb 2
     ((mass μ (E ∩ X ⁻¹' {X ω}) / mass μ E) / (mass μ (F ∩ X ⁻¹' {X ω}) / mass μ F))
 
 section Basic
-
 variable {μ : Ω → ℝ}
 
 theorem mass_nonneg (hμ : ∀ ω, 0 ≤ μ ω) (E : Set Ω) : 0 ≤ mass μ E :=
@@ -170,7 +150,6 @@ theorem abs_avg_sub_avg_le (hμ : ∀ ω, 0 ≤ μ ω) {E : Set Ω} {Φ Ψ : Ω 
   rw [← avg_sub]
   exact abs_avg_le hμ hc h
 
-/-- Variable error bound: |𝔼[Φ|E] - 𝔼[Ψ|E]| ≤ 𝔼[e|E] when |Φ - Ψ| ≤ e on E. -/
 theorem abs_avg_sub_avg_le_avg (hμ : ∀ ω, 0 ≤ μ ω) {E : Set Ω} {Φ Ψ e : Ω → ℝ}
     (h : ∀ ω ∈ E, μ ω ≠ 0 → |Φ ω - Ψ ω| ≤ e ω) : |avg μ E Φ - avg μ E Ψ| ≤ avg μ E e := by
   rw [← avg_sub, abs_le]
@@ -196,7 +175,6 @@ section Tower
 
 variable {μ : Ω → ℝ}
 
-/-- The tower property for the partition of S into the fibres of κ. -/
 theorem sum_tower (hμ : ∀ ω, 0 ≤ μ ω) {β : Type*} (κ : Ω → β) (S : Set Ω) (Φ : Ω → ℝ) :
     ∑ ω, S.indicator μ ω * avg μ (S ∩ κ ⁻¹' {κ ω}) Φ = ∑ ω, S.indicator μ ω * Φ ω := by
   unfold avg
@@ -285,7 +263,6 @@ end Fibres
 
 section Pinsker
 
-/-- Pointwise: (√p - √q)² ≤ p log(p/q) - p + q. -/
 theorem sq_sqrt_sub_sqrt_le (p q : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : q = 0 → p = 0) :
     (√p - √q) ^ 2 ≤ p * Real.log (p / q) - p + q := by
   rcases hp.eq_or_lt with h | hp'
@@ -356,13 +333,10 @@ theorem sum_abs_sub_le_kl {ι : Type*} (I : Finset ι) (p q : ι → ℝ) (hp : 
 
 end Pinsker
 
-
 section KL
 
 variable {μ : Ω → ℝ}
 
-/-- The relative entropy is nonnegative and controls conditional averages of functions of X
-bounded by one (a Pinsker-type inequality). -/
 theorem kl_bound (hμ : ∀ ω, 0 ≤ μ ω) {α : Type*} (X : Ω → α) {E F : Set Ω} (hEF : E ⊆ F)
     (hE : 0 < mass μ E) (G : α → ℝ) (hG : ∀ x, |G x| ≤ 1) :
     0 ≤ kl μ X E F ∧
@@ -430,8 +404,6 @@ theorem kl_nonneg (hμ : ∀ ω, 0 ≤ μ ω) {α : Type*} (X : Ω → α) {E F 
     (hE : 0 < mass μ E) : 0 ≤ kl μ X E F :=
   (kl_bound hμ X hEF hE (fun _ => 0) (fun _ => by simp)).1
 
-/-- Conditional averages of a function Φ bounded by one which is η-nearly constant on the
-fibres of X. -/
 theorem abs_avg_sub_le_kl_of_near (hμ : ∀ ω, 0 ≤ μ ω) {α : Type*} (X : Ω → α) {E F : Set Ω}
     (hEF : E ⊆ F) (hE : 0 < mass μ E) (Φ : Ω → ℝ) (hΦ : ∀ ω ∈ F, |Φ ω| ≤ 1) {η : ℝ}
     (hη : ∀ ω ∈ F, ∀ ω' ∈ F, X ω = X ω' → |Φ ω - Φ ω'| ≤ η) :
@@ -460,7 +432,6 @@ theorem abs_avg_sub_le_kl_of_near (hμ : ∀ ω, 0 ≤ μ ω) {α : Type*} (X : 
     _ ≤ η + 2 * √(kl μ X E F) := add_le_add h3 h1
     _ = 2 * √(kl μ X E F) + η := by ring
 
-/-- Jensen's inequality for the square root. -/
 theorem avg_sqrt_le (hμ : ∀ ω, 0 ≤ μ ω) {E : Set Ω} (v : Ω → ℝ) (hv : ∀ ω ∈ E, 0 ≤ v ω) :
     avg μ E (fun ω => √(v ω)) ≤ √(avg μ E v) := by
   by_cases hE : mass μ E = 0

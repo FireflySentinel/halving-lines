@@ -2,23 +2,6 @@ module
 
 public import Halving.Covariance.TestFunction
 
-/-!
-# §3 of the paper, Lemma 3.2: the two comparisons and the final step
-
-Notation as in Lemma 3.2: a, b' (written b), w, z are real functions on a finite weighted
-sample space with 0 ≤ a, b ≤ 1 and w = z - a b; ah, bh, wh, zh are the fine cells of a, b, w, z,
-of diameter at most ρ = 2^{-r}; w₀ = w(f).  E is one of the verticals H ∩ B_ν, b_ν a value
-of b on B_ν, and Δ = b₁ - b_ν.
-
-* step_one  : conditioning on H, B_ν changes 𝔼[(a - ā) φ(w - w₀ + a b₁)] by at most
-              2R√χ + (R+2)ρ (first line of (3.7), Pinsker);
-* step_vert : on B_ν, w - w₀ + a b₁ = z - w₀ + a(b₁ - b) is replaced by z - w₀ + a Δ;
-* step_two  : on H ∩ B_ν, the law of â given T, b̂', ẑ is replaced by the law τ of a given T
-              (second line of (3.7), Pinsker and Cauchy–Schwarz);
-* lemma3_2_core  : subtracting the comparisons for ν = 1 (where C = 0) and ν = 2;
-* lemma3_2_final : the passage from σ₂{|z - w₀| ≤ h - 1} back to ρ₀{|w - w₀| ≤ 2^c}.
--/
-
 @[expose] public section
 
 namespace Halving.Covariance
@@ -34,7 +17,6 @@ theorem kl_nonneg' (hμ : ∀ ω, 0 ≤ μ ω) {α : Type*} (X : Ω → α) {E F
     rw [hE, div_zero]
   · exact kl_nonneg hμ X hEF (lt_of_le_of_ne (mass_nonneg hμ E) (Ne.symm hE))
 
-/-- abs_avg_sub_le_kl_of_near for functions bounded by M. -/
 theorem abs_avg_sub_le_kl_of_near' (hμ : ∀ ω, 0 ≤ μ ω) {α : Type*} (X : Ω → α) {E F : Set Ω}
     (hEF : E ⊆ F) (hE : 0 < mass μ E) (Φ : Ω → ℝ) {M : ℝ} (hM : 0 < M)
     (hΦ : ∀ ω ∈ F, |Φ ω| ≤ M) {η : ℝ}
@@ -63,7 +45,6 @@ theorem abs_z_sub_w_le {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω 
     abs_of_nonneg (mul_nonneg (ha ω).1 (hb ω).1)]
   nlinarith [(ha ω).1, (ha ω).2, (hb ω).1, (hb ω).2]
 
-/-- The first comparison: conditioning on H, B_ν (first line of (3.7)). -/
 theorem step_one (hμ : ∀ ω, 0 ≤ μ ω) {a w : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     {ā κ R ρ χ w₀ b₁ : ℝ} (hā : 0 ≤ ā ∧ ā ≤ 1) (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (hR : 0 < R)
     (hb₁ : 0 ≤ b₁ ∧ b₁ ≤ 1) {α γ' : Type*} {ah : Ω → α} {wh : Ω → γ'}
@@ -107,7 +88,6 @@ theorem step_one (hμ : ∀ ω, 0 ≤ μ ω) {a w : Ω → ℝ} (ha : ∀ ω, 0 
   have h6 := mul_le_mul_of_nonneg_left h5 (by positivity : (0 : ℝ) ≤ 2 * R)
   linarith
 
-/-- On the vertical B_ν: w - w₀ + a b₁ = z - w₀ + a(b₁ - b) and |b - b_ν| ≤ ρ. -/
 theorem step_vert (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     (hwz : ∀ ω, w ω = z ω - a ω * b ω) {ā κ R ρ w₀ b₁ bν : ℝ} (hā : 0 ≤ ā ∧ ā ≤ 1)
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (hρ0 : 0 ≤ ρ) {E : Set Ω} (hbE : ∀ ω ∈ E, |b ω - bν| ≤ ρ) :
@@ -128,7 +108,6 @@ theorem step_vert (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ �
   have h4 := mul_le_mul h1 (h2.trans h5) (abs_nonneg _) zero_le_one
   linarith
 
-/-- One fine cell of (b̂', ẑ) inside T: the law of â on the cell is compared with τ. -/
 theorem cell_bound (hμ : ∀ ω, 0 ≤ μ ω) {a z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     {ā κ R ρ w₀ Δ z₀ : ℝ} (hā : 0 ≤ ā ∧ ā ≤ 1) (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (hR : 0 < R)
     (hρ0 : 0 ≤ ρ) (hΔ : |Δ| ≤ 1) {α : Type*} {ah : Ω → α}
@@ -175,7 +154,6 @@ theorem cell_bound (hμ : ∀ ω, 0 ≤ μ ω) {a z : Ω → ℝ} (ha : ∀ ω, 
   rw [h10] at h2
   linarith
 
-/-- The second comparison: replacing the law of â given T, b̂', ẑ by τ (second line of (3.7)). -/
 theorem step_two (hμ : ∀ ω, 0 ≤ μ ω) {a z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     {ā κ R ρ χ w₀ Δ : ℝ} (hā : 0 ≤ ā ∧ ā ≤ 1) (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (hR : 0 < R)
     (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (hΔ : |Δ| ≤ 1)
@@ -240,7 +218,6 @@ theorem step_two (hμ : ∀ ω, 0 ≤ μ ω) {a z : Ω → ℝ} (ha : ∀ ω, 0 
     have h3 := mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity : (0 : ℝ) ≤ 2 * R)
     linarith
 
-/-- Both comparisons for one vertical E = H ∩ B_ν. -/
 theorem step_all (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     (hwz : ∀ ω, w ω = z ω - a ω * b ω) {ā κ R ρ χ w₀ b₁ bν : ℝ} (hā : 0 ≤ ā ∧ ā ≤ 1)
     (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (hR : 0 < R) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
@@ -269,8 +246,6 @@ theorem step_all (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω
     (avg μ E (fun ω => covf μ T a ā κ R (b₁ - bν) (z ω - w₀)))
   linarith
 
-/-- The last step of Lemma 3.2: every fine w-cell meeting |w - w₀| ≤ 2^c lies in
-|z - w₀| ≤ 2^c + 2, and the first line of (3.7) is applied to the union of these cells. -/
 theorem lemma3_2_final (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     (hb : ∀ ω, 0 ≤ b ω ∧ b ω ≤ 1) (hwz : ∀ ω, w ω = z ω - a ω * b ω) {α γ' : Type*}
     {ah : Ω → α} {wh : Ω → γ'} {ρ χ w₀ : ℝ} (hρ1 : ρ ≤ 1)
@@ -326,7 +301,6 @@ theorem lemma3_2_final (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : 
     linarith [h2.2]
   rwa [div_le_iff₀ hH] at h5
 
-/-- Subtracting the two comparisons. -/
 theorem core_arith {X Y₂ D P κ e u : ℝ} (h1 : |X - 0| ≤ e) (h2 : |X - Y₂| ≤ e)
     (hlow : D * P - κ * D ≤ Y₂) (hD : u ≤ D) (hu : 0 < u) :
     P ≤ κ + 2 * e / u := by
@@ -339,7 +313,6 @@ theorem core_arith {X Y₂ D P κ e u : ℝ} (h1 : |X - 0| ≤ e) (h2 : |X - Y�
     div_le_div_of_nonneg_left (by linarith [abs_nonneg X]) hu hD
   linarith
 
-/-- The core of Lemma 3.2, with the verticals ordered so that b₁ - b₂ ≥ κ₀. -/
 theorem lemma3_2_core (hμ : ∀ ω, 0 ≤ μ ω) {a b w z : Ω → ℝ} (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     (hb : ∀ ω, 0 ≤ b ω ∧ b ω ≤ 1) (hwz : ∀ ω, w ω = z ω - a ω * b ω)
     {α β γ' δ : Type*} {ah : Ω → α} {bh : Ω → β} {wh : Ω → γ'} {zh : Ω → δ}

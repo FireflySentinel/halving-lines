@@ -3,49 +3,28 @@ module
 public import Halving.Defs
 public import Halving.KSetsSweep
 
-/-!
-# `k`-edges and `k`-sets
-
-A *`k`-edge* of a finite planar set `S` is a line through two points of `S` one of whose open
-sides contains exactly `k` points of `S`; a *`k`-set* is a `k`-element subset of `S` that a
-line strictly separates from the rest of `S`.  For even `|S|` the halving lines are the
-`(|S|/2 - 1)`-edges (`halvingLines_eq_kEdges`).
-
-After a generic shear, a `k`-edge is a swap pair of the sweep with `k` or `|S| - 2 - k` points
-above (`kEdges_card_le`), and a `k`-set is a rank-`k` marked set or the complement of a
-rank-`(|S| - k)` marked set at a generic slope (`kSets_card_le`).
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Finset
 
-/-- The line through `p` and `q` is a `k`-edge of `S`: one of its open sides contains exactly
-`k` points of `S`. -/
 def IsKEdge (S : Finset Pt) (k : ℕ) (p q : Pt) : Prop :=
   p ∈ S ∧ q ∈ S ∧ p ≠ q ∧
     ((S.filter fun r => 0 < orient p q r).card = k ∨ (S.filter fun r => orient p q r < 0).card = k)
 
 open Classical in
-/-- The `k`-edges of `S`, each recorded as the two-point subset of `S` it passes through. -/
 noncomputable def kEdges (S : Finset Pt) (k : ℕ) : Finset (Finset Pt) :=
   (S.powersetCard 2).filter fun T => ∃ p q, T = {p, q} ∧ IsKEdge S k p q
 
-/-- `T` is a `k`-set of `S`: a `k`-element subset of `S` that a line strictly separates from the
-rest of `S`. -/
 def IsKSet (S : Finset Pt) (k : ℕ) (T : Finset Pt) : Prop :=
   T ⊆ S ∧ T.card = k ∧ ∃ a b c : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧
     (∀ p ∈ T, a * p.1 + b * p.2 < c) ∧ ∀ p ∈ S, p ∉ T → c < a * p.1 + b * p.2
 
 open Classical in
-/-- The `k`-sets of `S`. -/
 noncomputable def kSets (S : Finset Pt) (k : ℕ) : Finset (Finset Pt) :=
   (S.powersetCard k).filter fun T => IsKSet S k T
 
-/-- With no three points collinear, the two open sides of a line through two points of `S`
-contain `|S| - 2` points together. -/
 theorem card_sides {S : Finset Pt} (hS : NoThreeCollinear S) {p q : Pt} (hp : p ∈ S)
     (hq : q ∈ S) (hpq : p ≠ q) :
     (S.filter fun r => 0 < orient p q r).card + (S.filter fun r => orient p q r < 0).card + 2 =
@@ -78,10 +57,6 @@ theorem card_sides {S : Finset Pt} (hS : NoThreeCollinear S) {p q : Pt} (hp : p 
 
 namespace KSets
 
-/-! ### The sheared sweep -/
-
-/-- An enumeration `P` of `S` and a shear `(X, Y) ↦ (X + t Y, Y)` with `t ∉ B` making the
-`x`-coordinates distinct. -/
 theorem exists_shear (S : Finset Pt) (B : Finset ℝ) :
     ∃ (P : Fin S.card → Pt) (hPinj : Function.Injective P) (t : ℝ) (C : Sweep (Fin S.card)),
       S = univ.map ⟨P, hPinj⟩ ∧ t ∉ B ∧ (∀ r, C.x r = (P r).1 + t * (P r).2) ∧
@@ -117,8 +92,6 @@ theorem exists_shear (S : Finset Pt) (B : Finset ℝ) :
   exact ⟨P, hPinj, t, ⟨fun r => (P r).1 + t * (P r).2, fun r => (P r).2, hxinj⟩, hSP, htB,
     fun _ => rfl, fun _ => rfl⟩
 
-/-- After the shear, the value gap at the tie slope of `i, j` is the orientation of
-`P i, P j, P r` up to the factor `-(x j - x i)`. -/
 theorem orient_val {ι : Type*} (C : Sweep ι) (P : ι → Pt) (t : ℝ)
     (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2)
     {i j : ι} (hij : i ≠ j) (r : ι) :
@@ -139,10 +112,6 @@ theorem noTriple_of_shear {S : Finset Pt} (hS : NoThreeCollinear S) {n : ℕ} {P
   exact hS _ (hPS i) _ (hPS j) _ (hPS r) (fun e => hij (hPinj e)) (fun e => hir (hPinj e))
     (fun e => hjr (hPinj e)) (by linarith)
 
-/-! ### `k`-edges -/
-
-/-- Every pair `i ≠ j` is a swap pair, with as many points above as one of the open sides of the
-line `P i P j` contains. -/
 theorem swapPair_of_ne {S : Finset Pt} (hS : NoThreeCollinear S) {n : ℕ} {P : Fin n → Pt}
     (hPinj : Function.Injective P) (hSP : S = univ.map ⟨P, hPinj⟩) {t : ℝ} {C : Sweep (Fin n)}
     (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2)
@@ -185,8 +154,6 @@ theorem swapPair_of_ne {S : Finset Pt} (hS : NoThreeCollinear S) {n : ℕ} {P : 
       · intro hh; nlinarith
       · intro hh; nlinarith
 
-/-- The `k`-edges are at most the tie slopes of swap pairs with `k` or `|S| - 2 - k` points
-above. -/
 theorem kEdges_card_le {S : Finset Pt} (hS : NoThreeCollinear S) (k : ℕ) {n : ℕ}
     {P : Fin n → Pt} (hPinj : Function.Injective P) (hSP : S = univ.map ⟨P, hPinj⟩) {t : ℝ}
     {C : Sweep (Fin n)} (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2) :
@@ -239,10 +206,6 @@ theorem kEdges_card_le {S : Finset Pt} (hS : NoThreeCollinear S) (k : ℕ) {n : 
     _ ≤ _ := card_union_le _ _
     _ ≤ _ := add_le_add card_image_le card_image_le
 
-/-! ### `k`-sets -/
-
-/-- If exactly the points of `U` have value above `θ` at `s` and `|U| = k`, then `U` is the
-rank-`k` marked set at `s`. -/
 theorem marked_eq_of_threshold {ι : Type*} [Fintype ι] (C : Sweep ι) {k : ℕ} {s θ : ℝ}
     {U : Finset ι} (hU : ∀ r, r ∈ U ↔ θ < C.val r s) (hk : U.card = k) :
     C.marked k s = U := by
@@ -273,7 +236,6 @@ theorem marked_eq_of_threshold {ι : Type*} [Fintype ι] (C : Sweep ι) {k : ℕ
     have h0 : 0 < U.card := card_pos.mpr ⟨r, hr⟩
     omega
 
-/-- A generic slope near `s0` at which every point stays on the same side of the level `θ`. -/
 theorem exists_generic_near {ι : Type*} [Fintype ι] (C : Sweep ι) (s0 θ : ℝ)
     (hθ : ∀ r, C.val r s0 ≠ θ) :
     ∃ s, C.Generic s ∧ ∀ r, (θ < C.val r s ↔ θ < C.val r s0) := by
@@ -321,7 +283,6 @@ theorem exists_generic_near {ι : Type*} [Fintype ι] (C : Sweep ι) (s0 θ : �
     linarith
 
 open Classical in
-/-- For a `k`-set `T`, the shear parameter that would make its chosen separator vertical. -/
 noncomputable def sepSlope (S : Finset Pt) (k : ℕ) (T : Finset Pt) : ℝ :=
   if h : IsKSet S k T then h.2.2.choose_spec.choose / h.2.2.choose else 0
 
@@ -334,8 +295,6 @@ theorem _root_.Halving.IsKSet.sep_spec {S T : Finset Pt} {k : ℕ} (h : IsKSet S
   unfold sepSlope
   rw [dite_eq_left h]
 
-/-- A `k`-set has a separator that the shear with parameter `t ≠ sepSlope S k T` keeps
-non-vertical. -/
 theorem _root_.Halving.IsKSet.exists_sep {S T : Finset Pt} {k : ℕ} (h : IsKSet S k T) {t : ℝ}
     (ht : t ≠ sepSlope S k T) :
     ∃ a b c : ℝ, b - a * t ≠ 0 ∧ (∀ p ∈ T, a * p.1 + b * p.2 < c) ∧
@@ -350,9 +309,6 @@ theorem _root_.Halving.IsKSet.exists_sep {S T : Finset Pt} {k : ℕ} (h : IsKSet
     rw [hsl ha, eq_div_iff ha]
     linarith
 
-/-- The `k`-sets are at most the rank-`k` marked sets plus the complements of the
-rank-`(|S| - k)` marked sets at generic slopes; hence at most the tie slopes of swap pairs with
-`k - 1` or `|S| - k - 1` points above, plus two. -/
 theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P : Fin n → Pt}
     (hPinj : Function.Injective P) (hSP : S = univ.map ⟨P, hPinj⟩) {t : ℝ} {C : Sweep (Fin n)}
     (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2)
@@ -376,7 +332,7 @@ theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P :
     have hK : IsKSet S k T := (mem_filter.mp hT).2
     obtain ⟨a, b, c, hβ0, h1, h2⟩ := hK.exists_sep (ht T hT)
     obtain ⟨hTS, hTk, -⟩ := hK
-    -- the separator in the sheared coordinates
+
     obtain ⟨β, hβ⟩ : ∃ β, β = b - a * t := ⟨_, rfl⟩
     rw [← hβ] at hβ0
     obtain ⟨s0, hs0⟩ : ∃ s0, s0 = -a / β := ⟨_, rfl⟩
@@ -398,8 +354,7 @@ theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P :
       · have := hout r hr; rw [e] at this; linarith
     obtain ⟨s, hs, hside⟩ := exists_generic_near C s0 θ hne
     rcases lt_or_gt_of_ne hβ0 with hneg | hpos
-    · -- `T` lies above the separator: its complement is a marked set
-      have hsideT : ∀ r, P r ∉ T ↔ θ < C.val r s0 := by
+    · have hsideT : ∀ r, P r ∉ T ↔ θ < C.val r s0 := by
         intro r
         constructor
         · intro hr
@@ -432,8 +387,7 @@ theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P :
       refine mem_union_right _ (mem_image.mpr ⟨U, ?_, ?_⟩)
       · rw [← hm]; exact hM2s s hs
       · rw [hmap, Finset.sdiff_sdiff_eq_self hTS]
-    · -- `T` lies below the separator: it is a marked set
-      have hsideT : ∀ r, P r ∈ T ↔ θ < C.val r s0 := by
+    · have hsideT : ∀ r, P r ∈ T ↔ θ < C.val r s0 := by
         intro r
         constructor
         · intro hr

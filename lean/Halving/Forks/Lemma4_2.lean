@@ -4,30 +4,12 @@ public import Halving.Forks.Pieces
 public import Halving.Forks.Representatives
 public import Halving.Forks.Terminal
 
-/-!
-# §4.2: Lemma 4.2, equation (4.3)
-
-Before stopping (cell mass above m^(-a_0), a_0 = (1 + d)/2), the bifurcations whose smaller
-branch has probability below l carry total information at most η L, L = log m, uniformly
-over the configurations and the shift of the slope grid, once l is small and m large.
-
-Proof: (4.3) holds uniformly for the tree of every choice of one representative flag in each
-window (NodeTree.rep_rare_small); choosing the representatives independently according to the
-flag distribution in each window transfers it to the flags (FlagConfig.transfer_choice).
-
-Inputs from other sections, as explicit hypotheses (structure Lemma4_2Data), for every choice
-ω of representatives: the node values lie in [2b, 1] and decrease along paths, (A) from (2.1),
-and (B) from Lemma 4.1 and the neighbouring-rank comparison of Lemma 2.3.  Also
-b ≥ m^(-(d+δ)) from Lemma 2.4, and the number of flags is at most m^12.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
 open Finset Real
 
-/-- The data and hypotheses of §4.2 for one configuration, for every choice of representatives. -/
 structure Lemma4_2Data {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) (p : ℝ)
     (CA CB : ℝ → ℝ) where
   b : ℝ
@@ -42,7 +24,6 @@ structure Lemma4_2Data {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig
     (C.withRep ω hω).repTree.HypA s q (CA q)
   hB : ∀ (ω : Fin C.m → Φ) (hω : ∀ t, C.win (ω t) = t) (ξ : ℝ), 0 < ξ →
     (C.withRep ω hω).repTree.HypB s ξ (CB ξ)
-
 theorem FlagConfig.RR_mono {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ) {l l' τ : ℝ}
     (h : l ≤ l') : C.RR l τ ≤ C.RR l' τ := by
   unfold FlagConfig.RR
@@ -62,8 +43,6 @@ theorem FlagConfig.RR_mono {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagCo
     · exact le_rfl
 
 set_option maxHeartbeats 1000000 in
-/-- Lemma 4.2, (4.3): the rare bifurcations before stopping carry information at most η L,
-uniformly in the configuration and the shift, for l small and m large. -/
 theorem lemma4_2 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 < η) :
     ∃ l : ℝ, 0 < l ∧ ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (H : Lemma4_2Data C p CA CB),

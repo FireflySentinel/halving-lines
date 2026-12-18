@@ -2,15 +2,6 @@ module
 
 public import Halving.Sweep
 
-/-!
-# Threshold systems
-
-A threshold system: finitely many weighted points with distinct `x`, finitely many states
-`t : Fin n` with strictly increasing slopes `s t` and thresholds `a t`; at state `t` the point
-`i` is marked iff `s t * x i - y i > a t`.  The rank is fixed when the marked mass does not
-depend on the state.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -28,13 +19,11 @@ namespace TSys
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n)
 
-/-- Standing hypotheses: distinct `x`, increasing slopes, nonnegative masses. -/
 structure Valid : Prop where
   hx : Function.Injective T.x
   hs : StrictMono T.s
   hμ : ∀ i, 0 ≤ T.μ i
 
-/-- All masses are rational. -/
 def Rat : Prop := ∀ i, ∃ q : ℚ, T.μ i = q
 
 def Mk (t : Fin n) (i : ι) : Prop := T.a t < T.s t * T.x i - T.y i
@@ -46,20 +35,14 @@ noncomputable def markedSet (t : Fin n) : Finset ι := univ.filter (T.Mk t)
 
 def FixedRank : Prop := ∀ t t', T.mass (T.markedSet t) = T.mass (T.markedSet t')
 
-/-- `i` changes its marking among the states `t₀ ≤ t ≤ t₁`. -/
 def ActiveOn (t₀ t₁ : Fin n) (i : ι) : Prop :=
   ∃ t t', t₀ ≤ t ∧ t ≤ t₁ ∧ t₀ ≤ t' ∧ t' ≤ t₁ ∧ T.Mk t i ∧ ¬ T.Mk t' i
 
 open Classical in
-/-- Activity of the state interval `[t₀, t₁]`. -/
 noncomputable def act (t₀ t₁ : Fin n) : ℝ := T.mass (univ.filter (T.ActiveOn t₀ t₁))
-
-/-- One-way endpoint distance: mass of the net-lost points. -/
 noncomputable def dist (t₀ t₁ : Fin n) : ℝ := T.mass (T.markedSet t₀ \ T.markedSet t₁)
 
 end TSys
-
-/-- A family of `l` pairwise disjoint state intervals `[t₀ j, t₁ j]` (endpoints may be shared). -/
 structure SIntervals (n l : ℕ) where
   t₀ : Fin l → Fin n
   t₁ : Fin l → Fin n
@@ -68,7 +51,6 @@ structure SIntervals (n l : ℕ) where
 
 namespace TSys
 
-/-- A family of positive reals indexed by a finite type has a positive lower bound. -/
 private theorem sysAux_exists_pos_lb {α : Type*} [Fintype α] (P : α → Prop) (f : α → ℝ)
     (hf : ∀ a, P a → 0 < f a) : ∃ γ > 0, ∀ a, P a → γ ≤ f a := by
   classical
@@ -82,7 +64,6 @@ private theorem sysAux_exists_pos_lb {α : Type*} [Fintype α] (P : α → Prop)
   · refine ⟨1, one_pos, fun a ha => ?_⟩
     exact absurd ⟨a, mem_filter.2 ⟨mem_univ _, ha⟩⟩ hS
 
-/-- Nonnegative rational masses have a common denominator. -/
 private theorem sysAux_common_den {ι : Type*} [Fintype ι] [DecidableEq ι] (μ : ι → ℝ)
     (hμ : ∀ i, 0 ≤ μ i) (hrat : ∀ i, ∃ q : ℚ, μ i = q) :
     ∃ (D : ℕ) (c : ι → ℕ), 0 < D ∧ ∀ i, (c i : ℝ) = μ i * D := by
@@ -107,7 +88,6 @@ private theorem sysAux_common_den {ι : Type*} [Fintype ι] [DecidableEq ι] (μ
 
 end TSys
 
-/-- The set of admissible activity values is bounded above (by one) for at least one interval. -/
 private theorem sysAux_bdd {m : ℕ} (hm : 1 ≤ m) : BddAbove (AValues m) := by
   classical
   refine ⟨1, ?_⟩
@@ -123,17 +103,12 @@ private theorem sysAux_bdd {m : ℕ} (hm : 1 ≤ m) : BddAbove (AValues m) := by
 
 namespace TSys
 
-/-- The atom construction: a fixed-rank threshold system with masses c i / D (c i natural)
-gives a sweep configuration of the sum of the c i points (each point split into c i nearby
-points), one rank and l disjoint slope intervals with generic endpoints, each at least D times
-as active as the corresponding state interval. -/
 private theorem sysAux_sweep {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n)
     (hv : T.Valid) (hrank : T.FixedRank) (D : ℕ) (c : ι → ℕ) (hc : ∀ i, (c i : ℝ) = T.μ i * D)
     {l : ℕ} (hl : 1 ≤ l) (I : SIntervals n l) :
     ∃ (N : ℕ) (C : Sweep (Fin N)) (k : ℕ) (J : Intervals C l), (N : ℝ) = D * T.mass univ ∧
       ∀ j, (D : ℝ) * T.act (I.t₀ j) (I.t₁ j) ≤ C.activity k (J.u j) (J.v j) := by
   classical
-  -- atoms
   let N : ℕ := Fintype.card (Σ i, Fin (c i))
   let e : (Σ i, Fin (c i)) ≃ Fin N := Fintype.equivFin _
   let π : Fin N → ι := fun r => (e.symm r).1
@@ -153,7 +128,7 @@ private theorem sysAux_sweep {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ
   have hN : (N : ℝ) = D * T.mass univ := by
     have := hcard univ
     simpa using this
-  -- constants
+
   let V : Fin n → ι → ℝ := fun t i => T.s t * T.x i - T.y i
   obtain ⟨γ, hγ, hγle⟩ := sysAux_exists_pos_lb
     (fun p : Fin n × ι × ι => T.Mk p.1 p.2.1 ∧ ¬ T.Mk p.1 p.2.2)
@@ -200,7 +175,7 @@ private theorem sysAux_sweep {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ
     calc (R + 1) * (E / (2 * (N + 1)) * N) < (R + 1) * E := mul_lt_mul_of_pos_left h1 hR0
       _ ≤ (R + 1) * (γ / (4 * (R + 1))) := mul_le_mul_of_nonneg_left (min_le_right _ _) hR0.le
       _ = γ / 4 := by field_simp
-  -- the perturbed sweep
+
   have hrN : ∀ r : Fin N, (0 : ℝ) ≤ (r : ℕ) ∧ ((r : ℕ) : ℝ) ≤ N :=
     fun r => ⟨Nat.cast_nonneg _, by exact_mod_cast r.2.le⟩
   have hxinj : Function.Injective fun r : Fin N => T.x (π r) + ε * ((r : ℕ) : ℝ) := by
@@ -257,7 +232,7 @@ private theorem sysAux_sweep {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ
     simp only at a3
     rw [abs_lt] at a1 a2
     linarith [a1.1, a2.2]
-  -- the rank
+
   let Kt : Fin n → ℕ := fun t => (univ.filter fun r => π r ∈ T.markedSet t).card
   have hK : ∀ t t', Kt t = Kt t' := by
     intro t t'
@@ -291,7 +266,7 @@ private theorem sysAux_sweep {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ
         rw [hmemM]
         by_contra hr''
         exact lt_asymm hr' (hsep t σ h1 h2 r r' hr hr'')
-  -- generic slopes
+
   let Fbad : Finset ℝ := (univ : Finset (Fin N × Fin N)).image
     fun p => (C.y p.1 - C.y p.2) / (C.x p.1 - C.x p.2)
   have hgen : ∀ σ, σ ∉ Fbad → C.Generic σ := by
@@ -308,7 +283,7 @@ private theorem sysAux_sweep {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ
     intro lo hi h
     obtain ⟨σ, hσ, hσF⟩ := (Set.Ioo_infinite h).exists_notMem_finset Fbad
     exact ⟨σ, hσ.1, hσ.2, hgen σ hσF⟩
-  -- the slope intervals
+
   have hl0 : (0 : ℝ) < l := by exact_mod_cast hl
   obtain ⟨hh, hhpos, hjh⟩ : ∃ hh : ℝ, 0 < hh ∧
       ∀ j : Fin l, (2 * ((j : ℕ) : ℝ) + 2) * hh ≤ η := by
@@ -359,7 +334,7 @@ private theorem sysAux_sweep {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ
       refine ⟨u j, le_rfl, (hlt j).le, hu3 j, ?_, ?_⟩
       · nlinarith [hu1 j]
       · nlinarith [hu2 j]
-  -- conclusion
+
   refine ⟨N, C, Kt (I.t₀ ⟨0, hl⟩), J, hN, fun j => ?_⟩
   have hk : ∀ t, Kt (I.t₀ ⟨0, hl⟩) = Kt t := fun t => hK _ _
   rw [TSys.act, ← hcard]
@@ -379,10 +354,6 @@ private theorem sysAux_sweep {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ
 
 end TSys
 
-/-- **The activity function bounds threshold systems.**  For a fixed-rank system with rational
-masses and `l ≥ 1` disjoint state intervals, some interval has activity at most
-`A l` times the total mass.  (Split masses into equal atoms, perturb, and move each state to a
-nearby generic slope.) -/
 theorem TSys.exists_act_le_A {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n)
     (hv : T.Valid) (hrat : T.Rat) (hrank : T.FixedRank) {l : ℕ} (hl : 1 ≤ l)
     (I : SIntervals n l) :

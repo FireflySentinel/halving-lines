@@ -2,29 +2,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
-/-!
-# §4.3: segments cut at the major positions (pathwise combinatorics)
-
-Everything in this file concerns a single path (`PathData`): its length `n` (the stopping level
-`τ`, the depth of `E`), the information `J i` of position `i` (`ι_i` of the proof of
-Proposition 4.5), and the major and the good positions (good positions are major).
-
-* `mc p`: the number of major positions before `p`; `nM = mc n`: the number of major positions of
-  the path.  With `i_1 < i_2 < ⋯` the major positions, `mc (i_s) = s - 1`.
-* `win K p`: for `p = i_s`, the positions of `[i_{s-K}, i_s)`, i.e. of the complete segment ending
-  just before `p`; `winInfo K p` its information `a_l`.
-* `Cover K B ν Λ p`: the covering condition (3.4) for this segment, with `a_* = a_l`, levels
-  counted along the path.
-* `Sel K B g ν Λ p`: the selection of Proposition 4.5: `p = i_s` is good with `s ≥ K + 2`, the
-  segment has at least `g K` good positions, `a_l ≤ Λ K`, and (3.4) holds.
-* `HasNext`, `nxt`, `Tn`: the next good position strictly after `i` and `T_i`, the information from
-  `i` up to it.
-* `cover_of_small`: the last paragraph but one of the proof of Proposition 4.5: (3.4) holds on a
-  segment ending before a good position as soon as `∑_{T_i > Q} ι_i + ∑_{i major} Δ_i ≤ ν K/2`.
-* `card_good_le`: the pathwise counting inequality behind the expectation bound of
-  Proposition 4.5; `sum_nsel`: each selected segment is a complete segment for exactly one offset.
--/
-
 @[expose] public section
 
 namespace Halving.Segments
@@ -34,9 +11,6 @@ open scoped Classical
 
 noncomputable section
 
-/-! ## Elementary counting -/
-
-/-- Markov-type counting. -/
 theorem card_lt_mul_le_sum (s : Finset ℕ) (X : ℕ → ℝ) (hX : ∀ j ∈ s, 0 ≤ X j) (c : ℝ)
     (hc : 0 ≤ c) : ((s.filter fun j => c < X j).card : ℝ) * c ≤ ∑ j ∈ s, X j := by
   calc ((s.filter fun j => c < X j).card : ℝ) * c = ∑ j ∈ s.filter (fun j => c < X j), c := by
@@ -45,8 +19,6 @@ theorem card_lt_mul_le_sum (s : Finset ℕ) (X : ℕ → ℝ) (hX : ∀ j ∈ s,
     _ ≤ ∑ j ∈ s, X j := sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
         fun j hj _ => hX j hj
 
-/-- Ends in `G` whose window `[j-K, j)` holds fewer than `g K` elements of `G` are at most
-`(g K + 1)(N/K + 1)`. -/
 theorem card_few_good_le (G : Finset ℕ) (K N : ℕ) (hK : 0 < K) (g : ℝ) (hg : 0 ≤ g)
     (hG : ∀ j ∈ G, j < N) :
     ((G.filter fun j => (((Ico (j - K) j).filter (· ∈ G)).card : ℝ) < g * K).card : ℝ) ≤
@@ -100,74 +72,43 @@ theorem card_few_good_le (G : Finset ℕ) (K N : ℕ) (hK : 0 < K) (g : ℝ) (hg
         linarith
     _ = (g * K + 1) * ((N : ℝ) / K + 1) := by ring
 
-/-- `ν = c_* g / 8` with `c_* = -log₂(1 - α)` (Proposition 4.5). -/
 def nuOf (α g : ℝ) : ℝ := -logb 2 (1 - α) * g / 8
 
-/-! ## The data of one path -/
-
-/-- The data of one path. -/
 structure PathData where
-  /-- number of positions (the stopping level) -/
   n : ℕ
-  /-- information of a position -/
   J : ℕ → ℝ
-  /-- major positions -/
   maj : ℕ → Prop
-  /-- good positions -/
   good : ℕ → Prop
 
 namespace PathData
 
 variable (D : PathData)
 
-/-- The number of major positions before `p`. -/
 def mc (p : ℕ) : ℕ := ((range p).filter D.maj).card
-
-/-- The number of major positions of the path. -/
 def nM : ℕ := D.mc D.n
-
-/-- For `p = i_s` (the `s`-th major position), the positions of `[i_{s-K}, i_s)`: the positions
-`i < p` with fewer than `K` major positions in `(i, p)`. -/
 def win (K p : ℕ) : Finset ℕ := (range p).filter fun i => D.mc p < D.mc (i + 1) + K
 
-/-- The information `a_l` of the segment `win K p`. -/
 def winInfo (K p : ℕ) : ℝ := ∑ i ∈ D.win K p, D.J i
-
-/-- The good positions of `win K p` outside the union of the intervals `[t, t + B)`, `t ∈ F`. -/
 def uncov (K B p : ℕ) (F : Finset ℕ) : Finset ℕ :=
   (D.win K p).filter fun i => D.good i ∧ ∀ t ∈ F, ¬ (t ≤ i ∧ i < t + B)
-
-/-- The covering condition (3.4) for the segment `win K p` with `a_* = a_l`: for every family of
-pairwise disjoint intervals `[t, t + B)` (`t ∈ F`) in the segment, with `u` good positions of the
-segment outside their union, `a_l ≤ |F| (B + 4 log₂ B) + ν K + Λ u`. -/
 def Cover (K B : ℕ) (ν Λ : ℝ) (p : ℕ) : Prop :=
   ∀ F : Finset ℕ, (∀ t ∈ F, ∀ i ∈ Ico t (t + B), i ∈ D.win K p) →
     (∀ t ∈ F, ∀ t' ∈ F, t < t' → t + B ≤ t') →
     D.winInfo K p ≤ F.card * ((B : ℝ) + 4 * logb 2 B) + ν * K + Λ * (D.uncov K B p F).card
 
-/-- **The selection of Proposition 4.5**: `p = i_s` is a good position before the stopping level
-with `s ≥ K + 2`, the segment `[i_{s-K}, i_s)` has at least `g K` good positions, its information
-is at most `Λ K`, and (3.4) holds for it. -/
 def Sel (K B : ℕ) (g ν Λ : ℝ) (p : ℕ) : Prop :=
   p < D.n ∧ D.good p ∧ K + 1 ≤ D.mc p ∧
     g * K ≤ (((D.win K p).filter D.good).card : ℝ) ∧ D.winInfo K p ≤ Λ * K ∧
     D.Cover K B ν Λ p
 
-/-- The number of selected segments that are complete segments for the offset `o` (cuts before
-`i_h, i_{h+K}, …` with `h = o + 2`). -/
 def nsel (K B : ℕ) (g ν Λ : ℝ) (o : ℕ) : ℕ :=
   ((range D.n).filter fun p => D.Sel K B g ν Λ p ∧ (D.mc p - 1) % K = o).card
 
-/-- There is a good position strictly after `i` before the stopping level. -/
 def HasNext (i : ℕ) : Prop := ∃ j, i < j ∧ j < D.n ∧ D.good j
 
-/-- The next good position strictly after `i` (or `n`). -/
 def nxt (i : ℕ) : ℕ := if h : D.HasNext i then Nat.find h else D.n
 
-/-- `T_i`: the information from `i` up to, but excluding, the next good position. -/
 def Tn (i : ℕ) : ℝ := ∑ k ∈ Ico i (D.nxt i), D.J k
-
-/-! ## Counting the major positions -/
 
 theorem mc_zero : D.mc 0 = 0 := by simp [mc]
 
@@ -192,7 +133,6 @@ theorem eq_of_mc_eq {i j : ℕ} (hi : D.maj i) (hj : D.maj j) (h : D.mc i = D.mc
   · exact hl
   · exact absurd h (D.mc_lt_of_maj hl hj).ne'
 
-/-- The major positions in `[a, b)` number `mc b - mc a`. -/
 theorem card_maj_Ico {a b : ℕ} (hab : a ≤ b) :
     ((Ico a b).filter D.maj).card = D.mc b - D.mc a := by
   have h : (range b).filter D.maj = (range a).filter D.maj ∪ (Ico a b).filter D.maj := by
@@ -217,14 +157,11 @@ theorem card_maj_Ico {a b : ℕ} (hab : a ≤ b) :
 theorem mem_win {K p i : ℕ} : i ∈ D.win K p ↔ i < p ∧ D.mc p < D.mc (i + 1) + K := by
   simp [win]
 
-/-- The segment `win K p` is closed upwards below `p`. -/
 theorem win_up {K p i j : ℕ} (hi : i ∈ D.win K p) (hij : i ≤ j) (hj : j < p) : j ∈ D.win K p := by
   rw [mem_win] at hi ⊢
   have := D.mc_mono (show i + 1 ≤ j + 1 by omega)
   exact ⟨hj, by omega⟩
 
-/-- The information of the positions of `[a, b)` is at least `c₀` times their number of major
-positions, when every major position carries information at least `c₀`. -/
 theorem sum_Ico_ge {c0 : ℝ} (hJ : ∀ i, 0 ≤ D.J i) (hmaj : ∀ i, D.maj i → c0 ≤ D.J i)
     {a b : ℕ} (hab : a ≤ b) : c0 * ((D.mc b - D.mc a : ℕ) : ℝ) ≤ ∑ i ∈ Ico a b, D.J i := by
   rw [← D.card_maj_Ico hab]
@@ -233,8 +170,6 @@ theorem sum_Ico_ge {c0 : ℝ} (hJ : ∀ i, 0 ≤ D.J i) (hmaj : ∀ i, D.maj i �
     _ ≤ ∑ i ∈ (Ico a b).filter D.maj, D.J i := sum_le_sum fun i hi => hmaj i (mem_filter.1 hi).2
     _ ≤ ∑ i ∈ Ico a b, D.J i := sum_le_sum_of_subset_of_nonneg (filter_subset _ _)
         fun i _ _ => hJ i
-
-/-! ## The next good position -/
 
 theorem hasNext_of_good {i p : ℕ} (hip : i < p) (hp : p < D.n) (hg : D.good p) : D.HasNext i :=
   ⟨p, hip, hp, hg⟩
@@ -255,7 +190,6 @@ theorem nxt_le {i p : ℕ} (hip : i < p) (hp : p < D.n) (hg : D.good p) : D.nxt 
   unfold nxt; rw [dif_pos h]
   exact Nat.find_min' h ⟨hip, hp, hg⟩
 
-/-- In the segment ending before a good position, `T_i ≤ a_l`. -/
 theorem Tn_le_winInfo (hJ : ∀ i, 0 ≤ D.J i) {K p i : ℕ} (hp : p < D.n) (hg : D.good p)
     (hi : i ∈ D.win K p) : D.Tn i ≤ D.winInfo K p := by
   have hip := ((D.mem_win).1 hi).1
@@ -267,9 +201,6 @@ theorem Tn_le_winInfo (hJ : ∀ i, 0 ≤ D.J i) {K p i : ℕ} (hp : p < D.n) (hg
     exact D.win_up hi hk.1 (by omega)
   · intro k _ _; exact hJ k
 
-/-! ## The covering condition on a segment with small exceptional information -/
-
-/-- The sum of a nonnegative function over a set covered by a finite family. -/
 theorem sum_le_sum_cover (A S : Finset ℕ) (I : ℕ → Finset ℕ) (f : ℕ → ℝ) (hf : ∀ i, 0 ≤ f i)
     (h : ∀ i ∈ A, ∃ t ∈ S, i ∈ I t) : ∑ i ∈ A, f i ≤ ∑ t ∈ S, ∑ i ∈ I t, f i := by
   calc ∑ i ∈ A, f i ≤ ∑ i ∈ A, ∑ t ∈ S, (if i ∈ I t then f i else 0) := by
@@ -284,8 +215,6 @@ theorem sum_le_sum_cover (A S : Finset ℕ) (I : ℕ → Finset ℕ) (f : ℕ �
         rw [← sum_filter]
         exact sum_le_sum_of_subset_of_nonneg (fun i hi => (mem_filter.1 hi).2) fun i _ _ => hf i
 
-/-- In a set of positions with the same next good position `j` and `T_i ≤ Q`, the information is
-at most `Q`: all of them lie in `[i₀, j)` for the first one `i₀`. -/
 theorem sum_gap_le (hJ : ∀ i, 0 ≤ D.J i) (s : Finset ℕ) (j : ℕ) {Q : ℝ} (hQ : 0 ≤ Q)
     (hs : ∀ i ∈ s, i < j ∧ D.nxt i = j ∧ D.Tn i ≤ Q) : ∑ i ∈ s, D.J i ≤ Q := by
   rcases s.eq_empty_or_nonempty with he | hne
@@ -297,14 +226,6 @@ theorem sum_gap_le (hJ : ∀ i, 0 ≤ D.J i) (s : Finset ℕ) (j : ℕ) {Q : ℝ
     exact sum_le_sum_of_subset_of_nonneg
       (fun i hi => mem_Ico.2 ⟨s.min'_le i hi, (hs i hi).1⟩) fun i _ _ => hJ i
 
-/-- **(3.4) on a segment with small exceptional information** (the proof of Proposition 4.5).
-Let `p` be good, and `Δ i` bound the information of `[i, j)` beyond `B + 2 log₂ B` for good `i`
-and `j ≤ i + B`.  If the information of the levels with `T_i > Q` plus the `Δ_i` of the major
-positions of the segment is at most `ν K/2`, then (3.4) holds, for `Q ≤ 2 log₂ B`, `Q ≤ ν K/2` and
-`Q ≤ Λ`.  The levels with `T_i ≤ Q` are grouped by their next good position (the gaps between
-consecutive good positions): each gap contributes at most `Q`, and the gaps inside an interval
-between its first and last good positions contribute at most `B + 2 log₂ B + Δ`.  The other gaps
-end at an uncovered good position, at the first good position of an interval, or at `p`. -/
 theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj i)
     {K B Q : ℕ} {ν Λ : ℝ} (Δ : ℕ → ℝ) (hΔ0 : ∀ i, 0 ≤ Δ i)
     (hΔ : ∀ i j, D.good i → i ≤ j → j ≤ i + B → ∑ k ∈ Ico i j, D.J k ≤ B + 2 * logb 2 B + Δ i)
@@ -317,7 +238,7 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
   have hL0 : 0 ≤ logb 2 (B : ℝ) := logb_nonneg (by norm_num) (by exact_mod_cast hB)
   have hQ0 : (0 : ℝ) ≤ Q := Nat.cast_nonneg _
   have hB0 : (0 : ℝ) ≤ B := Nat.cast_nonneg _
-  -- the first good position of an interval
+
   set F' := F.filter fun t => ∃ i, t ≤ i ∧ i < t + B ∧ D.good i with hF'
   have hex : ∀ t, ∃ m, t ∈ F' → (t ≤ m ∧ m < t + B ∧ D.good m) ∧
       ∀ i, t ≤ i → i < t + B → D.good i → m ≤ i := by
@@ -339,7 +260,7 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
     · have := hdis t m1 t' m2 hl; omega
     · exact hl
     · have := hdis t' m2 t m1 hl; omega
-  -- the ends of the remaining gaps
+
   set E := insert p (D.uncov K B p F ∪ F'.image f) with hE
   have hEc : (E.card : ℝ) ≤ (D.uncov K B p F).card + F'.card + 1 := by
     have h1 := card_insert_le p (D.uncov K B p F ∪ F'.image f)
@@ -350,7 +271,7 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
   set A1 := (D.win K p).filter fun i => ¬ (Q : ℝ) < D.Tn i with hA1
   have hnx : ∀ i ∈ D.win K p, D.HasNext i := fun i hi =>
     D.hasNext_of_good ((D.mem_win).1 hi).1 hp hgp
-  -- classification of the levels with `T_i ≤ Q`
+
   set A2 := A1.filter fun i => ∃ t ∈ F', i ∈ Ico (f t) (t + B) with hA2
   set A3 := A1.filter fun i => ¬ ∃ t ∈ F', i ∈ Ico (f t) (t + B) with hA3
   have hA3c : ∀ i ∈ A3, ∃ j ∈ E, i ∈ A3.filter fun i => D.nxt i = j := by
@@ -426,9 +347,6 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
   rw [hsplit]
   nlinarith
 
-/-! ## The pathwise counting -/
-
-/-- Each position lies in the segments ending at at most `K` good positions. -/
 theorem sum_win_le (hgm : ∀ i, D.good i → D.maj i) (K : ℕ) (f : ℕ → ℝ) (hf : ∀ i, 0 ≤ f i) :
     ∑ p ∈ (range D.n).filter D.good, ∑ i ∈ D.win K p, f i ≤ K * ∑ i ∈ range D.n, f i := by
   have h1 : ∀ p ∈ (range D.n).filter D.good, ∑ i ∈ D.win K p, f i =
@@ -456,10 +374,6 @@ theorem sum_win_le (hgm : ∀ i, D.good i → D.maj i) (K : ℕ) (f : ℕ → �
   rw [Nat.card_Ico, Nat.add_sub_cancel_left] at h2
   exact_mod_cast h2
 
-/-- **Pathwise counting for Proposition 4.5.**  The good positions of a path are the selected
-ends, the at most `K + 1` good positions `i_s` with `s ≤ K + 1`, those with fewer than `g K` good
-positions among the preceding `K` major positions, those with `a_l > Λ K`, and those violating
-(3.4), whose segments carry exceptional information more than `ν K/2` (`cover_of_small`). -/
 theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj i)
     {K B Q : ℕ} {g ν Λ : ℝ} (Δ : ℕ → ℝ) (hΔ0 : ∀ i, 0 ≤ Δ i)
     (hΔ : ∀ i j, D.good i → i ≤ j → j ≤ i + B → ∑ k ∈ Ico i j, D.J k ≤ B + 2 * logb 2 B + Δ i)
@@ -483,7 +397,7 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
     have := hJ i
     have := hΔ0 i
     split_ifs <;> linarith
-  -- the positions `i_s` with `s ≤ K + 1`
+
   set G2 := G.filter fun p => D.mc p ≤ K with hG2
   have c2 : (G2.card : ℝ) ≤ K + 1 := by
     have h : G2.card ≤ (range (K + 1)).card := by
@@ -493,7 +407,7 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
       exact mem_coe.2 (mem_range.2 (by omega))
     rw [card_range] at h
     exact_mod_cast h
-  -- few good positions
+
   set G3 := G.filter fun p => (((D.win K p).filter D.good).card : ℝ) < g * K with hG3
   have c3 : (G3.card : ℝ) ≤ (g * K + 1) * ((D.nM : ℝ) / K + 1) := by
     have hlt : ∀ j ∈ G.image D.mc, j < D.nM := by
@@ -519,7 +433,7 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
     refine mem_image_of_mem _ (mem_filter.2 ⟨(D.mem_win).2 ⟨hqp, ?_⟩, (mem_filter.1 hq).2⟩)
     rw [D.mc_succ_of_maj (hGm q hq)]
     omega
-  -- large information
+
   set G4 := G.filter fun p => Λ * K < D.winInfo K p with hG4
   have c4 : (G4.card : ℝ) ≤ (∑ i ∈ range D.n, D.J i) / Λ := by
     rw [le_div_iff₀ hΛ]
@@ -532,7 +446,7 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
         _ ≤ K * ∑ i ∈ range D.n, D.J i := h2
         _ = _ := mul_comm _ _
     exact le_of_mul_le_mul_right h3 hKr
-  -- exceptional information
+
   set G5 := G.filter fun p => ν * K / 2 < ∑ i ∈ D.win K p, x i with hG5
   have c5 : (G5.card : ℝ) ≤ 2 * (∑ i ∈ range D.n, x i) / ν := by
     rw [le_div_iff₀ hν]
@@ -543,7 +457,7 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
       have h4 : (G5.card : ℝ) * (ν * K / 2) ≤ K * ∑ i ∈ range D.n, x i := h1.trans h2
       linarith
     exact le_of_mul_le_mul_right h3 hKr
-  -- the remaining good positions are selected
+
   have hsub : G ⊆ (range D.n).filter (D.Sel K B g ν Λ) ∪ G2 ∪ G3 ∪ G4 ∪ G5 := by
     intro p hp
     have hpn := mem_range.1 (mem_filter.1 hp).1
@@ -578,7 +492,6 @@ theorem card_good_le (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.maj 
     exact_mod_cast h2
   linarith
 
-/-- **Each selected segment is a complete segment for exactly one offset.** -/
 theorem sum_nsel {K : ℕ} (hK : 0 < K) (B : ℕ) (g ν Λ : ℝ) :
     ∑ o ∈ range K, (D.nsel K B g ν Λ o : ℝ) = ((range D.n).filter (D.Sel K B g ν Λ)).card := by
   rw [← Nat.cast_sum]

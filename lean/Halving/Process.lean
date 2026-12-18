@@ -4,37 +4,6 @@ public import Halving.Flags
 public import Halving.Marks.Lemma5_2
 public import Halving.Rectangles
 
-/-!
-# The process of §6.1 for fixed random choices
-
-The process is defined over an abstract input `Proc` (points with
-coordinates, flags with masses, points and slopes, the end angle cells of the segments, the
-selection of segments, the local mass `r`, the parameters, and the random choices `θ`), to be
-instantiated with the objects of a tree model (`Halving/Process/TreeInput.lean`).
-
-* Records (`SegRec`): every segment records its strip `v`, the selection bit, a label (regular
-  leaf with its depth and the cell `V` of `b₀` further levels; leaf of information `> CD` with
-  the centre and the flag; heavy singleton), the spatial set `U` of the segment (strip, cut by `V`
-  for a regular leaf) and the horizontal cell afterwards.  The spatial set `U` of §6.1 after `l`
-  segments is `Usp` of the records (intersection of strips and small rectangles).
-* `stepRec` computes the record of segment `l+1` from the history, the point and the new end
-  cell (strip of height `A ρ |c|` in `y - s_c x`; for a selected segment the conditional
-  distribution `σ_e` of `P` given the history atom, the end cell, the strip and the selection,
-  the shifted dyadic tree `Rectangles.dyadicTree` in `(x, y - s_c x)` with root of width `2ρ` and
-  height `2Aρ|c|` and margins `frac · (half side)` from `θ l h`, the scale `D = D_h` from
-  `θ l h`).  The random choices `θ l h` depend only on the segment index and the history, so the
-  horizontal grid of a segment is shared by all end cells, strips, selection outcomes and scales.
-* `RecF`, `rule` (`Rectangles.RecRule`), `model` (`Rectangles.SegModel`, observations
-  `obs (3l) = history`, `obs (3l+1)` adds the end cell, `obs (3l+2)` adds the strip), `rdata`
-  (`Rectangles.SegModel.RData` with `rr = r(I_l,U_l), r(I_{l+1},U_l), r(I_{l+1},U_l ∩ strip),
-  r(I_{l+1},U_{l+1})`, `U_l = Usp`), under (5.1), (5.4), (5.3) in the forms `R_eq5_1`, `R_eq5_4`, `R_eq5_3`.
-* The final atom for `Rectangles.SegModel.path_end`: `obs_final` (hatom), `rEnd`, `rEnd_rf` (hrf),
-  `rEnd_eq5_2` (h11 from (5.2) for events, `R_eq5_2`).
-* Objects of a selected segment for Lemma 5.3, §6.4, §3.2, §6.3: `atom`, `treeOf`, `sigmaE_eq` (`σ_e` is the
-  conditional law of `P` on the atom), `leafDepth`, `leafMass`, `Regular`, `Over`,
-  `HeavySingle`, `Xidx`, `Xcell`, `uInfo` ((5.5)).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -49,48 +18,30 @@ namespace Process
 
 open Finset
 
-/-! ## Records -/
-
-/-- The label of a segment after its strip. -/
 inductive Lab (N : ℕ) where
-  /-- not selected, or no refinement -/
   | none : Lab N
-  /-- a regular leaf: its depth `j` and the cell `V` of depth `j + b₀` containing `P` -/
   | leaf (j : ℕ) (V : ℤ × ℤ) : Lab N
-  /-- a leaf of information larger than `CD`: the centre selected by its parent, and whether `P`
-  is farther than `κ` times the sides from both midlines of the parent -/
   | heavy (ctr : Fin N) (far : Bool) : Lab N
-  /-- a heavy singleton -/
   | single : Lab N
 
-/-- The record of one segment. -/
 structure SegRec (N : ℕ) where
-  /-- the strip -/
   v : ℤ
-  /-- the segment is selected -/
   sel : Bool
-  /-- the label -/
   lab : Lab N
-  /-- the spatial set of the segment: the strip, cut by the small rectangle for a regular leaf -/
   U : Finset (Fin N)
-  /-- the horizontal cell (left end, width) after the segment -/
   X : ℝ × ℝ
 
 instance (N : ℕ) : DecidableEq (SegRec N) := Classical.decEq _
 
-/-- The horizontal cell after the records: that of the last record, initially `[0,1)`. -/
 def hcell {N : ℕ} (rs : List (SegRec N)) : ℝ × ℝ :=
   match rs.getLast? with
   | some r => r.X
   | none => (0, 1)
-
 @[simp] theorem hcell_nil {N : ℕ} : hcell ([] : List (SegRec N)) = (0, 1) := rfl
-
 @[simp] theorem hcell_concat {N : ℕ} (rs : List (SegRec N)) (r : SegRec N) :
     hcell (rs ++ [r]) = r.X := by
   simp [hcell]
 
-/-- The spatial set `U` of §6.1 after the records (intersection of strips and small rectangles). -/
 def Usp {N : ℕ} : List (SegRec N) → Finset (Fin N)
   | [] => univ
   | r :: rs => r.U ∩ Usp rs
@@ -103,14 +54,10 @@ theorem Usp_concat {N : ℕ} (rs : List (SegRec N)) (r : SegRec N) :
   | nil => simp [Usp]
   | cons a rs ih => simp only [List.cons_append, Usp, ih, inter_assoc]
 
-/-- Left end of the horizontal cell of a history. -/
 def hx0 {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := (hcell h.2).1
-/-- Width `ρ` of the horizontal cell of a history. -/
 def hρ {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := (hcell h.2).2
-/-- Width `2ρ` of the root rectangle. -/
 def rootW {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := 2 * hρ h
 
-/-- The fraction `a / 2^J ∈ [0,1)` of a discrete shift. -/
 def frac (J : ℕ) (a : Fin (2 ^ J)) : ℝ := ((a : ℕ) : ℝ) / 2 ^ J
 
 theorem frac_nonneg (J : ℕ) (a : Fin (2 ^ J)) : 0 ≤ frac J a := by unfold frac; positivity
@@ -130,19 +77,13 @@ theorem floor_cell_iff {u o w : ℝ} (k : ℕ) (hw : 0 < w) (a : ℤ) :
   rw [Int.floor_eq_iff, e, le_div_iff₀ ht, div_lt_iff₀ ht, Set.mem_Ico]
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
-/-! ## The hypotheses on the local mass -/
-
 section RHyp
-
 variable {N : ℕ}
-
-/-- (5.1) (Lemma 5.1; `Flags.lemma5_1_eq5_1`). -/
 def R_eq5_1 (r : Set ℝ → Finset (Fin N) → ℝ) (q Cq : ℝ) : Prop :=
   ∀ (U : Finset (Fin N)) (I : Set ℝ), I.OrdConnected → ∀ (ι : Type) [Fintype ι]
     (J : ι → Set ℝ), (∀ i, (J i).OrdConnected) → (∀ i, J i ⊆ I) →
     (Pairwise fun i i' => Disjoint (J i) (J i')) → ∑ i, r (J i) U ^ q ≤ Cq * r I U ^ q
 
-/-- (5.4) (`Marks.Chain.chains_eq5_4`). -/
 def R_eq5_4 (x y : Fin N → ℝ) (r : Set ℝ → Finset (Fin N) → ℝ) (Cv : ℝ) : Prop :=
   ∀ (I : Set ℝ), I.OrdConnected → ∀ (sI θ : ℝ), (∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ) →
     ∀ (U : Finset (Fin N)) (x0 ρ : ℝ), (∀ P ∈ U, x0 ≤ x P ∧ x P ≤ x0 + ρ) → ∀ A : ℝ, 1 ≤ A →
@@ -151,8 +92,6 @@ def R_eq5_4 (x y : Fin N → ℝ) (r : Set ℝ → Finset (Fin N) → ℝ) (Cv :
           Set.Ico (c0 + (k : ℝ) * (A * θ * ρ)) (c0 + ((k : ℝ) + 1) * (A * θ * ρ))) ≤
         Cv * r I U
 
-/-- The consequence `r(I, U ∩ Q) ≤ C₈ r(I, U)` of (5.3) for sheared rectangles `Q`
-(`Marks.Chain.chains_eq5_3`). -/
 def R_eq5_3 (x y : Fin N → ℝ) (r : Set ℝ → Finset (Fin N) → ℝ) (C8 : ℝ) : Prop :=
   ∀ (I : Set ℝ), I.OrdConnected → ∀ (sI θ : ℝ), (∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ) →
     ∀ (U : Finset (Fin N)) (X Y : Set ℝ), X.OrdConnected → Y.OrdConnected →
@@ -160,51 +99,33 @@ def R_eq5_3 (x y : Fin N → ℝ) (r : Set ℝ → Finset (Fin N) → ℝ) (C8 :
 
 end RHyp
 
-/-! ## The input -/
-
-/-- The input of the process: points, flags, end angle cells, selection, local mass. -/
 structure Input (N : ℕ) (Φ : Type) [Fintype Φ] (C : Type) where
-  /-- coordinates of the points -/
   x : Fin N → ℝ
   y : Fin N → ℝ
   xy_inj : Function.Injective fun p => (x p, y p)
-  /-- flag probability -/
   μ : Φ → ℝ
   μ_pos : ∀ f, 0 < μ f
   μ_sum : ∑ f, μ f = 1
-  /-- point and slope of a flag -/
   P : Φ → Fin N
   S : Φ → ℝ
-  /-- the end angle cell after `l` segments, its parent -/
   cell : ℕ → ℝ → C
   parent : ℕ → C → C
   cell_parent : ∀ l s, cell l s = parent l (cell (l + 1) s)
   cell_zero : ∀ s s', cell 0 s = cell 0 s'
-  /-- left end and width of an angle cell -/
   sc : C → ℝ
   wc : C → ℝ
-  /-- segment `l+1` is selected (§4.3), as a function of the point and the new end cell -/
   sel : ℕ → Fin N → C → Bool
-  /-- the local mass of §5 -/
   r : Set ℝ → Finset (Fin N) → ℝ
 
-/-- The parameters. -/
 structure Params where
-  /-- aspect ratio -/
   A : ℝ
-  /-- the constant `C > 4` -/
   Cc : ℝ
   b0 : ℕ
-  /-- `D_h = δK 2^{-h}` -/
   δK : ℝ
   nR : ℕ
-  /-- precision of the discrete shifts -/
   J : ℕ
   κ : ℝ
 
-/-- The input, the parameters and the random choices: for every segment index and history, a
-horizontal and a vertical shift (in units of `2^{-J}` of the half sides of the root) and a
-scale index. -/
 structure Proc (N : ℕ) (Φ : Type) [Fintype Φ] (C : Type) extends Input N Φ C, Params where
   θ : ℕ → C × List (SegRec N) → Fin (2 ^ J) × Fin (2 ^ J) × Fin nR
 
@@ -212,21 +133,12 @@ namespace Proc
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] (π : Proc N Φ C)
 
-/-! ### Geometry -/
-
-/-- The slope interval of an angle cell. -/
 def Icell (c : C) : Set ℝ := Set.Ico (π.sc c) (π.sc c + π.wc c)
-
-/-- The sheared coordinate `y - s_c x`. -/
 def sy (c : C) (p : Fin N) : ℝ := π.y p - π.sc c * π.x p
 
-/-- The strip height `A ρ |c|`. -/
 def sh (ρ : ℝ) (c : C) : ℝ := π.A * π.wc c * ρ
 
-/-- The strip of a point. -/
 def vIdx (ρ : ℝ) (c : C) (p : Fin N) : ℤ := ⌊π.sy c p / π.sh ρ c⌋
-
-/-- The points of strip `v`. -/
 def strip (ρ : ℝ) (c : C) (v : ℤ) : Finset (Fin N) :=
   univ.filter fun p => π.sy c p ∈ Set.Ico ((v : ℝ) * π.sh ρ c) (((v : ℝ) + 1) * π.sh ρ c)
 
@@ -247,31 +159,22 @@ theorem inter_strip_eq (U : Finset (Fin N)) (ρ : ℝ) (c : C) (v : ℤ) :
   ext P
   rw [mem_inter, mem_filter, mem_strip]
   simp only [sy, sh, zero_add, Set.mem_Ico]
-
-/-- Left end of the root rectangle. -/
 def rootX (l : ℕ) (h : C × List (SegRec N)) : ℝ := hx0 h - frac π.J (π.θ l h).1 * hρ h
-
-/-- Lower end (sheared) of the root rectangle. -/
 def rootY (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) : ℝ :=
   (v : ℝ) * π.sh (hρ h) c - frac π.J (π.θ l h).2.1 * π.sh (hρ h) c
 
-/-- Height `2 A ρ |c|` of the root rectangle. -/
 def rootH (h : C × List (SegRec N)) (c : C) : ℝ := 2 * π.sh (hρ h) c
 
-/-- The scale `D = D_h` of the segment. -/
 def scale (l : ℕ) (h : C × List (SegRec N)) : ℝ := Rectangles.Dh π.δK ((π.θ l h).2.2 : ℕ)
 
-/-- The depth-`j` cell of a point in the shifted dyadic tree of the segment. -/
 def cellAt (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (j : ℕ) (p : Fin N) : ℤ × ℤ :=
   Rectangles.dyadicCell (π.sc c) (π.rootX l h) (π.rootY l h c v) (rootW h) (π.rootH h c) j
     (π.x p, π.y p)
 
-/-- Horizontal interval of the depth-`k` cells with horizontal index `a`. -/
 def VX (l : ℕ) (h : C × List (SegRec N)) (k : ℕ) (a : ℤ) : Set ℝ :=
   Set.Ico (π.rootX l h + (a : ℝ) * (rootW h / 2 ^ k))
     (π.rootX l h + ((a : ℝ) + 1) * (rootW h / 2 ^ k))
 
-/-- Vertical (sheared) interval of the depth-`k` cells with vertical index `b`. -/
 def VY (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (k : ℕ) (b : ℤ) : Set ℝ :=
   Set.Ico (π.rootY l h c v + (b : ℝ) * (π.rootH h c / 2 ^ k))
     (π.rootY l h c v + ((b : ℝ) + 1) * (π.rootH h c / 2 ^ k))
@@ -283,19 +186,12 @@ theorem cellAt_eq_iff {l : ℕ} {h : C × List (SegRec N)} {c : C} {v : ℤ} (hW
   simp only [cellAt, Rectangles.dyadicCell, Prod.ext_iff, VX, VY]
   rw [floor_cell_iff k hW, floor_cell_iff k hH]
 
-/-! ### The conditional distribution and the tree of a selected segment -/
-
-/-- The history after `l` segments, computed with a given record function. -/
 def histW (prev : Fin N → C → List (SegRec N)) (l : ℕ) (g : Φ) : C × List (SegRec N) :=
   (π.cell l (π.S g), prev (π.P g) (π.cell l (π.S g)))
-
-/-- The atom given which `σ_e` is defined: history `h`, end cell `c`, strip `v`, selected. -/
 def atomW (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) : Finset Φ :=
   univ.filter fun g => π.histW prev l g = h ∧ π.cell (l + 1) (π.S g) = c ∧
     π.vIdx (hρ h) c (π.P g) = v ∧ π.sel (l + 1) (π.P g) c = true
-
-/-- The points in the root rectangle: spatial set, strip and horizontal cell. -/
 def locSet (h : C × List (SegRec N)) (c : C) (v : ℤ) : Finset (Fin N) :=
   (Usp h.2 ∩ π.strip (hρ h) c v).filter fun p => hx0 h ≤ π.x p ∧ π.x p < hx0 h + hρ h
 
@@ -304,17 +200,14 @@ theorem mem_locSet {h : C × List (SegRec N)} {c : C} {v : ℤ} {p : Fin N} :
       p ∈ Usp h.2 ∧ p ∈ π.strip (hρ h) c v ∧ hx0 h ≤ π.x p ∧ π.x p < hx0 h + hρ h := by
   simp only [locSet, mem_filter, mem_inter, and_assoc]
 
-/-- Mass of the atom on a point. -/
 def σraw (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) : ℝ :=
   ∑ g ∈ (π.atomW prev l h c v).filter (fun g => π.P g = p), π.μ g
 
-/-- Mass of the atom on the root points. -/
 def σZ (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) : ℝ :=
   ∑ p ∈ π.locSet h c v, π.σraw prev l h c v p
 
-/-- `σ_e` on the root points (normalized; uniform if the atom has no mass there). -/
 def σloc (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (q : {p // p ∈ π.locSet h c v}) : ℝ :=
   if 0 < π.σZ prev l h c v then π.σraw prev l h c v q.1 / π.σZ prev l h c v
@@ -345,7 +238,6 @@ theorem σloc_sum (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × L
     have hc : (0 : ℝ) < (π.locSet h c v).card := by exact_mod_cast card_pos.2 ⟨p₀, hp⟩
     rw [mul_one_div_cancel hc.ne']
 
-/-- The root point `p` is admissible: in the root set, positive widths. -/
 def Good (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) : Prop :=
   p ∈ π.locSet h c v ∧ 0 < hρ h ∧ 0 < π.sh (hρ h) c
 
@@ -374,7 +266,6 @@ theorem hroot (l : ℕ) {h : C × List (SegRec N)} {c : C} {v : ℤ} {p : Fin N}
   unfold rootX rootY rootW rootH
   refine ⟨by nlinarith, by nlinarith, by nlinarith, by nlinarith⟩
 
-/-- The shifted dyadic tree of a selected segment (`Rectangles.dyadicTree`), with `σ_e`. -/
 def tree (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : Rectangles.Tree {q // q ∈ π.locSet h c v} (ℤ × ℤ) :=
   Rectangles.dyadicTree (fun q => (π.x q.1, π.y q.1)) (π.xy_inj.comp Subtype.val_injective)
@@ -382,32 +273,26 @@ def tree (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegR
     (π.sc c) (π.rootX l h) (π.rootY l h c v) (rootW h) (π.rootH h c)
     (π.rootW_pos hg) (π.rootH_pos hg) (π.hroot l hg)
 
-/-- Depth of the leaf (or heavy singleton) of `p`. -/
 def lvl (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : ℕ :=
   (π.tree prev l h c v p hg).leafLevel (π.scale l h) ⟨p, hg.1⟩
 
-/-- `σ_e` of the leaf of `p`. -/
 def lmass (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : ℝ :=
   (π.tree prev l h c v p hg).mass (π.lvl prev l h c v p hg) ⟨p, hg.1⟩
 
-/-- The leaf of `p` is regular: information `M ∈ [D, CD]`. -/
 def Reg (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : Prop :=
   π.lmass prev l h c v p hg ≤ 2 ^ (-π.scale l h) ∧
     2 ^ (-(π.Cc * π.scale l h)) ≤ π.lmass prev l h c v p hg
 
-/-- The points of the depth-`k` cell `V`. -/
 def Vset (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (k : ℕ) (V : ℤ × ℤ) :
     Finset (Fin N) :=
   univ.filter fun p => π.cellAt l h c v k p = V
 
-/-- The horizontal interval (left end, width) of the depth-`k` cells with horizontal index `a`. -/
 def newX (l : ℕ) (h : C × List (SegRec N)) (k : ℕ) (a : ℤ) : ℝ × ℝ :=
   (π.rootX l h + (a : ℝ) * (rootW h / 2 ^ k), rootW h / 2 ^ k)
 
-/-- `P` is farther than `κ` times the sides from both midlines of its depth-`j` cell. -/
 def farB (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (j : ℕ) (p : Fin N) : Bool :=
   decide (π.κ * (rootW h / 2 ^ j) <
       |π.x p - (π.rootX l h + (((π.cellAt l h c v j p).1 : ℝ) + 1 / 2) * (rootW h / 2 ^ j))| ∧
@@ -415,14 +300,12 @@ def farB (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (j : ℕ) (p : F
       |π.sy c p - (π.rootY l h c v + (((π.cellAt l h c v j p).2 : ℝ) + 1 / 2) *
         (π.rootH h c / 2 ^ j))|)
 
-/-- The centre selected by the parent of the leaf of `p` (`Rectangles.Tree.cen`). -/
 def centre (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : Fin N :=
   haveI : Nonempty {q // q ∈ π.locSet h c v} := ⟨⟨p, hg.1⟩⟩
   ((π.tree prev l h c v p hg).cen (π.scale l h) (π.lvl prev l h c v p hg - 1)
     ((π.tree prev l h c v p hg).cell (π.lvl prev l h c v p hg - 1) ⟨p, hg.1⟩)).1
 
-/-- The record of a selected segment. -/
 def selRec (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : SegRec N :=
   if π.Reg prev l h c v p hg then
@@ -440,9 +323,6 @@ def selRec (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (Se
         else .single,
       U := π.strip (hρ h) c v,
       X := hcell h.2 }
-
-/-- **The record of segment `l+1`** from the history `h`, the point `p` and the new end cell `c`
-(`RecRule.newRec`), with the records of the earlier segments given by `prev`. -/
 def stepRec (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × List (SegRec N)) (p : Fin N)
     (c : C) : SegRec N :=
   if π.sel (l + 1) p c = true then
@@ -452,7 +332,6 @@ def stepRec (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × List (S
   else { v := π.vIdx (hρ h) c p, sel := false, lab := .none,
          U := π.strip (hρ h) c (π.vIdx (hρ h) c p), X := hcell h.2 }
 
-/-- The records after `l` segments as a function of the point and the current end cell. -/
 def RecF : ℕ → Fin N → C → List (SegRec N)
   | 0 => fun _ _ => []
   | l + 1 => fun p c => RecF l p (π.parent l c) ++
@@ -469,13 +348,10 @@ theorem length_RecF (l : ℕ) : ∀ (p : Fin N) (c : C), (π.RecF l p c).length 
   | zero => intro p c; rfl
   | succ l ih => intro p c; rw [RecF_succ, List.length_append, ih]; rfl
 
-/-! ### Properties of one step -/
-
 theorem stepRec_v (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × List (SegRec N))
     (p : Fin N) (c : C) : (π.stepRec l prev h p c).v = π.vIdx (hρ h) c p := by
   unfold stepRec selRec
   split_ifs <;> rfl
-
 theorem filter_univ_eq (s : Finset (Fin N)) (c : C) (X Y : Set ℝ) (hX : X = Set.univ)
     (hY : Y = Set.univ) :
     s = s.filter (fun p' => π.x p' ∈ X ∧ π.y p' - π.sc c * π.x p' ∈ Y) := by
@@ -571,9 +447,6 @@ theorem stepRec_self (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C �
     · rw [dif_neg hg]; exact hs
   · rw [if_neg h1]; exact hs
 
-/-! ### Hypotheses and invariants -/
-
-/-- The hypotheses on the input. -/
 structure Hyp : Prop where
   x_mem : ∀ p, 0 ≤ π.x p ∧ π.x p < 1
   A_ge : 1 ≤ π.A
@@ -589,8 +462,6 @@ theorem sh_pos (hH : π.Hyp) {ρ : ℝ} (hρ0 : 0 < ρ) (c : C) : 0 < π.sh ρ c
   unfold sh
   exact mul_pos (mul_pos (by linarith [hH.A_ge]) (hH.wc_pos c)) hρ0
 
-/-- **Invariants**: the horizontal cell has positive width, `p` lies in its spatial set, and the
-spatial set lies in the horizontal cell. -/
 theorem inv (hH : π.Hyp) (l : ℕ) : ∀ (p : Fin N) (c : C),
     0 < (hcell (π.RecF l p c)).2 ∧ p ∈ Usp (π.RecF l p c) ∧
       ∀ p' ∈ Usp (π.RecF l p c), (hcell (π.RecF l p c)).1 ≤ π.x p' ∧
@@ -619,21 +490,14 @@ theorem inv (hH : π.Hyp) (l : ℕ) : ∀ (p : Fin N) (c : C),
 
 variable (π)
 
-/-! ### Histories of flags -/
-
-/-- The history after `l` segments: end cell and records. -/
 def hist (l : ℕ) (g : Φ) : C × List (SegRec N) := π.histW (π.RecF l) l g
 
-/-- The end cell of segment `l+1`. -/
 def cOf (l : ℕ) (g : Φ) : C := π.cell (l + 1) (π.S g)
 
-/-- The strip of segment `l+1`. -/
 def vOf (l : ℕ) (g : Φ) : ℤ := π.vIdx (hρ (π.hist l g)) (π.cOf l g) (π.P g)
 
-/-- The record of segment `l+1`. -/
 def recOf (l : ℕ) (g : Φ) : SegRec N := π.stepRec l (π.RecF l) (π.hist l g) (π.P g) (π.cOf l g)
 
-/-- The strip of segment `l+1` as a point set. -/
 def stripOf (l : ℕ) (g : Φ) : Finset (Fin N) :=
   π.strip (hρ (π.hist l g)) (π.cOf l g) (π.vOf l g)
 
@@ -673,7 +537,6 @@ theorem hist_props (hH : π.Hyp) (l : ℕ) (g : Φ) :
 theorem P_mem_strip (hH : π.Hyp) (l : ℕ) (g : Φ) : π.P g ∈ π.stripOf l g :=
   π.mem_strip_self (sh_pos hH (hist_props hH l g).1 _) (π.P g)
 
-/-- `P` of a flag is an admissible root point of its segment. -/
 theorem good_of_flag (hH : π.Hyp) (l : ℕ) (g : Φ) :
     π.Good (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) := by
   obtain ⟨h1, h2, h3⟩ := hist_props hH l g
@@ -682,13 +545,8 @@ theorem good_of_flag (hH : π.Hyp) (l : ℕ) (g : Φ) :
 
 variable (π)
 
-/-! ## The filtration (`Rectangles.SegModel`) -/
-
-/-- Observation type: history, then the new end cell, then the strip. -/
 abbrev Obs (N : ℕ) (C : Type) := C × List (SegRec N) × Option (C × Option ℤ)
 
-/-- `obs (3l)` = history after `l` segments, `obs (3l+1)` adds the end cell of segment `l+1`,
-`obs (3l+2)` adds its strip. -/
 def obs (k : ℕ) (g : Φ) : Obs N C :=
   if k % 3 = 0 then ((π.hist (k / 3) g).1, (π.hist (k / 3) g).2, none)
   else if k % 3 = 1 then
@@ -755,8 +613,6 @@ theorem obs_succ' (k : ℕ) (g g' : Φ) (h : π.obs (k + 1) g = π.obs (k + 1) g
     refine (π.obs32_eq l g g').2 ⟨h1, h2, ?_⟩
     rw [vOf_eq_rec, vOf_eq_rec, h3]
 
-/-- **The segment model** (`Rectangles.SegModel`): flags with their probability, the observations
-`obs`, and the end angle cells. -/
 def model : Rectangles.SegModel Φ (Obs N C) C where
   μ := π.μ
   nonneg g := (π.μ_pos g).le
@@ -783,10 +639,6 @@ theorem model_obs : π.model.obs = π.obs := rfl
 
 theorem model_μ : π.model.μ = π.μ := rfl
 
-/-! ## The local masses (`Rectangles.SegModel.RData`) -/
-
-/-- `rr (3l) = r(I_l, U_l)`, `rr (3l+1) = r(I_{l+1}, U_l)`, `rr (3l+2) = r(I_{l+1}, U_l ∩ strip)`,
-with `U_l = Usp` the spatial set. -/
 def rr (k : ℕ) (g : Φ) : ℝ :=
   if k % 3 = 0 then π.r (π.Icell (π.hist (k / 3) g).1) (Usp (π.hist (k / 3) g).2)
   else if k % 3 = 1 then π.r (π.Icell (π.cOf (k / 3) g)) (Usp (π.hist (k / 3) g).2)
@@ -806,10 +658,8 @@ theorem rr_three2 (l : ℕ) (g : Φ) :
   rw [rr, if_neg (show ¬ (3 * l + 2) % 3 = 0 by omega),
     if_neg (show ¬ (3 * l + 2) % 3 = 1 by omega), show (3 * l + 2) / 3 = l by omega]
 
-/-- The local mass of §5 is positive at a flag (`P ∈ A_I ∩ U`). -/
 def Rpos : Prop := ∀ g (I : Set ℝ) (U : Finset (Fin N)), π.S g ∈ I → π.P g ∈ U → 0 < π.r I U
 
-/-- §5: `r ≤ 1` for the initial cell and all points. -/
 def Rinit : Prop := ∀ s, π.r (π.Icell (π.cell 0 s)) univ ≤ 1
 
 theorem rr_meas (k : ℕ) (g g' : Φ) (h : π.model.obs k g = π.model.obs k g') :
@@ -866,7 +716,6 @@ theorem rr_ang_eq5_1 (hH : π.Hyp) {q Cq : ℝ} (h10 : R_eq5_1 π.r q Cq) (l : �
   rw [rr_three1, hh i.1 i.2]
 
 variable (π) in
-/-- The summand of (5.4) for strip `k`. -/
 def stripMass (c : C) (U : Finset (Fin N)) (ρ : ℝ) (k : ℤ) : ℝ :=
   π.r (π.Icell c) (U.filter fun P => π.y P - π.sc c * π.x P ∈
     Set.Ico (0 + (k : ℝ) * (π.A * π.wc c * ρ)) (0 + ((k : ℝ) + 1) * (π.A * π.wc c * ρ)))
@@ -904,7 +753,6 @@ theorem rr_vert_eq5_4 (hH : π.Hyp) {Cv : ℝ} (h13 : R_eq5_4 π.x π.y π.r Cv)
           (fun P hP => ⟨(hU P hP).1, (hU P hP).2.le⟩) π.A hH.A_ge
           (mul_pos (hH.wc_pos _) hρ0) 0 (R.image (π.vOf l))
     _ = Cv * π.rr (3 * l + 1) g := by rw [rr_three1]
-
 theorem rr_space_eq5_3 {C8 : ℝ} (h12 : R_eq5_3 π.x π.y π.r C8) (l : ℕ) (g : Φ) :
     π.rr (3 * l + 2 + 1) g ≤ C8 * π.rr (3 * l + 2) g := by
   rw [show 3 * l + 2 + 1 = 3 * (l + 1) by ring, rr_three, rr_three2, π.hist_succ]
@@ -919,8 +767,6 @@ theorem rr_space_eq5_3 {C8 : ℝ} (h12 : R_eq5_3 π.x π.y π.r C8) (l : ℕ) (g
 
 variable (π)
 
-/-- **The local masses** (`Rectangles.SegModel.RData`) of the segment model, from (5.1), (5.4), (5.3),
-the positivity and the initial bound of §5. -/
 def rdata (hH : π.Hyp) {q Cq Cv C8 : ℝ} (h10 : R_eq5_1 π.r q Cq) (h13 : R_eq5_4 π.x π.y π.r Cv)
     (h12 : R_eq5_3 π.x π.y π.r C8) (hpos : π.Rpos) (hinit : π.Rinit) :
     π.model.RData q Cq Cv C8 where
@@ -932,9 +778,6 @@ def rdata (hH : π.Hyp) {q Cq Cv C8 : ℝ} (h10 : R_eq5_1 π.r q Cq) (h13 : R_eq
   vert_eq5_4 := rr_vert_eq5_4 hH h13
   space_eq5_3 := rr_space_eq5_3 h12
 
-/-! ## The rule (`Rectangles.RecRule`) and the final atom -/
-
-/-- **The rule of §6.1** (`Rectangles.RecRule`): end cells, parents, and the record of each segment. -/
 def rule : Rectangles.RecRule (Fin N) ℝ C (SegRec N) where
   cell := π.cell
   parent := π.parent
@@ -955,10 +798,8 @@ theorem rule_hist (l : ℕ) (g : Φ) : π.rule.hist l (π.P g) (π.S g) = π.his
   rw [π.rule.recs_eq, rule_Rec]
   rfl
 
-/-- The slope interval of the end cell after `n` segments. -/
 def cellF (n : ℕ) (g : Φ) : Set ℝ := π.Icell (π.cell n (π.S g))
 
-/-- The label set of the path atom after `n` segments (`Rectangles.RecRule.labelSet`). -/
 def labF (n : ℕ) (g : Φ) : Set (Fin N) := π.rule.labelSet n (π.P g) (π.cell n (π.S g))
 
 variable {π}
@@ -971,8 +812,6 @@ theorem cell_eq_iff_mem (hH : π.Hyp) (n : ℕ) (g g' : Φ) :
     by_contra hne
     exact Set.disjoint_left.1 (hH.cell_disj n g' g hne) (hH.mem_cell n g') h
 
-/-- **The path atom** (`hatom` of `Rectangles.SegModel.path_end`): the atom of the history after `n`
-segments is `{S ∈ I_f} ∩ {P ∈ U_f}` with `I_f` the end cell and `U_f` the label set. -/
 theorem obs_final (hH : π.Hyp) (n : ℕ) (g g' : Φ) :
     π.model.obs (3 * n) g' = π.model.obs (3 * n) g ↔ (π.S g' ∈ π.cellF n g ∧ π.P g' ∈ π.labF n g) := by
   have e : π.model.obs (3 * n) g' = π.model.obs (3 * n) g ↔ π.hist n g' = π.hist n g :=
@@ -992,16 +831,11 @@ theorem self_mem_labF (n : ℕ) (g : Φ) : π.P g ∈ π.labF n g := by
 
 variable (π)
 
-/-- The `r` to be used in `Rectangles.SegModel.path_end`: on the final atoms it is the local mass of
-the end cell and the spatial set `Usp` of the path (which contains the label set), elsewhere it
-is `π.r`. -/
 def rEnd (n : ℕ) (I : Set ℝ) (U : Set (Fin N)) : ℝ :=
   if h : ∃ g, π.cellF n g = I ∧ π.labF n g = U then π.rr (3 * n) h.choose
   else π.r I (univ.filter fun p => p ∈ U)
 
 variable {π}
-
-/-- `hrf` of `Rectangles.SegModel.path_end`. -/
 theorem rEnd_rf (hH : π.Hyp) (n : ℕ) (g : Φ) :
     π.rr (3 * n) g = π.rEnd n (π.cellF n g) (π.labF n g) := by
   have hex : ∃ g0, π.cellF n g0 = π.cellF n g ∧ π.labF n g0 = π.labF n g := ⟨g, rfl, rfl⟩
@@ -1013,14 +847,12 @@ theorem rEnd_rf (hH : π.Hyp) (n : ℕ) (g : Φ) :
   have hP : π.P g0 ∈ π.labF n g := by rw [← h2]; exact self_mem_labF n _
   rw [rr_three, rr_three, hist_eq_of_atom hH hS hP]
 
-/-- (5.2) for every event contained in `{S ∈ I, P ∈ U}` (`Flags.lemma5_1_eq5_2` in this form). -/
 def R_eq5_2 (π : Proc N Φ C) (d L E11 : ℝ) : Prop :=
   ∀ (I : Set ℝ) (U : Finset (Fin N)) (E : Finset Φ), (∀ g ∈ E, π.S g ∈ I ∧ π.P g ∈ U) →
     0 < ∑ g ∈ E, π.μ g →
     -Real.logb 2 (π.r I U) ≤ d * (-Real.logb 2 (∑ g ∈ E, π.μ g)) +
       (1 - d) * max (-Real.logb 2 (∑ g ∈ E, π.μ g) - L) 0 + E11
 
-/-- `h11` of `Rectangles.SegModel.path_end` for `rEnd`. -/
 theorem rEnd_eq5_2 (hH : π.Hyp) {d L E11 : ℝ} (h11 : π.R_eq5_2 d L E11) (n : ℕ) (I : Set ℝ)
     (U : Set (Fin N)) (hpos : 0 < Rectangles.SegModel.probSU π.model.μ π.P π.S I U) :
     -Real.logb 2 (π.rEnd n I U) ≤
@@ -1048,16 +880,9 @@ theorem rEnd_eq5_2 (hH : π.Hyp) {d L E11 : ℝ} (h11 : π.R_eq5_2 d L E11) (n :
 
 variable (π)
 
-/-! ## Objects of a selected segment (for Lemma 5.3, §6.4, §3.2, §6.3) -/
-
-/-- Segment `l+1` of the flag is selected. -/
 def selected (l : ℕ) (g : Φ) : Prop := π.sel (l + 1) (π.P g) (π.cOf l g) = true
 
-/-- The atom given which `σ_e` of segment `l+1` is taken: same history, end cell and strip as
-`g`, selected. -/
 def atom (l : ℕ) (g : Φ) : Finset Φ := π.atomW (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g)
-
-/-- The root point set of segment `l+1`. -/
 def locOf (l : ℕ) (g : Φ) : Finset (Fin N) := π.locSet (π.hist l g) (π.cOf l g) (π.vOf l g)
 
 theorem mem_atom (l : ℕ) (g g' : Φ) :
@@ -1093,15 +918,10 @@ theorem atom_sub_loc (hH : π.Hyp) (l : ℕ) (g g' : Φ) (hg' : g' ∈ π.atom l
 theorem self_mem_atom (l : ℕ) (g : Φ) (hs : π.selected l g) : g ∈ π.atom l g :=
   (π.mem_atom l g g).2 ⟨rfl, hs⟩
 
-/-- The spatial tree of segment `l+1` (`Rectangles.Tree` on the root points, with `σ_e`). -/
 def treeOf (hH : π.Hyp) (l : ℕ) (g : Φ) : Rectangles.Tree {q // q ∈ π.locOf l g} (ℤ × ℤ) :=
   π.tree (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) (good_of_flag hH l g)
-
-/-- The point `P` of the flag as a root point. -/
 def ptOf (hH : π.Hyp) (l : ℕ) (g : Φ) : {q // q ∈ π.locOf l g} :=
   ⟨π.P g, (good_of_flag hH l g).1⟩
-
-/-- **`σ_e` is the conditional law of `P` given the atom** (history, end cell, strip, selection). -/
 theorem sigmaE_eq (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) (q : {q // q ∈ π.locOf l g}) :
     (treeOf hH l g).σ q =
       (∑ g' ∈ (π.atom l g).filter (fun g' => π.P g' = q.1), π.μ g') / ∑ g' ∈ π.atom l g, π.μ g' := by
@@ -1117,34 +937,27 @@ theorem sigmaE_eq (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) (q : {
 
 variable (π)
 
-/-- The scale `D` of segment `l+1`. -/
 def Dsc (l : ℕ) (g : Φ) : ℝ := π.scale l (π.hist l g)
 
 variable {π}
 
-/-- Depth of the leaf (or heavy singleton) of `P`. -/
 def leafDepth (hH : π.Hyp) (l : ℕ) (g : Φ) : ℕ :=
   (treeOf hH l g).leafLevel (π.Dsc l g) (ptOf hH l g)
 
-/-- `σ_e` of the leaf of `P`; `M = -log₂ leafMass`. -/
 def leafMass (hH : π.Hyp) (l : ℕ) (g : Φ) : ℝ :=
   (treeOf hH l g).mass (leafDepth hH l g) (ptOf hH l g)
 
-/-- Regular leaf (`M ∈ [D, CD]`). -/
 def Regular (hH : π.Hyp) (l : ℕ) (g : Φ) : Prop :=
   π.selected l g ∧ leafMass hH l g ≤ 2 ^ (-π.Dsc l g) ∧
     2 ^ (-(π.Cc * π.Dsc l g)) ≤ leafMass hH l g
 
-/-- The event `𝒪`: a leaf of information `M > CD`. -/
 def Over (hH : π.Hyp) (l : ℕ) (g : Φ) : Prop :=
   π.selected l g ∧ leafMass hH l g ≤ 2 ^ (-π.Dsc l g) ∧
     leafMass hH l g < 2 ^ (-(π.Cc * π.Dsc l g))
 
-/-- A heavy singleton. -/
 def HeavySingle (hH : π.Hyp) (l : ℕ) (g : Φ) : Prop :=
   π.selected l g ∧ 2 ^ (-π.Dsc l g) < leafMass hH l g
 
-/-- (5.5): `u_j = -log₂ σ_e(X_{j+1}(P) | Q_j(P))`. -/
 def uInfo (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) : ℝ :=
   -Real.logb 2 ((∑ q ∈ univ.filter (fun q => (treeOf hH l g).cell j q =
       (treeOf hH l g).cell j (ptOf hH l g) ∧ ((treeOf hH l g).cell (j + 1) q).1 =
@@ -1158,7 +971,6 @@ theorem leafMass_eq (hH : π.Hyp) (l : ℕ) (g : Φ) :
     leafMass hH l g =
       π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) (good_of_flag hH l g) := rfl
 
-/-- On a selected segment the record is `selRec`. -/
 theorem recOf_sel (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) :
     π.recOf l g = π.selRec (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
       (good_of_flag hH l g) := by
@@ -1167,8 +979,6 @@ theorem recOf_sel (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) :
     (π.vIdx (hρ (π.hist l g)) (π.cOf l g) (π.P g)) (π.P g) from good_of_flag hH l g)]
   rfl
 
-/-- The record of a regular leaf: depth, the cell `V` of `b₀` further levels, `U = strip ∩ V`, and
-the new horizontal cell `X(V)`. -/
 theorem recOf_regular (hH : π.Hyp) (l : ℕ) (g : Φ) (hr : Regular hH l g) :
     π.recOf l g =
       { v := π.vOf l g, sel := true,
@@ -1184,9 +994,6 @@ theorem recOf_regular (hH : π.Hyp) (l : ℕ) (g : Φ) (hr : Regular hH l g) :
   rw [if_pos (show π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
     (good_of_flag hH l g) from hr.2)]
   rfl
-
-/-- The record of a leaf of information `> CD`: centre and flag, `U` the strip, horizontal cell
-unchanged. -/
 theorem recOf_over (hH : π.Hyp) (l : ℕ) (g : Φ) (ho : Over hH l g) :
     π.recOf l g =
       { v := π.vOf l g, sel := true,
@@ -1202,8 +1009,6 @@ theorem recOf_over (hH : π.Hyp) (l : ℕ) (g : Φ) (ho : Over hH l g) :
       (good_of_flag hH l g) ≤ 2 ^ (-π.scale l (π.hist l g)) from ho.2.1)]
   rfl
 
-/-! ## The number of records of a segment (hypothesis `hcat` of the bound for `z` in the proof of Lemma 6.1) -/
-
 section Count
 
 theorem tree_mass_zero {X : Type*} [Fintype X] [DecidableEq X] (T : Rectangles.Tree X (ℤ × ℤ)) (x : X) :
@@ -1212,9 +1017,6 @@ theorem tree_mass_zero {X : Type*} [Fintype X] [DecidableEq X] (T : Rectangles.T
     ext y; simp only [Rectangles.Tree.mem_node, mem_univ, iff_true]; exact T.root y x
   unfold Rectangles.Tree.mass
   rw [this, T.total]
-
-/-- Distinct pairs (leaf depth, cell `b₀` levels further down) over points with leaf mass at least
-`2^{-CD}`: at most `2^{CD} 4^b`. -/
 theorem card_leafPairs {X : Type*} [Fintype X] [DecidableEq X] (T : Rectangles.Tree X (ℤ × ℤ))
     (D CD : ℝ) (b : ℕ) (S : Finset X)
     (hm : ∀ x ∈ S, (2 : ℝ) ^ (-CD) ≤ T.mass (T.leafLevel D x) x) :
@@ -1274,7 +1076,6 @@ theorem card_leafPairs {X : Type*} [Fintype X] [DecidableEq X] (T : Rectangles.T
     _ = Ls.card * 4 ^ b := by rw [sum_const, nsmul_eq_mul]
     _ ≤ 2 ^ CD * 4 ^ b := mul_le_mul_of_nonneg_right hL (by positivity)
 
-/-- The centres selected by the parents of the leaves (leaf depth `≥ 1`): fewer than `2^D`. -/
 theorem card_centres_lt {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
     (T : Rectangles.Tree X (ℤ × ℤ)) (D : ℝ) (S : Finset X) (hS : ∀ x ∈ S, 1 ≤ T.leafLevel D x) :
     ((S.image (fun x => T.cen D (T.leafLevel D x - 1) (T.cell (T.leafLevel D x - 1) x))).card : ℝ)
@@ -1291,21 +1092,17 @@ theorem card_centres_lt {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
 
 variable (π)
 
-/-- The record of an unselected segment. -/
 def recUnsel (h : C × List (SegRec N)) (c : C) (v : ℤ) : SegRec N :=
   { v := v, sel := false, lab := .none, U := π.strip (hρ h) c v, X := hcell h.2 }
 
-/-- The record of a regular leaf, from its depth and the cell `b₀` levels further down. -/
 def recReg (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (a : ℕ × (ℤ × ℤ)) : SegRec N :=
   { v := v, sel := true, lab := .leaf a.1 a.2,
     U := π.strip (hρ h) c v ∩ π.Vset l h c v (a.1 + π.b0) a.2,
     X := π.newX l h (a.1 + π.b0) a.2.1 }
 
-/-- The record of a leaf of information `> CD`, from the centre and the flag. -/
 def recOver (h : C × List (SegRec N)) (c : C) (v : ℤ) (a : Fin N × Bool) : SegRec N :=
   { v := v, sel := true, lab := .heavy a.1 a.2, U := π.strip (hρ h) c v, X := hcell h.2 }
 
-/-- The record of a heavy singleton. -/
 def recSingle (h : C × List (SegRec N)) (c : C) (v : ℤ) : SegRec N :=
   { v := v, sel := true, lab := .single, U := π.strip (hρ h) c v, X := hcell h.2 }
 
@@ -1320,17 +1117,13 @@ theorem selRec_congr (prev : Fin N → C → List (SegRec N)) (l : ℕ) {h h' : 
     (e1 : h = h') (e2 : c = c') (e3 : v = v') :
     π.selRec prev l h c v p hg = π.selRec prev l h' c' v' p hg' := by
   subst e1 e2 e3; rfl
-
-/-- The scale `D` of segment `l+1` is at most `δK`. -/
 theorem Dsc_le (hδ : 0 < π.δK) (l : ℕ) (g : Φ) : π.Dsc l g ≤ π.δK := Rectangles.Dh_le hδ _
 
 theorem Dsc_nonneg (hδ : 0 ≤ π.δK) (l : ℕ) (g : Φ) : 0 ≤ π.Dsc l g := by
   unfold Dsc scale Rectangles.Dh; positivity
 
-/-- The category exponent `cz_l = C D_l + 2(b₀+1)` of the bound for `z` in the proof of Lemma 6.1. -/
 def cz (l : ℕ) (g : Φ) : ℝ := π.Cc * π.Dsc l g + 2 * ((π.b0 : ℝ) + 1)
 
-/-- `hczm` of `Rectangles.SegModel.path_end`. -/
 theorem cz_meas (l : ℕ) (g g' : Φ) (h : π.model.obs (3 * l + 2) g = π.model.obs (3 * l + 2) g') :
     π.cz l g = π.cz l g' := by
   have := ((π.obs32_eq l g g').1 h).1
@@ -1339,17 +1132,13 @@ theorem cz_meas (l : ℕ) (g g' : Φ) (h : π.model.obs (3 * l + 2) g = π.model
 
 variable {π}
 
-/-- **`hcat` of `Rectangles.SegModel.path_end`**: given the history, the end cell and the strip of
-segment `l+1`, flags with distinct records number at most `2^{C D + 2(b₀+1)}`: one unselected
-record, at most `2^{CD} 4^{b₀}` regular leaves with their cells `b₀` levels down, fewer than
-`2^D` centres with the flag, and one heavy singleton class (`Rectangles.categories_le`). -/
 theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb : 1 ≤ π.b0) (l : ℕ)
     (g : Φ) (T : Finset Φ)
     (hT : ∀ g' ∈ T, π.model.obs (3 * l + 2) g' = π.model.obs (3 * l + 2) g)
     (hinj : Set.InjOn (π.model.obs (3 * l + 2 + 1)) T) :
     (T.card : ℝ) ≤ 2 ^ π.cz l g := by
   have hg0 := good_of_flag hH l g
-  -- the tree of the segment (the same for every root point)
+
   set T0 := π.tree (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) hg0 with hT0
   set D := π.scale l (π.hist l g) with hD
   have hD0 : 0 ≤ D := π.Dsc_nonneg hδ l g
@@ -1360,7 +1149,7 @@ theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb :
     π.selRec (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 (gq q)
   let RS : Finset (SegRec N) :=
     insert (π.recUnsel (π.hist l g) (π.cOf l g) (π.vOf l g)) (univ.image recq)
-  -- every record of a flag of `T` lies in `RS`
+
   have hmem : ∀ g' ∈ T, π.recOf l g' ∈ RS := by
     intro g' hg'
     obtain ⟨h1, h2, h3⟩ := (π.obs32_eq l g' g).1 (hT g' hg')
@@ -1374,7 +1163,7 @@ theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb :
         π.selRec_congr _ l _ _ h1.symm h2.symm h3.symm⟩
     · rw [π.recOf_unsel l g' hs, h1, h2, h3]
       exact mem_insert_self _ _
-  -- records determine the next history
+
   have hrinj : Set.InjOn (π.recOf l) T := by
     intro a ha b hb hab
     apply hinj ha hb
@@ -1386,7 +1175,7 @@ theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb :
     obtain ⟨h1', h2', -⟩ := (π.obs32_eq l b g).1 (hT b hb)
     rw [h1, h2, h1', h2']
   have hTRS : T.card ≤ RS.card := card_le_card_of_injOn (π.recOf l) hmem hrinj
-  -- the three kinds of selected records
+
   let lv : X → ℕ := fun q => T0.leafLevel D q
   let SReg := univ.filter fun q : X =>
     π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 (gq q)
@@ -1425,7 +1214,7 @@ theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb :
         rw [if_neg hreg, if_neg (show ¬ π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g)
           q.1 (gq q) ≤ 2 ^ (-π.scale l (π.hist l g)) from hle)]
         rfl
-  -- counts
+
   have hA : (A'.card : ℝ) ≤ 2 ^ (π.Cc * D) * 4 ^ π.b0 := by
     have h1 : A'.card ≤ (SReg.image pairq).card := card_image_le
     have h2 := card_leafPairs T0 D (π.Cc * D) π.b0 SReg (fun q hq => (mem_filter.1 hq).2.2)

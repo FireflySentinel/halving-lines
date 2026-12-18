@@ -2,10 +2,6 @@ module
 
 public import Halving.Prop3_1.Defs
 
-/-!
-# §3.3: `f_i(j)` is nondecreasing, and `R_j(f) ⊂ F_n(j)` away from the grid lines
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -24,7 +20,6 @@ variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
 namespace Mono
 
-/-- `F_i(j)` is nested in `i`. -/
 theorem Fev_anti {Ω : Type*} (s x y : Ω → ℝ) (θW : ℝ) (c j : ℕ) {i i' : ℕ} (h : i ≤ i')
     (f : Ω) : Covariance.Fev s x y θW c j i' f ⊆ Covariance.Fev s x y θW c j i f := by
   rintro ω ⟨⟨hx, hs⟩, hw⟩
@@ -43,7 +38,6 @@ theorem Fev_anti {Ω : Type*} (s x y : Ω → ℝ) (θW : ℝ) (c j : ℕ) {i i'
   rw [← e]
   exact this
 
-/-- A probability has mass at most one on every event. -/
 theorem mass_le_one {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (hσ1 : ∑ f, σ f = 1) (E : Set Ω) :
     Covariance.mass σ E ≤ 1 := by
   calc Covariance.mass σ E ≤ Covariance.mass σ Set.univ := Covariance.mass_mono hσ (Set.subset_univ E)
@@ -52,8 +46,6 @@ theorem mass_le_one {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (hσ1 : ∑ f, �
         simp only [Set.indicator_univ]
         exact hσ1
 
-/-- A value at distance at most `δ ℓ` from a point which is `δ`-interior in its cell lies in the
-same cell. -/
 theorem gcell_eq_of_interior {θ ℓ δ v v' : ℝ} (hℓ : 0 < ℓ) (hI : Covariance.Interior θ ℓ δ v)
     (hv : |v' - v| ≤ δ * ℓ) : Covariance.gcell θ ℓ v' = Covariance.gcell θ ℓ v := by
   unfold Covariance.Interior at hI
@@ -70,7 +62,6 @@ theorem gcell_eq_of_interior {θ ℓ δ v v' : ℝ} (hℓ : 0 < ℓ) (hI : Covar
 
 end Mono
 
-/-- `f_i(j)` is nondecreasing in `i`. -/
 theorem fij_mono {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (x y S : Ω → ℝ) (θWj : ℝ) (c j : ℕ) {f : Ω}
     (hf : σ f ≠ 0) {i i' : ℕ} (hii' : i ≤ i') : fij x y S σ θWj c j i f ≤ fij x y S σ θWj c j i' f := by
   unfold fij Covariance.fval
@@ -81,7 +72,6 @@ theorem fij_mono {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (x y S : Ω → ℝ
   have := (Real.logb_le_logb (by norm_num : (1 : ℝ) < 2) hpos (lt_of_lt_of_le hpos hle)).2 hle
   linarith
 
-/-- `f_i(j) ≥ 0` for a probability `σ`. -/
 theorem fij_nonneg {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (hσ1 : ∑ f, σ f = 1) (x y S : Ω → ℝ)
     (θWj : ℝ) (c j i : ℕ) (f : Ω) : 0 ≤ fij x y S σ θWj c j i f := by
   unfold fij Covariance.fval
@@ -90,8 +80,6 @@ theorem fij_nonneg {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (hσ1 : ∑ f, σ
   have := Real.logb_nonpos (by norm_num : (1 : ℝ) < 2) h0 h1
   linarith
 
-/-- **`R_j(f) ⊂ F_n(j)`** when the last intercept `W_j(f)` is not within `(A+2)2^{-n-j}` of a line
-of the grid of width `2^{c-n-j}` (by (3.1) at level `n`); hence `f_n(j) ≤ -log σ(R_j(f))`. -/
 theorem fij_le_R {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (x y S : Ω → ℝ) (n : Ω → ℕ)
     (hx : ∀ f, 0 ≤ x f ∧ x f < 1) (hS : ∀ f, 0 ≤ S f ∧ S f < 1) {A : ℝ} (hA : 0 ≤ A)
     (θWj : ℝ) (c j : ℕ) {f : Ω} (hf : σ f ≠ 0)

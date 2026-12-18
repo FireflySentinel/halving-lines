@@ -2,25 +2,6 @@ module
 
 public import Halving.Flags
 
-/-!
-# Lemma 5.5 for the flags of a `FlagSetup`: states close to the swaps
-
-In the proof of Lemma 5.5 (`lem:dispersed`) the auxiliary system of Lemma 5.1 (`lem:local`) is
-built on a full sweep in which, at every swap, a state very close to the swap is taken, with the
-threshold in the original separating gap.  For a `StepSys` `S` and a point `(x₀, y₀)` we insert
-after every state `α < T` one more state:
-
-* at a swap `α`, the slope `S_α - δ` (`S_α` the slope of the swap) with threshold
-  `a(S_α) - δ (x_P + x_Q)/2` (`P`, `Q` the leaving and the entering point, `a(S_α)` as in (2.3));
-* otherwise the slope `σ_α + δ` with threshold `θ_α`;
-
-with `δ > 0` so small that the marked set is that of the state `α`, no point lies on the
-threshold, and `|a - s x₀ + y₀ - Y| ≤ |Y|/2` for `Y = a(S_α) - S_α x₀ + y₀ ≠ 0`
-(`exists_insOK`).  The result `refine S x₀ y₀` is again a `StepSys` (the states `2α` are the old
-ones, the states `2α+1` the new ones); its swaps are the steps `2α+1`, so its active sets and its
-crossing steps are those of `S` (`refine_active`, `refine_Xc`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -37,23 +18,16 @@ open Finset Filter Topology Flags
 
 variable {N : ℕ} (S : StepSys N)
 
-/-- `a(S)` of (2.3) at the swap of step `α`: the value of the leaving point at the slope of the
-swap. -/
 def aV (α : ℕ) : ℝ := S.exSlope α * S.x (S.out α) - S.y (S.out α)
 
-/-- The midpoint of the abscissae of the two points of the swap of step `α`. -/
 def xm (α : ℕ) : ℝ := (S.x (S.out α) + S.x (S.inn α)) / 2
 
-/-- `Y = a(S) - S x₀ + y₀` at the swap of step `α`. -/
 def zV (x0 y0 : ℝ) (α : ℕ) : ℝ := aV S α - S.exSlope α * x0 + y0
 
-/-- Slope of the state inserted after `α`. -/
 def insS (α : ℕ) (δ : ℝ) : ℝ := if S.IsEx α then S.exSlope α - δ else S.σ α + δ
 
-/-- Threshold of the state inserted after `α`. -/
 def insT (α : ℕ) (δ : ℝ) : ℝ := if S.IsEx α then aV S α - δ * xm S α else S.θ α
 
-/-- `δ` is admissible for the state inserted after `α`. -/
 structure InsOK (x0 y0 : ℝ) (α : ℕ) (δ : ℝ) : Prop where
   lo : α < S.T → S.σ α < insS S α δ
   hi : α < S.T → insS S α δ < S.σ (α + 1)
@@ -68,7 +42,6 @@ theorem tendsto_lin (c d : ℝ) : Tendsto (fun δ : ℝ => c + δ * d) (𝓝[>] 
   rw [zero_mul, add_zero] at h
   exact h.mono_left nhdsWithin_le_nhds
 
-/-- A value not on the threshold keeps its side for small `δ`. -/
 theorem ev_side {c d : ℝ} (hc : c ≠ 0) {P : Prop} (hP : 0 < c ↔ P) :
     ∀ᶠ δ in 𝓝[>] (0 : ℝ), (0 < c + δ * d ↔ P) ∧ c + δ * d ≠ 0 := by
   rcases lt_or_gt_of_ne hc with h | h
@@ -78,7 +51,6 @@ theorem ev_side {c d : ℝ} (hc : c ≠ 0) {P : Prop} (hP : 0 < c ↔ P) :
   · filter_upwards [(tendsto_lin c d).eventually_const_lt h] with δ hδ
     exact ⟨⟨fun _ => hP.1 h, fun _ => hδ⟩, hδ.ne'⟩
 
-/-- Admissible `δ` exist. -/
 theorem exists_insOK (x0 y0 : ℝ) (α : ℕ) : ∃ δ, 0 < δ ∧ InsOK S x0 y0 α δ := by
   by_cases hT : α < S.T
   swap
@@ -86,8 +58,7 @@ theorem exists_insOK (x0 y0 : ℝ) (α : ℕ) : ∃ δ, 0 < δ ∧ InsOK S x0 y0
       fun h => absurd h hT, fun hx => absurd hx.1 hT⟩⟩
   have hpos : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < δ := self_mem_nhdsWithin
   by_cases hx : S.IsEx α
-  · -- a swap
-    have hm := S.exSlope_mem hx
+  · have hm := S.exSlope_mem hx
     have hxo := S.x_out_lt_x_inn hx
     obtain ⟨ho1, ho2, hi1, hi2⟩ := S.ex_facts hx
     have hpt : ∀ i, ∀ᶠ δ in 𝓝[>] (0 : ℝ),
@@ -156,8 +127,7 @@ theorem exists_insOK (x0 y0 : ℝ) (α : ℕ) : ∃ δ, 0 < δ ∧ InsOK S x0 y0
         unfold zV; ring
       rw [e, abs_mul, abs_of_pos hδ]
       exact happ hz
-  · -- no swap
-    have hσ : S.σ α < S.σ (α + 1) := S.thr.mono α (Nat.zero_le _) hT
+  · have hσ : S.σ α < S.σ (α + 1) := S.thr.mono α (Nat.zero_le _) hT
     have hpt : ∀ i, ∀ᶠ δ in 𝓝[>] (0 : ℝ),
         (0 < (S.σ α + δ) * S.x i - S.y i - S.θ α ↔ i ∈ S.M α) ∧
         (S.σ α + δ) * S.x i - S.y i - S.θ α ≠ 0 := by
@@ -182,17 +152,14 @@ theorem exists_insOK (x0 y0 : ℝ) (α : ℕ) : ∃ δ, 0 < δ ∧ InsOK S x0 y0
     · simp only [insS, insT, if_neg hx]; rw [← sub_pos]; exact (hall i).1
     · simp only [insS, insT, if_neg hx]; exact sub_ne_zero.1 (hall i).2
 
-/-- The chosen `δ` after `α`. -/
 def δs (x0 y0 : ℝ) (α : ℕ) : ℝ := Classical.choose (exists_insOK S x0 y0 α)
 
 theorem δs_spec (x0 y0 : ℝ) (α : ℕ) : 0 < δs S x0 y0 α ∧ InsOK S x0 y0 α (δs S x0 y0 α) :=
   Classical.choose_spec (exists_insOK S x0 y0 α)
 
-/-- Slopes of the refined sweep: old states at `2α`, inserted states at `2α+1`. -/
 def rσ (x0 y0 : ℝ) (k : ℕ) : ℝ :=
   if k % 2 = 0 then S.σ (k / 2) else insS S (k / 2) (δs S x0 y0 (k / 2))
 
-/-- Thresholds of the refined sweep. -/
 def rθ (x0 y0 : ℝ) (k : ℕ) : ℝ :=
   if k % 2 = 0 then S.θ (k / 2) else insT S (k / 2) (δs S x0 y0 (k / 2))
 
@@ -210,7 +177,6 @@ theorem rθ_odd (x0 y0 : ℝ) (α : ℕ) :
     rθ S x0 y0 (2 * α + 1) = insT S α (δs S x0 y0 α) := by
   unfold rθ; rw [if_neg (by omega), show (2 * α + 1) / 2 = α by omega]
 
-/-- The marked set at the state `k` of the refined sweep is that of the old state `⌊k/2⌋`. -/
 theorem rM (x0 y0 : ℝ) {k : ℕ} (hk : k ≤ 2 * S.T) :
     thrSet S.x S.y (rσ S x0 y0) (rθ S x0 y0) k = S.M (k / 2) := by
   ext i
@@ -273,7 +239,6 @@ theorem refine_sep (x0 y0 : ℝ) : ∀ j < 2 * S.T,
       ⟨((δs_spec S x0 y0 α).2.lo (by omega)).le.trans hs.1, hs.2⟩
     exact S.sep α (by omega) hne s hs' i
 
-/-- **The refined sweep**: a state very close to every swap is inserted. -/
 def refine (x0 y0 : ℝ) : StepSys N where
   x := S.x
   y := S.y
@@ -291,7 +256,6 @@ variable (x0 y0 : ℝ)
 
 theorem refine_M {k : ℕ} (hk : k ≤ 2 * S.T) : (refine S x0 y0).M k = S.M (k / 2) :=
   rM S x0 y0 hk
-
 theorem refine_σ_odd (α : ℕ) : (refine S x0 y0).σ (2 * α + 1) = insS S α (δs S x0 y0 α) :=
   rσ_odd S x0 y0 α
 
@@ -337,7 +301,6 @@ theorem refine_active (K : Set ℝ) : (refine S x0 y0).active K = S.active K := 
     show i = S.out ((2 * α + 1) / 2) ∨ i = S.inn ((2 * α + 1) / 2)
     rwa [show (2 * α + 1) / 2 = α by omega]
 
-/-- The embedding `α ↦ 2α + 1`. -/
 def oddEmb : ℕ ↪ ℕ := ⟨fun α => 2 * α + 1, fun a b h => by simp only at h; omega⟩
 
 theorem refine_crossSteps (K : Set ℝ) (U : Finset (Fin N)) :
@@ -362,8 +325,6 @@ theorem refine_Xc (K : Set ℝ) (U : Finset (Fin N)) :
     (refine S x0 y0).Xc K U = S.Xc K U := by
   unfold StepSys.Xc
   rw [refine_active, refine_crossSteps, Finset.card_map]
-
-/-! ### Restricting `U` to the points active in `I` -/
 
 theorem active_mono {K K' : Set ℝ} (h : K ⊆ K') : S.active K ⊆ S.active K' := by
   intro i hi

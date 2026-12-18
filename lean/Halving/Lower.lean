@@ -2,31 +2,23 @@ module
 
 public import Halving.Defs
 
-/-!
-# The convex-position lower bound and well-definedness of `h`
--/
-
 @[expose] public section
 
 namespace Halving
 
-/-- Every set has at most `|S|.choose 2` halving lines. -/
 theorem halvingLines_card_le (S : Finset Pt) : (halvingLines S).card ≤ S.card.choose 2 := by
   classical
   unfold halvingLines
   calc _ ≤ (S.powersetCard 2).card := Finset.card_filter_le _ _
     _ = S.card.choose 2 := Finset.card_powersetCard _ _
 
-/-- The defining set of `h n` is bounded above. -/
 theorem h_set_bddAbove (n : ℕ) :
     BddAbove {k | ∃ S : Finset Pt, S.card = n ∧ NoThreeCollinear S ∧ (halvingLines S).card = k} := by
   refine ⟨n.choose 2, ?_⟩
   rintro k ⟨S, hS, -, rfl⟩
   exact hS ▸ halvingLines_card_le S
 
-/-- The point `(t, t^2)` of the parabola, for a natural number `t`. -/
 noncomputable def para (t : ℕ) : Pt := ((t : ℝ), (t : ℝ) ^ 2)
-
 theorem para_injective : Function.Injective para := by
   intro a b hab
   have h1 := congrArg Prod.fst hab
@@ -39,9 +31,7 @@ theorem orient_para (a b r : ℕ) :
   simp only [orient, para]
   ring
 
-/-- The first `n` points of the parabola. -/
 noncomputable def paraSet (n : ℕ) : Finset Pt := (Finset.range n).image para
-
 theorem paraSet_card (n : ℕ) : (paraSet n).card = n := by
   unfold paraSet
   rw [Finset.card_image_of_injective _ para_injective, Finset.card_range]
@@ -169,8 +159,6 @@ theorem paraSet_halvingLines_card (m : ℕ) : m ≤ (halvingLines (paraSet (m + 
         rw [Finset.card_image_of_injOn hinj, Finset.card_range]
     _ ≤ _ := Finset.card_le_card hsub
 
-/-- Points on the parabola `t ↦ (t, t^2)`, `t = 0, …, n-1`, have no three collinear and, for
-even `n`, at least `n / 2` halving lines. -/
 theorem h_lower (n : ℕ) (hn : Even n) : n / 2 ≤ h n := by
   obtain ⟨m, rfl⟩ := hn
   have hm : (m + m) / 2 = m := by omega

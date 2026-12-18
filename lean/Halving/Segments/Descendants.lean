@@ -2,16 +2,6 @@ module
 
 public import Halving.Segments.Lemma4_4
 
-/-!
-# Proposition 4.5: the excess `Δ_i` of the information of `B` levels
-
-For a level `i` and `B ≥ 1` put `Δ_i = (-log₂ P(S_{i+B} | S_i) - B - 2 log₂ B)_+`, using the full
-dyadic tree (`Dlt`).  The information of `[i, j)` for `j ≤ i + B` is at most `B + 2 log₂ B + Δ_i`
-(`sum_J_le_Dlt`).  A cell of level `i` has at most `2^B` descendants at level `i + B`
-(`mass_small_desc_le`), so `P(Δ_i > t | S_i) ≤ B^{-2} 2^{-t}` and `E[Δ_i | S_i] ≤ 2 B^{-2}`
-(`E_Dlt_le`); summed over the major positions before the stopping level, `E_sum_Dlt_le`.
--/
-
 @[expose] public section
 
 namespace Halving.Segments
@@ -21,7 +11,6 @@ open scoped Classical
 
 noncomputable section
 
-/-- `x ≤ #{t < N : t < x}` for `0 ≤ x ≤ N`. -/
 theorem le_sum_indicator {x : ℝ} (hx : 0 ≤ x) {N : ℕ} (hN : x ≤ N) :
     x ≤ ∑ t ∈ range N, (if (t : ℝ) < x then (1 : ℝ) else 0) := by
   rw [sum_boole]
@@ -38,13 +27,11 @@ namespace FlagTree
 
 variable {Ω : Type*} [Fintype Ω] (T : FlagTree Ω)
 
-/-- `Δ_i = (-log₂ P(S_{i+B} | S_i) - B - 2 log₂ B)_+` on the path of `ω`. -/
 def Dlt (B i : ℕ) (ω : Ω) : ℝ :=
   max (logb 2 (T.cm i ω) - logb 2 (T.cm (i + B) ω) - ((B : ℝ) + 2 * logb 2 B)) 0
 
 theorem Dlt_nonneg (B i : ℕ) (ω : Ω) : 0 ≤ T.Dlt B i ω := le_max_right _ _
 
-/-- The information of `[i, j)`, `j ≤ i + B`, is at most `B + 2 log₂ B + Δ_i`. -/
 theorem sum_J_le_Dlt (B : ℕ) {i j : ℕ} (ω : Ω) (hij : i ≤ j) (hj : j ≤ i + B) :
     ∑ k ∈ Ico i j, T.J k ω ≤ B + 2 * logb 2 B + T.Dlt B i ω := by
   have h1 : ∑ k ∈ Ico i j, T.J k ω = logb 2 (T.cm i ω) - logb 2 (T.cm j ω) := by
@@ -56,7 +43,6 @@ theorem sum_J_le_Dlt (B : ℕ) {i j : ℕ} (ω : Ω) (hij : i ≤ j) (hj : j ≤
       T.Dlt B i ω := le_max_left _ _
   linarith
 
-/-- The keys of the descendants `d` levels below a cell. -/
 theorem key_add_bounds (i d : ℕ) (ω : Ω) :
     2 ^ d * T.key i ω ≤ T.key (i + d) ω ∧ T.key (i + d) ω < 2 ^ d * T.key i ω + 2 ^ d := by
   induction d with
@@ -72,8 +58,6 @@ theorem key_add_bounds (i d : ℕ) (ω : Ω) :
       have h4 : T.key (i + d) ω + 1 ≤ 2 ^ d * T.key i ω + 2 ^ d := h2
       linarith
 
-/-- **At most `2^B` descendants.**  In a cell of level `i`, the flags whose cell of level `i + B`
-has mass less than `c` times that of the cell have total mass at most `2^B c` times it. -/
 theorem mass_small_desc_le (B i : ℕ) (ω₀ : Ω) (c : ℝ) (hc : 0 ≤ c) :
     T.mass ((T.cellP triv i ω₀).filter fun ω => T.cm (i + B) ω < c * T.cm i ω₀) ≤
       2 ^ B * c * T.cm i ω₀ := by
@@ -103,7 +87,6 @@ theorem mass_small_desc_le (B i : ℕ) (ω₀ : Ω) (c : ℝ) (hc : 0 ≤ c) :
     _ = 2 ^ B * c * T.cm i ω₀ := by
         rw [sum_const, hcard, nsmul_eq_mul]; push_cast; ring
 
-/-- `E[Δ_i | S_i] ≤ 2 B^{-2}` on a cell of level `i`. -/
 theorem sum_cell_Dlt_le (B : ℕ) (hB : 1 ≤ B) (i : ℕ) (ω₀ : Ω) :
     ∑ ω ∈ T.cellP triv i ω₀, T.μ ω * T.Dlt B i ω ≤
       ∑ ω ∈ T.cellP triv i ω₀, T.μ ω * (2 / (B : ℝ) ^ 2) := by
@@ -165,7 +148,6 @@ theorem sum_cell_Dlt_le (B : ℕ) (hB : 1 ≤ B) (i : ℕ) (ω₀ : Ω) :
         change _ = T.cm i ω₀ * _
         ring
 
-/-- **`E[Δ_i ; A] ≤ 2 B^{-2} P(A)`** for an event `A` determined by the cell of level `i`. -/
 theorem E_Dlt_le (B : ℕ) (hB : 1 ≤ B) (i : ℕ) (A : Ω → Prop)
     (hA : ∀ ω ω', T.key i ω' = T.key i ω → (A ω' ↔ A ω)) :
     ∑ ω, T.μ ω * (if A ω then T.Dlt B i ω else 0) ≤
@@ -184,7 +166,6 @@ theorem E_Dlt_le (B : ℕ) (hB : 1 ≤ B) (i : ℕ) (A : Ω → Prop)
     _ ≤ ∑ ω, T.μ ω * (if A ω then (1 : ℝ) else 0) * (2 / (B : ℝ) ^ 2) := h
     _ = _ := by rw [← sum_mul, mul_comm]
 
-/-- **The expected sum of `Δ_i` over the major positions** before a stopping level. -/
 theorem E_sum_Dlt_le (τ : Ω → ℕ) (hτ : T.IsStop τ) (maj : ℕ → Ω → Prop)
     (hmaj : ∀ i ω ω', T.key i ω' = T.key i ω → (maj i ω' ↔ maj i ω)) (B : ℕ) (hB : 1 ≤ B) :
     T.E (fun ω => ∑ i ∈ range (τ ω), if maj i ω then T.Dlt B i ω else 0) ≤

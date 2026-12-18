@@ -6,34 +6,6 @@ public import Halving.Lemma6_3.Lemma5_5
 public import Halving.Lemma6_3.Dispersed
 public import Halving.Lemma6_3.OtherLeaves
 
-/-!
-# Lemma 6.3, (6.8), for the process of §6.1 — hypothesis `hEq6_8` of
-`Packing.thm2_2_lower`
-
-Lemma 6.3 (`lem:heavyleaves`, (6.8)): the expected sum of the changes of
-the logarithmic local mass at the angular steps is at least
-`(1/q) E t + c₁₀ C 𝒟 - e_{6.8}`, `c₁₀ = c₃/2`.
-
-* `over_iff_heavy`: `𝒪` at segment `l+1` iff the record of the segment has the label of a leaf of
-  information `> CD`; hence `𝒪`, the scale and the class are known to the history after segment `l+1`.
-* `Oc`, `Dl`, `goodC`: on the history after `l` segments, the previous segment is `𝒪`, its scale, and
-  "the hypothesis of Lemma 5.5 holds for the recorded centre with `u₀ = CD/2`" (all measurable for
-  the history: `Oc_meas`, `Dl_meas`, `good_meas`).
-* `eq6_8_proc`: (6.8) for one choice of the random data (`LowerBound.eq6_8` through `eq6_8_seg`).  The
-  gain of the last `𝒪`-segment, whose next angular step is beyond `n`, costs at most `c₁₀ C δK`.
-* `h_eq6_8_family`, `h_eq6_8_family'`: averaged over the random choice, in exactly the form of the
-  hypothesis `hEq6_8` of `Packing.thm2_2_lower` (`c₁₀ = c₃/2`, `e_{6.8} = avg err_eq6_8`); in `h_eq6_8_family'` the
-  term `E Σ (a_l - t_l)_+` is bounded by (6.5) (`Rectangles.SegModel.eq6_5_pos`).
-
-Explicit hypotheses (per choice `θ`): `HypL55` (Lemma 5.5 on the history cells, from
-`Marks.lemma5_5` and the auxiliary system of Lemma 5.1: `Halving/Lemma6_3/Lemma5_5.lean`), `HypDisp` (§6.4, the hypothesis of
-Lemma 5.5 on far classes of probability `≥ 2^{-2D}`: `Halving/Lemma6_3/Dispersed.lean`), `hNear` and `hSmall`
-(the `D`-weighted mass of the `𝒪`-leaves near a midline, resp. in classes of probability
-`< 2^{-2D}`: `Halving/Lemma6_3/OtherLeaves.lean` and the random choices), `hnext` (§4.3: at most one selected
-segment per path is followed by a segment with `a_{l+1} < c_t K/3`, from the tree model: complete
-segments have `a ≥ c_t K`), and `c₂ C δK / 2 < c_t K / 6`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -50,13 +22,10 @@ open Finset Process Packing LowerBound Rectangles
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-! ### `𝒪` and the records -/
-
 section One
 
 variable {π : Proc N Φ C} (hH : π.Hyp)
 
-/-- `𝒪` at segment `l+1` iff the record of the segment is that of a leaf of information `> CD`. -/
 theorem over_iff_heavy (l : ℕ) (g : Φ) : Proc.Over hH l g ↔ heavyLab (π.recOf l g).lab := by
   constructor
   · intro ho
@@ -82,14 +51,10 @@ theorem recOf_meas {l : ℕ} {g g' : Φ}
     (h : π.model.obs (3 * (l + 1)) g = π.model.obs (3 * (l + 1)) g') : π.recOf l g = π.recOf l g' :=
   (π.hist_succ_inj ((π.obs3_eq (l + 1) g g').1 h)).2.2
 
-/-- The scale of the segment ending at history `l` (`l ≥ 1`). -/
 def Dl (l : ℕ) (g : Φ) : ℝ := π.Dsc (l - 1) g
 
-/-- The segment ending at history `l` is `𝒪`. -/
 def Oc (l : ℕ) (g : Φ) : Prop := 1 ≤ l ∧ heavyLab (π.recOf (l - 1) g).lab
 
-/-- The cell after `l` segments is `𝒪` and the hypothesis of Lemma 5.5 holds there for some point
-`(x₀, y₀)` with `u₀ = CD/2`. -/
 def goodC (α : ℝ) (l : ℕ) (g : Φ) : Prop :=
   Oc π l g ∧ ∃ (x0 y0 : ℝ) (Fs : Finset Φ),
     DispHyp (condH π l g) Fs (Yof π x0 y0) α (π.Cc * Dl π l g / 2)
@@ -120,19 +85,13 @@ theorem good_meas (α : ℝ) : MeasP π.model (goodC π α) := by
 
 end One
 
-/-! ### (6.8) for one choice of the random data -/
-
-/-- The error of (6.8): `n((1/q) log₂ C_q + c₅) + c₁₀ C (δK + e_near + e_small + δK (4/α)(1 + (6/(c_t K)) X))`,
-`c₁₀ = c₃/2`, where `X` bounds `E Σ_l (a_l - t_l)_+`. -/
 def err_eq6_8 (q Cq c3 c5 α ctK Cc δK : ℝ) (n : ℕ) (eNear eSmall X : ℝ) : ℝ :=
   n * ((1 / q) * Real.logb 2 Cq + c5)
     + c3 / 2 * Cc * (δK + eNear + eSmall + δK * ((4 / α) * (1 + (6 / ctK) * X)))
 
-/-- `E Σ_{l<n} (a_l - t_l)_+`. -/
 def Xpos (π : Proc N Φ C) (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n, max (π.model.al l g - π.model.tl l g) 0)
 
-/-- The `𝒪`-sum on the histories and `𝒟`: only the last segment is lost. -/
 theorem Dover_le_Osum {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) :
     Dover hH n ≤ ∑ g, π.μ g * ∑ l ∈ range n, (if Oc π l g then Dl π l g else 0) + π.δK := by
   have hpt : ∀ g, ∑ l ∈ range n, (if Proc.Over hH l g then π.Dsc l g else 0) ≤
@@ -164,10 +123,6 @@ theorem Dover_le_Osum {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (n : �
     _ = ∑ g, π.μ g * ∑ l ∈ range n, (if Oc π l g then Dl π l g else 0) + π.δK := by
         simp only [mul_add, sum_add_distrib, ← sum_mul, π.μ_sum, one_mul]
 
-/-- **(6.8) for one choice of the random data** (Lemma 6.3): with `c₁₀ = c₃/2`,
-  `(1/q) E t + c₁₀ C 𝒟 - err_eq6_8 ≤ E Σ_l log₂ (r(I_l,U_l)/r(I_{l+1},U_l))`.
-`hnext`: at most one selected segment per path is followed by a segment with `a_{l+1} < c_t K/3`
-(an `𝒪`-segment is selected, `over_iff_heavy`). -/
 theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.model.RData q Cq Cv C8)
     (hR : R.rr = π.rr) (hq : 0 < q) (hCq : 1 ≤ Cq) (n : ℕ) (c2 c3 c5 α ctK : ℝ)
     (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2) (hC : 0 ≤ π.Cc) (hδ : 0 < π.δK)
@@ -185,7 +140,7 @@ theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
         - err_eq6_8 q Cq c3 c5 α ctK π.Cc π.δK n eNear eSmall (Xpos π n)
       ≤ Ang π n := by
   have hDsc0 : ∀ l g, 0 ≤ π.Dsc l g := fun l g => π.Dsc_nonneg hδ.le l g
-  -- the loss on the 𝒪-cells which are not good
+
   have hNG : ∑ g, π.model.μ g * ∑ l ∈ range n, (if Oc π l g ∧ ¬ goodC π α l g then Dl π l g else 0)
       ≤ eNear + eSmall := by
     have hpt : ∀ g, ∑ l ∈ range n, (if Oc π l g ∧ ¬ goodC π α l g then Dl π l g else 0) ≤
@@ -315,9 +270,6 @@ theorem eq6_8_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
   rw [e4]
   linarith
 
-/-! ### Averaged over the random choice -/
-
-/-- `RData` with the constant of (5.1) raised to `max C_q 1`. -/
 def bumpR {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
     {M : SegModel Ω K A} {q Cq Cv C8 : ℝ} (R : M.RData q Cq Cv C8) :
     M.RData q (max Cq 1) Cv C8 :=
@@ -331,9 +283,6 @@ theorem bumpR_rr {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [Decida
 
 variable {Θ : Type} [Fintype Θ] {w : Θ → ℝ}
 
-/-- **(6.8) averaged over the random choice, in the form of the hypothesis `hEq6_8` of
-`Packing.thm2_2_lower`**, with `c₁₀ = c₃/2` and `e_{6.8} = avg w (err_eq6_8 …)` (constant of (5.1) taken as
-`max C_q 1`). -/
 theorem h_eq6_8_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {q Cq Cv C8 d L E52 a0 epsC43 ellMax s x : ℝ}
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
@@ -370,7 +319,6 @@ theorem h_eq6_8_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
   rw [avg_sub, avg_add, avg_smul, avg_smul] at this
   linarith
 
-/-- (6.5) bounds `E Σ_l (a_l - t_l)_+` by `E(v + z) + n / ln 2` (`Rectangles.SegModel.eq6_5_pos`). -/
 theorem Xpos_le (π : Proc N Φ C) (n : ℕ) : Xpos π n ≤ Ev π n + Ez π n + n / Real.log 2 := by
   have := π.model.eq6_5_pos n (fun g => π.μ_pos g)
   unfold Xpos Ev Ez Ex
@@ -390,7 +338,6 @@ theorem err_eq6_8_mono {q Cq c3 c5 α ctK Cc δK : ℝ} {n : ℕ} {eNear eSmall 
   have h4 : 0 ≤ c3 / 2 * Cc := by positivity
   nlinarith
 
-/-- **(6.8) averaged, with (6.5)**: as `h_eq6_8_family`, with `X = E(v + z) + n / ln 2`. -/
 theorem h_eq6_8_family' (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {q Cq Cv C8 d L E52 a0 epsC43 ellMax s x : ℝ}
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)

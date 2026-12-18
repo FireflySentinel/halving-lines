@@ -3,37 +3,18 @@ module
 public import Halving.Covariance.Finite
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
-/-!
-# §3.2 of the paper: dyadic cells and shifted grids
-
-Coordinates in a segment are normalized as in §3.2: slopes s and abscissae x are measured so
-that the depth-n slope cell S_n and the depth-n horizontal cell X_n are the dyadic cells
-⌊2^n s⌋ and ⌊2^n x⌋, with left ends s_n and x_n.  For a shift θ and a width ℓ, the grid cell of
-a value v is ⌊(v - θ)/ℓ⌋; grids of widths ℓ, 2ℓ, 4ℓ, … with the same shift are nested.
-
-* W_j = y - s (x - x_j) and Z_i = y - s_i x ((3.6) and below).
-* Interior θ ℓ δ v : v is at relative distance at least δ from the boundary of its cell
-  (the boundary conditions of Lemma 3.2 and (3.12)).
-* volume_not_interior_le : for a uniform shift the probability that a fixed value is not
-  interior is at most 4δ.
--/
-
 @[expose] public section
 
 namespace Halving.Covariance
 
 open Finset MeasureTheory
 
-/-- Index of the dyadic cell of depth n containing t. -/
 noncomputable def dcell (n : ℕ) (t : ℝ) : ℤ := ⌊(2 : ℝ) ^ n * t⌋
 
-/-- Left end of the dyadic cell of depth n containing t. -/
 noncomputable def dleft (n : ℕ) (t : ℝ) : ℝ := (dcell n t : ℝ) / 2 ^ n
 
-/-- Index of the cell of width ℓ of the grid shifted by θ containing v. -/
 noncomputable def gcell (θ ℓ v : ℝ) : ℤ := ⌊(v - θ) / ℓ⌋
 
-/-- v is at relative distance at least δ from the boundary of its cell of width ℓ. -/
 def Interior (θ ℓ δ v : ℝ) : Prop :=
   δ ≤ Int.fract ((v - θ) / ℓ) ∧ Int.fract ((v - θ) / ℓ) + δ < 1
 
@@ -46,7 +27,6 @@ theorem lt_dleft_add (n : ℕ) (t : ℝ) : t < dleft n t + 1 / 2 ^ n := by
   unfold dleft dcell
   rw [← add_div, lt_div_iff₀ (by positivity), mul_comm]
   exact Int.lt_floor_add_one _
-
 theorem dleft_eq_of_dcell_eq {n : ℕ} {t t' : ℝ} (h : dcell n t = dcell n t') :
     dleft n t = dleft n t' := by
   unfold dleft; rw [h]

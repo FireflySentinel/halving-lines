@@ -2,22 +2,12 @@ module
 
 public import Halving.Forks.Siblings
 
-/-!
-# §4.2: Lemma 4.2 and Corollary 4.3 from the activity, (2.1) and Lemma 4.1
-
-The hypotheses of Lemma4_2Data are derived, for every choice of representatives, from the
-activity of slope intervals with (2.1) (ActData) and from the neighbouring-rank comparison
-followed by Lemma 4.1 on disjoint subintervals (Lemma4_1Int).  The hypothesis Lemma4_1Win is
-kept in the statements; the present proof does not use it.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
 open Finset Real
 
-/-- Lemma 4.2, (4.3), from the activity, (2.1) and Lemma 4.1. -/
 theorem lemma4_2_geom (p : ℝ) (hp : 1 < p) (CA : ℝ → ℝ) (CI CL : ℝ → ℕ → ℝ)
     (hCL : ∀ ξ b1, 0 ≤ CL ξ b1) {η : ℝ} (hη : 0 < η) :
     ∃ l : ℝ, 0 < l ∧ ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
@@ -36,7 +26,6 @@ theorem lemma4_2_geom (p : ℝ) (hp : 1 < p) (CA : ℝ → ℝ) (CI CL : ℝ →
   exact h6 C (C.lemma4_2data G hb hp0 (fun ω hω ξ hξ =>
     (C.withRep ω hω).hypB_of_lemma4_1 (G.withRep ω hω) hb hI hξ)) hbL hN hL0
 
-/-- Corollary 4.3 from the activity, (2.1) and Lemma 4.1. -/
 theorem cor4_3_geom (p : ℝ) (hp : 1 < p) (CA : ℝ → ℝ) (CI CL : ℝ → ℕ → ℝ)
     (hCL : ∀ ξ b1, 0 ≤ CL ξ b1) {η : ℝ} (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]

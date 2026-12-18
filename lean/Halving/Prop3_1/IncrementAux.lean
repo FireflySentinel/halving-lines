@@ -2,14 +2,6 @@ module
 
 public import Halving.Prop3_1.Defs
 
-/-!
-# (3.13) for Proposition 3.1: auxiliary lemmas
-
-Bridges between the finite-measure languages of `Covariance`, `MutualInfo`, `Likelihood`; dyadic cells; the candidates of a
-good position; the pair `f, f' ∈ R_j(f)` (same `S_i` for `i ≤ n`, same `X_j`, close `Z_i, W_j`); the
-labels of (3.7) as events of `Covariance`; the two terms `D_{ij}` in the form of Lemma 3.2.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -58,7 +50,6 @@ theorem massI_eq {β : Type*} [DecidableEq β] (μ : Ω → ℝ) (W : Ω → β)
     · rw [if_pos hw, Set.indicator_apply, if_pos ((h ω h0).1 hw)]
     · rw [if_neg hw, Set.indicator_apply, if_neg (fun hs => hw ((h ω h0).2 hs))]
 
-/-- `MutualInfo.klCond` at `f` is `Covariance.kl` for the atoms of `(Y, Z)` and `Z` at `f`. -/
 theorem klCond_eq_kl {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     (μ : Ω → ℝ) (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) (f : Ω) (E F : Set Ω)
     (hE : ∀ ω, μ ω ≠ 0 → (ω ∈ E ↔ Y ω = Y f ∧ Z ω = Z f))
@@ -89,7 +80,6 @@ theorem klCond_eq_kl {α β γ : Type*} [DecidableEq α] [DecidableEq β] [Decid
   rw [hFa a, hFc]
   ring
 
-/-- `MutualInfo.condExp` at `f` is `Covariance.avg` over the atom of `G` at `f`. -/
 theorem condExp_eq_avg {β : Type*} [DecidableEq β] (μ : Ω → ℝ) (G : Ω → β) (Fn Ψ : Ω → ℝ)
     (f : Ω) (E : Set Ω) (hE : ∀ ω, μ ω ≠ 0 → (ω ∈ E ↔ G ω = G f))
     (hΨ : ∀ ω ∈ E, μ ω ≠ 0 → Fn ω = Ψ ω) :
@@ -108,8 +98,6 @@ theorem condExp_eq_avg {β : Type*} [DecidableEq β] (μ : Ω → ℝ) (G : Ω �
       rw [if_neg hg, Set.indicator_apply, if_neg hm, zero_mul]
 
 end Bridge
-
-/-! ## Dyadic cells -/
 
 section Cells
 
@@ -144,7 +132,6 @@ theorem dleft_le_dleft {i n : ℕ} (hin : i ≤ n) (t : ℝ) : Covariance.dleft 
 
 end Cells
 
-
 section MoreCells
 
 theorem dcell_div_pow (i d : ℕ) (t : ℝ) : Covariance.dcell i t = Covariance.dcell (i + d) t / 2 ^ d := by
@@ -178,8 +165,6 @@ theorem gcell_eq_of_close {θ δ v v' A : ℝ} {B i j : ℕ}
 
 end MoreCells
 
-/-! ## The setting of §3 -/
-
 variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 variable {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ} {major : ℕ → ℤ → Prop} {K : ℕ}
 
@@ -208,7 +193,6 @@ theorem cand_iff_dcell (hH : Hyp σ P x y S n major K) (r0 t : ℕ) (m : Fin (2 
   push_cast
   rw [Sn_cast hH, Sn_cast hH]
 
-/-- The candidate `m` is the interval `[m/2^{r₀+1}, (m+1)/2^{r₀+1})` of the local angle variable. -/
 theorem cand_iff_mem (hH : Hyp σ P x y S n major K) {f ω : Ω} (r0 t : ℕ)
     (m : Fin (2 ^ (r0 + 1))) (hω : Covariance.dcell t (S ω) = Covariance.dcell t (S f)) :
     cand S r0 t m ω ↔ 2 ^ t * (S ω - Covariance.dleft t (S f)) ∈
@@ -243,7 +227,6 @@ theorem gPS_iff (hH : Hyp σ P x y S n major K) (t : ℕ) (f ω : Ω) :
   unfold gPS scell
   rw [Prod.mk.injEq, Sn_eq_iff hH]
 
-/-- The candidate cell `m` of a good position, given `P, S_t`, is the cell `k` of depth `t + 1 + r₀`. -/
 theorem cand_set (hH : Hyp σ P x y S n major K) {f : Ω} {r0 t : ℕ} {k d : ℤ} (hd0 : 0 ≤ d)
     (hd1 : d < 2 ^ (r0 + 1)) (hk : k = 2 ^ (r0 + 1) * scell S t f + d)
     (m : Fin (2 ^ (r0 + 1))) (hm : ((m : ℕ) : ℤ) = d) (Q : Ω → Prop)
@@ -275,8 +258,6 @@ theorem cand_set (hH : Hyp σ P x y S n major K) {f : Ω} {r0 t : ℕ} {k d : �
     rw [hc, hs, hm, hk]
     rfl
 
-/-- **The candidates of a good position** (with `σ(f) ≠ 0`): two candidate cells, one in each half of
-`S_t`, at distance `≥ γ` in the local angle variable, each of `σ(· | P, S_t) ≥ α`. -/
 theorem good_cands (hH : Hyp σ P x y S n major K) {α γ : ℝ} {r0 t : ℕ} {f : Ω} (hf : σ f ≠ 0)
     (hG : good σ P S major α γ r0 t f) :
     ∃ m₁ m₂ : Fin (2 ^ (r0 + 1)), (m₁ : ℕ) < 2 ^ r0 ∧ 2 ^ r0 ≤ (m₂ : ℕ) ∧
@@ -337,10 +318,6 @@ theorem good_cands (hH : Hyp σ P x y S n major K) {α γ : ℝ} {r0 t : ℕ} {f
       le_div_iff₀ hden]
     exact hmR
 
-/-! ### The pair `f, f' ∈ R_j(f)` -/
-
-/-- For `f' ∈ R_j(f)` and `i ≤ n(f)`: same `S_i` and `X_j`, and `Z_i`, `W_j` differ by at most
-`(A+3) 2^{-i-j}` (`MutualInfo.pair_close`). -/
 theorem pair_close' (hH : Hyp σ P x y S n major K) {A : ℝ} (hA : 0 ≤ A) {f f' : Ω} {j i : ℕ}
     (hR : f' ∈ Rset x y S n A j f) (hi : i ≤ n f) :
     Covariance.dcell i (S f') = Covariance.dcell i (S f) ∧ Covariance.dcell j (x f') = Covariance.dcell j (x f) ∧
@@ -390,7 +367,6 @@ theorem pair_close' (hH : Hyp σ P x y S n major K) {A : ℝ} (hA : 0 ≤ A) {f 
     rw [← mul_sub, abs_mul, abs_of_pos hp] at h2
     rw [mul_comm]; exact h2
 
-/-- Lemma 3.2's separation of the two fine horizontal cells. -/
 theorem sepB (hH : Hyp σ P x y S n major K) {f f' : Ω} {j r : ℕ} {κ : ℝ}
     (hκ : 4 / 2 ^ r ≤ κ / 2) (hfar : κ / 2 ^ j ≤ |x f - x f'|) {ω ω' : Ω}
     (h1 : Xn x (j + r) ω = Xn x (j + r) f) (h2 : Xn x (j + r) ω' = Xn x (j + r) f') :
@@ -411,8 +387,6 @@ theorem sepB (hH : Hyp σ P x y S n major K) {f f' : Ω} {j r : ℕ} {κ : ℝ}
   calc κ / 2 ≤ κ - 2 / 2 ^ r := by linarith
     _ = 2 ^ j * (κ / 2 ^ j - 2 * (1 / 2 ^ (j + r))) := e.symm
     _ ≤ 2 ^ j * |x ω - x ω'| := mul_le_mul_of_nonneg_left key hp.le
-
-/-! ### The labels of (3.7) as events of `Covariance` -/
 
 theorem lU_iff (hH : Hyp σ P x y S n major K) (θW : ℕ → ℝ) (B j i : ℕ) (f ω : Ω) :
     lU x y S θW B j i ω = lU x y S θW B j i f ↔
@@ -443,7 +417,6 @@ theorem lR_iff (hH : Hyp σ P x y S n major K) (θZ : ℕ → ℝ) (B c k i j : 
   simp only [Covariance.Gev, Covariance.cellEv, Covariance.gridEv, Set.mem_inter_iff, Set.mem_setOf_eq, gc, Zv]
   tauto
 
-/-- **The two terms `D_{ij}`** at a flag `f₀` of `S_i, X_j, H, T` of `f`, in the form of Lemma 3.2. -/
 theorem kl_terms (hH : Hyp σ P x y S n major K) (θW θZ : ℕ → ℝ) (B r i j : ℕ) {χ : ℝ}
     {f f₀ : Ω} (hP : f₀ ∈ Covariance.Pev S x i j f) (hHc : f₀ ∈ Covariance.Hev S x y (θW j) B i j f)
     (hTc : f₀ ∈ Covariance.Tev S x y (θZ i) B i j f) (hk : Dij σ x y S θW θZ B r i j f₀ ≤ χ) :

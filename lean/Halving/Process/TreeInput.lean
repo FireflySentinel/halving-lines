@@ -4,38 +4,6 @@ public import Halving.SlopeTree
 public import Halving.Process
 public import Halving.Process.LocalMass
 
-/-!
-# The input of the process of §6.1 from a tree model
-
-For a tree model `M : SlopeTree.TreeModel` and the parameters
-`σ : SegPar` of the segments (§4.3: `λ₀, α, γ, r₀, K, B, g, Λ₀` and the offset `o`):
-
-* `bM o K l`: the number of the major position before which the path is cut after `l` segments:
-  `0` for `l = 0`, and `h + (l - 1) K` with `h = o + 2` (§4.3: cuts just before `i_h, i_{h+K}, …`).
-* `dpt M σ l g`: the depth of the end angle cell after `l` segments of the flag `g`: the major
-  position `i_{bM l}` of the path of `g` (`Segments.FlagTree.pathOf`), or the stopping level
-  `τ = M.stop g` (the depth of `E`) if the path has fewer than `bM l` major positions.  It is a
-  stopping time for the slope (`dpt_congr`).
-* `cF M σ l g = (dpt, key)`: the end angle cell after `l` segments; `cellA`, `parentA`: the same as
-  a function of the slope, and the parent map; `scA`, `wcA`: left end and width of a cell
-  (`[θ + 2k/2^d, θ + 2(k+1)/2^d)`).
-* `selA`: segment `l+1` is selected iff `l ≥ 1` and, for some flag with the same point and the same
-  end cell, the segment ending before `dpt (l+1)` is selected (`PathData.Sel`, Proposition 4.5);
-  by `sel_congr` this is the selection of the flag itself (`selA_iff`).
-* `treeInput M σ : Process.Input`: points, coordinates and local mass of `M.F`, equally likely flags, the
-  point and the slope of a flag, the cells and the selection above.  The local mass is
-  `r(I, U) = M.F.r (ocHull I) U` (`ocHull`: order-connected hull); it equals `M.F.r I U` for every
-  interval `I` (`treeInput_r_eq`), and with it (5.2) holds for all slope sets, as `Proc.R_eq5_2` requires.
-
-Results for every process `π` with `π.toInput = treeInput M σ`:
-* `hyp_A`: `Proc.Hyp` (given `1 ≤ π.A`);
-* `sel_iff_A`: `π.selected l g ↔ 1 ≤ l ∧ (path of g).Sel … (dpt (l+1) g)`;
-* `R_eq5_2_A`: `Proc.R_eq5_2 d L E52` from (5.2) for intervals (the form of `SlopeTree.treeModels_exist`);
-* `exists_rdata_A`: the local masses `Rectangles.SegModel.RData` (constants independent of the model);
-* `sum_sel_ge`, `Nsel_ge`: the expected number of selected segments of the process is at least the
-  expected number `M.nsel` of selected segments of the tree model with the offset `o`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -50,9 +18,6 @@ namespace TreeInput
 
 open Finset Process SlopeTree Flags Forks Segments
 
-/-! ## The order-connected hull -/
-
-/-- The order-connected hull of a set of reals. -/
 def ocHull (I : Set ℝ) : Set ℝ := {s | ∃ a ∈ I, ∃ b ∈ I, a ≤ s ∧ s ≤ b}
 
 theorem subset_ocHull (I : Set ℝ) : I ⊆ ocHull I := fun s hs => ⟨s, hs, s, hs, le_rfl, le_rfl⟩
@@ -68,9 +33,6 @@ theorem ocHull_eq {I : Set ℝ} (hI : I.OrdConnected) : ocHull I = I := by
   obtain ⟨a, ha, b, hb, h1, h2⟩ := hs
   exact hI.out ha hb ⟨h1, h2⟩
 
-/-! ## Dyadic slope cells -/
-
-/-- Equal cells at a depth give equal cells at every smaller depth. -/
 theorem cidx_coarse_add (θ x y : ℝ) (d : ℕ) :
     ∀ k : ℕ, cidx θ (d + k) x = cidx θ (d + k) y → cidx θ d x = cidx θ d y
   | 0, h => h
@@ -83,12 +45,6 @@ theorem cidx_coarse (θ x y : ℝ) {d d' : ℕ} (hdd : d ≤ d') (h : cidx θ d'
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hdd
   exact cidx_coarse_add θ x y d k h
 
-/-! ## Parameters and segment boundaries -/
-
-/-- The parameters of the segments of the tree model (§4.3, Proposition 4.5): the threshold `λ₀` of the
-major positions, the good positions `GoodAt pt λ₀ α γ r₀`, the number `K` of major positions of a
-complete segment, the interval length `B` of (3.4), the proportion `g` of good positions, the bound
-`Λ₀` of Proposition 4.5 and the offset `o` (`h = o + 2`). -/
 structure SegPar where
   lam0 : ℝ
   α : ℝ
@@ -100,8 +56,6 @@ structure SegPar where
   Lam : ℝ
   o : ℕ
 
-/-- The number of the major position before which the path is cut after `l` segments:
-`b_0 = 0`, `b_l = h + (l - 1) K` with `h = o + 2`. -/
 def bM (o K : ℕ) (l : ℕ) : ℕ := if l = 0 then 0 else o + 2 + (l - 1) * K
 
 theorem bM_zero (o K : ℕ) : bM o K 0 = 0 := by simp [bM]
@@ -117,26 +71,19 @@ theorem bM_mono (o K l : ℕ) : bM o K l ≤ bM o K (l + 1) := by
   · obtain ⟨m, rfl⟩ : ∃ m, l = m + 1 := ⟨l - 1, by omega⟩
     rw [bM_succ, bM_succ]
     exact Nat.add_le_add_left (Nat.mul_le_mul_right K (Nat.le_succ m)) _
-
 theorem bM_le_of_le (o K : ℕ) {l l' : ℕ} (h : l ≤ l') : bM o K l ≤ bM o K l' :=
   monotone_nat_of_le_succ (bM_mono o K) h
 
 variable (M : TreeModel) (σ : SegPar)
 
-/-- The path of a flag (`Segments.FlagTree.pathOf`, the tree model). -/
 abbrev pth (g : M.Φ) : PathData := M.path σ.lam0 σ.α σ.γ σ.r0 g
 
-/-- The predicate whose first witness is the depth of the boundary after `l` segments. -/
 def bpred (l : ℕ) (g : M.Φ) (i : ℕ) : Prop :=
   M.stop g ≤ i ∨ bM σ.o σ.K l ≤ (pth M σ g).mc (i + 1)
 
 theorem bpred_ex (l : ℕ) (g : M.Φ) : ∃ i, bpred M σ l g i := ⟨M.stop g, Or.inl le_rfl⟩
 
-/-- **The depth of the end angle cell after `l` segments**: the major position `i_{b_l}` of the
-path, or the stopping level `τ` (the depth of `E`) when the path has fewer than `b_l` major
-positions. -/
 def dpt (l : ℕ) (g : M.Φ) : ℕ := Nat.find (bpred_ex M σ l g)
-
 variable {M σ}
 
 theorem dpt_spec (l : ℕ) (g : M.Φ) : bpred M σ l g (dpt M σ l g) := Nat.find_spec (bpred_ex M σ l g)
@@ -149,8 +96,6 @@ theorem dpt_le {l : ℕ} {g : M.Φ} {i : ℕ} (h : bpred M σ l g i) : dpt M σ 
 
 theorem dpt_le_stop (l : ℕ) (g : M.Φ) : dpt M σ l g ≤ M.stop g := dpt_le (Or.inl le_rfl)
 
-/-- Below the stopping level, the boundary after `l` segments is at most `i` iff at least `b_l`
-major positions lie in `[0, i]`. -/
 theorem dpt_le_iff {l : ℕ} {g : M.Φ} {i : ℕ} (hi : i < M.stop g) :
     dpt M σ l g ≤ i ↔ bM σ.o σ.K l ≤ (pth M σ g).mc (i + 1) := by
   constructor
@@ -174,8 +119,6 @@ theorem dpt_mono' {l l' : ℕ} (h : l ≤ l') (g : M.Φ) : dpt M σ l g ≤ dpt 
   | refl => exact le_rfl
   | step _ ih => exact ih.trans (dpt_mono (σ := σ) _ g)
 
-/-- **The boundary depth is a stopping time**: it is determined by the slope cell at any depth
-`D` beyond it. -/
 theorem dpt_congr {l D : ℕ} {g g' : M.Φ} (h : M.T.key D g' = M.T.key D g)
     (hd : dpt M σ l g ≤ D) : dpt M σ l g' = dpt M σ l g := by
   have hk : ∀ i ≤ D, M.T.key i g' = M.T.key i g := fun i hi => M.T.key_eq_of_le hi h
@@ -203,8 +146,6 @@ theorem dpt_congr {l D : ℕ} {g g' : M.Φ} (h : M.T.key D g' = M.T.key D g)
     · apply hmin; right
       rw [hU _ hD]; exact h1
 
-/-- When the path has fewer than `b_l` major positions, the boundary after `l` segments is the
-stopping level. -/
 theorem dpt_eq_stop {l : ℕ} {g : M.Φ} (h : (pth M σ g).nM < bM σ.o σ.K l) :
     dpt M σ l g = M.stop g := by
   apply le_antisymm (dpt_le_stop l g)
@@ -216,7 +157,6 @@ theorem dpt_eq_stop {l : ℕ} {g : M.Φ} (h : (pth M σ g).nM < bM σ.o σ.K l) 
     have e : (pth M σ g).nM = (pth M σ g).mc (M.stop g) := rfl
     omega
 
-/-- The major position `i_{b_l}` below the stopping level is the boundary after `l` segments. -/
 theorem dpt_eq_of_maj {l : ℕ} {g : M.Φ} {p : ℕ} (hp : p < M.stop g) (hmaj : (pth M σ g).maj p)
     (hmc : (pth M σ g).mc p + 1 = bM σ.o σ.K l) : dpt M σ l g = p := by
   apply le_antisymm (dpt_le (Or.inr (by rw [(pth M σ g).mc_succ_of_maj hmaj]; omega)))
@@ -227,8 +167,6 @@ theorem dpt_eq_of_maj {l : ℕ} {g : M.Φ} {p : ℕ} (hp : p < M.stop g) (hmaj :
   · have := (pth M σ g).mc_mono (show dpt M σ l g + 1 ≤ p by omega)
     omega
 
-/-- **A boundary below the stopping level is a major position**: if `b_l ≥ 1` and
-`dpt l g < τ`, then `dpt l g = i_{b_l}`. -/
 theorem dpt_maj {l : ℕ} {g : M.Φ} (hl : 1 ≤ bM σ.o σ.K l) (hlt : dpt M σ l g < M.stop g) :
     (pth M σ g).maj (dpt M σ l g) ∧ (pth M σ g).mc (dpt M σ l g) + 1 = bM σ.o σ.K l := by
   have h1 : bM σ.o σ.K l ≤ (pth M σ g).mc (dpt M σ l g + 1) := by
@@ -250,13 +188,9 @@ theorem dpt_maj {l : ℕ} {g : M.Φ} (hl : 1 ≤ bM σ.o σ.K l) (hlt : dpt M σ
   · rw [if_neg hm] at h3
     omega
 
-/-! ## End angle cells -/
-
 variable (M σ)
 
-/-- **The end angle cell after `l` segments** of a flag: its depth and the key of the slope there. -/
 def cF (l : ℕ) (g : M.Φ) : ℕ × ℤ := (dpt M σ l g, M.T.key (dpt M σ l g) g)
-
 theorem key_zero (g : M.Φ) : M.T.key 0 g = 0 := cidx_zero (M.C.rootS g).1 (M.C.rootS g).2
 
 variable {M σ}
@@ -284,27 +218,17 @@ theorem cF_congr {l : ℕ} {g g' : M.Φ} (h : cF M σ (l + 1) g' = cF M σ (l + 
 
 variable (M σ)
 
-/-- The end angle cell after `l` segments as a function of the slope (flags have distinct slopes;
-other slopes get the root cell). -/
 def cellA (l : ℕ) (s : ℝ) : ℕ × ℤ :=
   if h : ∃ g : M.Φ, M.F.flagSlope g.1 = s then cF M σ l h.choose else (0, 0)
 
-/-- The parent map: the end cell after `l` segments from the end cell after `l + 1`. -/
 def parentA (l : ℕ) (c : ℕ × ℤ) : ℕ × ℤ :=
   if h : ∃ g : M.Φ, cF M σ (l + 1) g = c then cF M σ l h.choose else (0, 0)
 
-/-- Left end of the cell `(d, k)`: `θ + 2k/2^d`. -/
 def scA (c : ℕ × ℤ) : ℝ := M.θ + 2 * (c.2 : ℝ) / 2 ^ c.1
-
-/-- Width of the cell `(d, k)`: `2/2^d`. -/
 def wcA (c : ℕ × ℤ) : ℝ := 2 / 2 ^ c.1
 
-/-- The slope interval of a cell. -/
 def IcA (c : ℕ × ℤ) : Set ℝ := Set.Ico (scA M c) (scA M c + wcA c)
 
-/-- **The selection** of segment `k` (`k ≥ 2`) at the point `p` with end cell `c`: some flag with
-point `p` and end cell `c` after `k` segments has the segment ending before `dpt k` selected
-(Proposition 4.5, `ν = c_* g/8`). -/
 def selA (k : ℕ) (p : Fin M.N) (c : ℕ × ℤ) : Bool :=
   decide (2 ≤ k ∧ ∃ g : M.Φ, M.pt g = p ∧ cF M σ k g = c ∧
     (pth M σ g).Sel σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam (dpt M σ k g))
@@ -327,7 +251,6 @@ theorem cellA_zero (s : ℝ) : cellA M σ 0 s = (0, 0) := by
   split_ifs with h
   · exact cF_zero _
   · rfl
-
 theorem cellA_parent (l : ℕ) (s : ℝ) : cellA M σ l s = parentA M σ l (cellA M σ (l + 1) s) := by
   by_cases h : ∃ g : M.Φ, M.F.flagSlope g.1 = s
   · obtain ⟨g, rfl⟩ := h
@@ -339,7 +262,6 @@ theorem cellA_parent (l : ℕ) (s : ℝ) : cellA M σ l s = parentA M σ l (cell
     · rfl
 
 theorem wcA_pos (c : ℕ × ℤ) : 0 < wcA c := by unfold wcA; positivity
-
 theorem mem_IcA_iff (c : ℕ × ℤ) (s : ℝ) : s ∈ IcA M c ↔ cidx M.θ c.1 s = c.2 := by
   have hw : (0 : ℝ) < cw c.1 := by unfold cw; positivity
   have e1 : scA M c = M.θ + (c.2 : ℝ) * cw c.1 := by unfold scA cw; ring
@@ -379,12 +301,6 @@ theorem cell_nest_A (l : ℕ) (g : M.Φ) :
   dsimp only [cF] at hs ⊢
   exact cidx_coarse M.θ s (M.F.flagSlope g.1) (dpt_mono (σ := σ) l g) hs
 
-/-! ## The selection -/
-
-/-- **The selection of the process is that of the tree model**: segment `l+1` of `g` is selected iff
-`l ≥ 1` and the segment ending before `dpt (l+1) g` is selected (`Segments.FlagTree.sel_congr`: the
-selection only depends on the point and the slope cell at the end of the segment, which is the
-end cell). -/
 theorem selA_iff (l : ℕ) (g : M.Φ) :
     selA M σ (l + 1) (M.pt g) (cellA M σ (l + 1) (M.F.flagSlope g.1)) = true ↔
       1 ≤ l ∧ (pth M σ g).Sel σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam (dpt M σ (l + 1) g) := by
@@ -407,11 +323,8 @@ theorem selA_iff (l : ℕ) (g : M.Φ) :
   · rintro ⟨hl, hS⟩
     exact ⟨by omega, g, rfl, rfl, hS⟩
 
-/-! ## The input -/
-
 variable (M σ)
 
-/-- **The input of the process of §6.1 on a tree model.** -/
 def treeInput : Input M.N M.Φ (ℕ × ℤ) where
   x := M.F.x
   y := M.F.y
@@ -435,19 +348,15 @@ def treeInput : Input M.N M.Φ (ℕ × ℤ) where
 
 variable {M σ}
 
-/-- On intervals the local mass of the input is that of the flag setup. -/
 theorem treeInput_r_eq {I : Set ℝ} (hI : I.OrdConnected) (U : Finset (Fin M.N)) :
     (treeInput M σ).r I U = M.F.r I U := by
   show M.F.r (ocHull I) U = M.F.r I U
   rw [ocHull_eq hI]
 
-/-! ## The process on the input -/
-
 section Proc
 
 variable (π : Proc M.N M.Φ (ℕ × ℤ))
 
-/-- **`Proc.Hyp`** for every process on the input (aspect ratio `A ≥ 1`). -/
 theorem hyp_A (hI : π.toInput = treeInput M σ) (hA : 1 ≤ π.A) : π.Hyp := by
   rcases π with ⟨I0, Pa, θ⟩
   obtain rfl : I0 = treeInput M σ := hI
@@ -461,8 +370,6 @@ theorem hyp_A (hI : π.toInput = treeInput M σ) (hA : 1 ≤ π.A) : π.Hyp := b
       cell_disj := fun l g g' h => cell_disj_A l g g' h
       cell_nest := fun l g => cell_nest_A l g }
 
-/-- The coordinates, points, slopes, masses and cell geometry of a process on the input (for
-`Packing.pt_mass_le`, `Packing.ell_le_tree` and the like). -/
 theorem fields_A (hI : π.toInput = treeInput M σ) :
     π.x = M.F.x ∧ π.y = M.F.y ∧ π.P = M.pt ∧ π.S = (fun f => M.F.flagSlope f.1) ∧
       π.μ = (fun _ => 1 / (Fintype.card M.Φ : ℝ)) ∧ π.sc = scA M ∧ π.wc = wcA := by
@@ -470,7 +377,6 @@ theorem fields_A (hI : π.toInput = treeInput M σ) :
   obtain rfl : I0 = treeInput M σ := hI
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- **The selection of the process is that of the tree model.** -/
 theorem sel_iff_A (hI : π.toInput = treeInput M σ) (l : ℕ) (g : M.Φ) :
     π.selected l g ↔
       1 ≤ l ∧ (pth M σ g).Sel σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam (dpt M σ (l + 1) g) := by
@@ -478,15 +384,12 @@ theorem sel_iff_A (hI : π.toInput = treeInput M σ) (l : ℕ) (g : M.Φ) :
   obtain rfl : I0 = treeInput M σ := hI
   exact selA_iff l g
 
-/-- The end cell after `l` segments of a flag in the process. -/
 theorem cell_A (hI : π.toInput = treeInput M σ) (l : ℕ) (g : M.Φ) :
     π.cell l (π.S g) = cF M σ l g := by
   rcases π with ⟨I0, Pa, θ⟩
   obtain rfl : I0 = treeInput M σ := hI
   exact cellA_flag l g
 
-/-- **(5.2) for events of the process** (`Proc.R_eq5_2`), from (5.2) for intervals in the form of
-`SlopeTree.treeModels_exist` (`Flags.lemma2_4_lemma5_1_eq5_2`). -/
 theorem R_eq5_2_A (hI : π.toInput = treeInput M σ) {d L E52 : ℝ}
     (h52 : ∀ (I : Set ℝ), I.OrdConnected → ∀ (U : Finset (Fin M.N)) (E : Finset (ℕ × Fin M.N)),
       (∀ f ∈ E, f ∈ M.F.flags → M.F.flagSlope f ∈ I ∧ f.2 ∈ U) → 0 < M.F.prob E →
@@ -518,10 +421,6 @@ theorem R_eq5_2_A (hI : π.toInput = treeInput M σ) {d L E52 : ℝ}
   exact this
 
 end Proc
-
-/-- **The local masses** (`Rectangles.SegModel.RData`) of every process on the inputs `treeInput`: with
-`q > p ≥ 1` and (2.1) (`Flags.Prop_eq2_1 p`) the constants `C_q, C_v, C₈ > 0` do not depend on the
-model, the segment parameters or the process. -/
 theorem exists_rdata_A {p q : ℝ} (hp : 1 ≤ p) (h4 : Prop_eq2_1 p) (hq : p < q) :
     ∃ Cq Cv C8 : ℝ, 0 < Cq ∧ 0 < Cv ∧ 0 < C8 ∧
       ∀ (M : TreeModel) (σ : SegPar) (π : Proc M.N M.Φ (ℕ × ℤ)), π.toInput = treeInput M σ →
@@ -554,16 +453,10 @@ theorem exists_rdata_A {p q : ℝ} (hp : 1 ≤ p) (h4 : Prop_eq2_1 p) (hq : p < 
   · intro s
     exact flag_r_le_one M.F _
 
-/-! ## The number of selected segments -/
-
 section Count
 
 variable (π : Proc M.N M.Φ (ℕ × ℤ))
 
-/-- Pathwise: the number of selected segments among the first `n` of the process is at least the
-number `M.nsel` of selected segments of the tree model that are complete segments for the offset
-`o`, once the path has fewer than `b_n` major positions.  A selected segment ending before
-`i_s` with `s - 2 = o + l K` is segment `l + 1` of the process. -/
 theorem sum_sel_ge (hI : π.toInput = treeInput M σ) (hK : 0 < σ.K) (n : ℕ) (g : M.Φ)
     (hn : (pth M σ g).nM < bM σ.o σ.K n) :
     M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o g ≤
@@ -575,7 +468,7 @@ theorem sum_sel_ge (hI : π.toInput = treeInput M σ) (hK : 0 < σ.K) (n : ℕ) 
   have hnsel : M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o g = (A.card : ℝ) := rfl
   have hsum : ∑ l ∈ range n, (if π.selected l g then (1 : ℝ) else 0) = (Cs.card : ℝ) := by
     rw [hCs, Finset.sum_boole]
-  -- the segment number of a selected end
+
   have key : ∀ p ∈ A, D.maj p ∧ 1 ≤ (D.mc p - 1) / σ.K ∧
       bM σ.o σ.K ((D.mc p - 1) / σ.K + 1) = D.mc p + 1 := by
     intro p hp
@@ -617,8 +510,6 @@ theorem sum_sel_ge (hI : π.toInput = treeInput M σ) (hK : 0 < σ.K) (n : ℕ) 
   rw [hnsel, hsum]
   exact_mod_cast hAC
 
-/-- **The expected number of selected segments** of the process (`Packing.Nsel π n`, written out) is
-at least the expectation of `M.nsel` (the tree model, `SlopeTree.treeModels_exist`). -/
 theorem Nsel_ge (hI : π.toInput = treeInput M σ) (hK : 0 < σ.K) (n : ℕ)
     (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) :
     M.T.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o) ≤
@@ -634,9 +525,6 @@ theorem Nsel_ge (hI : π.toInput = treeInput M σ) (hK : 0 < σ.K) (n : ℕ)
 
 end Count
 
-
-/-! ## The angle information of the whole path -/
-
 section Ang
 
 variable (π : Proc M.N M.Φ (ℕ × ℤ))
@@ -645,7 +533,6 @@ theorem mu_A (hI : π.toInput = treeInput M σ) (g : M.Φ) : π.μ g = M.T.μ g 
   rw [show π.μ = (treeInput M σ).μ from congrArg Input.μ hI]
   rfl
 
-/-- The stopping level is determined by the slope cell at its own depth. -/
 theorem stop_congr {g g' : M.Φ} (h : M.T.key (M.stop g) g' = M.T.key (M.stop g) g) :
     M.stop g' = M.stop g := by
   have hτ : ∀ i ≤ M.stop g, (i < M.stop g' ↔ i < M.stop g) :=
@@ -657,7 +544,6 @@ theorem stop_congr {g g' : M.Φ} (h : M.T.key (M.stop g) g' = M.T.key (M.stop g)
     have h2 := not_le.1 h1
     exact lt_irrefl _ ((hτ _ h2.le).2 h2)
 
-/-- After `n` segments with `b_n` beyond the last major position, the end cell is `E` (depth `τ`). -/
 theorem cF_end {n : ℕ} {g : M.Φ} (hn : (pth M σ g).nM < bM σ.o σ.K n) :
     cF M σ n g = (M.stop g, M.T.key (M.stop g) g) := by
   simp only [cF, dpt_eq_stop hn]
@@ -675,9 +561,6 @@ theorem cF_end_eq_iff {n : ℕ} (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) (
   · intro h
     rw [stop_congr h, h]
 
-/-- **The angle information along the whole path** (`∑ a_l` of §6.1, `Rectangles.SegModel.aSum`) is the
-information `∑_{i < τ} J_i` of the stopping cell `E` of the tree model, once `b_n` lies beyond the last
-major position of every path. -/
 theorem aSum_A (hI : π.toInput = treeInput M σ) {n : ℕ} (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n)
     (g : M.Φ) : π.model.aSum n g = ∑ i ∈ range (M.stop g), M.T.J i g := by
   have hμ := mu_A π hI
@@ -698,8 +581,6 @@ theorem aSum_A (hI : π.toInput = treeInput M σ) {n : ℕ} (hn : ∀ g, (pth M 
   rw [show M.T.cmP FlagTree.triv 0 g = 1 from M.T.cm_zero g, Real.logb_one, zero_sub] at h1
   exact h1.symm
 
-/-- `Θ = a₀ log₂ m ≤ ∑ a_l` on every path (the stopping cell has mass at most `m^{-a₀}`;
-hypothesis `hC43a` of `Packing.HypEq6_2` with `a₀ = (1 + d)/2`, `L = log₂ m`). -/
 theorem Theta_le_aSum_A (hI : π.toInput = treeInput M σ) {n : ℕ}
     (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) (g : M.Φ) : M.Θ ≤ π.model.aSum n g := by
   rw [aSum_A π hI hn g]
@@ -719,8 +600,6 @@ theorem Theta_le_aSum_A (hI : π.toInput = treeInput M σ) {n : ℕ}
   rw [h1]
   linarith
 
-/-- The expectation of `∑ a_l` (`Packing.EaSum π n`, written out) is `E[∑_{i<τ} J_i] = H(E)` of the tree model
-(Corollary 4.3 in `SlopeTree.treeModels_exist` bounds it by `Θ + η log₂ m`: hypothesis `hC43b`). -/
 theorem EaSum_A (hI : π.toInput = treeInput M σ) {n : ℕ} (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) :
     ∑ g, π.μ g * π.model.aSum n g = M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) := by
   unfold FlagTree.E

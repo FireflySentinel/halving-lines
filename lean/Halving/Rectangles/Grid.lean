@@ -2,31 +2,6 @@ module
 
 public import Halving.Rectangles.Prob
 
-/-!
-# §6.1: the spatial grid of a selected segment
-
-On a selected segment the conditional distribution `σ_e` of the point is split along a nested
-dyadic rectangle tree `Q_j` (every cell has at most four children).  A path stops at the first
-cell of mass at most `2^{-D}` (a leaf), or at a cell with a single point (an indivisible heavy
-atom).  Cells of mass `> 2^{-D}` are heavy; a tip is a heavy cell with a single point or with no
-heavy child.  Each heavy cell chooses a tip below it, inside a heavy child when it is not a tip
-itself, and each tip chooses a center point in a child carrying at least a quarter of its mass.
-
-Results (`Tree X C` is the abstract nested partition; `dyadicTree` realises it by the shifted
-dyadic grid in the sheared coordinates `(x, y - s_J x)`):
-
-* `exists_stops`: every path stops (the point set is finite);
-* `leaf_eq_of_mem`, `leaf_disjoint`: leaves are disjoint;
-* `card_leaves_le`: at most `2^{CD}` distinct leaves of information at most `CD` (ordinary leaves);
-* `card_image_desc_le`: the `b₀` extra layers give at most `4^{b₀}` small rectangles;
-* `card_centers_lt`: fewer than `2^D` distinct centers (the tips are disjoint and heavy);
-* `center_mem_parent`, `center_not_mem_leaf`: for a leaf of information `> CD`, the selected
-  center of its parent lies in another child of the parent;
-* `card_leaves_per_center_le`: for a fixed center and parent depth there are at most four
-  such leaves;
-* `categories_le`: the number of records of a selected segment is at most `2^{CD + 2(b₀+1)}`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -36,9 +11,6 @@ namespace Rectangles
 
 open Finset
 
-/-- A nested hierarchy of partitions of a finite set of points with a probability `σ`:
-`cell j x` is the depth-`j` cell of `x`; the root is one cell, cells are nested, distinct points
-are eventually separated, and every cell has at most four children. -/
 structure Tree (X : Type*) [Fintype X] [DecidableEq X] (C : Type*) [DecidableEq C] where
   σ : X → ℝ
   nonneg : ∀ x, 0 ≤ σ x
@@ -53,10 +25,8 @@ namespace Tree
 
 variable {X : Type*} [Fintype X] [DecidableEq X] {C : Type*} [DecidableEq C] (T : Tree X C)
 
-/-- The depth-`j` cell of `x` as a set of points. -/
 def node (j : ℕ) (x : X) : Finset X := univ.filter (fun y => T.cell j y = T.cell j x)
 
-/-- Its mass. -/
 noncomputable def mass (j : ℕ) (x : X) : ℝ := ∑ y ∈ T.node j x, T.σ y
 
 variable {T}
@@ -93,7 +63,6 @@ theorem mass_eq_massOf (j : ℕ) (x : X) : T.mass j x = massOf T.σ (T.cell j) (
 
 variable (T)
 
-/-- From some depth on, every cell is a single point. -/
 theorem exists_level_singleton : ∃ J, ∀ j, J ≤ j → ∀ x, T.node j x = {x} := by
   have : ∀ p : X × X, ∃ j, p.1 ≠ p.2 → T.cell j p.1 ≠ T.cell j p.2 := by
     intro p
@@ -112,22 +81,16 @@ theorem exists_level_singleton : ∃ J, ∀ j, J ≤ j → ∀ x, T.node j x = {
     exact hf (y, x) hne (cell_le hle hy)
   · rintro rfl; rfl
 
-/-! ### Leaves -/
-
-/-- The path of `x` stops at depth `j`: the cell has mass at most `2^{-D}` or a single point. -/
 def Stops (D : ℝ) (j : ℕ) (x : X) : Prop :=
   T.mass j x ≤ (2 : ℝ) ^ (-D) ∨ (T.node j x).card ≤ 1
 
-/-- **Every path stops**, since the point set is finite. -/
 theorem exists_stops (D : ℝ) (x : X) : ∃ j, T.Stops D j x := by
   obtain ⟨J, hJ⟩ := T.exists_level_singleton
   exact ⟨J, Or.inr (by rw [hJ J le_rfl x, card_singleton])⟩
 
 open Classical in
-/-- Depth of the leaf (or indivisible heavy atom) of `x`. -/
 noncomputable def leafLevel (D : ℝ) (x : X) : ℕ := Nat.find (T.exists_stops D x)
 
-/-- The leaf of `x`. -/
 noncomputable def leaf (D : ℝ) (x : X) : Finset X := T.node (T.leafLevel D x) x
 
 variable {T}
@@ -139,11 +102,9 @@ theorem stops_leafLevel (D : ℝ) (x : X) : T.Stops D (T.leafLevel D x) x := by
 theorem not_stops_of_lt {D : ℝ} {x : X} {j : ℕ} (h : j < T.leafLevel D x) : ¬ T.Stops D j x := by
   classical
   exact Nat.find_min (T.exists_stops D x) h
-
 theorem stops_congr {D : ℝ} {j : ℕ} {x y : X} (h : T.cell j x = T.cell j y) :
     T.Stops D j x ↔ T.Stops D j y := by
   unfold Stops; rw [mass_congr h, node_congr h]
-
 theorem leafLevel_eq_of_mem {D : ℝ} {x y : X} (h : y ∈ T.leaf D x) :
     T.leafLevel D y = T.leafLevel D x := by
   classical
@@ -162,7 +123,6 @@ theorem leaf_eq_of_mem {D : ℝ} {x y : X} (h : y ∈ T.leaf D x) : T.leaf D y =
 
 theorem self_mem_leaf (D : ℝ) (x : X) : x ∈ T.leaf D x := self_mem_node _ _
 
-/-- **Leaves are disjoint.** -/
 theorem leaf_disjoint {D : ℝ} {x y : X} (h : T.leaf D x ≠ T.leaf D y) :
     Disjoint (T.leaf D x) (T.leaf D y) := by
   rw [Finset.disjoint_left]
@@ -171,9 +131,6 @@ theorem leaf_disjoint {D : ℝ} {x y : X} (h : T.leaf D x ≠ T.leaf D y) :
 
 variable (T)
 
-/-! ### Children and descendants -/
-
-/-- The children of a cell carry its mass. -/
 theorem sum_children (k : ℕ) (y : X) :
     ∑ a ∈ (T.node k y).image (T.cell (k + 1)), massOf T.σ (T.cell (k + 1)) a = T.mass k y := by
   rw [sum_massOf_eq]
@@ -186,7 +143,6 @@ theorem sum_children (k : ℕ) (y : X) :
     exact mem_node.2 ((T.nest k w z hwz).symm.trans (mem_node.1 hw))
   · intro hz; exact ⟨z, hz, rfl⟩
 
-/-- Some child carries at least a quarter of the mass. -/
 theorem exists_quarter (k : ℕ) (y : X) : ∃ p ∈ T.node k y, T.mass k y ≤ 4 * T.mass (k + 1) p := by
   by_contra hcon
   push Not at hcon
@@ -207,7 +163,6 @@ theorem exists_quarter (k : ℕ) (y : X) : ∃ p ∈ T.node k y, T.mass k y ≤ 
   have := mass_nonneg (T := T) k y
   nlinarith
 
-/-- **Extra layers.**  A cell has at most `4^b` descendants `b` levels down. -/
 theorem card_image_desc_le (j : ℕ) (x : X) (b : ℕ) :
     ((T.node j x).image (T.cell (j + b))).card ≤ 4 ^ b := by
   induction b with
@@ -236,13 +191,8 @@ theorem card_image_desc_le (j : ℕ) (x : X) (b : ℕ) :
       _ ≤ 4 ^ b * 4 := Nat.mul_le_mul_right 4 ih
       _ = 4 ^ (b + 1) := by ring
 
-/-! ### Heavy cells, tips and centers -/
-
-/-- A heavy cell: mass `> 2^{-D}`. -/
 def Heavy (D : ℝ) (j : ℕ) (x : X) : Prop := (2 : ℝ) ^ (-D) < T.mass j x
 
-/-- A tip (terminal heavy node): a heavy cell that is a single point (indivisible heavy atom) or
-has no heavy child, at any depth of the stopped tree, not only the deepest level. -/
 def IsTip (D : ℝ) (j : ℕ) (x : X) : Prop :=
   T.Heavy D j x ∧ ((T.node j x).card ≤ 1 ∨ ∀ y ∈ T.node j x, ¬ T.Heavy D (j + 1) y)
 
@@ -258,8 +208,6 @@ theorem isTip_congr {D : ℝ} {j : ℕ} {x y : X} (h : T.cell j x = T.cell j y) 
 
 variable (T)
 
-/-- Below every heavy cell there is a tip; if the cell is not a tip, the tip lies in a heavy
-child. -/
 theorem exists_tip_below (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
     ∃ k y, j ≤ k ∧ y ∈ T.node j x ∧ T.IsTip D k y ∧
       (¬ T.IsTip D j x → ∃ c ∈ T.node j x, T.Heavy D (j + 1) c ∧ y ∈ T.node (j + 1) c) := by
@@ -294,7 +242,6 @@ theorem exists_tip_below (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
       have := node_mono (T := T) (Nat.le_succ j) y hy'
       rwa [node_eq_of_mem hy] at this
 
-/-- Specification of the tip chosen below the depth-`j` cell `a`. -/
 def TipSpec (D : ℝ) (j : ℕ) (a : C) (p : ℕ × X) : Prop :=
   T.cell j p.2 = a ∧ j ≤ p.1 ∧ T.IsTip D p.1 p.2 ∧
     ∀ x, T.cell j x = a → ¬ T.IsTip D j x →
@@ -309,8 +256,6 @@ theorem exists_tipSpec (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
   obtain ⟨c, hc1, hc2, hc3⟩ := hc hnt'
   exact ⟨c, mem_node.1 hc1, hc2, mem_node.1 hc3⟩
 
-/-- Specification of the center chosen in the depth-`k` cell `a`: a point of it whose child
-carries at least a quarter of the cell's mass. -/
 def CtrSpec (k : ℕ) (a : C) (p : X) : Prop :=
   T.cell k p = a ∧ massOf T.σ (T.cell k) a ≤ 4 * T.mass (k + 1) p
 
@@ -321,29 +266,24 @@ theorem exists_ctrSpec (k : ℕ) (y : X) : ∃ p, T.CtrSpec k (T.cell k y) p := 
 variable [Nonempty X]
 
 open Classical in
-/-- The chosen center of the depth-`k` cell `a`. -/
 noncomputable def ctrOf (k : ℕ) (a : C) : X :=
   if h : ∃ p, T.CtrSpec k a p then h.choose else Classical.arbitrary X
 
 open Classical in
-/-- The tip chosen below the depth-`j` cell `a`. -/
 noncomputable def tipOf (D : ℝ) (j : ℕ) (a : C) : ℕ × X :=
   if h : ∃ p, T.TipSpec D j a p then h.choose else (j, Classical.arbitrary X)
 
-/-- **The selected center** of the depth-`j` cell `a`: the center of its chosen tip. -/
 noncomputable def cen (D : ℝ) (j : ℕ) (a : C) : X :=
   T.ctrOf (T.tipOf D j a).1 (T.cell (T.tipOf D j a).1 (T.tipOf D j a).2)
 
 theorem ctrOf_spec (k : ℕ) (y : X) : T.CtrSpec k (T.cell k y) (T.ctrOf k (T.cell k y)) := by
   have h := T.exists_ctrSpec k y
   unfold ctrOf; rw [dite_eq_left h]; exact h.choose_spec
-
 theorem tipOf_spec (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
     T.TipSpec D j (T.cell j x) (T.tipOf D j (T.cell j x)) := by
   have h := T.exists_tipSpec D j x hH
   unfold tipOf; rw [dite_eq_left h]; exact h.choose_spec
 
-/-- The center of a heavy cell lies in the cell. -/
 theorem center_mem_parent (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
     T.cen D j (T.cell j x) ∈ T.node j x := by
   obtain ⟨h1, h2, _, _⟩ := T.tipOf_spec D j x hH
@@ -353,7 +293,6 @@ theorem center_mem_parent (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
   unfold cen
   rw [cell_le h2 c1, h1]
 
-/-- The center of a heavy non-singleton cell lies in a child of mass `> 2^{-D}/4`. -/
 theorem center_child_heavy (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x)
     (hcard : 1 < (T.node j x).card) :
     (2 : ℝ) ^ (-D) / 4 < T.mass (j + 1) (T.cen D j (T.cell j x)) := by
@@ -362,8 +301,7 @@ theorem center_child_heavy (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x)
   obtain ⟨c1, c2⟩ := T.ctrOf_spec p.1 p.2
   have hcen : T.cen D j (T.cell j x) = T.ctrOf p.1 (T.cell p.1 p.2) := rfl
   by_cases hxt : T.IsTip D j x
-  · -- the cell is a tip: the chosen tip is the cell itself
-    have hchild : ∀ y ∈ T.node j x, ¬ T.Heavy D (j + 1) y := by
+  · have hchild : ∀ y ∈ T.node j x, ¬ T.Heavy D (j + 1) y := by
       rcases hxt.2 with h | h
       · exact absurd h (not_le.2 hcard)
       · exact h
@@ -399,9 +337,6 @@ theorem center_child_heavy (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x)
     have : (0 : ℝ) < (2 : ℝ) ^ (-D) := Real.rpow_pos_of_pos (by norm_num) _
     linarith
 
-/-- **The center of the parent of a leaf of information `> CD` is not in the leaf.**
-If the leaf of `x` is at depth `j+1` with mass `< 2^{-CD} ≤ 2^{-D}/4`, its parent is heavy and
-not a single point, and the parent's center lies in another child. -/
 theorem center_not_mem_leaf (D CD : ℝ) (hCD : D + 2 ≤ CD) (j : ℕ) (x : X)
     (hlev : T.leafLevel D x = j + 1) (hlight : T.mass (j + 1) x < (2 : ℝ) ^ (-CD)) :
     T.Heavy D j x ∧ T.cen D j (T.cell j x) ∈ T.node j x ∧
@@ -421,7 +356,6 @@ theorem center_not_mem_leaf (D CD : ℝ) (hCD : D + 2 ≤ CD) (j : ℕ) (x : X)
   linarith
 
 open Classical in
-/-- **At most four leaves per center and parent depth.** -/
 theorem card_leaves_per_center_le (D : ℝ) (j : ℕ) (c : X) :
     ((univ.filter (fun x => T.Heavy D j x ∧ T.cen D j (T.cell j x) = c)).image
       (T.cell (j + 1))).card ≤ 4 := by
@@ -432,7 +366,6 @@ theorem card_leaves_per_center_le (D : ℝ) (j : ℕ) (c : X) :
   rw [hx.2] at this
   exact mem_node.2 (mem_node.1 this).symm
 
-/-- Tips of distinct centers are disjoint. -/
 theorem tips_disjoint (D : ℝ) (k k' : ℕ) (y y' : X) (ht : T.IsTip D k y) (ht' : T.IsTip D k' y')
     (hne : T.ctrOf k (T.cell k y) ≠ T.ctrOf k' (T.cell k' y')) (hkk : k ≤ k') :
     Disjoint (T.node k y) (T.node k' y') := by
@@ -441,8 +374,7 @@ theorem tips_disjoint (D : ℝ) (k k' : ℕ) (y y' : X) (ht : T.IsTip D k y) (ht
   have e1 : T.cell k' z = T.cell k' y' := mem_node.1 hz'
   have e2 : T.cell k y' = T.cell k y := (cell_le hkk e1).symm.trans (mem_node.1 hz)
   rcases Nat.lt_or_ge k k' with hlt | hge
-  · -- the deeper tip lies in the shallower one
-    have hy' : y' ∈ T.node k y := mem_node.2 e2
+  · have hy' : y' ∈ T.node k y := mem_node.2 e2
     rcases ht.2 with hcard | hchild
     · have hsing : T.node k y = {y} := by
         apply eq_singleton_iff_unique_mem.2
@@ -471,7 +403,6 @@ theorem tips_disjoint (D : ℝ) (k k' : ℕ) (y y' : X) (ht : T.IsTip D k y) (ht
     subst hk
     exact hne (by rw [e2])
 
-/-- **Fewer than `2^D` centers.** -/
 theorem card_centers_lt (D : ℝ) (F : Finset X)
     (hF : ∀ c ∈ F, ∃ j x, T.Heavy D j x ∧ T.cen D j (T.cell j x) = c) :
     (F.card : ℝ) < (2 : ℝ) ^ D := by
@@ -508,9 +439,6 @@ theorem card_centers_lt (D : ℝ) (F : Finset X)
 
 end Tree
 
-/-- **Number of records of a selected segment.**  The selection bit, at most `2^{CD}` ordinary
-leaves with `4^{b₀}` small rectangles each, at most `2^D` centers with a binary flag, and the
-heavy-atom category: at most `2^{CD + 2(b₀+1)}` records when `C ≥ 1`, `D ≥ 0`, `b₀ ≥ 1`. -/
 theorem categories_le (C D : ℝ) (b0 : ℕ) (hC : 1 ≤ C) (hD : 0 ≤ D) (hb0 : 1 ≤ b0) :
     1 + (2 : ℝ) ^ (C * D) * 4 ^ b0 + 2 * (2 : ℝ) ^ D + 1
       ≤ (2 : ℝ) ^ (C * D + 2 * ((b0 : ℝ) + 1)) := by
@@ -529,10 +457,6 @@ theorem categories_le (C D : ℝ) (b0 : ℕ) (hC : 1 ≤ C) (hD : 0 ≤ D) (hb0 
   rw [hR, pow_succ]
   nlinarith
 
-/-! ### The shifted dyadic grid -/
-
-/-- The depth-`j` cell of a point in the shifted anisotropic dyadic grid, in the sheared
-coordinates `(x, y - s x)`, with root offsets `ox, oy` and root widths `wx, wy`. -/
 noncomputable def dyadicCell (s ox oy wx wy : ℝ) (j : ℕ) (p : ℝ × ℝ) : ℤ × ℤ :=
   (⌊(2 : ℝ) ^ j * (p.1 - ox) / wx⌋, ⌊(2 : ℝ) ^ j * ((p.2 - s * p.1) - oy) / wy⌋)
 
@@ -541,7 +465,6 @@ theorem floor_half (u : ℝ) (j : ℕ) : ⌊(2 : ℝ) ^ j * u⌋ = ⌊(2 : ℝ) 
   congr 1
   push_cast
   ring
-
 theorem dyadicCell_nest (s ox oy wx wy : ℝ) (j : ℕ) (p q : ℝ × ℝ)
     (h : dyadicCell s ox oy wx wy (j + 1) p = dyadicCell s ox oy wx wy (j + 1) q) :
     dyadicCell s ox oy wx wy j p = dyadicCell s ox oy wx wy j q := by
@@ -571,8 +494,6 @@ theorem dyadicCell_children (s ox oy wx wy : ℝ) (j : ℕ) (p q : ℝ × ℝ)
   · omega
   · omega
 
-/-- The shifted dyadic grid on a finite family of distinct points whose sheared coordinates lie
-in the root rectangle `[ox, ox + wx) × [oy, oy + wy)` is a `Tree`. -/
 noncomputable def dyadicTree {X : Type*} [Fintype X] [DecidableEq X] (pt : X → ℝ × ℝ)
     (hpt : Function.Injective pt) (σ : X → ℝ) (hσ : ∀ x, 0 ≤ σ x) (hσ1 : ∑ x, σ x = 1)
     (s ox oy wx wy : ℝ) (hwx : 0 < wx) (hwy : 0 < wy)
@@ -600,7 +521,7 @@ noncomputable def dyadicTree {X : Type*} [Fintype X] [DecidableEq X] (pt : X →
   nest j x y h := dyadicCell_nest s ox oy wx wy j (pt x) (pt y) h
   sep x y hxy := by
     have hne := hpt.ne hxy
-    -- some sheared coordinate differs
+
     have hcoord : (pt x).1 ≠ (pt y).1 ∨
         (pt x).2 - s * (pt x).1 ≠ (pt y).2 - s * (pt y).1 := by
       by_contra hcon

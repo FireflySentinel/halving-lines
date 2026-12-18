@@ -2,24 +2,12 @@ module
 
 public import Mathlib
 
-/-!
-# Information toolkit for §4.2
-
-Elementary finite information inequalities used in §4.2 of the proof.
-
-* gibbs_fiber, gibbs_cond: the comparison (2.5) in counting form.  For a finite set of
-  equally likely outcomes, the information of a variable Y (conditional on X) is at most
-  log (1 / q) on average, for any sub-probability weights q.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
 open Finset Real
 
-/-- (2.5), single fibre: uniform outcomes in Ψ, a variable Y, weights q of total mass at
-most one on the values of Y. -/
 theorem gibbs_fiber {φ β : Type*} [DecidableEq β] (Ψ : Finset φ) (Y : φ → β) (q : β → ℝ)
     (hq : ∀ f ∈ Ψ, 0 < q (Y f)) (hsum : ∑ b ∈ Ψ.image Y, q b ≤ 1) :
     ∑ f ∈ Ψ, Real.log ((Ψ.card : ℝ) / (Ψ.filter (fun g => Y g = Y f)).card)
@@ -69,8 +57,6 @@ theorem gibbs_fiber {φ β : Type*} [DecidableEq β] (Ψ : Finset φ) (Y : φ �
   rw [Finset.sum_sub_distrib] at hsum'
   linarith
 
-/-- (2.5), conditional form: Y given X, with weights q (X f) of total mass at most one
-on each fibre of X. -/
 theorem gibbs_cond {φ α β : Type*} [DecidableEq α] [DecidableEq β] (Φ : Finset φ)
     (X : φ → α) (Y : φ → β) (q : α → β → ℝ)
     (hq : ∀ f ∈ Φ, 0 < q (X f) (Y f))
@@ -115,7 +101,6 @@ theorem gibbs_cond {φ α β : Type*} [DecidableEq α] [DecidableEq β] (Φ : Fi
   · have := hsum f0 hf0
     simpa [hΨ] using this
 
-/-- Entropy of a variable is at most the log of the number of its values. -/
 theorem ent_le_log_card {φ β : Type*} [DecidableEq β] (Ψ : Finset φ) (Y : φ → β) :
     ∑ f ∈ Ψ, Real.log ((Ψ.card : ℝ) / (Ψ.filter (fun g => Y g = Y f)).card)
       ≤ Ψ.card * Real.log ((Ψ.image Y).card) := by

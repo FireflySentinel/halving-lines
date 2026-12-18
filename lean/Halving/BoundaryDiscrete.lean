@@ -2,22 +2,12 @@ module
 
 public import Halving.Boundary
 
-/-!
-# (2.6) for discrete shifts
-
-The proof of Theorem 2.2 uses discrete shifts `ω₀ + a / 2^J`, `a : Fin k → Fin (2^J)`, uniformly, so that all
-expectations are finite sums.  Same quantities as `Halving.Boundary` (`countedTrunc`,
-`countedFull`), levels `j < J'` with `J' ≤ J`; the sample is off the shift lattice.  Compared
-with `Boundary.eq2_6` there is an extra error `8 k (1+C) D 2^{J'} / 2^J`.
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Finset
 
-/-- The discrete shift with index `a`. -/
 noncomputable def dshift {k : ℕ} (ω₀ : Fin k → ℝ) (J : ℕ) (a : Fin k → Fin (2 ^ J)) :
     Fin k → ℝ :=
   fun c => ω₀ c + (a c : ℝ) / 2 ^ J
@@ -28,10 +18,6 @@ open Boundary
 
 variable {k : ℕ}
 
-/-! ## Grid points of the discretely shifted grids -/
-
-/-- At a level `ℓ ≤ J`, the grid points of the shift `dshift ω₀ J a` are points of the level-`J`
-grid of `ω₀`. -/
 lemma dshift_grid (ω₀ : Fin k → ℝ) {J ℓ : ℕ} (hℓ : ℓ ≤ J) (a : Fin k → Fin (2 ^ J)) (c : Fin k)
     (n : ℤ) :
     dshift ω₀ J a c + n / 2 ^ ℓ =
@@ -44,7 +30,6 @@ lemma dshift_grid (ω₀ : Fin k → ℝ) {J ℓ : ℕ} (hℓ : ℓ ≤ J) (a : 
   field_simp
   ring
 
-/-- The sample is off every grid of level `ℓ ≤ J`. -/
 lemma avoid_level (ω₀ z : Fin k → ℝ) {J ℓ : ℕ} (hℓ : ℓ ≤ J)
     (hz : ∀ c, ∀ n : ℤ, z c ≠ ω₀ c + n / 2 ^ J) (a : Fin k → Fin (2 ^ J)) :
     ∀ c (n : ℤ), z c ≠ dshift ω₀ J a c + n / 2 ^ ℓ := by
@@ -52,7 +37,6 @@ lemma avoid_level (ω₀ z : Fin k → ℝ) {J ℓ : ℕ} (hℓ : ℓ ≤ J)
   rw [dshift_grid ω₀ hℓ a c n]
   exact hz c _
 
-/-- Separation from the level-`i` grid when `z` is off it. -/
 lemma exists_sep_lvl {ω z : Fin k → ℝ} {i : ℕ} (hω : ∀ c (n : ℤ), z c ≠ ω c + n / 2 ^ i) :
     ∃ m : ℕ, ∀ c (n : ℤ), 1 / (2 : ℝ) ^ m < |z c - (ω c + n / 2 ^ i)| := by
   have hp : (0 : ℝ) < 2 ^ i := by positivity
@@ -86,18 +70,13 @@ lemma exists_sep_lvl {ω z : Fin k → ℝ} {i : ℕ} (hω : ∀ c (n : ℤ), z 
   rw [← one_div_pow]
   exact pow_le_pow_of_le_one (by norm_num) (by norm_num) (Finset.le_sup (Finset.mem_univ c))
 
-/-! ## Indicators -/
-
 open Classical in
-/-- `1` on `S`, `0` off `S`. -/
 noncomputable def ind (S : Set (Fin k → ℝ)) (ω : Fin k → ℝ) : ℝ := if ω ∈ S then 1 else 0
 
 lemma ind_nonneg (S : Set (Fin k → ℝ)) (ω : Fin k → ℝ) : 0 ≤ ind S ω := by
   unfold ind; split_ifs <;> norm_num
-
 lemma ind_of_mem {S : Set (Fin k → ℝ)} {ω : Fin k → ℝ} (h : ω ∈ S) : ind S ω = 1 := by
   unfold ind; rw [ite_eq_left h]
-
 lemma ind_of_not_mem {S : Set (Fin k → ℝ)} {ω : Fin k → ℝ} (h : ω ∉ S) : ind S ω = 0 := by
   unfold ind; rw [ite_eq_right h]
 
@@ -106,9 +85,6 @@ lemma ind_mono {S T : Set (Fin k → ℝ)} (h : S ⊆ T) (ω : Fin k → ℝ) : 
   · rw [ind_of_mem hS, ind_of_mem (h hS)]
   · rw [ind_of_not_mem hS]; exact ind_nonneg T ω
 
-/-! ## Pointwise bound at one level -/
-
-/-- Finite version of `Boundary.term_le_tsum`: only the level-`(j+1)` grid must avoid `z`. -/
 lemma term_le_sum {σ : Set (Fin k → ℝ) → ℝ} {ε κ : ℝ} {z : Fin k → ℝ}
     (f : (Fin k → ℝ) → ℕ → ℝ)
     (hnear : ∀ ω j, 0 < f ω j → NearGrid ω z (j + 1) (κ / 2 ^ j))
@@ -162,15 +138,10 @@ lemma term_le_sum {σ : Set (Fin k → ℝ) → ℝ} {ε κ : ℝ} {z : Fin k �
         rw [Finset.mem_range]
         omega
 
-/-! ## Counting shifts -/
-
-/-- The residue `s` (in units `2^{-J}`) is within `r` of `x` modulo `2^{-ℓ}`. -/
 def NearRes (x r : ℝ) (J ℓ : ℕ) (s : ℕ) : Prop :=
   ∃ n : ℤ, |x - ((s : ℝ) / 2 ^ J + n / 2 ^ ℓ)| ≤ r
 
 open Classical in
-/-- One coordinate: among the `2^J` discrete positions, at most `2^ℓ (2 r 2^J + 1)` have a
-level-`ℓ` grid point within `r` of `x`. -/
 lemma count_one_dim {J ℓ : ℕ} (hℓ : ℓ ≤ J) (x r : ℝ) (hr : 0 ≤ r) :
     (∑ b : Fin (2 ^ J), if NearRes x r J ℓ b then (1 : ℝ) else 0) ≤
       2 ^ ℓ * (2 * r * 2 ^ J + 1) := by
@@ -257,7 +228,6 @@ lemma count_one_dim {J ℓ : ℕ} (hℓ : ℓ ≤ J) (x r : ℝ) (hr : 0 ≤ r) 
       = 2 ^ ℓ * ∑ s : Fin (2 ^ (J - ℓ)), if NearRes x r J ℓ s then (1 : ℝ) else 0 := h1
     _ ≤ 2 ^ ℓ * (2 * r * 2 ^ J + 1) := mul_le_mul_of_nonneg_left h2 (by positivity)
 
-/-- Sums over `Fin k → Fin N` of a function of one coordinate. -/
 lemma sum_eval (N : ℕ) (c : Fin k) :
     ∃ T : ℝ, 0 ≤ T ∧ ∀ g : Fin N → ℝ, ∑ a : Fin k → Fin N, g (a c) = T * ∑ b, g b := by
   refine ⟨((Finset.univ : Finset ({j // j ≠ c} → Fin N)).card : ℝ), Nat.cast_nonneg _,
@@ -272,7 +242,6 @@ lemma sum_eval (N : ℕ) (c : Fin k) :
         rw [Finset.sum_const, nsmul_eq_mul]
 
 open Classical in
-/-- Number of discrete shifts whose level-`ℓ` grid passes within `r` of `z`. -/
 lemma count_near {J ℓ : ℕ} (hℓ : ℓ ≤ J) (ω₀ z : Fin k → ℝ) {r : ℝ} (hr : 0 ≤ r) :
     (∑ a : Fin k → Fin (2 ^ J), ind {ω | NearGrid ω z ℓ r} (dshift ω₀ J a)) ≤
       (2 ^ J) ^ k * (k * (2 * 2 ^ ℓ * r + 2 ^ ℓ / 2 ^ J)) := by
@@ -325,8 +294,6 @@ lemma count_near {J ℓ : ℕ} (hℓ : ℓ ≤ J) (ω₀ z : Fin k → ℝ) {r :
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- Number of discrete shifts in the event `Ev κ z j i` (discrete form of
-`Boundary.measure_Ev_le`, with an additive error from the discreteness). -/
 lemma count_Ev {J : ℕ} (ω₀ z : Fin k → ℝ) {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) {j i : ℕ}
     (hjJ : j + 1 ≤ J) (hji : j ≤ i) :
     (∑ a : Fin k → Fin (2 ^ J), ind (Ev κ z j i) (dshift ω₀ J a)) ≤
@@ -360,8 +327,6 @@ lemma count_Ev {J : ℕ} (ω₀ z : Fin k → ℝ) {κ : ℝ} (hκ0 : 0 < κ) (h
   rcases le_total κ (1 / 2 ^ d) with h | h
   · rw [min_eq_left h]; exact h1
   · rw [min_eq_right h]; exact h2
-
-/-! ## Summation -/
 
 lemma sum_min_le {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (n : ℕ) :
     ∑ l ∈ range n, min κ (1 / 2 ^ l) ≤ 3 * κ * (1 + Real.logb 2 (1 / κ)) := by
@@ -432,11 +397,6 @@ lemma G2_le (d : ℕ → ℝ) (hd0 : ∀ i, 0 ≤ d i) {L : ℝ} (hdL : ∀ M, �
     _ = (2 ^ J' - 1) * L := by rw [geom_sum_eq (by norm_num : (2 : ℝ) ≠ 1)]; norm_num
     _ ≤ 2 ^ J' * L := by nlinarith
 
-/-! ## Abstract discrete form of (2.6) -/
-
-/-- **Abstract form of (2.6), discrete shifts.**  Same hypotheses on `f` as `Boundary.core_bound`;
-the shift is uniform on `ω₀ + 2^{-J} {0, …, 2^J - 1}^k`, the sample is off the level-`J` grid of
-`ω₀`, and only the levels `j < J' ≤ J` are summed. -/
 theorem core_disc {σ : Set (Fin k → ℝ) → ℝ} {ε : ℝ} (hσ : Monotone σ) (hσ1 : σ Set.univ ≤ 1)
     {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hε0 : 0 < ε) (hε1 : ε ≤ 1) (ω₀ z : Fin k → ℝ)
     {J J' : ℕ} (hJ : J' ≤ J) (hz : ∀ c, ∀ n : ℤ, z c ≠ ω₀ c + n / 2 ^ J)
@@ -527,8 +487,6 @@ theorem core_disc {σ : Set (Fin k → ℝ) → ℝ} {ε : ℝ} (hσ : Monotone 
   have hpos : (0 : ℝ) < (2 ^ J) ^ k := by positivity
   rw [div_le_iff₀ hpos]
   exact main.trans (le_of_eq (mul_comm _ _))
-
-/-! ## (2.6), discrete shifts -/
 
 theorem eq2_6_disc_aux (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ1 : σ Set.univ ≤ 1)
     {κ C D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hC : 0 ≤ C) (hD : 0 ≤ D)
@@ -665,7 +623,6 @@ theorem eq2_6_untrunc_disc_aux (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monoto
 
 end BoundEq2_6D
 
-/-- **(2.6), discrete shifts, truncated form.** -/
 theorem eq2_6_disc {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ1 : σ Set.univ ≤ 1)
     {κ C D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (ω₀ z : Fin k → ℝ) {J J' : ℕ} (hJ : J' ≤ J)
@@ -676,7 +633,6 @@ theorem eq2_6_disc {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone
         8 * k * ((1 + C) * D) * 2 ^ J' / 2 ^ J := by
   exact BoundEq2_6D.eq2_6_disc_aux σ hσm hσ1 hκ0 hκ1 hC hD ω₀ z hJ hz
 
-/-- **(2.6), discrete shifts, untruncated form** (atom bound `σ {z} ≥ 2^{-D₀}`). -/
 theorem eq2_6_untrunc_disc {k : ℕ} (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ)
     (hσ1 : σ Set.univ ≤ 1) {κ D₀ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
     (ω₀ z : Fin k → ℝ) (hzD : (2 : ℝ) ^ (-D₀) ≤ σ {z}) {J J' : ℕ} (hJ : J' ≤ J)

@@ -2,22 +2,6 @@ module
 
 public import Halving.Prop6_2.Averages
 
-/-!
-# Proposition 6.2: the label exclusion (`b_e > a_l + ε₁ K`), and `E Σ D = D̄ E #selected`
-
-Helpers (namespace `Halving.Prop6_2.LabelExcl`):
-* `LabelExcl.updS_hist`, `LabelExcl.Dsc_updS`, `LabelExcl.beBig_updS`: resampling the scale of segment `l+1`
-  (`updS`) does not change the histories after `l` segments (the record of segment `m+1` uses
-  only the choice of segment `m+1`), and the scale becomes the resampled one; `LabelExcl.segInv_E`,
-  `LabelExcl.segInv_B`: the averaged quantities depend only on the first `l+1` segments (`SegInv`).
-* `LabelExcl.sum_prD_Dh`: the mean scale `Σ_h P(D = D_h) D_h = D̄` of §6.1.
-* `LabelExcl.sum_hw_le`: on a regular leaf, `Σ_j u_j ≤ M ≤ C D`.
-* `LabelExcl.exp_neg_aSeg`: `2^{-a_l}` is the ratio of the masses of the end and start cells.
-* `LabelExcl.mass_beBig_le`: for one process and one segment index,
-  `σ(b_e > a_l + ε₁K) ≤ 3·2^{-ε₁K/3} + (3/(ε₁K)) E v_l` ((2.5) for the end cell, the binary
-  selection label, Markov for the strip).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -35,7 +19,6 @@ open Finset Process HorizInfo
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
 namespace LabelExcl
-/-! ### Changing the random choice of segment `l+1` does not change the earlier histories -/
 
 theorem stepRec_with (π : Proc N Φ C)
     (θ' : ℕ → C × List (SegRec N) → Fin (2 ^ π.J) × Fin (2 ^ π.J) × Fin π.nR) {m : ℕ}
@@ -68,7 +51,6 @@ theorem hist_with (π : Proc N Φ C)
   unfold Proc.hist Proc.histW
   rw [RecF_with π θ' l hθ l le_rfl]
 
-/-- Resampling the scale of segment `l+1` does not change the histories after `l` segments. -/
 theorem updS_hist (π : Proc N Φ C) (l : ℕ) (s : Fin π.nR) : (updS π l s).hist l = π.hist l :=
   hist_with π (fun l' h => ((π.θ l' h).1, (π.θ l' h).2.1, if l' = l then s else (π.θ l' h).2.2))
     l (fun m hm => by
@@ -82,7 +64,6 @@ theorem Dsc_updS (π : Proc N Φ C) (l : ℕ) (g : Φ) (s : Fin π.nR) :
   rw [updS_hist]
   show Rectangles.Dh π.δK ((if l = l then s else (π.θ l (π.hist l g)).2.2 : Fin π.nR) : ℕ) = _
   rw [if_pos rfl]
-
 theorem sigEl_updS (π : Proc N Φ C) (l : ℕ) (s : Fin π.nR) (g : Φ) :
     sigEl (updS π l s) l g = sigEl π l g := by
   have e := updS_hist π l s
@@ -102,8 +83,6 @@ theorem beBig_updS (π : Proc N Φ C) (T : Segments.FlagTree Φ) (dep : C → �
     BeBig (updS π l s) T dep ε₁ K l g ↔ BeBig π T dep ε₁ K l g := by
   unfold BeBig
   rw [sigEl_updS, aSeg_updS]
-
-/-! ### The quantities averaged over the scale depend only on the first `l+1` segments -/
 
 theorem hist_eq_of_same {l : ℕ} {π₁ π₂ : Proc N Φ C} (h : SameUpTo l π₁ π₂) :
     π₁.hist l = π₂.hist l := by
@@ -165,22 +144,17 @@ theorem segInv_B (T : Segments.FlagTree Φ) (dep : C → ℕ) (ε₁ K : ℝ) (l
   · rw [if_pos hs, if_pos (hb.1 hs)]
   · rw [if_neg hs, if_neg (fun h' => hs (hb.2 h'))]
 
-/-! ### The mean scale -/
-
 theorem prD_mul_Dh {δK : ℝ} (hδ : 0 < δK) (R h : ℕ) :
     Rectangles.prD δK R h * Rectangles.Dh δK h = 1 / Rectangles.Zsc δK R := by
   unfold Rectangles.prD
   have := Rectangles.Dh_pos hδ h
   rw [one_div_mul_eq_div, mul_comm, ← div_div, div_self this.ne', one_div]
 
-/-- The mean of the scale law of §6.1: `Σ_h P(D = D_h) D_h = D̄`. -/
 theorem sum_prD_Dh {δK : ℝ} (hδ : 0 < δK) (R : ℕ) :
     ∑ s : Fin R, Rectangles.prD δK R (s : ℕ) * Rectangles.Dh δK (s : ℕ) = Rectangles.Dbar δK R := by
   simp only [prD_mul_Dh hδ, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   unfold Rectangles.Dbar
   rw [mul_one_div]
-
-/-! ### The horizontal information of a regular leaf -/
 
 theorem sum_hw_le (π : Proc N Φ C) (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 0 ≤ π.Cc) (l : ℕ)
     (g : Φ) (Jmax : ℕ) :
@@ -270,30 +244,22 @@ theorem sum_hw_le (π : Proc N Φ C) (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 0 
     · exact mul_nonneg hC (π.Dsc_nonneg hδ l g)
     · exact le_rfl
 
-/-! ### The masses of the labels of a segment, and (2.5) -/
-
 section Count
 
 variable (π : Proc N Φ C) (l : ℕ)
 
-/-- Mass of (history, end cell). -/
 def M2 (g : Φ) : ℝ :=
   ∑ g' ∈ univ.filter (fun g' => π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g), π.μ g'
 
-/-- Mass of (history, end cell, strip). -/
 def M3 (g : Φ) : ℝ :=
   ∑ g' ∈ univ.filter (fun g' => π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g ∧
     π.vOf l g' = π.vOf l g), π.μ g'
-
-/-- Mass of (history, end cell, strip, selection). -/
 def M4 (g : Φ) : ℝ :=
   ∑ g' ∈ univ.filter (fun g' => π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g ∧
     π.vOf l g' = π.vOf l g ∧ (π.selected l g' ↔ π.selected l g)), π.μ g'
 
-/-- Mass of the end cell. -/
 def Ecl (g : Φ) : ℝ := ∑ g' ∈ univ.filter (fun g' => π.cOf l g' = π.cOf l g), π.μ g'
 
-/-- Mass of the start cell. -/
 def S0 (g : Φ) : ℝ :=
   ∑ g' ∈ univ.filter (fun g' => π.cell l (π.S g') = π.cell l (π.S g)), π.μ g'
 
@@ -317,7 +283,6 @@ theorem S0_pos (g : Φ) : 0 < S0 π l g := by
 theorem hm_pos' (g : Φ) : 0 < hm π l g := by
   unfold hm; exact pos_of_mem π (fun g' => π.hist l g' = π.hist l g) rfl
 
-/-- A fibre of a partition carries total relative weight at most one. -/
 theorem fiber_le_one (p : Φ → Prop) [DecidablePred p] (M : Φ → ℝ)
     (hM : ∀ g, p g → M g = ∑ g' ∈ univ.filter p, π.μ g') :
     ∑ g, (if p g then π.μ g / M g else 0) ≤ 1 := by
@@ -409,7 +374,6 @@ theorem exp_neg_aSeg (hH : π.Hyp) (hL : Link π T θs dep ky) (g : Φ) :
     Real.rpow_logb two_pos (by norm_num) (Ecl_pos π l g),
     Real.rpow_logb two_pos (by norm_num) (S0_pos π l g)]
 
-/-- If `b_e > a_l + ε₁ K`, one of the three parts of `b_e` exceeds its third. -/
 theorem beBig_cases (hH : π.Hyp) (hL : Link π T θs dep ky) {ε₁ K : ℝ} (g : Φ)
     (hB : BeBig π T dep ε₁ K l g) :
     M2 π l g / hm π l g < (2 : ℝ) ^ (-(ε₁ * K / 3)) * (Ecl π l g / S0 π l g) ∨
@@ -455,7 +419,6 @@ section Count2
 
 variable (π : Proc N Φ C) (l : ℕ)
 
-/-- (2.5) for the end cell: the history atoms carry relative weight at most one. -/
 theorem sum_ratio_T_le (hH : π.Hyp) :
     ∑ g, π.μ g * (Ecl π l g * hm π l g / (S0 π l g * M2 π l g)) ≤ 1 := by
   have hS0 : ∀ g g'' : Φ, π.cOf l g = π.cOf l g'' → S0 π l g = S0 π l g'' := by
@@ -572,7 +535,6 @@ theorem sum_CT_le (hH : π.Hyp) {q : ℝ} (hq : 0 ≤ q) :
     _ ≤ q * 1 := mul_le_mul_of_nonneg_left (sum_ratio_T_le π l hH) hq
     _ = q := mul_one q
 
-/-- The binary selection label: the (end cell, strip) atoms split into at most two parts. -/
 theorem sum_ratio_S_le : ∑ g, π.μ g * (M3 π l g / M4 π l g) ≤ 2 := by
   have hK : ∀ g g' : Φ, (π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g ∧
       π.vOf l g' = π.vOf l g) ↔ (π.hist l g = π.hist l g' ∧ π.cOf l g = π.cOf l g' ∧
@@ -657,8 +619,6 @@ theorem sum_CS_le {q : ℝ} (hq : 0 ≤ q) :
 
 variable {T : Segments.FlagTree Φ} {θs : ℝ} {dep : C → ℕ} {ky : C → ℤ}
 
-/-- **The third exclusion ((6.6)) for one process and one segment index**:
-`σ(b_e > a_l + ε₁K) ≤ 3·2^{-ε₁K/3} + (3/(ε₁K)) E v_l`. -/
 theorem mass_beBig_le (hH : π.Hyp) (hL : Link π T θs dep ky) {ε₁ K : ℝ} (hεK : 0 < ε₁ * K) :
     ∑ g, π.μ g * (if BeBig π T dep ε₁ K l g then (1 : ℝ) else 0) ≤
       3 * (2 : ℝ) ^ (-(ε₁ * K / 3)) + 3 / (ε₁ * K) * ∑ g, π.μ g * vInfo π l g := by
@@ -709,7 +669,6 @@ end LabelExcl
 variable {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C} {hH : ∀ θ, (π θ).Hyp}
 
 namespace LabelExcl
-/-- Rearranging the weighted sums over `(θ, g, l)`. -/
 theorem rearr (L : ℕ) (F : Θ → Φ → ℕ → ℝ) :
     ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range L, F θ g l =
       ∑ g, ∑ l ∈ range L, ∑ θ, pθ θ * ((π θ).μ g * F θ g l) := by
@@ -719,8 +678,6 @@ theorem rearr (L : ℕ) (F : Θ → Φ → ℕ → ℝ) :
   rw [Finset.sum_comm]
 
 end LabelExcl
-/-- The scale of a segment is independent of its selection: `E Σ_{selected} D = D̄ · E #selected`
-(`Avg.resample` and the scale law of §6.1). -/
 theorem EDsel_eq {Lmax : ℕ} (hAvg : Avg pθ π Lmax) {δK : ℝ} {nR : ℕ}
     (hδK : ∀ θ, (π θ).δK = δK) (hnR : ∀ θ, (π θ).nR = nR) (hδ : 0 < δK) (hR : 1 ≤ nR) :
     EDsel pθ π Lmax = Rectangles.Dbar δK nR * ENsel pθ π Lmax := by
@@ -759,10 +716,6 @@ theorem EDsel_eq {Lmax : ℕ} (hAvg : Avg pθ π Lmax) {δK : ℝ} {nR : ℕ}
           Finset.sum_congr rfl fun l _ => ?_
         split_ifs <;> ring
 
-/-- **The third exclusion (6.6) in the proof of Proposition 6.2**: the horizontal weight of the segments whose label `e` (end cell, strip,
-selection) has information `b_e > a_l + ε₁ K` is at most
-`C D̄ (L_max · 3 · 2^{-ε₁K/3} + 3 E v / (ε₁ K))`: (2.5) for the end cell, the binary selection
-label, Markov for `v_l` (`vInfo`), and the averaging over the scale (`MutualInfo.bad_weight_le`). -/
 theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.FlagTree Φ) {θs : ℝ}
     {dep : C → ℕ} {ky : C → ℤ} (hL : ∀ θ, Link (π θ) T θs dep ky) {Cc δK : ℝ} {nR : ℕ}
     (hCc : ∀ θ, (π θ).Cc = Cc) (hδK : ∀ θ, (π θ).δK = δK) (hnR : ∀ θ, (π θ).nR = nR)
@@ -774,7 +727,7 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
   have hDbar : 0 ≤ Rectangles.Dbar δK nR :=
     div_nonneg (Nat.cast_nonneg _) (Rectangles.Zsc_pos hδ hR).le
   have hCD : 0 ≤ Cc * Rectangles.Dbar δK nR := mul_nonneg (by linarith) hDbar
-  -- the horizontal weight of a segment is at most `C D`
+
   have h1 : Hbad pθ π hH Lmax Jmax (fun θ l g j => BeBig (π θ) T dep ε₁ K l g) ≤
       ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax,
         (if BeBig (π θ) T dep ε₁ K l g ∧ (π θ).selected l g then (π θ).Cc * (π θ).Dsc l g
@@ -788,7 +741,7 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
       exact LabelExcl.sum_hw_le (π θ) (hH θ) (by rw [hδK θ]; exact hδ.le) (by rw [hCc θ]; linarith)
         l g Jmax
     · simp only [hB, if_false, false_and, Finset.sum_const_zero, le_refl]
-  -- averaging over the scale of the segment
+
   have key : ∀ g, ∀ l ∈ range Lmax,
       ∑ θ, pθ θ * ((π θ).μ g * (if BeBig (π θ) T dep ε₁ K l g ∧ (π θ).selected l g then
         (π θ).Cc * (π θ).Dsc l g else 0)) =
@@ -814,7 +767,7 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
         LabelExcl.sum_prD_Dh (by rw [hδK θ]; exact hδ), hδK θ, hnR θ, hCc θ]
       ring
     · simp only [if_neg hb, mul_zero, Finset.sum_const_zero]
-  -- the expected number of segments with `b_e > a_l + ε₁ K`
+
   have hcount : ∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range Lmax,
       (if BeBig (π θ) T dep ε₁ K l g then (1 : ℝ) else 0) ≤
       Lmax * (3 * (2 : ℝ) ^ (-(ε₁ * K / 3))) +

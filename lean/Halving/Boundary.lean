@@ -2,33 +2,6 @@ module
 
 public import Mathlib
 
-/-!
-# Lemma 2.6 of the paper: information near cell boundaries, estimate (2.6)
-
-Shifted dyadic grids on `ℝ^k` (`k = 1` for slopes, `k = 2` for the point plane), normalised by
-the root widths of the axes: in coordinate `c` the level-`j` cells are
-`[ω c + n / 2^j, ω c + (n + 1) / 2^j)`, `n : ℤ`, where `ω` is the random shift.  Level `0` is the
-root level (width `1` after normalisation).
-
-The law `ν` of the shift is only assumed to satisfy `ShiftSpread ν K`: in each coordinate and at
-each level, the probability that a grid line passes within `t` of a fixed point is at most
-`K * 2^j * t`.  This is the statement that the boundary positions modulo the cell width are
-uniform, or have density at most a constant times the uniform density.  (For the uniform shift
-`K = 2`; `shiftSpread_unif` proves it with `K = 6` for the uniform law on `[0,1)^k`.)
-
-The probability `σ` enters only through the masses of sets.  The pointwise statements take any
-monotone set function with values in `[0, 1]`; the statements for a probability measure (with the
-expectation over the sample `z ∼ σ`) follow, `eq2_6_measure` and `eq2_6_untrunc_measure`.
-
-* `eq2_6`: at the levels `j` whose parent cell has `σ(Q_j(z)) ≥ 2^{-D}` and at which `z` lies within
-  `κ` parent widths of a boundary of the parent cell `Q_j(z)` or of the child cell `Q_{j+1}(z)`,
-  the information `log₂ (σ(Q_j(z)) / σ(Q_{j+1}(z)))` truncated at `C D` has expected total at most
-  `C₅ κ (1 + log₂(1/κ)) (1 + C) D` with `C₅ = 6 k K`.
-* `eq2_6_untrunc`: without truncation and without the restriction `σ(Q_j(z)) ≥ 2^{-D}`, the same
-  bound with `(1 + C) D` replaced by an upper bound `D₀` of the information `-log₂ σ{z}` of the atom.
-  This is stated for every dimension; the one-dimensional case is `k = 1`.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -38,60 +11,38 @@ open MeasureTheory Set
 
 variable {k : ℕ}
 
-/-! ## Grids, cells and boundaries -/
-
-/-- Index, in coordinate `c`, of the level-`j` cell of the grid shifted by `ω` containing `z`. -/
 noncomputable def cellIdx (ω : Fin k → ℝ) (j : ℕ) (z : Fin k → ℝ) (c : Fin k) : ℤ :=
   ⌊(z c - ω c) * 2 ^ j⌋
 
-/-- The level-`j` cell `Q_j(z)` of the grid shifted by `ω`. -/
 def cell (ω : Fin k → ℝ) (j : ℕ) (z : Fin k → ℝ) : Set (Fin k → ℝ) :=
   {y | ∀ c, cellIdx ω j y c = cellIdx ω j z c}
 
-/-- Lower endpoint, in coordinate `c`, of the level-`j` cell containing `z`; the upper endpoint is
-`lo ω j z c + 1 / 2 ^ j`. -/
 noncomputable def lo (ω : Fin k → ℝ) (j : ℕ) (z : Fin k → ℝ) (c : Fin k) : ℝ :=
   ω c + cellIdx ω j z c / 2 ^ j
 
-/-- `z` lies within `r` of the boundary of its level-`i` cell. -/
 def NearCellBdry (ω : Fin k → ℝ) (i : ℕ) (z : Fin k → ℝ) (r : ℝ) : Prop :=
   ∃ c, z c - lo ω i z c ≤ r ∨ lo ω i z c + 1 / 2 ^ i - z c ≤ r
 
-/-- At level `j`, `z` lies within `κ` times the parent width `2^{-j}` of a boundary of the parent
-cell `Q_j(z)` or of the child cell `Q_{j+1}(z)`. -/
 def NearBdry (κ : ℝ) (ω : Fin k → ℝ) (j : ℕ) (z : Fin k → ℝ) : Prop :=
   NearCellBdry ω j z (κ / 2 ^ j) ∨ NearCellBdry ω (j + 1) z (κ / 2 ^ j)
 
-/-- Some coordinate of `z` lies within `r` of a level-`j` grid point. -/
 def NearGrid (ω z : Fin k → ℝ) (j : ℕ) (r : ℝ) : Prop :=
   ∃ c : Fin k, ∃ n : ℤ, |z c - (ω c + n / 2 ^ j)| ≤ r
-
-/-- The closed sup-ball of radius `r` about `z`. -/
 def box (z : Fin k → ℝ) (r : ℝ) : Set (Fin k → ℝ) := {y | ∀ c, |y c - z c| ≤ r}
 
-/-! ## The information terms -/
-
 open Classical in
-/-- The single-level information `log₂ (σ(Q_j(z)) / σ(Q_{j+1}(z)))`, truncated at `C D`
-(an empty child counts as infinite information, hence as `C D`). -/
 noncomputable def truncInfo (σ : Set (Fin k → ℝ) → ℝ) (C D : ℝ) (ω z : Fin k → ℝ) (j : ℕ) : ℝ :=
   if σ (cell ω (j + 1) z) = 0 then C * D
   else min (Real.logb 2 (σ (cell ω j z) / σ (cell ω (j + 1) z))) (C * D)
 
 open Classical in
-/-- The term of (2.6) at level `j`: the truncated information, counted only when the parent cell
-has mass `≥ 2^{-D}` and `z` is within `κ` parent widths of a parent or child boundary. -/
 noncomputable def countedTrunc (σ : Set (Fin k → ℝ) → ℝ) (C D κ : ℝ) (ω z : Fin k → ℝ)
     (j : ℕ) : ℝ :=
   if (2 : ℝ) ^ (-D) ≤ σ (cell ω j z) ∧ NearBdry κ ω j z then truncInfo σ C D ω z j else 0
 
 open Classical in
-/-- The untruncated term: the information at level `j`, counted when `z` is within `κ` parent
-widths of a parent or child boundary. -/
 noncomputable def countedFull (σ : Set (Fin k → ℝ) → ℝ) (κ : ℝ) (ω z : Fin k → ℝ) (j : ℕ) : ℝ :=
   if NearBdry κ ω j z then Real.logb 2 (σ (cell ω j z) / σ (cell ω (j + 1) z)) else 0
-
-/-! ## Elementary facts about cells -/
 
 lemma lo_le_and_lt (ω z : Fin k → ℝ) (j : ℕ) (c : Fin k) :
     lo ω j z c ≤ z c ∧ z c < lo ω j z c + 1 / 2 ^ j := by
@@ -109,7 +60,6 @@ lemma lo_le_and_lt (ω z : Fin k → ℝ) (j : ℕ) (c : Fin k) :
     linarith
 
 lemma mem_cell_self (ω z : Fin k → ℝ) (j : ℕ) : z ∈ cell ω j z := fun _ => rfl
-
 lemma box_mono (z : Fin k → ℝ) {r r' : ℝ} (h : r ≤ r') : box z r ⊆ box z r' :=
   fun _ hy c => (hy c).trans h
 
@@ -129,8 +79,6 @@ lemma cell_subset_box (ω z : Fin k → ℝ) (j : ℕ) : cell ω j z ⊆ box z (
   rw [abs_mul, abs_of_pos hp] at h5
   rw [le_div_iff₀ hp]; exact h5.le
 
-/-- If every level-`j` grid point is farther than `ρ` from `z` in every coordinate, the closed
-sup-ball of radius `ρ` about `z` lies in the level-`j` cell of `z`. -/
 lemma box_subset_cell {ω z : Fin k → ℝ} {j : ℕ} {ρ : ℝ}
     (h : ∀ c (n : ℤ), ρ < |z c - (ω c + n / 2 ^ j)|) : box z ρ ⊆ cell ω j z := by
   intro y hy c
@@ -156,7 +104,6 @@ lemma box_subset_cell {ω z : Fin k → ℝ} {j : ℕ} {ρ : ℝ}
   · have : y c - ω c < ((cellIdx ω j z c : ℝ) + 1) / 2 ^ j := by rw [add_div]; linarith
     rwa [lt_div_iff₀ hp] at this
 
-/-- Every endpoint of the parent or child cell is a level-`(j+1)` grid point. -/
 lemma nearGrid_of_nearBdry {κ : ℝ} {ω z : Fin k → ℝ} {j : ℕ} (h : NearBdry κ ω j z) :
     NearGrid ω z (j + 1) (κ / 2 ^ j) := by
   have hp : (0 : ℝ) < 2 ^ j := by positivity
@@ -184,21 +131,12 @@ lemma nearGrid_of_nearBdry {κ : ℝ} {ω z : Fin k → ℝ} {j : ℕ} (h : Near
         rw [hlo']; push_cast; ring
       rw [e, abs_of_neg (by linarith)]; linarith
 
-/-! ## Shifts avoiding `z`, and the measure of the boundary events -/
-
-/-- The boundary event at level `j`, together with the event that the ball about `z` must be
-shrunk to radius `2^{-i}` to fit into the child cell. -/
 def Ev (κ : ℝ) (z : Fin k → ℝ) (j i : ℕ) : Set (Fin k → ℝ) :=
   {ω | NearGrid ω z (j + 1) (κ / 2 ^ j) ∧ (i = j ∨ NearGrid ω z (j + 1) (1 / 2 ^ i))}
 
-/-! ## Truncated ball masses and their dyadic drops -/
-
-/-- Mass of the closed sup-ball of radius `r` about `z`, truncated from below at `ε`. -/
 noncomputable def Mb (σ : Set (Fin k → ℝ) → ℝ) (ε : ℝ) (z : Fin k → ℝ) (r : ℝ) : ℝ :=
   max (σ (box z r)) ε
 
-/-- The drop of `log₂ Mb` from radius `2^{-i}` to radius `2^{-(i+1)}`; it does not depend on the
-shift. -/
 noncomputable def drop (σ : Set (Fin k → ℝ) → ℝ) (ε : ℝ) (z : Fin k → ℝ) (i : ℕ) : ℝ :=
   Real.logb 2 (Mb σ ε z (1 / 2 ^ i)) - Real.logb 2 (Mb σ ε z (1 / 2 ^ (i + 1)))
 
@@ -228,7 +166,6 @@ lemma sum_drop (σ : Set (Fin k → ℝ) → ℝ) (ε : ℝ) (z : Fin k → ℝ)
     rw [← add_assoc, Finset.sum_Ico_succ_top (by omega), ih]
     unfold drop; ring
 
-/-- `∑_l min(κ, 2^{-l}) ≤ 3 κ (1 + log₂(1/κ))`. -/
 lemma tsum_min_le {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) :
     ∑' l : ℕ, ENNReal.ofReal (min κ (1 / 2 ^ l)) ≤
       ENNReal.ofReal (3 * κ * (1 + Real.logb 2 (1 / κ))) := by

@@ -2,16 +2,6 @@ module
 
 public import Halving.Forks.WindowEnds
 
-/-!
-# §4.2: (B) from Lemma 4.1 and the neighbouring-rank comparison
-
-Along a downward path of the representative tree from V, the siblings W with s(W) ≥ t s(V)
-have disjoint spans inside the span of V; taking s₀ at the representative at the end of the
-path, the end states of these spans have bounded dyadic band multiplicity.  The comparison of
-neighbouring ranks followed by Lemma 4.1 on the points active in the span of V (hypothesis
-Lemma4_1Int) gives l t ≲ l^ξ for l such siblings.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
@@ -23,9 +13,6 @@ namespace FlagConfig
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
 open Classical in
-/-- The neighbouring-rank comparison and Lemma 4.1 on the points active in [α, β]: disjoint
-subintervals J_k of [α, β], none containing s₀, each of activity at least τ', with bounded band
-multiplicity of their end states, number at most C_{ξ,b₁} l^ξ act(α, β) / τ'. -/
 def Lemma4_1Int (act : ℝ → ℝ → ℝ) (CI : ℝ → ℕ → ℝ) : Prop :=
   ∀ ξ, 0 < ξ → ∀ b1 : ℕ, ∀ (α β s₀ τ' : ℝ) (K : Finset ℕ) (J : ℕ → ℝ × ℝ), 0 < τ' →
     (∀ k ∈ K, α ≤ (J k).1 ∧ (J k).1 ≤ (J k).2 ∧ (J k).2 ≤ β ∧ ((J k).2 < s₀ ∨ s₀ < (J k).1) ∧
@@ -104,7 +91,6 @@ theorem not_mem_rep_sib (n : ℕ) (i : Fin C.m) : i ∉ C.repTree.sib n i := by
   rw [Finset.mem_sdiff]; push_neg
   intro _; exact C.repTree.mem_node _ _
 
-/-- A sibling lies entirely below or entirely above i in the window order. -/
 theorem rep_sib_side {n : ℕ} {i : Fin C.m} (hW : (C.repTree.sib n i).Nonempty) :
     (C.repTree.sib n i).max' hW < i ∨ i < (C.repTree.sib n i).min' hW := by
   by_contra hc
@@ -114,12 +100,10 @@ theorem rep_sib_side {n : ℕ} {i : Fin C.m} (hW : (C.repTree.sib n i).Nonempty)
   exact C.not_mem_rep_sib n i hmem
 
 end FlagConfig
-
 namespace FlagConfig
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
-/-- First and last window of a set of representatives (i if empty). -/
 noncomputable def fstW (i : Fin C.m) (W : Finset (Fin C.m)) : Fin C.m :=
   if h : W.Nonempty then W.min' h else i
 noncomputable def lstW (i : Fin C.m) (W : Finset (Fin C.m)) : Fin C.m :=
@@ -129,8 +113,6 @@ theorem fstW_eq {i : Fin C.m} {W : Finset (Fin C.m)} (h : W.Nonempty) : C.fstW i
   unfold fstW; rw [dif_pos h]
 theorem lstW_eq {i : Fin C.m} {W : Finset (Fin C.m)} (h : W.Nonempty) : C.lstW i W = W.max' h := by
   unfold lstW; rw [dif_pos h]
-
-/-- At most two siblings along a path have spans containing the representative of the path. -/
 theorem contain_s0_le_two (i : Fin C.m) (S : Finset ℕ) :
     (S.filter (fun n => (C.repTree.sib n i).Nonempty ∧
       C.u (C.fstW i (C.repTree.sib n i)) ≤ C.r i ∧ C.r i ≤ C.v (C.lstW i (C.repTree.sib n i)))).card ≤ 2 := by
@@ -156,7 +138,7 @@ theorem contain_s0_le_two (i : Fin C.m) (S : Finset ℕ) :
     obtain ⟨⟨_, hne, _, h2⟩, hlt⟩ := hn
     obtain ⟨⟨_, hne', _, h2'⟩, hlt'⟩ := hn'
     by_contra hnn
-    -- the last windows are below i and end at r i
+
     have e1 : C.v (C.lstW i (C.repTree.sib n i)) = C.r i := by
       have := C.disj _ _ hlt; linarith [(C.hr i).1]
     have e2 : C.v (C.lstW i (C.repTree.sib n' i)) = C.r i := by
@@ -242,7 +224,6 @@ namespace FlagConfig
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
 set_option maxHeartbeats 2000000 in
-/-- (B) from the neighbouring-rank comparison and Lemma 4.1 (in the form Lemma4_1Int). -/
 theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (hb : 0 < b)
     {CI : ℝ → ℕ → ℝ} (hL3 : Lemma4_1Int G.act CI) {ξ : ℝ} (hξ : 0 < ξ) :
     C.repTree.HypB (C.sval G) ξ ((max (CI (ξ / (1 + ξ)) 8) 1) ^ (1 + ξ) + 2) := by
@@ -260,13 +241,12 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
   have hRHS0 : 0 ≤ (Cc ^ (1 + ξ) + 2) * t ^ (-(1 + ξ)) := by
     have : 0 ≤ Cc ^ (1 + ξ) := Real.rpow_nonneg (by linarith) _
     positivity
-  -- siblings lie in V
+
   have hWV : ∀ n ∈ Finset.Ico a b', C.repTree.sib n i ⊆ V := by
     intro n hn
     exact (C.repTree.sib_subset n i).trans (C.repTree.node_mono (Finset.mem_Ico.mp hn).1 i)
   by_cases ht1 : 1 < t
-  · -- no sibling qualifies
-    have : K0 = ∅ := by
+  · have : K0 = ∅ := by
       rw [hK0, Finset.filter_eq_empty_iff]
       rintro n hn ⟨hne, hge⟩
       have := C.sval_sub G hne (hWV n hn)
@@ -297,7 +277,7 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
     intro n hn
     rw [hK0, Finset.mem_filter] at hn
     exact ⟨hn.1, hn.2.1, hn.2.2⟩
-  -- apply the comparison and Lemma 4.1
+
   have hL := hL3 (ξ / (1 + ξ)) (by positivity) 8 (C.u (V.min' hVn)) (C.v (V.max' hVn)) s₀ (t * sV) K J
     (by positivity)
     (by
@@ -430,7 +410,7 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
         have := (Finset.card_le_card hKbsub).trans (Finset.card_union_le _ _)
         omega
       omega)
-  -- conclude
+
   have hact : G.act (C.u (V.min' hVn)) (C.v (V.max' hVn)) = sV := by rw [hsVdef, C.sval_eq G hVn]
   rw [hact] at hL
   have hK0' : (K0.card : ℝ) ≤ K.card + 2 := by exact_mod_cast hK0K

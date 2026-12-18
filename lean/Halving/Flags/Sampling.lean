@@ -2,18 +2,12 @@ module
 
 public import Halving.Flags.Windows
 
-/-!
-# §2.1, Lemma 2.4: sampling, perturbation, normalisation, common rank
--/
-
 @[expose] public section
 
 namespace Halving.Flags
 
 open Finset
 
-/-- From a configuration realising `β₀ ∈ D`-values: a generic normalised configuration of `N`
-points with `m` intervals of distance at least `⌈β₀N/2⌉` at a common rank. -/
 theorem generic_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (hD : DVal m β0) (N : ℕ)
     (hNbig : 48 * (m : ℝ) < β0 ^ 2 * N) (hNβ : 16 ≤ β0 * N) :
     ∃ (x y : Fin N → ℝ) (S : Finset ℝ) (us vs : Fin m → ℝ) (k : ℕ),
@@ -46,7 +40,7 @@ theorem generic_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (h
   have hcard0 : ∀ s ∈ S0, (M0 s).card = k0 := fun s hs => card_topSet_min (hgenS0 s hs) k
   have hk0N0 : k0 ≤ N0 := min_le_right _ _
   have hL : ∀ t, β0 * N0 ≤ ((M0 (I0.u t) \ M0 (I0.v t)).card : ℝ) := fun t => hdist t
-  -- sampling
+
   set ε := β0 / 8 with hε
   have hεpos : 0 < ε := by positivity
   let g : Fin m × Fin 3 → Finset (Fin N0) := fun p =>
@@ -89,13 +83,13 @@ theorem generic_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (h
       have := mul_le_mul_of_nonneg_left (hL t) hNr.le
       linarith
     linarith
-  -- sample and perturb
+
   set x1 : Fin N → ℝ := fun n => C0.x (f n) with hx1
   set y1 : Fin N → ℝ := fun n => C0.y (f n) with hy1
   have hθ1 : ∀ s ∈ S0, ∀ n, s * x1 n - y1 n ≠ θ0 s := fun s _ n => (hθ0 s (f n)).2
   obtain ⟨x2, y2, hx2, hpair2, hS2, hside2⟩ := exists_generic_perturb x1 y1 S0 θ0 hθ1
   have hcs : ∀ i j, cslope x2 y2 i j = csl x2 y2 i j := fun _ _ => rfl
-  -- normalise
+
   set R : ℝ := ∑ i, |x2 i| + 1 with hR
   set Q : ℝ := ∑ s ∈ S0, |s| + 1 with hQ
   have hR0 : 0 < R := by positivity
@@ -163,7 +157,7 @@ theorem generic_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (h
     · have : 1 / (2 * R) * x2 i < 1 / 2 := by
         rw [one_div_mul_eq_div, div_lt_iff₀ (by positivity)]; linarith
       linarith
-  -- common rank
+
   set k' := ⌊(N : ℝ) * k0 / N0⌋₊ with hk'
   have hq0 : (0 : ℝ) ≤ (N : ℝ) * k0 / N0 := by positivity
   have hk'1 : (k' : ℝ) ≤ (N : ℝ) * k0 / N0 := Nat.floor_le hq0
@@ -174,7 +168,7 @@ theorem generic_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (h
       have : (k0 : ℝ) ≤ N0 := by exact_mod_cast hk0N0
       exact mul_le_mul_of_nonneg_left this hNr.le
     exact_mod_cast hk'1.trans this
-  -- the sampled marked sets are top sets
+
   have hgen3 : ∀ s ∈ S0, GenAt x3 y3 (φ s) := by
     intro s hs i j he
     by_contra hij
@@ -207,7 +201,7 @@ theorem generic_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (h
     ⟨φ (I0.u ⟨0, hm⟩), mem_image_of_mem _ (huS0 _)⟩, hS3, hS01, hx01,
     fun t => mem_image_of_mem _ (huS0 t), fun t => mem_image_of_mem _ (hvS0 t),
     fun t => hφmono (I0.lt t), fun t t' h => hφmono.monotone (I0.disj t t' h), hk'N, fun t => ?_⟩
-  -- the distance estimate
+
   set su := I0.u t
   set sv := I0.v t
   have hAu := hAtop su (huS0 t)

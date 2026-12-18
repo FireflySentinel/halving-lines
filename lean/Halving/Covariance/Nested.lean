@@ -2,29 +2,6 @@ module
 
 public import Halving.Covariance.Grid
 
-/-!
-# §3.2 of the paper: two nested partitions in one segment, (3.12)
-
-Within a segment, with the normalization of §3.2, a flag ω has slope s ω, abscissa x ω and
-ordinate y ω.  For the sample f:
-
-* S_n = cellEv s n f, X_n = cellEv x n f (dyadic cells of depth n);
-* W_j = Wfun s x y j = y - s (x - x_j), Z_i = Zfun s x y i = y - s_i x;
-* F_n(j) = X_j ∩ S_n ∩ (the W_j-cell of width 2^{c-n-j}) and f_n(j) = -log σ(F_n(j)) (§3.3);
-* H = the W_j-cell of width 2^{B-i-j};
-* G = S_k ∩ X_j ∩ (the Z_k-cell of width 2^{B+c/2-i-j}).
-
-**(3.12)**: if B ≤ i, i - B ≤ k ≤ i, c ≤ B, Lemma 3.2's conclusion
-σ(S_i ∩ X_j ∩ H ∩ {|W_j - W_j(f)| ≤ 2^{c-i-j}}) ≤ C₁₂ 2^{-B} σ(S_i ∩ X_j ∩ H) holds, and the
-sample is not near the two cell boundaries named in the proof, then
-
-    f_i(j) - f_{i-B}(j) ≥ B - log C₁₂ - log σ(S_i | G).
-
-Without the k (no major position in [i-B, i)) the last term is dropped.
-The probability over the uniform shifts of the exceptions is bounded by
-volume_not_interior_le in Halving.Covariance.Grid.
--/
-
 @[expose] public section
 
 namespace Halving.Covariance
@@ -35,40 +12,29 @@ section Defs
 
 variable {Ω : Type*}
 
-/-- W_j = y - s (x - x_j). -/
 noncomputable def Wfun (s x y : Ω → ℝ) (j : ℕ) (ω : Ω) : ℝ := y ω - s ω * (x ω - dleft j (x ω))
 
-/-- Z_i = y - s_i x. -/
 noncomputable def Zfun (s x y : Ω → ℝ) (i : ℕ) (ω : Ω) : ℝ := y ω - dleft i (s ω) * x ω
 
-/-- The sample's dyadic cell of depth n for the coordinate g. -/
 def cellEv (g : Ω → ℝ) (n : ℕ) (f : Ω) : Set Ω := {ω | dcell n (g ω) = dcell n (g f)}
 
-/-- The sample's cell of width ℓ in the grid shifted by θ for the coordinate V. -/
 def gridEv (V : Ω → ℝ) (θ ℓ : ℝ) (f : Ω) : Set Ω := {ω | gcell θ ℓ (V ω) = gcell θ ℓ (V f)}
 
-/-- F_n(j) of §3.3. -/
 def Fev (s x y : Ω → ℝ) (θW : ℝ) (c j n : ℕ) (f : Ω) : Set Ω :=
   cellEv x j f ∩ cellEv s n f ∩ gridEv (Wfun s x y j) θW (2 ^ ((c : ℤ) - n - j)) f
 
-/-- f_n(j) = -log σ(F_n(j)) of §3.3 (base 2). -/
 noncomputable def fval [Fintype Ω] (σ : Ω → ℝ) (s x y : Ω → ℝ) (θW : ℝ) (c j n : ℕ) (f : Ω) :
     ℝ :=
   -Real.logb 2 (mass σ (Fev s x y θW c j n f))
 
-/-- G of (3.12): S_k, X_j and the Z_k-cell of width 2^{B+c/2-i-j}. -/
 def Gev (s x y : Ω → ℝ) (θZ : ℝ) (B c i j k : ℕ) (f : Ω) : Set Ω :=
   cellEv s k f ∩ cellEv x j f ∩ gridEv (Zfun s x y k) θZ (2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j)) f
-
-/-- H of (3.12): the W_j-cell of width 2^{B-i-j}. -/
 def Hev (s x y : Ω → ℝ) (θW : ℝ) (B i j : ℕ) (f : Ω) : Set Ω :=
   gridEv (Wfun s x y j) θW (2 ^ ((B : ℤ) - i - j)) f
 
 end Defs
-
 theorem zpow_two_add_nat (a : ℤ) (p : ℕ) : (2 : ℝ) ^ (a + p) = 2 ^ p * 2 ^ a := by
   rw [zpow_add₀ (by norm_num), zpow_natCast, mul_comm]
-
 theorem one_div_two_pow_eq_zpow (n : ℕ) : 1 / (2 : ℝ) ^ n = 2 ^ (-(n : ℤ)) := by
   rw [zpow_neg, zpow_natCast, one_div]
 
@@ -128,8 +94,6 @@ section Eq3_12
 
 variable {Ω : Type*} [Fintype Ω] {σ : Ω → ℝ} {s x y : Ω → ℝ} {f : Ω}
 
-/-- The chain of inclusions in the proof of (3.12), first part:
-F_i(j) ⊆ S_i ∩ X_j ∩ H ∩ {|W_j - W_j(f)| ≤ 2^{c-i-j}}. -/
 theorem F_sub {θW : ℝ} {i j B c : ℕ} (hcB : c ≤ B) :
     Fev s x y θW c j i f ⊆ cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
       {ω | |Wfun s x y j ω - Wfun s x y j f| ≤ 2 ^ ((c : ℤ) - i - j)} := by
@@ -143,7 +107,6 @@ theorem F_sub {θW : ℝ} {i j B c : ℕ} (hcB : c ≤ B) :
     zpow_two_add_nat]
   exact this
 
-/-- (S_i, X_j, H) ⊆ G when the sample's Z_k is interior with margin 3h. -/
 theorem H_sub_G {θW θZ : ℝ} {i j k B c : ℕ} (hki : k ≤ i) (hik : i ≤ k + B)
     (hNB1 : Interior θZ (2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j)) (3 / 2 ^ (c / 2))
       (Zfun s x y k f)) :
@@ -168,7 +131,6 @@ theorem H_sub_G {θW θZ : ℝ} {i j k B c : ℕ} (hki : k ≤ i) (hik : i ≤ k
     linarith
   exact gcell_eq_of_interior (by positivity) hNB1 hZ
 
-/-- G ⊆ F_{i-B}(j) when the sample's W_j is interior with margin (2^{c/2} + 2) h. -/
 theorem G_sub_F {θW θZ : ℝ} {i j k B c : ℕ} (hBi : B ≤ i) (hik : i ≤ k + B)
     (hNB2 : Interior θW (2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j)) ((2 ^ (c / 2) + 2) / 2 ^ c)
       (Wfun s x y j f)) :
@@ -205,8 +167,6 @@ theorem mem_Fev_self (θW : ℝ) (c j n : ℕ) : f ∈ Fev s x y θW c j n f := 
 
 theorem mem_Gev_self (θZ : ℝ) (B c i j k : ℕ) : f ∈ Gev s x y θZ B c i j k f := ⟨⟨rfl, rfl⟩, rfl⟩
 
-/-- **(3.12)**, multiplicative form:
-σ(F_i(j)) ≤ C₁₂ 2^{-B} σ(S_i | G) σ(F_{i-B}(j)). -/
 theorem eq3_12_of_bound_mul (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c : ℕ}
     (hBi : B ≤ i) (hki : k ≤ i) (hik : i ≤ k + B) (hcB : c ≤ B) (θW θZ C₁₂ : ℝ)
     (hbound : mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩

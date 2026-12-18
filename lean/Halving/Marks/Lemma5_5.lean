@@ -4,17 +4,6 @@ public import Halving.Marks.Lemma5_5Abstract
 public import Halving.Core.Power
 public import Halving.Core.Lemma4_1
 
-/-!
-# Lemma 5.5 for an auxiliary threshold system
-
-`Lemma5_5.lemma5_5_bridge`: `Lemma5_5.lemma5_5_abstract` with `act`, `dst`, (2.1), Lemma 5.4 and Lemma 4.1 taken from an
-auxiliary threshold system `T : TSys κ N` (the system of Lemma 5.1 for the parent slope interval),
-a map `st` from flags to states and, for every cell `J`, a state interval `[sJ0 J, sJ1 J]` whose
-activity is `a J`.  (2.1), Lemma 5.4 and Lemma 4.1 enter as the hypotheses `Hyp_eq2_1 p`, `Hyp_lemma5_4 p`, `Hyp_lemma4_1`,
-which are the statements of `sum_act_rpow_le`, `lemma5_4_shallow` (with `1/dExp` replaced by `p`)
-and `lemma4_1_sparse`.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -22,7 +11,6 @@ namespace Lemma5_5
 
 open Finset Real
 
-/-- (2.1), the statement of `sum_act_rpow_le` with `1 / dExp` replaced by `p`. -/
 def Hyp_eq2_1 (p : ℝ) : Prop :=
   ∀ {q : ℝ}, p < q →
     ∃ Cq : ℝ, 0 < Cq ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
@@ -30,7 +18,6 @@ def Hyp_eq2_1 (p : ℝ) : Prop :=
       TSys.Inside I t₀ t₁ →
       ∑ j, T.act (I.t₀ j) (I.t₁ j) ^ q ≤ Cq * T.act t₀ t₁ ^ q
 
-/-- Lemma 5.4, the statement of `lemma5_4_shallow` with `1 / dExp` replaced by `p`. -/
 def Hyp_lemma5_4 (p : ℝ) : Prop :=
   ∀ {q : ℝ}, p < q →
     ∃ Cq : ℝ, 0 < Cq ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
@@ -39,7 +26,6 @@ def Hyp_lemma5_4 (p : ℝ) : Prop :=
       ∑ j, T.act (I.t₀ j) (I.t₁ j) ^ q ≤
         Cq * T.act t₀ t₁ * max (T.dist t₀ t₁) u ^ (q - 1)
 
-/-- Lemma 4.1, the statement of `lemma4_1_sparse`. -/
 def Hyp_lemma4_1 : Prop :=
   ∀ {ξ : ℝ}, 0 < ξ → ∀ (b₁ : ℕ),
     ∃ C : ℝ, 0 < C ∧ ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n),
@@ -47,8 +33,6 @@ def Hyp_lemma4_1 : Prop :=
       (BandMult (fun t => T.s t - s₀) b₁ ∨ BandMult (fun t => T.a t - T.s t * x₀ + y₀) b₁) →
       T.adjDistSum ≤ C * (n : ℝ) ^ ξ * T.mass univ
 
-/-- A sequence within a factor `[1/2, 3/2]` of a sequence with pairwise distinct bands has band
-multiplicity at most three. -/
 theorem bandMult_of_approx {m : ℕ} (v w : Fin m → ℝ) (hw : ∀ t, w t ≠ 0)
     (hinj : Function.Injective (fun t => band (w t)))
     (happ : ∀ t, |v t - w t| ≤ |w t| / 2) : BandMult v 3 := by
@@ -118,13 +102,13 @@ theorem lemma5_5_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
     (∀ J, pr J = ∑ f ∈ univ.filter (fun f => cell f = J), ν f) → (∀ f, 0 ≤ ν f) →
     0 < rI → (∀ J, 0 < pr J → 0 < r J) →
     (∀ J, 0 ≤ b' J) → (∀ J, a J ≤ r J) → (∀ J, r J ≤ a J + b' J) → ∑ J, b' J ≤ rI →
-    -- (5.1)
+
     ∑ J, r J ^ q ≤ C10 * rI ^ q →
     α ≤ ∑ f ∈ F, ν f → (∀ f ∈ F, z f ≠ 0) →
     (∀ D : Bool × ℤ, ∑ f ∈ F.filter (fun f => band (z f) = D), ν f ≤ (2:ℝ) ^ (-u0)) →
-    -- (5.7)
+
     ∑ J ∈ univ.filter (fun J => (2:ℝ) ^ (-(c2 * u0)) < pr J), pr J ≤ α / 4 →
-    -- the auxiliary system
+
     T.Valid → T.Rat → T.FixedRank → T.mass univ ≤ rI →
     (∀ f f', cell f < cell f' → st f < st f') →
     (∀ J, sJ0 J ≤ sJ1 J) → (∀ J J', J < J' → sJ1 J ≤ sJ0 J') →
@@ -155,8 +139,7 @@ theorem lemma5_5_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
     (fun f f' => T.dist (st f) (st f')) hpr0 hpr1 hprν hν hrI hrpos
     (fun J => by rw [ha J]; exact hact0 _ _) hb0 har hrab hbsum (fun f f' => hact0 _ _)
     (fun f f' => hdist0 _ _) h10 hG hz hband h14 ?_ ?_ ?_
-  · -- (2.1)
-    intro k f hf
+  · intro k f hf
     have hs := hstm f hf
     let I : SIntervals N k :=
       { t₀ := fun i => st (f i.castSucc)
@@ -172,8 +155,7 @@ theorem lemma5_5_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
         = ∑ j, T.act (I.t₀ j) (I.t₁ j) ^ q := rfl
       _ ≤ C4 * T.act (st (f 0)) (st (f (Fin.last k))) ^ q := h
       _ ≤ C4 * rI ^ q := mul_le_mul_of_nonneg_left h1 hC4.le
-  · -- Lemma 5.4
-    intro f f' S u hu hS
+  · intro f f' S u hu hS
     rcases S.eq_empty_or_nonempty with hSe | hSne
     · rw [hSe, sum_empty]
       exact mul_nonneg (mul_nonneg hC5.le (hact0 _ _))
@@ -201,8 +183,7 @@ theorem lemma5_5_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
       rw [ha]
     rw [hsum]
     exact h
-  · -- Lemma 4.1
-    intro ξ hξ k f hf hfG hinj
+  · intro ξ hξ k f hf hfG hinj
     have hs := hstm f hf
     have hC := Classical.choose_spec (h3 hξ 3)
     have hC3ξ : C3 ξ = Classical.choose (h3 hξ 3) := by

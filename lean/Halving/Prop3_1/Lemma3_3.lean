@@ -2,15 +2,6 @@ module
 
 public import Halving.Prop3_1.Defs
 
-/-!
-# Lemma 3.3 (`lem:mutual`): the mutual informations of (3.7)
-
-The first terms of (3.7), on the admissible horizontal cells (both children of mass at least
-`2^{-ΛK}`), are handled by `MutualInfo.first_terms_le` ((3.10)); the second terms, on the major slope
-cells (at most `K` along every path), by `MutualInfo.second_terms_le` ((3.11)).  Auxiliary statements are
-in the namespace `Halving.Prop3_1.L33`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -28,8 +19,6 @@ open Finset
 variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
 namespace L33
-
-/-! ## Dyadic cells as natural numbers -/
 
 theorem dcell_nonneg {t : ℝ} (ht : 0 ≤ t) (j : ℕ) : 0 ≤ Covariance.dcell j t := by
   unfold Covariance.dcell
@@ -66,8 +55,6 @@ theorem ccell_cast {t : ℝ} (ht : 0 ≤ t ∧ t < 1) (j : ℕ) :
 
 theorem dyadic_ccell (u : Ω → ℝ) : MutualInfo.DyadicCells (fun j f => ccell j (u f)) :=
   ⟨fun _ => ccell_zero _, fun k _ => ccell_parent k _⟩
-
-/-! ## Nested grids -/
 
 theorem gc_mono {t : ℝ} {k : ℤ} {v v' : ℝ} (h : gc t (k - 1) v = gc t (k - 1) v') :
     gc t k v = gc t k v' := by
@@ -158,7 +145,6 @@ theorem hG : ∀ i j, MutualInfo.Determines (lG x y S θW B r i j) (Sn S i) := b
 
 end Det
 
-/-- Three nested sums in reverse order. -/
 theorem sum3_rev {α β γ : Type*} (s : Finset α) (t : Finset β) (u : Finset γ)
     (F : α → β → γ → ℝ) :
     ∑ a ∈ s, ∑ b ∈ t, ∑ c ∈ u, F a b c = ∑ c ∈ u, ∑ b ∈ t, ∑ a ∈ s, F a b c := by
@@ -168,7 +154,6 @@ theorem sum3_rev {α β γ : Type*} (s : Finset α) (t : Finset β) (u : Finset 
     _ = ∑ c ∈ u, ∑ b ∈ t, ∑ a ∈ s, F a b c :=
         Finset.sum_congr rfl fun c _ => Finset.sum_comm
 
-/-- The first sum to the end. -/
 theorem sum3_rot {α β γ : Type*} (s : Finset α) (t : Finset β) (u : Finset γ)
     (F : α → β → γ → ℝ) :
     ∑ a ∈ s, ∑ b ∈ t, ∑ c ∈ u, F a b c = ∑ b ∈ t, ∑ c ∈ u, ∑ a ∈ s, F a b c := by
@@ -180,9 +165,6 @@ theorem sum3_rot {α β γ : Type*} (s : Finset α) (t : Finset β) (u : Finset 
 end L33
 
 open L33 in
-/-- **Lemma 3.3** (3.9): for any fixed grid shifts, summing `D_{ij}(f)` over the major `S_i` and
-admissible `X_j` and averaging over `f` gives at most `(B+r)(rΛK + 2^{r+1}/ln 2 + rK)`
-(`MutualInfo.first_terms_le` with (3.10), `MutualInfo.second_terms_le` with (3.11)). -/
 theorem lemma3_3 {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ} {major : ℕ → ℤ → Prop}
     {K : ℕ} (hH : Hyp σ P x y S n major K) {Λ : ℝ} (hΛ : 0 ≤ Λ) (θW θZ : ℕ → ℝ)
     (B r Imax Jmax : ℕ) :
@@ -201,7 +183,7 @@ theorem lemma3_3 {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω 
   have hlog : Real.logb 2 (1 / (2 : ℝ) ^ (-(Λ * K))) = Λ * K := by
     rw [one_div, ← Real.rpow_neg (by norm_num), neg_neg, Real.logb_rpow (by norm_num)
       (by norm_num)]
-  -- the admissible cells are the nodes with two heavy children
+
   have hmass : ∀ (j : ℕ) (b : ℕ),
       Covariance.mass σ {f' | xcell x (j + 1) f' = (b : ℤ)} = MutualInfo.mass σ (Xn x (j + 1)) b := by
     intro j b
@@ -230,7 +212,7 @@ theorem lemma3_3 {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω 
     rw [e1, hmass] at h1
     rw [e2, hmass] at h2
     exact ⟨h1, h2⟩
-  -- the major cells, `MutualInfo` form
+
   have hmaj : ∀ i f, major i (scell S i f) → (fun i (k : ℕ) => major i (k : ℤ)) i (Sn S i f) := by
     intro i f h
     show major i ((ccell i (S f) : ℕ) : ℤ)

@@ -3,17 +3,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
-/-!
-# Finite flag spaces and the dyadic slope tree
-
-Common framework for Lemma 4.4, §4.3 of the paper.  The flags form a finite probability space
-`Ω` with positive weights `μ`.  The slope tree is encoded by integer keys: `key i ω` is the
-index of the level-`i` dyadic slope cell containing the slope of `ω`, so that
-`key (i+1) ω / 2 = key i ω`.  For a labelling `P : Ω → β` (the point of the flag) the
-`P`-conditional cell of `ω` at level `i` is the set of flags with the same point and the same
-level-`i` key.  Taking `P` constant gives the unconditional quantities.
--/
-
 @[expose] public section
 
 namespace Halving.Segments
@@ -27,9 +16,6 @@ section Fiber
 
 variable {Ω γ : Type*} [Fintype Ω]
 
-/-- Fiberwise comparison of weighted sums: if `h ≥ 0` is constant on the fibers of `φ`, and on
-every fiber where `h > 0` the `μ`-weighted sum of `g` is at most that of `g'`, then the same
-holds after weighting by `h`. -/
 theorem sum_le_sum_of_fiber (φ : Ω → γ) (μ h g g' : Ω → ℝ)
     (hh : ∀ ω ω', φ ω' = φ ω → h ω' = h ω) (h0 : ∀ ω, 0 ≤ h ω)
     (hfib : ∀ ω₀, 0 < h ω₀ →
@@ -55,8 +41,6 @@ theorem sum_le_sum_of_fiber (φ : Ω → γ) (μ h g g' : Ω → ℝ)
 
 end Fiber
 
-/-- A finite flag space with positive weights summing to one, and a dyadic slope tree given by
-integer keys. -/
 structure FlagTree (Ω : Type*) [Fintype Ω] where
   μ : Ω → ℝ
   μ_pos : ∀ ω, 0 < μ ω
@@ -68,8 +52,6 @@ structure FlagTree (Ω : Type*) [Fintype Ω] where
 namespace FlagTree
 
 variable {Ω : Type*} [Fintype Ω] (T : FlagTree Ω) {β : Type*} (P : Ω → β)
-
-/-! ### Keys -/
 
 theorem key_eq_of_add (i d : ℕ) {ω ω' : Ω} (h : T.key (i + d) ω' = T.key (i + d) ω) :
     T.key i ω' = T.key i ω := by
@@ -85,7 +67,6 @@ theorem key_eq_of_le {i j : ℕ} (hij : i ≤ j) {ω ω' : Ω} (h : T.key j ω' 
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hij
   exact T.key_eq_of_add i d h
 
-/-- `ω` takes the left child at level `i`. -/
 def IsLeft (i : ℕ) (ω : Ω) : Prop := T.key (i + 1) ω = 2 * T.key i ω
 
 theorem child_cases (i : ℕ) (ω : Ω) :
@@ -98,9 +79,6 @@ theorem not_isLeft_iff (i : ℕ) (ω : Ω) :
   unfold IsLeft
   rcases T.child_cases i ω with h | h <;> constructor <;> intro h' <;> omega
 
-/-! ### Cells and masses -/
-
-/-- Total weight of a set of flags. -/
 def mass (s : Finset Ω) : ℝ := ∑ ω ∈ s, T.μ ω
 
 theorem mass_nonneg (s : Finset Ω) : 0 ≤ T.mass s :=
@@ -114,7 +92,6 @@ theorem mass_mono {s t : Finset Ω} (h : s ⊆ t) : T.mass s ≤ T.mass t :=
 
 theorem mass_univ : T.mass univ = 1 := T.μ_sum
 
-/-- The `P`-conditional cell of `ω` at level `i`. -/
 def cellP (i : ℕ) (ω : Ω) : Finset Ω :=
   univ.filter fun ω' => P ω' = P ω ∧ T.key i ω' = T.key i ω
 
@@ -136,7 +113,6 @@ theorem cellP_mono {i j : ℕ} (hij : i ≤ j) (ω : Ω) : T.cellP P j ω ⊆ T.
   rw [mem_cellP] at hx ⊢
   exact ⟨hx.1, T.key_eq_of_le hij hx.2⟩
 
-/-- Mass of the `P`-conditional cell. -/
 def cmP (i : ℕ) (ω : Ω) : ℝ := T.mass (T.cellP P i ω)
 
 theorem cmP_pos (i : ℕ) (ω : Ω) : 0 < T.cmP P i ω := T.mass_pos (T.self_mem_cellP P i ω)
@@ -147,22 +123,17 @@ theorem cmP_congr {i : ℕ} {ω ω' : Ω} (h : ω' ∈ T.cellP P i ω) : T.cmP P
 theorem cmP_anti {i j : ℕ} (hij : i ≤ j) (ω : Ω) : T.cmP P j ω ≤ T.cmP P i ω :=
   T.mass_mono (T.cellP_mono P hij ω)
 
-/-- The left half inside the conditional cell. -/
 def leftSet (i : ℕ) (ω : Ω) : Finset Ω := (T.cellP P i ω).filter fun ω' => T.IsLeft i ω'
 
-/-- `P`-conditional probability of the left child. -/
 def leftP (i : ℕ) (ω : Ω) : ℝ := T.mass (T.leftSet P i ω) / T.cmP P i ω
 
-/-- `P`-conditional probability of the child actually taken. -/
 def pP (i : ℕ) (ω : Ω) : ℝ := T.cmP P (i + 1) ω / T.cmP P i ω
 
-/-- `P`-conditional information (in bits) of the step at level `i`. -/
 def infoP (i : ℕ) (ω : Ω) : ℝ := -logb 2 (T.pP P i ω)
 
 theorem leftSet_congr {i : ℕ} {ω ω' : Ω} (h : ω' ∈ T.cellP P i ω) :
     T.leftSet P i ω' = T.leftSet P i ω := by
   unfold leftSet; rw [T.cellP_congr P h]
-
 theorem leftP_congr {i : ℕ} {ω ω' : Ω} (h : ω' ∈ T.cellP P i ω) :
     T.leftP P i ω' = T.leftP P i ω := by
   unfold leftP; rw [T.leftSet_congr P h, T.cmP_congr P h]
@@ -236,14 +207,11 @@ theorem infoP_eq (i : ℕ) (ω : Ω) :
   rw [logb_div (T.cmP_pos P (i + 1) ω).ne' (T.cmP_pos P i ω).ne']
   ring
 
-/-- Telescoping: the information of the first `n` steps is the information of the level-`n`
-cell relative to the root. -/
 theorem sum_infoP (n : ℕ) (ω : Ω) :
     ∑ i ∈ range n, T.infoP P i ω = logb 2 (T.cmP P 0 ω) - logb 2 (T.cmP P n ω) := by
   simp_rw [T.infoP_eq P]
   exact sum_range_sub' (fun i => logb 2 (T.cmP P i ω)) n
 
-/-- Sum over a conditional cell of a function depending only on the child taken. -/
 theorem sum_cellP_ite (i : ℕ) (ω : Ω) (A B : ℝ) :
     ∑ ω' ∈ T.cellP P i ω, T.μ ω' * (if T.IsLeft i ω' then A else B) =
       T.cmP P i ω * (T.leftP P i ω * A + (1 - T.leftP P i ω) * B) := by
@@ -256,8 +224,6 @@ theorem sum_cellP_ite (i : ℕ) (ω : Ω) (A B : ℝ) :
   rw [hr]
   unfold leftP
   field_simp
-
-/-- `infoP` at `ω'` in the cell of `ω` depends only on the child taken. -/
 theorem infoP_eq_ite {i : ℕ} {ω ω' : Ω} (h : ω' ∈ T.cellP P i ω) :
     T.infoP P i ω' = if T.IsLeft i ω' then -logb 2 (T.leftP P i ω)
       else -logb 2 (1 - T.leftP P i ω) := by
@@ -265,8 +231,6 @@ theorem infoP_eq_ite {i : ℕ} {ω ω' : Ω} (h : ω' ∈ T.cellP P i ω) :
   rw [T.pP_eq P, T.leftP_congr P h]
   split_ifs <;> rfl
 
-/-- The `μ`-weighted information over a conditional cell is the binary entropy (in bits) of
-the conditional split. -/
 theorem sum_cellP_infoP (i : ℕ) (ω : Ω) :
     ∑ ω' ∈ T.cellP P i ω, T.μ ω' * T.infoP P i ω' =
       T.cmP P i ω * (binEntropy (T.leftP P i ω) / log 2) := by
@@ -279,8 +243,6 @@ theorem sum_cellP_infoP (i : ℕ) (ω : Ω) :
   rw [binEntropy_eq_negMulLog_add_negMulLog_one_sub]
   simp only [negMulLog_def, logb]
   ring
-
-/-- Specialisation of `sum_le_sum_of_fiber` to conditional cells. -/
 theorem sum_le_sum_of_cellP (i : ℕ) (h g g' : Ω → ℝ)
     (hh : ∀ ω ω', ω' ∈ T.cellP P i ω → h ω' = h ω) (h0 : ∀ ω, 0 ≤ h ω)
     (hfib : ∀ ω₀, 0 < h ω₀ →
@@ -292,26 +254,16 @@ theorem sum_le_sum_of_cellP (i : ℕ) (h g g' : Ω → ℝ)
   · intro ω₀ hp
     convert hfib ω₀ hp using 2 <;> (ext x; simp [cellP, Prod.ext_iff])
 
-/-! ### Unconditional quantities -/
-
-/-- The constant labelling. -/
 def triv : Ω → Unit := fun _ => ()
 
-/-- Mass of the level-`i` cell of `ω`. -/
 abbrev cm : ℕ → Ω → ℝ := T.cmP triv
-/-- Probability of the left child at level `i`. -/
 abbrev left : ℕ → Ω → ℝ := T.leftP triv
-/-- Probability of the child taken at level `i`. -/
 abbrev p : ℕ → Ω → ℝ := T.pP triv
-/-- Actual angle information (in bits) of the step at level `i`. -/
 abbrev J : ℕ → Ω → ℝ := T.infoP triv
 
-/-- The smaller branch probability of the fork at level `i` on the path of `ω`. -/
 def sb (i : ℕ) (ω : Ω) : ℝ := min (T.left i ω) (1 - T.left i ω)
-
 theorem mem_cell {i : ℕ} {ω ω' : Ω} : ω' ∈ T.cellP triv i ω ↔ T.key i ω' = T.key i ω := by
   simp [mem_cellP, triv]
-
 theorem cm_zero (ω : Ω) : T.cm 0 ω = 1 := by
   have : T.cellP triv 0 ω = univ := by
     ext x; simp only [mem_cell, mem_univ, iff_true]; exact T.key_zero x ω
@@ -325,8 +277,6 @@ theorem p_le_one_sub_sb (i : ℕ) (ω : Ω) : T.p i ω ≤ 1 - T.sb i ω := by
   · have := min_le_right (T.left i ω) (1 - T.left i ω); linarith
   · have := min_le_left (T.left i ω) (1 - T.left i ω); linarith
 
-/-- At a fork whose smaller branch has probability at least `lam < 1`, the actual information
-is at least `-log(1-lam)`. -/
 theorem J_ge_of_sb {i : ℕ} {ω : Ω} {lam : ℝ} (h : lam ≤ T.sb i ω) :
     -logb 2 (1 - lam) ≤ T.J i ω := by
   unfold J infoP
@@ -336,17 +286,14 @@ theorem J_ge_of_sb {i : ℕ} {ω : Ω} {lam : ℝ} (h : lam ≤ T.sb i ω) :
     logb_le_logb_of_le (by norm_num) h2 h1
   linarith
 
-/-- `J i` depends only on the level-`(i+1)` key. -/
 theorem J_congr {i : ℕ} {ω ω' : Ω} (h : T.key (i + 1) ω' = T.key (i + 1) ω) :
     T.J i ω' = T.J i ω := by
   have hi : T.key i ω' = T.key i ω := T.key_eq_of_le (Nat.le_succ i) h
   simp only [J, infoP, pP, cmP]
   rw [T.cellP_congr triv ((T.mem_cell).2 h), T.cellP_congr triv ((T.mem_cell).2 hi)]
 
-/-- A stopping level: whether `i < τ ω` is determined by the level-`i` key. -/
 def IsStop (τ : Ω → ℕ) : Prop := ∀ i ω ω', T.key i ω' = T.key i ω → (i < τ ω' ↔ i < τ ω)
 
-/-- Expectation. -/
 def E (f : Ω → ℝ) : ℝ := ∑ ω, T.μ ω * f ω
 
 end FlagTree

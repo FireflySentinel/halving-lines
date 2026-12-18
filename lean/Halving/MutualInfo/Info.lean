@@ -4,25 +4,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.BigOperators.Field
 
-/-!
-# §6.3, Lemma 3.3: information on a finite measure space
-
-All quantities are pointwise: a finite set `Ω` of flags carries nonnegative weights `μ`
-(not necessarily normalised, so that restricting `μ` to an event is again such a weight).
-A random variable is any function on `Ω`; `cell μ W ω` is the mass of the atom of `W`
-containing `ω`.  Information is measured in bits.
-
-* `condEnt μ X Y` is `H(X | Y)`, `cmi μ A Y Z` is `I(A ; Y | Z)`;
-* `klCond μ A Y Z ω` is `D_KL(L(A | Y, Z) ‖ L(A | Z))` at the atom of `ω`;
-* `condExp μ G F ω` is `E[F | G]` at the atom of `ω`.
-
-Main facts: the elementary probability comparison (2.5) (`gibbs`, `tail_bound`),
-`cmi = H(A|Z) - H(A|Y,Z) ≥ 0`, monotonicity of conditional entropy under refinement,
-`E[klCond] = cmi` (the averaged conditional law against the coarser one gives the conditional
-mutual information), nonnegativity of `klCond`, the tower property of `condExp`, and the bound
-`H(X | Y) ≤ log₂ N` when `X` has at most `N` values in each atom of `Y`.
--/
-
 @[expose] public section
 
 namespace Halving.MutualInfo
@@ -35,43 +16,33 @@ section Defs
 
 variable (μ : Ω → ℝ)
 
-/-- The pair of two random variables. -/
 def pr {α β : Type*} (X : Ω → α) (Y : Ω → β) : Ω → α × β := fun ω => (X ω, Y ω)
 
-/-- Mass of the event `W = b`. -/
 noncomputable def mass {β : Type*} [DecidableEq β] (W : Ω → β) (b : β) : ℝ :=
   ∑ ω, if W ω = b then μ ω else 0
 
-/-- Mass of the atom of `W` containing `ω`. -/
 noncomputable def cell {β : Type*} [DecidableEq β] (W : Ω → β) (ω : Ω) : ℝ := mass μ W (W ω)
 
-/-- `V` is a function of `W`. -/
 def Determines {β γ : Type*} (W : Ω → β) (V : Ω → γ) : Prop :=
   ∀ ω ω', W ω = W ω' → V ω = V ω'
 
-/-- Conditional entropy `H(X | Y)` in bits. -/
 noncomputable def condEnt {α β : Type*} [DecidableEq α] [DecidableEq β]
     (X : Ω → α) (Y : Ω → β) : ℝ :=
   ∑ ω, μ ω * logb 2 (cell μ Y ω / cell μ (pr X Y) ω)
 
-/-- Conditional mutual information `I(A ; Y | Z)` in bits. -/
 noncomputable def cmi {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) : ℝ :=
   ∑ ω, μ ω * logb 2 (cell μ (pr A (pr Y Z)) ω * cell μ Z ω /
     (cell μ (pr A Z) ω * cell μ (pr Y Z) ω))
-
-/-- `P(A = a | Y)` at the atom of `ω`. -/
 noncomputable def condProb {α β : Type*} [DecidableEq α] [DecidableEq β]
     (A : Ω → α) (Y : Ω → β) (a : α) (ω : Ω) : ℝ :=
   mass μ (pr A Y) (a, Y ω) / cell μ Y ω
 
-/-- `D_KL(L(A | Y, Z) ‖ L(A | Z))` at the atom of `ω`, in bits. -/
 noncomputable def klCond {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) (ω : Ω) : ℝ :=
   ∑ a ∈ univ.image A, condProb μ A (pr Y Z) a ω *
     logb 2 (condProb μ A (pr Y Z) a ω / condProb μ A Z a ω)
 
-/-- `E[F | G]` at the atom of `ω`. -/
 noncomputable def condExp {β : Type*} [DecidableEq β] (G : Ω → β) (F : Ω → ℝ) (ω : Ω) : ℝ :=
   (∑ ω', if G ω' = G ω then μ ω' * F ω' else 0) / cell μ G ω
 
@@ -123,7 +94,6 @@ theorem mass_eq_zero (hμ : ∀ ω, 0 ≤ μ ω) {W : Ω → β} {b : β} (h : m
     split_ifs <;> simp [hμ ω'])).1 h ω (Finset.mem_univ ω)
   simpa [hω] using h'
 
-/-- Grouping a sum by the values of `W`. -/
 theorem sum_mul_comp (W : Ω → β) (t : Finset β) (ht : ∀ ω, W ω ∈ t) (F : β → ℝ) :
     ∑ ω, μ ω * F (W ω) = ∑ b ∈ t, mass μ W b * F b := by
   rw [← Finset.sum_fiberwise_of_maps_to (s := univ) (t := t) (g := W) (fun ω _ => ht ω)]
@@ -160,8 +130,6 @@ end Mass
 
 section Gibbs
 
-/-- The elementary comparison (2.5), first part, in the form used throughout:
-`∑ μ (1 - q/p) ≤ ∑ μ log(p/q)` when `p, q > 0` wherever `μ > 0`. -/
 theorem gibbs (hμ : ∀ ω, 0 ≤ μ ω) (p q : Ω → ℝ) (hp : ∀ ω, 0 < μ ω → 0 < p ω)
     (hq : ∀ ω, 0 < μ ω → 0 < q ω) :
     ∑ ω, μ ω * (1 - q ω / p ω) ≤ ∑ ω, μ ω * log (p ω / q ω) := by
@@ -190,7 +158,6 @@ theorem determines_pr_snd (X : Ω → α) (Y : Ω → β) : Determines (pr X Y) 
 theorem determines_pr_fst (X : Ω → α) (Y : Ω → β) : Determines (pr X Y) X :=
   fun _ _ h => (Prod.mk.inj h).1
 
-/-- `I(A;Y|Z) = H(A|Z) - H(A|Y,Z)`. -/
 theorem cmi_eq_sub (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     cmi μ A Y Z = condEnt μ A Z - condEnt μ A (pr Y Z) := by
   unfold cmi condEnt
@@ -201,7 +168,6 @@ theorem cmi_eq_sub (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) (
   · rw [logb_combine (cell_pos hμ _ h) (cell_pos hμ _ h) (cell_pos hμ _ h) (cell_pos hμ _ h)]
     ring
 
-/-- Conditional mutual information is nonnegative. -/
 theorem cmi_nonneg (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     0 ≤ cmi μ A Y Z := by
   set W := pr A (pr Y Z) with hWdef
@@ -250,7 +216,6 @@ theorem cmi_nonneg (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) (
     rw [← Finset.sum_sub_distrib]; refine Finset.sum_congr rfl fun ω _ => ?_; ring
   linarith
 
-/-- Conditioning on more reduces entropy. -/
 theorem condEnt_pr_le (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     condEnt μ A (pr Y Z) ≤ condEnt μ A Z := by
   have := cmi_nonneg hμ A Y Z
@@ -266,7 +231,6 @@ theorem condEnt_congr {X : Ω → α} {Y : Ω → β} {Y' : Ω → γ} (h₁ : D
     (fun ω ω' h => by
       simp only [pr, Prod.mk.injEq] at h ⊢; exact ⟨h.1, h₂ ω ω' h.2⟩)]
 
-/-- Conditional entropy decreases under refinement of the conditioning partition. -/
 theorem condEnt_anti (hμ : ∀ ω, 0 ≤ μ ω) (X : Ω → α) {V' : Ω → β} {V : Ω → γ}
     (h : Determines V' V) : condEnt μ X V' ≤ condEnt μ X V := by
   rw [condEnt_congr (μ := μ) (X := X) (Y := V') (Y' := pr V' V)
@@ -282,8 +246,6 @@ theorem condEnt_nonneg (hμ : ∀ ω, 0 ≤ μ ω) (X : Ω → α) (Y : Ω → �
     rw [le_div_iff₀ (cell_pos hμ _ h), one_mul]
     exact cell_le_cell hμ (determines_pr_snd X Y) ω
 
-/-- `H(X | Y) ≤ log₂ N · (total mass)` when, inside each atom of `Y`, `X` is determined by a
-label `B` taking at most `N` values. -/
 theorem condEnt_le_logb_card (hμ : ∀ ω, 0 ≤ μ ω) (X : Ω → α) (Y : Ω → β) (B : Ω → δ)
     (S : Finset δ) (hB : ∀ ω, B ω ∈ S) (hXB : Determines (pr B Y) X) :
     condEnt μ X Y ≤ logb 2 S.card * ∑ ω, μ ω := by
@@ -356,8 +318,6 @@ theorem mass_pr_eq_zero (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → 
     (h : mass μ Y y = 0) : mass μ (pr A Y) (a, y) = 0 :=
   le_antisymm (h ▸ mass_pr_le hμ A Y a y) (mass_nonneg hμ _ _)
 
-/-- Averaging the divergence of the finer conditional law from the coarser one gives the
-conditional mutual information. -/
 theorem sum_klCond (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) :
     ∑ ω, μ ω * klCond μ A Y Z ω = cmi μ A Y Z := by
   set V := pr Y Z with hVdef
@@ -385,7 +345,6 @@ theorem sum_klCond (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) (
   · simp only [L]
     rw [← mul_assoc, mul_div_cancel₀ _ h0, div_div_div_eq, mul_comm (mass μ V v)]
 
-/-- The divergence `klCond` is nonnegative. -/
 theorem klCond_nonneg (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) (ω : Ω) :
     0 ≤ klCond μ A Y Z ω := by
   set V := pr Y Z with hVdef
@@ -446,7 +405,6 @@ end KL
 
 section CondExp
 
-/-- The tower property `E[E[F | G]] = E[F]`. -/
 theorem sum_condExp (hμ : ∀ ω, 0 ≤ μ ω) (G : Ω → β) (F : Ω → ℝ) :
     ∑ ω, μ ω * condExp μ G F ω = ∑ ω, μ ω * F ω := by
   set S : β → ℝ := fun g => ∑ ω', if G ω' = g then μ ω' * F ω' else 0 with hSdef

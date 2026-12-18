@@ -3,22 +3,6 @@ module
 public import Halving.SlopeTree.Lemma4_1Sweep
 public import Halving.SlopeTree.Activity
 
-/-!
-# `SlopeTree.GeomHyp`: Lemma 4.1 on the active points of a slope interval
-
-For a setup `F` (§2.1) and a slope interval `[α, β]`, the points `A = actSet F α β` active there
-form a sweep (`actSw`, values perturbed by `exists_perturb` so that all state slopes are generic
-without changing any marked set).  On `A`, the marked sets of the states in `[α, β]` are the
-rank-`R₀` sets (`marked_St`), and their total mass is the activity of `[α, β]`.
-
-* `lemma4_1win`: `Forks.FlagConfig.Lemma4_1Win`: Lemma 4.1 (first case) for the window end states, rank `R₀`.
-* `lemma4_1int`: `Forks.FlagConfig.Lemma4_1Int`: the neighbouring-rank comparison of (2.2) (`dist_of_manyIn`, with
-  `negSweep` for the initially marked points) on `A`, then Lemma 4.1 at rank `R₀ ± c` for the end
-  states of the subintervals (`int_half`); band multiplicity of these states from that of the
-  interval endpoints (`band_count`).
-* `actData`: `Forks.ActData` for `cfg F hm θ hθ`.
--/
-
 @[expose] public section
 
 namespace Halving.SlopeTreeGeom
@@ -26,7 +10,6 @@ namespace Halving.SlopeTreeGeom
 open Finset
 open Halving.Flags Halving.Forks Halving.SlopeTree
 
-/-- The constant of `Lemma4_1Int`. -/
 noncomputable def CI_lemma4_1 (ξ : ℝ) (b1 : ℕ) : ℝ := 8 * 2 ^ ξ * CL_lemma4_1 ξ (2 * b1 + 8)
 
 theorem card_sub {N : ℕ} (A : Finset (Fin N)) (p : Fin N → Prop) [DecidablePred p] :
@@ -40,8 +23,6 @@ theorem card_sub {N : ℕ} (A : Finset (Fin N)) (p : Fin N → Prop) [DecidableP
     exact ⟨P.2, hP⟩
   · rintro ⟨hi, hp⟩
     exact ⟨⟨i, hi⟩, hp, rfl⟩
-
-/-- A set cut out by a threshold is the marked set of its own size. -/
 theorem marked_eq_of_thr {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep ι) (s θ : ℝ)
     (S : Finset ι) (hS : ∀ P, P ∈ S ↔ θ < C.val P s) : C.marked S.card s = S := by
   ext P
@@ -69,8 +50,6 @@ section Setup
 
 variable {N : ℕ} (F : FlagSetup N)
 
-/-- A perturbation of the `y`-coordinates keeping every marked set and making every state slope
-generic. -/
 theorem exists_perturb : ∃ y' : Fin N → ℝ,
     (∀ j ≤ F.T, ∀ i, i ∈ F.M j ↔ F.θ j < F.σ j * F.x i - y' i) ∧
     (∀ j ≤ F.T, Function.Injective fun i => F.σ j * F.x i - y' i) := by
@@ -135,7 +114,6 @@ theorem exists_perturb : ∃ y' : Fin N → ℝ,
     rw [div_eq_iff hii]
     linear_combination h
 
-/-- The sweep of the points of `A`, with the perturbed `y`-coordinates. -/
 def actSw (y' : Fin N → ℝ) (A : Finset (Fin N)) : Sweep {i // i ∈ A} :=
   ⟨fun P => F.x P.1, fun P => y' P.1, fun _ _ h => Subtype.ext (F.hx h)⟩
 
@@ -144,7 +122,6 @@ theorem actSw_generic {y' : Fin N → ℝ}
     {j : ℕ} (hj : j ≤ F.T) : (actSw F y' A).Generic (F.σ j) :=
   fun _ _ h => Subtype.ext (hy2 j hj h)
 
-/-- On the states of `[α, β]` the active points carry a constant number of marked points. -/
 theorem cardA_const {α β : ℝ} {j j' : ℕ} (hj : j ∈ St F α β) (hj' : j' ∈ St F α β) :
     ((actSet F α β).filter (· ∈ F.M j)).card = ((actSet F α β).filter (· ∈ F.M j')).card := by
   set A := actSet F α β with hA
@@ -173,7 +150,6 @@ theorem cardA_const {α β : ℝ} {j j' : ℕ} (hj : j ∈ St F α β) (hj' : j'
   rw [e2] at *
   omega
 
-/-- The marked sets of the states of `[α, β]`, restricted to the active points, are rank sets. -/
 theorem marked_St {y' : Fin N → ℝ}
     (hy1 : ∀ j ≤ F.T, ∀ i, i ∈ F.M j ↔ F.θ j < F.σ j * F.x i - y' i)
     {α β : ℝ} {j j0 : ℕ} (hj : j ∈ St F α β) (hj0 : j0 ∈ St F α β) :
@@ -186,7 +162,6 @@ theorem marked_St {y' : Fin N → ℝ}
   exact hy1 j ((mem_St F).1 hj).1 P.1
 
 open Classical in
-/-- **`Lemma4_1Win`**: Lemma 4.1 for the end states of windows inside `[α, β]`. -/
 theorem lemma4_1win {y' : Fin N → ℝ}
     (hy1 : ∀ j ≤ F.T, ∀ i, i ∈ F.M j ↔ F.θ j < F.σ j * F.x i - y' i)
     (hy2 : ∀ j ≤ F.T, Function.Injective fun i => F.σ j * F.x i - y' i)
@@ -340,9 +315,6 @@ theorem lemma4_1win {y' : Fin N → ℝ}
 end Setup
 
 open Classical in
-/-- Band multiplicity of the chosen states of disjoint intervals, from that of the interval
-endpoints: a state in a band either has the left endpoint of its interval in the band, or its
-interval crosses one of the four band boundaries (at most one interval each). -/
 theorem band_count (K K' : Finset ℕ) (hK' : K' ⊆ K) (J : ℕ → ℝ × ℝ) (s₀ : ℝ) (b1 : ℕ)
     (hdisj : ∀ k ∈ K, ∀ k' ∈ K, k ≠ k' → (J k).2 ≤ (J k').1 ∨ (J k').2 ≤ (J k).1)
     (hnd : ∀ k ∈ K', (J k).1 < (J k).2)
@@ -466,10 +438,8 @@ section Int
 
 variable {N : ℕ} (F : FlagSetup N)
 
-/-- The first state with slope in `[x, y]`. -/
 noncomputable def stLo (x y : ℝ) : ℕ := if h : (St F x y).Nonempty then (St F x y).min' h else 0
 
-/-- The last state with slope in `[x, y]`. -/
 noncomputable def stHi (x y : ℝ) : ℕ := if h : (St F x y).Nonempty then (St F x y).max' h else 0
 
 theorem stLo_hi_of_act {x y : ℝ} (h : (actSet F x y).Nonempty) :
@@ -498,8 +468,6 @@ theorem actSet_nonempty_of {x y τ' : ℝ} (hτ : 0 < τ') (h : τ' ≤ actF F x
   linarith
 
 open Classical in
-/-- Lemma 4.1 at the rank `R' + c` after the neighbouring-rank comparison, for a family `K'` of
-subintervals with many points entering the rank-`R'` sets. -/
 theorem int_half {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {α β s₀ τ' : ℝ} (hτ : 0 < τ') (K : Finset ℕ)
     (J : ℕ → ℝ × ℝ)
     (hJ : ∀ k ∈ K, α ≤ (J k).1 ∧ (J k).1 ≤ (J k).2 ∧ (J k).2 ≤ β ∧
@@ -639,7 +607,6 @@ theorem int_half {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {α β s₀ τ' : ℝ} (h�
     _ ≤ CL_lemma4_1 ξ (2 * b1 + 8) * (2 * K'.card : ℝ) ^ ξ * actF F α β := by gcongr
 
 open Classical in
-/-- **`Lemma4_1Int`**: disjoint subintervals of `[α, β]` of activity at least `τ'`. -/
 theorem lemma4_1int {y' : Fin N → ℝ}
     (hy1 : ∀ j ≤ F.T, ∀ i, i ∈ F.M j ↔ F.θ j < F.σ j * F.x i - y' i)
     (hy2 : ∀ j ≤ F.T, Function.Injective fun i => F.σ j * F.x i - y' i)
@@ -765,7 +732,6 @@ theorem lemma4_1int {y' : Fin N → ℝ}
       rw [DFunAux.mem_negSweep_marked Cs (hgen _ hjT) hR0le P]
       exact fun h => h2 ((hmem_mk j' (hStK k hkK hj') P).1 h)
 
-/-- `Forks.ActData` for the configuration of a setup with any shift. -/
 noncomputable def actData (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ) :
     ActData (cfg F hm θ hθ) (1 / dExp) CA_eq2_1 F.b where
   act := actF F

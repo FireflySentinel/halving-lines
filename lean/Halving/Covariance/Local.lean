@@ -3,23 +3,6 @@ module
 public import Halving.Covariance.Lemma3_2
 public import Halving.Covariance.Nested
 
-/-!
-# §3.2 of the paper: Lemma 3.2 in the coordinates (3.6), and (3.12)
-
-lemma3_2_local is Lemma 3.2 applied, as in (3.12), to the probability space σ given S_i, X_j, with
-the local variables (3.6)
-
-  a = 2^i (s - s_i),  b' = 2^j (x - x_j),  z = 2^{i+j} (y - s_i x),
-  w = 2^{i+j} (y - s (x - x_j) - s_i x_j),
-
-H the W_j-cell and T the Z_i-cell of width 2^{B-i-j}; the fine cells of a, b', w, z are any
-labels of diameter at most 2^{-r} in these coordinates (in the proof: S_{i+r}, X_{j+r}, and
-the W_j-, Z_i-cells of width 2^{-i-j-r}).  The conditional laws given S_i, X_j are written as
-conditional laws on the events P ∩ ⋯ with P = S_i ∩ X_j.
-
-eq3_12 then gives (3.12).
--/
-
 @[expose] public section
 
 namespace Halving.Covariance
@@ -94,10 +77,8 @@ theorem kl_preimage_val {α : Type*} (X : Ω → α) (E F : Set Ω) :
 
 end Transport
 
-/-- The event P = S_i ∩ X_j of the sample. -/
 def Pev {Ω : Type*} (s x : Ω → ℝ) (i j : ℕ) (f : Ω) : Set Ω := cellEv s i f ∩ cellEv x j f
 
-/-- T of (3.12): the Z_i-cell of width 2^{B-i-j}. -/
 def Tev {Ω : Type*} (s x y : Ω → ℝ) (θZ : ℝ) (B i j : ℕ) (f : Ω) : Set Ω :=
   gridEv (Zfun s x y i) θZ (2 ^ ((B : ℤ) - i - j)) f
 
@@ -112,7 +93,6 @@ theorem two_pow_mul_one_div (n r : ℕ) : (2 : ℝ) ^ n * (1 / 2 ^ (n + r)) = 1 
   rw [pow_add]
   field_simp
 
-/-- Lemma 3.2 in the coordinates (3.6) of (3.12). -/
 theorem lemma3_2_local (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
     ∃ C₁₂ : ℝ, 0 < C₁₂ ∧ ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∀ ω₀ : ℝ, 0 < ω₀ →
     ∃ r : ℕ, ∃ χ : ℝ, 0 < χ ∧

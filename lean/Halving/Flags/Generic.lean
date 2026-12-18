@@ -3,16 +3,6 @@ module
 public import Halving.Flags.TopSets
 public import Halving.Flags.Basic
 
-/-!
-# §2.1, Lemma 2.4: the states of a generic configuration
-
-For points with distinct `x` whose pairwise crossing slopes are distinct and avoid a finite set
-`S` of slopes, put states at the slopes of `S` and between any two consecutive crossing slopes in
-`[min S, max S]`.  Then between two consecutive states at most one pair of lines crosses, the
-rank-`k` marked set changes by at most one exchange, and nothing else happens to it: a `StepSys`
-whose states include `S`.
--/
-
 @[expose] public section
 
 namespace Halving.Flags
@@ -21,11 +11,8 @@ open Finset
 
 variable {N : ℕ}
 
-/-- Crossing slope of the lines of `i` and `j`. -/
 noncomputable def csl (x y : Fin N → ℝ) (i j : Fin N) : ℝ := (y j - y i) / (x j - x i)
 
-/-- The segments joining pairs of points have distinct slopes (with distinct `x`, this is
-genericity of the configuration). -/
 def PairGeneric (x y : Fin N → ℝ) : Prop :=
   ∀ a b a' b', a ≠ b → a' ≠ b' → ¬((a = a' ∧ b = b') ∨ (a = b' ∧ b = a')) →
     csl x y a b ≠ csl x y a' b'
@@ -37,7 +24,6 @@ theorem eq_csl_of_vl_eq {x y : Fin N → ℝ} {a b : Fin N} (hab : x a ≠ x b) 
   field_simp
   linarith
 
-/-- A pair of lines whose order changes on `[s1, s2]` crosses in `(s1, s2]`. -/
 theorem csl_mem {x y : Fin N → ℝ} {a b : Fin N} (hab : x a ≠ x b) {s1 s2 : ℝ} (h12 : s1 < s2)
     (h1 : vl x y b s1 < vl x y a s1) (h2 : vl x y a s2 ≤ vl x y b s2) :
     s1 < csl x y a b ∧ csl x y a b ≤ s2 := by
@@ -58,23 +44,19 @@ section Gen
 variable (x y : Fin N → ℝ) (S : Finset ℝ) (hSne : S.Nonempty)
 
 open Classical in
-/-- All crossing slopes. -/
 noncomputable def crossSet : Finset ℝ :=
   ((univ ×ˢ univ).filter (fun p : Fin N × Fin N => p.1 ≠ p.2)).image (fun p => csl x y p.1 p.2)
 
 open Classical in
-/-- `S` and the crossing slopes in `[min S, max S]`. -/
 noncomputable def Zset : Finset ℝ :=
   S ∪ (crossSet x y).filter (fun c => S.min' hSne ≤ c ∧ c ≤ S.max' hSne)
 
 open Classical in
-/-- Midpoints of consecutive elements of `Zset`. -/
 noncomputable def midSet : Finset ℝ :=
   (((Zset x y S hSne) ×ˢ (Zset x y S hSne)).filter
     (fun p => p.1 < p.2 ∧ ∀ z ∈ Zset x y S hSne, ¬(p.1 < z ∧ z < p.2))).image
       (fun p => (p.1 + p.2) / 2)
 
-/-- The state slopes. -/
 noncomputable def stSet : Finset ℝ := S ∪ midSet x y S hSne
 
 variable {x y S hSne}
@@ -102,7 +84,6 @@ theorem stSet_sub {z : ℝ} (hz : z ∈ stSet x y S hSne) : S.min' hSne ≤ z �
     have h2 := Zset_sub hp.1.2
     constructor <;> linarith [hp.2.1]
 
-/-- Between two elements of `Zset` there is a state. -/
 theorem exists_st_between {c1 c2 : ℝ} (h1 : c1 ∈ Zset x y S hSne) (h2 : c2 ∈ Zset x y S hSne)
     (h : c1 < c2) : ∃ m ∈ stSet x y S hSne, c1 < m ∧ m < c2 := by
   classical
@@ -120,7 +101,6 @@ theorem exists_st_between {c1 c2 : ℝ} (h1 : c1 ∈ Zset x y S hSne) (h2 : c2 �
   have := G.min'_le z (Finset.mem_filter.mpr ⟨hz, hz1⟩)
   linarith
 
-/-- States are not crossing slopes. -/
 theorem st_not_cross (hS : ∀ a b, a ≠ b → csl x y a b ∉ S) {s : ℝ}
     (hs : s ∈ stSet x y S hSne) {a b : Fin N} (hab : a ≠ b) : csl x y a b ≠ s := by
   classical
@@ -144,7 +124,6 @@ section Seq
 
 variable (st : Finset ℝ)
 
-/-- The `j`-th element of a finite set of reals in increasing order. -/
 noncomputable def sq (j : ℕ) : ℝ := if h : j < st.card then st.orderEmbOfFin rfl ⟨j, h⟩ else 0
 
 variable {st}
@@ -180,7 +159,6 @@ section Build
 
 variable {x y : Fin N → ℝ} {S : Finset ℝ} {hSne : S.Nonempty}
 
-/-- Between two consecutive states there is at most one crossing slope. -/
 theorem unique_cross {j : ℕ} (hj : j + 1 < (stSet x y S hSne).card) {a b a' b' : Fin N}
     (hab : a ≠ b) (hab' : a' ≠ b')
     (h1 : csl x y a b ∈ Set.Ioo (sq (stSet x y S hSne) j) (sq (stSet x y S hSne) (j + 1)))
@@ -204,8 +182,6 @@ theorem unique_cross {j : ℕ} (hj : j + 1 < (stSet x y S hSne).card) {a b a' b'
   · obtain ⟨m, hm, hm1, hm2⟩ := exists_st_between hz2 hz1 h
     exact sq_consec hj hm ⟨h2.1.trans hm1, hm2.trans h1.2⟩
 
-/-- **A generic configuration gives a `StepSys`** whose states include `S` and whose marked sets
-are the rank-`k` top sets. -/
 theorem exists_stepSys (hN : 0 < N) (hx : Function.Injective x)
     (hpair : ∀ a b a' b', a ≠ b → a' ≠ b' → ¬((a = a' ∧ b = b') ∨ (a = b' ∧ b = a')) →
       csl x y a b ≠ csl x y a' b')

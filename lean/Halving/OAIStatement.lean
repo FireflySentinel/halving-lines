@@ -4,27 +4,16 @@ public import Halving.OAI.Perturbation
 public import Halving.Fekete
 public import Halving.Core
 
-/-!
-# The main theorem in the form of OpenAI's comparator statement
-
-Definitions `GeneralPosition`, `halvingCount`, `Generic`, `switchCount` are those of
-github.com/openai/math, lean/ComparatorChallenges/HalvingLines.lean (copied in `Halving/OAI`).
-The exponent `4/3 - ε` of `OAI.PlanarHalving.power_bounds` becomes `1 + δ` for every `δ > 0`.
--/
-
 @[expose] public section
 
 namespace Halving
 
 open OAI.PlanarHalving
 
-/-! ### Rank-`k` switches of a sweep -/
-
 section SwitchAux
 
 open Finset
 
-/-- The slope at which the values of `i` and `j` coincide. -/
 private noncomputable def swl {ι : Type*} (C : Sweep ι) (i j : ι) : ℝ :=
   (C.y j - C.y i) / (C.x j - C.x i)
 
@@ -35,7 +24,6 @@ private lemma swl_val {ι : Type*} (C : Sweep ι) {i j : ι} (hij : i ≠ j) :
   simp only [Sweep.val]
   linear_combination h1
 
-/-- Equal values at `s` force `s` to be the tie slope. -/
 private lemma swl_of_val_eq {ι : Type*} (C : Sweep ι) {i r : ι} (hri : r ≠ i) {s : ℝ}
     (h : C.val r s = C.val i s) : s = swl C i r := by
   have hd : C.x r - C.x i ≠ 0 := sub_ne_zero.mpr (C.hx.ne hri)
@@ -55,7 +43,6 @@ private lemma sw_generic_of_ne {ι : Type*} (C : Sweep ι) {s : ℝ}
   rw [eq_div_iff hd]
   linear_combination -hab
 
-/-- A finite set of reals is uniformly separated. -/
 private lemma sw_exists_sep (F : Finset ℝ) :
     ∃ ε > 0, ∀ a ∈ F, ∀ b ∈ F, a ≠ b → ε ≤ |a - b| := by
   classical
@@ -72,7 +59,6 @@ private lemma sw_exists_sep (F : Finset ℝ) :
     intro a ha b hb hab
     exact absurd ⟨_, mem_image.mpr ⟨(a, b), by simp [ha, hb, hab], rfl⟩⟩ hne
 
-/-- An affine function of the slope keeps its sign on a window around `s0` that avoids its zero. -/
 private lemma sw_sign_keep {a b s0 s ε : ℝ} (hs : |s - s0| < ε) (h0 : s0 * a - b ≠ 0)
     (hsep : b / a ≠ s0 → ε ≤ |b / a - s0|) : (0 < s * a - b ↔ 0 < s0 * a - b) := by
   by_cases ha : a = 0
@@ -101,14 +87,10 @@ private lemma sw_sign_keep {a b s0 s ε : ℝ} (hs : |s - s0| < ε) (h0 : s0 * a
   · intro h; by_contra h'; rw [not_lt] at h'; nlinarith
   · intro h; by_contra h'; rw [not_lt] at h'; nlinarith
 
-/-- `i, j` is a rank-`k` switch of the sweep: at the slope where their values tie, no other
-point ties with them and exactly `k - 1` points lie strictly above them. -/
 private def SW {ι : Type*} [Fintype ι] (C : Sweep ι) (k : ℕ) (i j : ι) : Prop :=
   i ≠ j ∧ (∀ r, r ≠ i → r ≠ j → C.val r (swl C i j) ≠ C.val i (swl C i j)) ∧
     (univ.filter fun r => C.val i (swl C i j) < C.val r (swl C i j)).card + 1 = k
 
-/-- Near the tie slope of a rank-`k` switch `i, j`, the point `i` is marked exactly when `j`
-is not above it. -/
 private lemma sw_marked_iff {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep ι) {k : ℕ}
     {i j : ι} (h : SW C k i j)
     {ε : ℝ} (hsep : ∀ r, swl C i r ≠ swl C i j → ε ≤ |swl C i r - swl C i j|)
@@ -161,7 +143,6 @@ private lemma sw_marked_iff {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Swee
   · simp only [hj, ↓reduceIte, not_true_eq_false, iff_false]; omega
   · simp only [hj, ↓reduceIte, not_false_eq_true, iff_true]; omega
 
-/-- The first point of a rank-`k` switch is active on a small window around the tie slope. -/
 private lemma sw_active {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep ι) {k : ℕ}
     {i j : ι} (h : SW C k i j) {δ : ℝ} (hδ : 0 < δ)
     (hsep : ∀ r, swl C i r ≠ swl C i j → 2 * δ ≤ |swl C i r - swl C i j|)
@@ -197,13 +178,10 @@ private lemma sw_active {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep ι
     · rw [m1]; intro hlt; linarith
     · rw [m2, not_not]; linarith
 
-/-! ### From a generic point set to the sweep -/
-
 private lemma oai_slope_symm (p q : Point) : slope p q = slope q p := by
   unfold OAI.PlanarHalving.slope
   rw [← neg_sub p.2 q.2, ← neg_sub p.1 q.1, neg_div_neg_eq]
 
-/-- For generic `P`, two pairs with the same slope are the same unordered pair. -/
 private lemma oai_slope_inj {n : ℕ} {P : Fin n → Point} (hP : Generic P) {i j a b : Fin n}
     (hij : i ≠ j) (hab : a ≠ b) (hs : slope (P i) (P j) = slope (P a) (P b)) :
     (i = a ∧ j = b) ∨ (i = b ∧ j = a) := by
@@ -222,12 +200,10 @@ private lemma oai_slope_inj {n : ℕ} {P : Fin n → Point} (hP : Generic P) {i 
 end SwitchAux
 
 open Finset in
-/-- Generic sets: the rank-`k` switches are `switchCount P k` disjoint intervals of activity at
-least one point, so `1/n ∈ AValues (switchCount P k)`. -/
 theorem inv_mem_AValues_switchCount {n : ℕ} {P : Fin n → Point} (hP : Generic P) {k : ℕ}
     (hX : switchCount P k ≠ 0) : (1 : ℝ) / n ∈ AValues (switchCount P k) := by
   classical
-  -- the sweep of `P`
+
   let C : Sweep (Fin n) := ⟨fun r => (P r).1, fun r => (P r).2, fun a b hab => by
     by_contra hne; exact hP.2.1 a b hne hab⟩
   have hsl : ∀ i j, swl C i j = slope (P i) (P j) := fun _ _ => rfl
@@ -242,7 +218,7 @@ theorem inv_mem_AValues_switchCount {n : ℕ} {P : Fin n → Point} (hP : Generi
     intro r _
     simp only [C, Sweep.val]
     constructor <;> intro hh <;> linarith
-  -- the rank-`k` switching pairs
+
   let E : Finset (Fin n × Fin n) := univ.filter fun ij : Fin n × Fin n =>
     ij.1 < ij.2 ∧ 0 < k ∧ k < n ∧ belowCount P ij.1 ij.2 = k - 1
   have hEcard : E.card = switchCount P k := rfl
@@ -260,7 +236,7 @@ theorem inv_mem_AValues_switchCount {n : ℕ} {P : Fin n → Point} (hP : Generi
       · exact hri h2.symm
     · show (univ.filter fun r => C.val i (swl C i j) < C.val r (swl C i j)).card + 1 = k
       omega
-  -- critical slopes and their separation
+
   let F : Finset ℝ := (univ : Finset (Fin n × Fin n)).image fun ij => swl C ij.1 ij.2
   have hslF : ∀ a b, swl C a b ∈ F := fun a b => mem_image.mpr ⟨(a, b), mem_univ _, rfl⟩
   obtain ⟨ε, hε, hF⟩ := sw_exists_sep F
@@ -275,7 +251,7 @@ theorem inv_mem_AValues_switchCount {n : ℕ} {P : Fin n → Point} (hP : Generi
     have := hF _ (hslF a b) _ hs0 hne
     rw [← hab, hs] at this
     linarith
-  -- switching slopes
+
   let H : Finset ℝ := E.image fun ij => swl C ij.1 ij.2
   have hHF : ∀ s ∈ H, ∃ ij ∈ E, swl C ij.1 ij.2 = s := fun s hs => mem_image.mp hs
   have hHsubF : ∀ s ∈ H, s ∈ F := by
@@ -290,7 +266,7 @@ theorem inv_mem_AValues_switchCount {n : ℕ} {P : Fin n → Point} (hP : Generi
     obtain ⟨e1, e2⟩ := hP.2.2.1 i j a b h1 h2 hs
     rw [e1, e2]
   have hle : switchCount P k ≤ H.card := hHcard.ge
-  -- the intervals
+
   let σ : Fin (switchCount P k) → ℝ := fun a => H.orderEmbOfFin rfl (Fin.castLE hle a)
   have hσH : ∀ a, σ a ∈ H := fun a => H.orderEmbOfFin_mem rfl _
   have hσmono : StrictMono σ := fun a b hab =>
@@ -311,7 +287,7 @@ theorem inv_mem_AValues_switchCount {n : ℕ} {P : Fin n → Point} (hP : Generi
         have h2 := hF _ (hHsubF _ (hσH a)) _ (hHsubF _ (hσH b)) (ne_of_lt h1)
         rw [abs_sub_comm, abs_of_pos (sub_pos.mpr h1)] at h2
         linarith }
-  -- `n > 0`
+
   have hNpos : 0 < n := by
     obtain ⟨ij, hij⟩ := card_pos.mp (Nat.pos_of_ne_zero (hEcard ▸ hX))
     exact Fin.pos ij.1
@@ -332,11 +308,10 @@ theorem inv_mem_AValues_switchCount {n : ℕ} {P : Fin n → Point} (hP : Generi
   rw [one_div_mul_cancel hn]
   exact_mod_cast hpos
 
-/-- **All ranks.**  For every `δ > 0`: `switchCount P k ≤ C n^{1+δ}` for generic `P` and all `k`. -/
 theorem switch_near_linear (δ : ℝ) (hδ : 0 < δ) :
     ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ∀ P : Fin n → Point, Generic P →
       ∀ k : ℕ, k ≤ n → (switchCount P k : ℝ) ≤ C * (n : ℝ) ^ (1 + δ) := by
-  -- the exponent `1 - ε = 1 / (1 + δ)`
+
   set ε : ℝ := δ / (1 + δ) with hε
   have hε0 : 0 < ε := by positivity
   obtain ⟨C, hC, hCb⟩ := A_bound_of_core core ε hε0
@@ -371,8 +346,6 @@ theorem switch_near_linear (δ : ℝ) (hδ : 0 < δ) :
       _ ≤ (C * n) ^ (1 + δ) := Real.rpow_le_rpow hQ0.le h2 (by positivity)
       _ = C ^ (1 + δ) * (n : ℝ) ^ (1 + δ) := Real.mul_rpow hC.le hn0.le
 
-/-- **Halving lines.**  For every `δ > 0`: `halvingCount P ≤ C n^{1+δ}` for `n` points in general
-position, `n` even. -/
 theorem halving_near_linear (δ : ℝ) (hδ : 0 < δ) :
     ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n : ℕ, Even n → n₀ ≤ n → ∀ P : Fin n → Point,
       GeneralPosition P → (halvingCount P : ℝ) ≤ C * (n : ℝ) ^ (1 + δ) := by

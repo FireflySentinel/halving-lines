@@ -13,26 +13,12 @@ public import Halving.Flags.Windows
 public import Halving.Flags.Sampling
 public import Halving.Flags.Lemma2_4
 
-/-!
-# §2.1, §5: flag probability and local mass
-
-* `Halving.Flags.Defs`: threshold systems, `Prop_eq2_1` (= (2.1), explicit hypothesis), `StepSys`, `FlagSetup`,
-  flags, `prob`, compressed steps, `B`, `B'`, `r` (§5).
-* `Halving.Flags.Basic`: exchanges, (2.3) (`StepSys.sep_at_exSlope`, `FlagSetup.aS_sep`), flags.
-* `Halving.Flags.Prob`: (2.5) (`gibbs`, `tail_le`, `sum_prod_le_one`, `maximal_ineq`).
-* `Halving.Flags.AuxSystem`, `Halving.Flags.Lemma5_1`: Lemma 5.1, (5.1) (`lemma5_1_eq5_1`).
-* `Halving.Flags.Lemma5_1Eq5_2`: Lemma 5.1, (5.2) (`prob_le`, `lemma5_1_eq5_2_unif`, `lemma5_1_eq5_2`).
-* `Halving.Flags.TopSets`, `Halving.Flags.Perturb`, `Halving.Flags.Generic`, `Halving.Flags.Windows`, `Halving.Flags.Sampling`, `Halving.Flags.Lemma2_4`:
-  Lemma 2.4 (`lemma2_4`).
--/
-
 @[expose] public section
 
 namespace Halving.Flags
 
 open Filter
 
-/-- Lemma 2.4 and (5.2) together: the family of Lemma 2.4 satisfies (5.2). -/
 theorem lemma2_4_lemma5_1_eq5_2 {p : ℝ} (hp : 1 < p) (h4 : Prop_eq2_1 p)
     (hlow : ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop, ∃ β, DVal m β ∧ (m : ℝ) ^ (-(1 / p + ε)) ≤ β)
     (hup : ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop, ∀ β, DVal m β → β ≤ (m : ℝ) ^ (-(1 / p - ε))) :

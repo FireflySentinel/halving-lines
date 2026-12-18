@@ -2,33 +2,21 @@ module
 
 public import Halving.Core.System
 
-/-!
-# §2: the function D, D ≤ A ≤ 8 D, D(m) ≤ m^{-1/2}, A(m) ≥ 1/(m+1)
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Finset
 
-/-! ## The endpoint-distance function D -/
-
-/-- Values `a` such that some configuration has `m` disjoint intervals of one-way endpoint
-distance at least `a * N` (in points). -/
 def DValues (m : ℕ) : Set ℝ :=
   {a | 0 ≤ a ∧ ∃ (N : ℕ) (C : Sweep (Fin N)) (k : ℕ) (I : Intervals C m), 0 < N ∧
       ∀ t, a * N ≤ ((C.marked k (I.u t)) \ (C.marked k (I.v t))).card}
 
-/-- `D(m)` of (2.2). -/
 noncomputable def Dfun (m : ℕ) : ℝ := sSup (DValues m)
 
 namespace DFunAux
 
-/-! ## Rank lemmas for sweeps -/
-
 section Basic
-
 variable {ι : Type*} [Fintype ι] (C : Sweep ι)
 
 theorem mem_marked {k : ℕ} {s : ℝ} {i : ι} :
@@ -60,7 +48,6 @@ theorem card_above_lt (s : ℝ) (i : ι) :
   rw [← card_univ]
   exact card_lt_card (filter_ssubset.2 ⟨i, mem_univ _, lt_irrefl _⟩)
 
-/-- At a generic slope the rank-`k` marked set has exactly `min k N` points. -/
 theorem card_marked {k : ℕ} {s : ℝ} (hs : C.Generic s) :
     (C.marked k s).card = min k (Fintype.card ι) := by
   classical
@@ -98,7 +85,6 @@ theorem card_marked {k : ℕ} {s : ℝ} (hs : C.Generic s) :
     tauto
   rw [this, card_range]
 
-/-- At generic endpoints the net-lost and net-gained sets have the same size. -/
 theorem card_sdiff_comm [DecidableEq ι] {k : ℕ} {u v : ℝ} (hu : C.Generic u)
     (hv : C.Generic v) :
     (C.marked k v \ C.marked k u).card = (C.marked k u \ C.marked k v).card := by
@@ -110,7 +96,6 @@ theorem card_sdiff_comm [DecidableEq ι] {k : ℕ} {u v : ℝ} (hu : C.Generic u
   omega
 
 omit [Fintype ι] in
-/-- Two values are affine in the slope, so they cross at most once. -/
 theorem val_cross {i j : ι} {u s v : ℝ} (hus : u ≤ s) (hsv : s ≤ v)
     (hu : C.val i u < C.val j u) (hs : C.val j s ≤ C.val i s) : C.val j v ≤ C.val i v := by
   unfold Sweep.val at *
@@ -139,10 +124,6 @@ theorem le_card_of_activity_pos {k : ℕ} {u v : ℝ} (h : 0 < C.activity k u v)
   have h3 := card_above_lt C t P
   omega
 
-/-! ## The neighbour-rank comparison -/
-
-/-- If many points are initially unmarked and become marked inside `[u, v]`, then raising the rank
-by `c` gives endpoint distance at least `min (c + 1) (|U| - c)`. -/
 theorem dist_ge [DecidableEq ι] {k c : ℕ} {u v : ℝ} (hu : C.Generic u) (hv : C.Generic v)
     (U : Finset ι)
     (hU : ∀ P ∈ U, P ∉ C.marked k u ∧ ∃ s, u ≤ s ∧ s ≤ v ∧ P ∈ C.marked k s) :
@@ -194,16 +175,12 @@ theorem dist_ge [DecidableEq ι] {k c : ℕ} {u v : ℝ} (hu : C.Generic u) (hv 
     have h2 : min (c + 1) (U.card - c) ≤ U.card - c := min_le_right _ _
     omega
 
-/-- Many initially unmarked active points. -/
 def ManyIn (k : ℕ) (u v b : ℝ) : Prop :=
   ∃ U : Finset ι, b ≤ U.card ∧
     ∀ P ∈ U, P ∉ C.marked k u ∧ ∃ s, u ≤ s ∧ s ≤ v ∧ P ∈ C.marked k s
-
-/-- Many initially marked active points. -/
 def ManyOut (k : ℕ) (u v b : ℝ) : Prop :=
   ∃ U : Finset ι, b ≤ U.card ∧
     ∀ P ∈ U, P ∈ C.marked k u ∧ ∃ s, u ≤ s ∧ s ≤ v ∧ C.Generic s ∧ P ∉ C.marked k s
-
 theorem split_active (k : ℕ) (u v : ℝ) {b : ℝ} (hb : b ≤ C.activity k u v) :
     ManyIn C k u v (b / 2) ∨ ManyOut C k u v (b / 2) := by
   classical
@@ -248,9 +225,6 @@ theorem dist_of_manyIn [DecidableEq ι] {k : ℕ} {u v x : ℝ} (hx : 0 ≤ x) (
   have hd := dist_ge C (c := ⌊x / 4⌋₊) hu hv U hUP
   exact (quarter_le hx rfl hU).trans (by exact_mod_cast hd)
 
-/-! ## Reflection: complements of marked sets -/
-
-/-- The configuration reflected through the origin: all values change sign. -/
 def negSweep : Sweep ι :=
   ⟨fun i => -C.x i, fun i => -C.y i, fun _ _ h => C.hx (neg_injective h)⟩
 
@@ -313,8 +287,6 @@ theorem manyOut_neg {k : ℕ} {u v b : ℝ} (hu : C.Generic u) (hk : k ≤ Finty
 
 end Basic
 
-/-! ## Bounds on the value sets -/
-
 theorem AValues_bddAbove {m : ℕ} (hm : 1 ≤ m) : BddAbove (AValues m) := by
   refine ⟨1, ?_⟩
   rintro a ⟨-, N, C, k, I, hN, hI⟩
@@ -337,7 +309,6 @@ theorem DValues_bddAbove {m : ℕ} (hm : 1 ≤ m) : BddAbove (DValues m) := by
 
 theorem Dfun_nonneg (m : ℕ) : 0 ≤ Dfun m := Real.sSup_nonneg fun _ ha => ha.1
 
-/-- Keeping `m'` of the intervals indexed by `S`. -/
 theorem mem_DValues_of_sub {N m m' : ℕ} (hN : 0 < N) (C : Sweep (Fin N)) (k : ℕ)
     (u v : Fin m → ℝ) (gu : ∀ t, C.Generic (u t)) (gv : ∀ t, C.Generic (v t))
     (hlt : ∀ t, u t < v t) (hdisj : ∀ i j, i < j → v i ≤ u j)
@@ -355,8 +326,6 @@ theorem mem_DValues_of_sub {N m m' : ℕ} (hN : 0 < N) (C : Sweep (Fin N)) (k : 
       gen_v := fun i => gv _
       lt := fun i => hlt _
       disj := fun i j hij => hdisj _ _ (hmono hij) }, hN, fun t => hdist _ (he t)⟩
-
-/-! ## Distinct lost-gained pairs -/
 
 theorem pairs_disjoint {N m : ℕ} (C : Sweep (Fin N)) (k : ℕ) (I : Intervals C m)
     {t t' : Fin m} (htt' : t < t') :
@@ -398,13 +367,9 @@ theorem sum_sq_le {N m : ℕ} (C : Sweep (Fin N)) (k : ℕ) (I : Intervals C m) 
         rw [card_product, card_sdiff_comm C (I.gen_u t) (I.gen_v t)]
     _ ≤ N * N := h2
 
-/-! ## The parabola example -/
-
-/-- Points on the parabola `y = x²` at the integers. -/
 noncomputable def paraSweep (n : ℕ) : Sweep (Fin n) :=
   ⟨fun i => ((i : ℕ) : ℝ), fun i => ((i : ℕ) : ℝ) ^ 2,
     fun _ _ h => Fin.ext (Nat.cast_injective h)⟩
-
 theorem paraSweep_val (n : ℕ) (i : Fin n) (s : ℝ) :
     (paraSweep n).val i s = s * ((i : ℕ) : ℝ) - ((i : ℕ) : ℝ) ^ 2 := rfl
 
@@ -421,7 +386,6 @@ theorem paraSweep_generic (n j : ℕ) : (paraSweep n).Generic (2 * (j : ℝ) + 1
     have h5 := Nat.cast_injective h4
     omega
 
-/-- The slope intervals `[2t + 1/2, 2t + 5/2]`; on each the top point moves from `t` to `t + 1`. -/
 noncomputable def paraIntervals (m : ℕ) : Intervals (paraSweep (m + 1)) m where
   u t := 2 * ((t : ℕ) : ℝ) + 1 / 2
   v t := 2 * (((t : ℕ) + 1 : ℕ) : ℝ) + 1 / 2
@@ -503,7 +467,6 @@ theorem Dfun_le_A {m : ℕ} (hm : 1 ≤ m) : Dfun m ≤ A m := by
   exact_mod_cast this
 
 open DFunAux in
-/-- Neighbour-rank comparison ((2.2), second inequality). -/
 theorem A_le_eight_Dfun {m : ℕ} (hm : 1 ≤ m) : A m ≤ 8 * Dfun ((m + 1) / 2) := by
   classical
   have hm' : 1 ≤ (m + 1) / 2 := by omega
@@ -557,7 +520,6 @@ theorem A_le_eight_Dfun {m : ℕ} (hm : 1 ≤ m) : A m ≤ 8 * Dfun ((m + 1) / 2
           (negSweep_generic C (I.gen_v t)) (manyOut_neg C (I.gen_u t) hkN ht')
 
 open DFunAux in
-/-- Net-lost × net-gained pairs are distinct across disjoint intervals. -/
 theorem Dfun_le_inv_sqrt {m : ℕ} (hm : 1 ≤ m) : Dfun m ≤ 1 / Real.sqrt m := by
   have hmpos : (0 : ℝ) < m := by exact_mod_cast hm
   have hsq : 0 < Real.sqrt m := Real.sqrt_pos.2 hmpos

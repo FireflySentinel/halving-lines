@@ -2,21 +2,15 @@ module
 
 public import Halving.Exponent
 
-/-!
-# Fekete-type propagation of the exponent
--/
-
 @[expose] public section
 
 namespace Halving
 
-/-- `A` is antitone on the positive integers. -/
 theorem A_anti {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) : A n ≤ A m := by
   induction n, hmn using Nat.le_induction with
   | base => exact le_rfl
   | succ n hmn ih => exact (A_succ_le (le_trans hm hmn)).trans ih
 
-/-- Submultiplicativity iterated: `A (l ^ j) ≤ (A l) ^ j`. -/
 theorem A_pow_le {l : ℕ} (hl : 1 ≤ l) (j : ℕ) : A (l ^ j) ≤ (A l) ^ j := by
   induction j with
   | zero => simpa using A_le_one (le_refl 1)
@@ -25,7 +19,6 @@ theorem A_pow_le {l : ℕ} (hl : 1 ≤ l) (j : ℕ) : A (l ^ j) ≤ (A l) ^ j :=
     calc A (l ^ j * l) ≤ A (l ^ j) * A l := A_mul_le (Nat.one_le_pow _ _ hl) hl
       _ ≤ (A l) ^ j * A l := mul_le_mul_of_nonneg_right ih (A_nonneg l)
 
-/-- Fekete-type consequence: an exponent `1 - ε` at a single `l` propagates to all `m`. -/
 theorem A_bound_of_core
     (hcore : ∀ ε : ℝ, 0 < ε → ∃ l : ℕ, 2 ≤ l ∧ A l ≤ (l : ℝ) ^ (-(1 - ε))) :
     ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 1 ≤ m → A m ≤ C * (m : ℝ) ^ (-(1 - ε)) := by
@@ -51,7 +44,7 @@ theorem A_bound_of_core
       pow_le_pow_left₀ (A_nonneg l) hl j
     have h4 : ((l : ℝ) ^ (-(1 - ε))) ^ j = (l : ℝ) ^ (-(1 - ε) * j) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hl0.le]
-    -- `m ^ (-(1-ε)) ≥ (l ^ (j+1)) ^ (-(1-ε))`
+
     have hpos : 0 < (l : ℝ) ^ (j + 1) := pow_pos hl0 _
     have h5 : ((l : ℝ) ^ (j + 1)) ^ (-(1 - ε)) ≤ (m : ℝ) ^ (-(1 - ε)) := by
       apply Real.rpow_le_rpow_of_nonpos hm0

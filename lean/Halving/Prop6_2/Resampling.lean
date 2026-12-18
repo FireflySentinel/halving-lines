@@ -3,15 +3,6 @@ module
 public import Halving.Prop6_2.Averages
 public import Halving.Prop6_2.SegmentEnd
 
-/-!
-# Proposition 6.2: auxiliary facts
-
-Resampling one random choice (`upd`) does not change the histories of the same and earlier
-segments; the segment-local objects of the resampled processes; flag-level formulas for the tree
-of a selected segment; the two horizontal children; both horizontal children heavy; the two densities (proof of
-Proposition 6.2).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -28,8 +19,6 @@ namespace Eq3_7
 open Finset Process HorizInfo
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
-
-/-! ## Dyadic cells -/
 
 theorem ccell_zero (t : ℝ) : ccell 0 t = 0 := by
   unfold ccell
@@ -64,8 +53,6 @@ theorem dyadic_Xn (π : Proc N Φ C) (l : ℕ) (g : Φ) : MutualInfo.DyadicCells
 theorem ccell_eq {t : ℝ} (ht : 0 ≤ t ∧ t < 1) (j : ℕ) : ccell j t = (Covariance.dcell j t).toNat := by
   unfold ccell; rw [if_pos ht]
 
-/-! ## Resampling the scale of one segment -/
-
 section Upd
 
 variable (π : Proc N Φ C) (l : ℕ) (s : Fin π.nR)
@@ -94,8 +81,6 @@ theorem sameShift_updS : SameShift l (updS π l s) π :=
   ⟨rfl, rfl, RecF_updS π l s l le_rfl, fun h => by rw [θ_updS], fun h => by rw [θ_updS]⟩
 
 end Upd
-
-/-! ## Two processes agreeing up to the shifts of segment `l+1` -/
 
 section Same
 
@@ -174,8 +159,6 @@ theorem ss_sameV : sameV π₁ l = sameV π₂ l := by
 
 end Same
 
-/-! ## The atom of a selected segment and its tree, on flags -/
-
 section Atom
 
 variable {π : Proc N Φ C}
@@ -244,7 +227,6 @@ theorem atom_mass_pos {l : ℕ} {g : Φ} (hs : π.selected l g) : 0 < ∑ g' ∈
   lt_of_lt_of_le (π.μ_pos g)
     (single_le_sum (fun g' _ => (π.μ_pos g').le) (π.self_mem_atom l g hs))
 
-/-- The flags of the atom in the cell `Q_j(P)`. -/
 def Qat (π : Proc N Φ C) (l : ℕ) (g : Φ) (j : ℕ) : Finset Φ :=
   (π.atom l g).filter fun g' => Qc π l g j g' = Qc π l g j g
 
@@ -322,7 +304,6 @@ theorem Qat_split (l : ℕ) (g : Φ) (j : ℕ) :
   · refine Finset.sum_congr ?_ fun _ _ => rfl
     ext x; simp only [Qat, other, mem_filter, and_assoc]
 
-/-- The leaf of `P`, as flags. -/
 def leafset (l : ℕ) (g : Φ) : Finset Φ :=
   (π.atom l g).filter (fun g' => Qc π l g (Proc.leafDepth hH l g) g' =
     Qc π l g (Proc.leafDepth hH l g) g)
@@ -392,7 +373,6 @@ theorem leafset_Qc {l : ℕ} {g : Φ} {j : ℕ} (hj : j ≤ Proc.leafDepth hH l 
       (Proc.treeOf hH l g).cell (Proc.leafDepth hH l g) (Proc.ptOf hH l g) := hq
   exact Rectangles.Tree.cell_le hj hq'
 
-/-- Above the leaf the cell `Q_j(P)` has `σ_e`-mass more than `2^{-D}`. -/
 theorem mass_gt {l : ℕ} {g : Φ} (hs : π.selected l g) {j : ℕ} (hj : j < Proc.leafDepth hH l g) :
     (2 : ℝ) ^ (-π.Dsc l g) < (∑ g' ∈ Qat π l g j, π.μ g') / ∑ g' ∈ π.atom l g, π.μ g' := by
   have hns := Rectangles.Tree.not_stops_of_lt (T := Proc.treeOf hH l g) hj
@@ -411,7 +391,6 @@ theorem px_le_one {l : ℕ} {g : Φ} (hs : π.selected l g) (j : ℕ) : px hH l 
     (fun x _ _ => (π.μ_pos x).le)))]
   exact Finset.sum_le_sum_of_subset_of_nonneg (sameV_sub l g j) (fun x _ _ => (π.μ_pos x).le)
 
-/-- On a regular leaf: `0 ≤ u_j ≤ C D` above the leaf. -/
 theorem uInfo_bounds {l : ℕ} {g : Φ} (hreg : Proc.Regular hH l g) {j : ℕ}
     (hj : j < Proc.leafDepth hH l g) :
     0 ≤ Proc.uInfo hH l g j ∧ Proc.uInfo hH l g j ≤ π.Cc * π.Dsc l g := by
@@ -445,8 +424,6 @@ theorem uInfo_bounds {l : ℕ} {g : Φ} (hreg : Proc.Regular hH l g) {j : ℕ}
     linarith
 
 end Atom
-
-/-! ## Horizontal indices -/
 
 section Horiz
 
@@ -482,8 +459,6 @@ theorem Qc_half (l : ℕ) (g : Φ) (j : ℕ) (g' : Φ) :
 
 end Horiz
 
-/-! ## Dependence on the flag only through its history -/
-
 section Hist
 
 variable {π : Proc N Φ C}
@@ -506,8 +481,6 @@ theorem sigEl_le {l : ℕ} {g : Φ} (hs : π.selected l g) :
     exact Finset.sum_congr rfl fun g' hg' => sig_of_hist (hist_of_mem hg')
 
 end Hist
-
-/-! ## The two horizontal children -/
 
 section Children
 
@@ -562,8 +535,6 @@ theorem sameV_eq_other {l : ℕ} {g ω : Φ} {j : ℕ} (hs : π.selected l g)
 
 end Children
 
-/-! ## Both horizontal children are heavy (proof of Proposition 6.2) -/
-
 section HP
 
 variable {π : Proc N Φ C} (hH : π.Hyp)
@@ -593,8 +564,6 @@ theorem Xn_ne_of_Qc {l : ℕ} {g x y : Φ} (hx : x ∈ π.atom l g) (hy : y ∈ 
   rw [← h1, ← h2, he]
 
 end HP
-
-/-! ## The origin density, over `Fin R` -/
 
 theorem piSc_eq (δK : ℝ) (R h : ℕ) : MutualInfo.piSc δK R h = Rectangles.prD δK R h := rfl
 

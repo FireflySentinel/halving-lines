@@ -2,16 +2,11 @@ module
 
 public import Mathlib
 
-/-!
-# Proposition 3.1: numerical choices of the parameters (`B` large, `c` large, `q` large)
--/
-
 @[expose] public section
 
 namespace Halving
 namespace Prop3_1
 
-/-- Auxiliary: `log₂ B ≤ c B` for all large `B`, for any fixed `c > 0`. -/
 private theorem logb_le_mul_eventually (c : ℝ) (hc : 0 < c) :
     ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → Real.logb 2 (B : ℝ) ≤ c * B := by
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
@@ -27,17 +22,14 @@ private theorem logb_le_mul_eventually (c : ℝ) (hc : 0 < c) :
     _ ≤ c * Real.log 2 * B := h3
     _ = c * B * Real.log 2 := by ring
 
-/-- Auxiliary: `x ≤ B` for all large `B`. -/
 private theorem le_nat_eventually (x : ℝ) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → x ≤ (B : ℝ) := by
   obtain ⟨n, hn⟩ := exists_nat_ge x
   exact ⟨n, fun B hB => hn.trans (by exact_mod_cast hB)⟩
 
-/-- Auxiliary: `x ≤ 2^k` for some `k`. -/
 private theorem exists_two_pow_ge (x : ℝ) : ∃ k : ℕ, x ≤ (2 : ℝ) ^ k := by
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt x (one_lt_two : (1 : ℝ) < 2)
   exact ⟨k, hk.le⟩
 
-/-- `B - L - 10 log₂ B ≥ B/2` for large `B`. -/
 theorem num_half (L : ℝ) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B →
     (B : ℝ) / 2 ≤ B - L - 10 * Real.logb 2 B := by
   obtain ⟨B₁, h₁⟩ := logb_le_mul_eventually (1 / 40) (by norm_num)
@@ -47,7 +39,6 @@ theorem num_half (L : ℝ) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B →
   have e₂ := h₂ B (le_trans (le_max_right _ _) hB)
   linarith
 
-/-- `M (1 + 14 log₂ B) ≤ a B` for large `B` (and `B ≥ 1`). -/
 theorem num_log (M a : ℝ) (ha : 0 < a) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B →
     1 ≤ B ∧ M * (1 + 14 * Real.logb 2 B) ≤ a * B := by
   have hK : 0 < |M| + 1 := by positivity
@@ -79,7 +70,6 @@ theorem num_log (M a : ℝ) (ha : 0 < a) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤
     _ = (|M| + 1) + (|M| + 1) * (14 * Real.logb 2 (B : ℝ)) := by ring
     _ ≤ a * B := by linarith
 
-/-- `b ≤ a B⁷` for large `B`. -/
 theorem num_pow7 (a b : ℝ) (ha : 0 < a) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → b ≤ a * (B : ℝ) ^ 7 := by
   obtain ⟨B₁, h₁⟩ := le_nat_eventually (b / a)
   obtain ⟨B₂, h₂⟩ := le_nat_eventually 1
@@ -90,7 +80,6 @@ theorem num_pow7 (a b : ℝ) (ha : 0 < a) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀ �
   rw [div_le_iff₀ ha] at e₁
   nlinarith
 
-/-- `b < a 2^B` for large `B`. -/
 theorem num_two_pow (a b : ℝ) (ha : 0 < a) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → b < a * 2 ^ B := by
   obtain ⟨n, hn⟩ := exists_nat_gt (b / a)
   refine ⟨n, fun B hB => ?_⟩
@@ -99,7 +88,6 @@ theorem num_two_pow (a b : ℝ) (ha : 0 < a) : ∃ B₀ : ℕ, ∀ B : ℕ, B₀
   rw [div_lt_iff₀ ha] at e₁
   nlinarith
 
-/-- A large `m` (with `c = 2m`): `6·2^{-m} + 2(2^m + 2)2^{-2m} ≤ t` and `2(A+2)2^{-2m} ≤ 1/16`. -/
 theorem num_c (A t : ℝ) (ht : 0 < t) : ∃ m : ℕ,
     6 / 2 ^ m + 2 * ((2 ^ m + 2) / 2 ^ (2 * m)) ≤ t ∧ 2 * ((A + 2) / 2 ^ (2 * m)) ≤ 1 / 16 := by
   obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt (max (max (12 / t) (32 * (|A| + 2))) 1)
@@ -135,7 +123,6 @@ theorem num_c (A t : ℝ) (ht : 0 < t) : ∃ m : ℕ,
       linarith
     linarith
 
-/-- `8 / 2^k ≤ t` for some `k`. -/
 theorem num_q (t : ℝ) (ht : 0 < t) : ∃ k : ℕ, 8 / (2 : ℝ) ^ k ≤ t := by
   obtain ⟨k, hk⟩ := exists_two_pow_ge (8 / t)
   refine ⟨k, ?_⟩

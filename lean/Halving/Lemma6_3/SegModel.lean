@@ -3,29 +3,6 @@ module
 public import Halving.Rectangles
 public import Halving.LowerBound
 
-/-!
-# Lemma 6.3, (6.8), on a segment model
-
-For a segment model `M` (`Rectangles.SegModel`) with local masses `R`
-(`RData`) we instantiate the finite model of `LowerBound.eq6_8` (§6.4, Lemma 6.3, `lem:heavyleaves`):
-
-* the history cell after `l` segments is the atom `hAt M l ω` of `obs (3l)`, the end angle cell of
-  segment `l+1` is the atom `jAt M l ω` of `obs (3l+1)` (both as finite sets of sample points);
-* `r(I_l, U_l) = rr (3l)`, `r(I_{l+1}, U_l) = rr (3l+1)`.
-
-Then the conditional law `cpr` of `LowerBound.eq6_8` is the conditional probability `cond (3l)` of the
-filtration, its angular information is `t_l`, its expected angular information is `E t`, its
-angular cost is `E Σ_l log₂ (rr(3l)/rr(3l+1))`, and (5.1) on every cell (`h10`) follows from the
-field `ang_eq5_1` of `RData` (`h_eq5_1_of_rdata`).
-
-`eq6_8_seg` is (6.8) in this setting.  Its remaining hypotheses are stated natively on the
-segment model: Lemma 5.5 on the good history cells (`hL5`, in the form (5.7) ⇒ (5.8) per cell,
-multiplied by the cell probability), the hypothesis of Lemma 5.5 on the good cells (`hgood`), the
-`D`-weighted loss on the `𝒪`-cells which are not good (`hNG`), and the next segments which are not
-complete (`hnext`: on every path at most one `𝒪`-cell is followed by a segment of original angle
-information `a < c_t K/3`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -43,10 +20,8 @@ open Finset Rectangles LowerBound
 variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
 variable (M : SegModel Ω K A)
 
-/-- The history cell after `l` segments (atom of `obs (3l)`). -/
 def hAt (l : ℕ) (ω : Ω) : Finset Ω := univ.filter fun ω' => M.obs (3 * l) ω' = M.obs (3 * l) ω
 
-/-- The cell after the angle step of segment `l+1` (atom of `obs (3l+1)`). -/
 def jAt (l : ℕ) (ω : Ω) : Finset Ω := univ.filter fun ω' => M.obs (3 * l + 1) ω' = M.obs (3 * l + 1) ω
 
 theorem mem_hAt {l : ℕ} {ω ω' : Ω} : ω' ∈ hAt M l ω ↔ M.obs (3 * l) ω' = M.obs (3 * l) ω := by
@@ -77,8 +52,6 @@ theorem jAt_eq_iff {l : ℕ} {ω ω' : Ω} :
 theorem obs_of_jAt {l : ℕ} {ω ω' : Ω} (h : M.obs (3 * l + 1) ω' = M.obs (3 * l + 1) ω) :
     M.obs (3 * l) ω' = M.obs (3 * l) ω :=
   M.obs_succ (3 * l) ω' ω h
-
-/-! ### The cell probabilities -/
 
 theorem PH_hAt (l : ℕ) (ω : Ω) : PH M.μ (hAt M) l (hAt M l ω) = M.toFilt.am (3 * l) ω := by
   unfold PH Filt.am atomMass massOf
@@ -112,7 +85,6 @@ theorem Etot_eq (n : ℕ) : Etot M.μ (hAt M) (jAt M) n = ∑ ω, M.μ ω * M.t 
   refine sum_congr rfl fun ω _ => ?_
   rw [sum_congr rfl fun l _ => tinfo_eq M l ω]
 
-/-- Regrouping a sum over sample points by history cells. -/
 theorem sum_PH_mul (l : ℕ) (G : Finset Ω → ℝ) :
     ∑ h, PH M.μ (hAt M) l h * G h = ∑ ω, M.μ ω * G (hAt M l ω) := by
   unfold PH
@@ -122,19 +94,12 @@ theorem sum_PH_mul (l : ℕ) (G : Finset Ω → ℝ) :
   refine sum_congr rfl fun h _ => sum_congr rfl fun ω hω => ?_
   rw [(mem_filter.1 hω).2]
 
-/-! ### Lifting functions measurable for the history to the cells -/
-
-/-- A predicate on sample points, lifted to history cells. -/
 def liftP (P : ℕ → Ω → Prop) (l : ℕ) (h : Finset Ω) : Prop := ∃ ω ∈ h, P l ω
 
-/-- A function on sample points, lifted to history cells (value at a chosen point). -/
 def liftR (f : ℕ → Ω → ℝ) (l : ℕ) (h : Finset Ω) : ℝ :=
   if hn : h.Nonempty then f l hn.choose else 0
 
-/-- `P l` only depends on the history after `l` segments. -/
 def MeasP (P : ℕ → Ω → Prop) : Prop := ∀ l ω ω', M.obs (3 * l) ω = M.obs (3 * l) ω' → (P l ω ↔ P l ω')
-
-/-- `f l` only depends on the history after `l` segments. -/
 def MeasR (f : ℕ → Ω → ℝ) : Prop := ∀ l ω ω', M.obs (3 * l) ω = M.obs (3 * l) ω' → f l ω = f l ω'
 
 variable {M}
@@ -154,14 +119,10 @@ theorem liftR_hAt {f : ℕ → Ω → ℝ} (hf : MeasR M f) (l : ℕ) (ω : Ω) 
   rw [dif_pos hn]
   exact hf l _ _ ((mem_hAt M).1 hn.choose_spec)
 
-/-! ### The local masses on the cells -/
-
 variable {q Cq Cv C8 : ℝ} (R : M.RData q Cq Cv C8)
 
-/-- `r(I_l, U_l)` on the history cell `h`. -/
 def rI (l : ℕ) (h : Finset Ω) : ℝ := if hn : h.Nonempty then R.rr (3 * l) hn.choose else 1
 
-/-- `r(I_{l+1}, U_l)` on the end angle cell `j`. -/
 def rJ (l : ℕ) (h : Finset Ω) (j : Finset Ω) : ℝ :=
   if hn : j.Nonempty then R.rr (3 * l + 1) hn.choose else 1
 
@@ -198,8 +159,6 @@ theorem AngCost_eq (n : ℕ) :
   refine sum_congr rfl fun ω _ => ?_
   rw [sum_congr rfl fun l _ => cst_hAt R l ω]
 
-/-- (5.1) on every history cell of positive probability (the hypothesis `h10` of
-`LowerBound.eq6_8`), from the field `ang_eq5_1` of `RData`. -/
 theorem h_eq5_1_of_rdata (hq : 0 < q) (l : ℕ) (h : Finset Ω) (hpos : 0 < PH M.μ (hAt M) l h) :
     0 < rI R l h ∧ (∀ j, 0 ≤ rJ R l h j) ∧
       (∀ j, 0 < cpr M.μ (hAt M) (jAt M) l h j → 0 < rJ R l h j) ∧
@@ -269,19 +228,6 @@ theorem h_eq5_1_of_rdata (hq : 0 < q) (l : ℕ) (h : Finset Ω) (hpos : 0 < PH M
   rw [rI_hAt]
   linarith
 
-/-! ### (6.8) on the segment model -/
-
-/-- **(6.8) on a segment model** (`LowerBound.eq6_8` with the history cells and end angle cells of
-the filtration).  With `u₀ = C D / 2` (`D = Dl l ω`, the scale of the `𝒪`-segment ending at history
-`l`):
-  `E[Σ_l log₂(r(I_l,U_l)/r(I_{l+1},U_l))] ≥ (1/q) E t - L_m((1/q) log₂ C_q + c₅)
-     + c₃ (C/2) (E Σ_{𝒪} D - e_NG - D_max (4/α)(1 + (6/(c_t K)) E Σ_l (a_l - t_l)_+))`.
-
-Hypotheses: `hL5` (Lemma 5.5 on the good cells: (5.7) ⇒ (5.8), multiplied by the probability of
-the history cell), `hgood` (the hypothesis of Lemma 5.5 on the good cells), `hNG` (`D`-weighted
-loss on the `𝒪`-cells which are not good), `hnext` (on every path at most one `𝒪`-cell is followed by
-a segment with original angle information below `c_t K / 3`), measurability of `Oc`, `good`, `Dl` for the
-history, and `c₂ C D_max / 2 < c_t K / 6`. -/
 theorem eq6_8_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax ctK : ℝ)
     (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2) (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax)
     (hctK : 0 < ctK) (hthr : c2 * (C * Dmax / 2) < ctK / 6)

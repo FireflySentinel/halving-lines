@@ -2,20 +2,6 @@ module
 
 public import Halving.Thm2_2.Hyp
 
-/-!
-# Proof of Theorem 2.2: the segment after a selected segment (`NextSegStmt`)
-
-See `Halving/Thm2_2/Hyp.lean`.  For every process `π` on the input `TreeInput.treeInput M σ`:
-
-* `seg_al_eq`: the angle information `a_{k+1}` of segment `k+1` is the information of the positions
-  `[dpt k g, dpt (k+1) g)` of the path.
-* `seg_al_succ_ge`: the segment after segment `l` is complete (angle information `≥ c_t K`,
-  `c_t = -log₂(1 - λ₀)`) when it ends before the stopping level: it runs from the major position
-  `i_{b_{l+1}}` to `i_{b_{l+1} + K}`.
-* `nextSeg_holds`: on every path at most one selected segment is followed by an incomplete segment:
-  an incomplete segment ends at the stopping level, and a selected segment ends before it.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -34,10 +20,6 @@ section Proc
 
 variable {M : TreeModel} {σ : SegPar} (π : Proc M.N M.Φ (ℕ × ℤ))
 
-/-! ## The angle information of a segment -/
-
-/-- Two flags have the same end cell after `k` segments iff they have the same slope cell at its
-depth. -/
 theorem seg_cF_eq_iff (k : ℕ) (g g' : M.Φ) :
     cF M σ k g' = cF M σ k g ↔ M.T.key (dpt M σ k g) g' = M.T.key (dpt M σ k g) g := by
   constructor
@@ -51,7 +33,6 @@ theorem seg_cF_eq_iff (k : ℕ) (g g' : M.Φ) :
     have h1 : dpt M σ k g' = dpt M σ k g := dpt_congr (σ := σ) (l := k) h le_rfl
     simp only [cF, h1, h]
 
-/-- The mass of the angle atom after `k` segments is the mass of the slope cell at depth `dpt`. -/
 theorem seg_angAm (hI : π.toInput = treeInput M σ) (k : ℕ) (g : M.Φ) :
     π.model.angF.am k g = M.T.cm (dpt M σ k g) g := by
   have hμ := mu_A π hI
@@ -66,8 +47,6 @@ theorem seg_angAm (hI : π.toInput = treeInput M σ) (k : ℕ) (g : M.Φ) :
   rw [hc, hc]
   exact seg_cF_eq_iff k g g'
 
-/-- **The angle information of segment `k`** is the actual information of the positions
-`[dpt_k, dpt_{k+1})`. -/
 theorem seg_al_eq (hI : π.toInput = treeInput M σ) (k : ℕ) (g : M.Φ) :
     π.model.al k g = ∑ i ∈ Ico (dpt M σ k g) (dpt M σ (k + 1) g), M.T.J i g := by
   have hpos : 0 < π.model.angF.μ g := by
@@ -88,8 +67,6 @@ theorem seg_al_eq (hI : π.toInput = treeInput M σ) (k : ℕ) (g : M.Φ) :
     Finset.sum_range_add_sum_Ico _ hab
   linarith
 
-/-- **The segment after segment `l` is complete** (angle information `≥ c_t K`,
-`c_t = -log₂(1 - λ₀)`) when it ends before the stopping level. -/
 theorem seg_al_succ_ge (hI : π.toInput = treeInput M σ) {l : ℕ} {g : M.Φ}
     (hlt : dpt M σ (l + 1 + 1) g < M.stop g) :
     -Real.logb 2 (1 - σ.lam0) * σ.K ≤ π.model.al (l + 1) g := by
@@ -103,12 +80,8 @@ theorem seg_al_succ_ge (hI : π.toInput = treeInput M σ) {l : ℕ} {g : M.Φ}
     by omega] at h
   rw [seg_al_eq π hI (l + 1) g]
   exact h
-
 end Proc
 
-/-! ## The statement -/
-
-/-- **`NextSegStmt`**: at most one selected segment of a path is followed by an incomplete segment. -/
 theorem nextSeg_holds : NextSegStmt := by
   intro M σ π hI n g
   have key : ∀ a b : ℕ, a < b →

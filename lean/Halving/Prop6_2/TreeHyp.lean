@@ -3,22 +3,6 @@ module
 public import Halving.Prop6_2.Prop3_1Concl
 public import Halving.Process.TreeInputLink
 
-/-!
-# Proposition 6.2: the hypotheses of §3 at the start of the segments, from the tree model
-
-For a process `π` on the input `TreeInput.treeInput M σ` of a tree model `M`, with `1 ≤ π.A` and
-`σ.o < σ.K`, the hypotheses of §3 (`Prop3_1.Hyp`) hold on the atom of every history after `l`
-segments (`Hy_A`), through `Hy_of`:
-* `stop`: the end depth `dpt (l+1)` of the segment is determined by the slope cell at any depth
-  beyond it (`TreeInput.dpt_congr`), and the cells of relative depth `i` of the normalised slope are the
-  keys of depth `dpt l + i` (`dcell_sN_key`);
-* `major_lt`: a major cell has a flag of the atom for which it is not terminal, hence (`stop`) it is
-  not terminal for any flag in it;
-* `major_K`: the major positions of segment `l+1` are among the `i_s` with `b_l ≤ s < b_{l+1}`
-  (`TreeInput.dpt_le_iff`), and there are at most `K` of these (`bM_sub_le`; the first segment has
-  `b_1 - 1 = o + 1 ≤ K`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -35,10 +19,6 @@ open Finset Process HorizInfo
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-! ## The normalised slope cells are keys of the flag tree -/
-
-/-- With the dyadic angle cells (`HorizInfo.Link`), the cell of relative depth `i` of the normalised slope
-of segment `l+1` is the key of depth `d₀ + i` minus `2^i` times the key of the start cell. -/
 theorem dcell_sN_key {π : Proc N Φ C} {T : Segments.FlagTree Φ} {θs : ℝ} {dep : C → ℕ}
     {ky : C → ℤ} (hL : Link π T θs dep ky) (l : ℕ) (g g' : Φ) (i : ℕ) :
     Covariance.dcell i (sN π l g g') = T.key (dep (c0 π l g) + i) g' - 2 ^ i * ky (c0 π l g) := by
@@ -50,10 +30,6 @@ theorem dcell_sN_key {π : Proc N Φ C} {T : Segments.FlagTree Φ} {θs : ℝ} {
   rw [pow_add]
   field_simp
   ring
-
-/-! ## The segments of the tree model -/
-
-/-- The number of `s ≥ 1` with `b_l ≤ s < b_{l+1}` is at most `K` when `o < K`. -/
 theorem bM_sub_le {o K : ℕ} (hoK : o < K) (l : ℕ) :
     (TreeInput.bM o K (l + 1) - 1) - (TreeInput.bM o K l - 1) ≤ K := by
   rcases Nat.eq_zero_or_pos l with h | h
@@ -90,15 +66,12 @@ theorem nE_A (hI : π.toInput = TreeInput.treeInput M σ) (l : ℕ) (g : M.Φ) :
   rw [cOf_A hI, c0_A hI]
   rfl
 
-/-- On the atom of a history the start depth is constant. -/
 theorem dpt_hist (hI : π.toInput = TreeInput.treeInput M σ) {l : ℕ} {g₀ f : M.Φ}
     (e : π.hist l f = π.hist l g₀) : TreeInput.dpt M σ l f = TreeInput.dpt M σ l g₀ := by
   have h : c0 π l f = c0 π l g₀ := by unfold c0; rw [e]
   rw [c0_A hI, c0_A hI] at h
   exact congrArg Prod.fst h
 
-/-- On the atom of the history of `g₀`, the slope cells of relative depth `i` are the keys of depth
-`dpt l g₀ + i`. -/
 theorem dcell_sN_A (hI : π.toInput = TreeInput.treeInput M σ) {l : ℕ} {g₀ f : M.Φ}
     (e : π.hist l f = π.hist l g₀) (i : ℕ) :
     Covariance.dcell i (sN π l f f) =
@@ -113,8 +86,6 @@ theorem dcell_sN_eq_iff (hI : π.toInput = TreeInput.treeInput M σ) {l : ℕ} {
   rw [dcell_sN_A hI e, dcell_sN_A hI e']
   exact sub_left_inj
 
-/-- The boundary depth is a stopping time: flags with the same key at depth `D` are both before or
-both not before it. -/
 theorem lt_dpt_iff {l D : ℕ} {f f' : M.Φ} (h : M.T.key D f = M.T.key D f') :
     D < TreeInput.dpt M σ l f ↔ D < TreeInput.dpt M σ l f' := by
   constructor
@@ -127,12 +98,6 @@ theorem lt_dpt_iff {l D : ℕ} {f f' : M.Φ} (h : M.T.key D f = M.T.key D f') :
     have := TreeInput.dpt_congr (σ := σ) (l := l) (g := f) (g' := f') h.symm (not_lt.1 h2)
     omega
 
-/-! ## The hypotheses of §3 on every atom -/
-
-/-- **The hypotheses of §3 at the start of every segment** for a process on the input of a tree
-model: on the atom of the history `π.hist l g`, with the normalised coordinates, the stopping depth
-`nE` and the major positions of the tree model (`sdOf π l M.T Prod.fst σ.lam0`), `Prop3_1.Hyp` holds with
-`K = σ.K`. -/
 theorem Hy_A (hI : π.toInput = TreeInput.treeInput M σ) (hA : 1 ≤ π.A) (hoK : σ.o < σ.K) :
     ∀ l g, (sdOf π l M.T Prod.fst σ.lam0).Hy (π.hist l g) σ.K := by
   intro l g
@@ -152,7 +117,7 @@ theorem Hy_A (hI : π.toInput = TreeInput.treeInput M σ) (hA : 1 ≤ π.A) (hoK
     · intro h
       have := h1.2 (by omega)
       omega
-  -- a major cell of the atom met by `f` at relative depth `i`
+
   have hmaj' : ∀ (f : (sdOf π l M.T Prod.fst σ.lam0).Om (π.hist l g)) (i : ℕ),
       (sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g) i (Covariance.dcell i (sN π l f.1 f.1)) →
         i < nE π l f.1 Prod.fst ∧ σ.lam0 ≤ M.T.sb (TreeInput.dpt M σ l g + i) f.1 := by
@@ -172,7 +137,6 @@ theorem Hy_A (hI : π.toInput = TreeInput.treeInput M σ) (hA : 1 ≤ π.A) (hoK
   intro f
   have e : π.hist l f.1 = π.hist l g := f.2
   have hD : TreeInput.dpt M σ l f.1 = TreeInput.dpt M σ l g := dpt_hist hI e
-  -- the positions of the filter are major positions of `f` inside segment `l+1`
   have hpos : ∀ i, i < nE π l f.1 Prod.fst →
       (sdOf π l M.T Prod.fst σ.lam0).major (π.hist l g) i (Covariance.dcell i (sN π l f.1 f.1)) →
         TreeInput.dpt M σ l g + i < TreeInput.dpt M σ (l + 1) f.1 ∧

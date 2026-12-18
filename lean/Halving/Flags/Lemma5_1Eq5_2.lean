@@ -2,16 +2,6 @@ module
 
 public import Halving.Flags.Lemma5_1
 
-/-!
-# §5, Lemma 5.1, (5.2)
-
-For an event `E` of flags with `S ∈ I`, `P ∈ U` and probability `z > 0`,
-`z ≤ 2r/(mb) + K_q (r/b)^q/m` with `r = r(I,U)` (the windows cut by the boundary of `I`, the
-complete windows in which both `L_t ∩ U` and `G_t ∩ U` are at least half, counted with (2.1),
-and the other complete windows, counted with `B'`), and hence
-`-log r(I,U) ≤ dℓ + β(ℓ-L)_+ + o(L)` uniformly, `ℓ = -log z`, `L = log m`.
--/
-
 @[expose] public section
 
 namespace Halving.Flags
@@ -48,7 +38,6 @@ namespace FlagSetup
 
 variable {N : ℕ} (F : FlagSetup N)
 
-/-- Window `t` as an open slope interval. -/
 def win (t : ℕ) : Set ℝ := Set.Ioo (F.σ (F.u t)) (F.σ (F.v t))
 
 theorem L_inter_sub_active {t : ℕ} (ht : t < F.m) (U : Finset (Fin N)) :
@@ -95,7 +84,6 @@ theorem cross_window {t : ℕ} (ht : t < F.m) (U : Finset (Fin N)) :
   rw [e1, e2, F.card_L ht]
 
 open Classical in
-/-- Complete windows: the sum of their compressed crossing parts is at most `B'(I,U)`. -/
 theorem sum_cross_windows_le (I : Set ℝ) (U : Finset (Fin N)) (hm : 0 < F.m) :
     ∑ t ∈ (range F.m).filter (fun t => Set.Icc (F.σ (F.u t)) (F.σ (F.v t)) ⊆ I),
       F.cross (F.u t) (F.v t) U ≤ F.B' I U := by
@@ -128,8 +116,6 @@ theorem sum_cross_windows_le (I : Set ℝ) (U : Finset (Fin N)) (hm : 0 < F.m) :
 
 end FlagSetup
 
-/-- **(5.2), the probability bound.**  For `q > p` there is `K_q` such that for every event `E`
-of flags with `S ∈ I` and `P ∈ U`, `ℙ(E) ≤ 2 r(I,U)/(mb) + K_q (r(I,U)/b)^q / m`. -/
 theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < q) :
     ∃ K : ℝ, 0 < K ∧ ∀ {N : ℕ} (F : FlagSetup N) (I : Set ℝ), I.OrdConnected →
       ∀ (U : Finset (Fin N)) (E : Finset (ℕ × Fin N)),
@@ -146,12 +132,12 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
   have hcr : (0 : ℝ) < F.c := by exact_mod_cast hc
   have hmr : (0 : ℝ) < F.m := by exact_mod_cast hm
   set A := (F.active I ∩ U).card with hA
-  -- the flags of each window
+
   let Φ : ℕ → Finset (Fin N) := fun t => (F.L t).filter (fun P => P ∈ U ∧ F.flagSlope (t, P) ∈ I)
   let Cmp := (range F.m).filter (fun t => Set.Icc (F.σ (F.u t)) (F.σ (F.v t)) ⊆ I)
   let Tset := (range F.m).filter (fun t => ¬ Set.Icc (F.σ (F.u t)) (F.σ (F.v t)) ⊆ I ∧ (Φ t).Nonempty)
   let Big := Cmp.filter (fun t => F.c ≤ 2 * (F.L t ∩ U).card ∧ F.c ≤ 2 * (F.G t ∩ U).card)
-  -- (1)
+
   have h1 : (E ∩ F.flags).card ≤ ∑ t ∈ range F.m, (Φ t).card := by
     have hsub : E ∩ F.flags ⊆ (range F.m).biUnion
         (fun t => (Φ t).map ⟨fun P => (t, P), fun a b h => by simpa using h⟩) := by
@@ -164,7 +150,7 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
       exact Finset.mem_filter.mpr ⟨hfl.2, hU, hS⟩
     refine (Finset.card_le_card hsub).trans (Finset.card_biUnion_le.trans ?_)
     exact le_of_eq (Finset.sum_congr rfl fun t _ => Finset.card_map _)
-  -- (2) at most two windows are cut by the boundary of `I`
+
   have h2 : Tset.card ≤ 2 := by
     by_contra hc3
     push Not at hc3
@@ -182,7 +168,7 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
     have b2 := F.σ_le_σ (F.v_le_u h23 ht3.1) ((F.uv t3 ht3.1).le.trans (F.vT t3 ht3.1))
     exact hwI (hI.out hP1.2.2 hP3.2.2 ⟨by simp only at a1; linarith [hw.1],
       by simp only at a3; linarith [hw.2]⟩)
-  -- (3) per window
+
   have h3 : ∀ t ∈ range F.m, ((Φ t).card : ℝ) ≤
       (if t ∈ Cmp then ((F.L t ∩ U).card : ℝ) else 0) + (if t ∈ Tset then (A : ℝ) else 0) := by
     intro t ht
@@ -211,7 +197,7 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
       · rw [Finset.not_nonempty_iff_eq_empty.mp hne]
         simp only [Finset.card_empty, Nat.cast_zero]
         split_ifs <;> positivity
-  -- (4)
+
   have h4' : ∑ t ∈ range F.m, ((Φ t).card : ℝ) ≤
       ∑ t ∈ Cmp, ((F.L t ∩ U).card : ℝ) + 2 * A := by
     refine (Finset.sum_le_sum h3).trans ?_
@@ -224,7 +210,7 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
     have : (Tset.card : ℝ) ≤ 2 := by exact_mod_cast h2
     have hA0 : (0 : ℝ) ≤ A := Nat.cast_nonneg _
     nlinarith
-  -- (5)
+
   have h5 : ∀ t ∈ Cmp, ((F.L t ∩ U).card : ℝ) ≤
       (if t ∈ Big then (F.c : ℝ) else 0) + 2 * N * F.cross (F.u t) (F.v t) U := by
     intro t ht
@@ -257,7 +243,7 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
     have := F.sum_cross_windows_le I U hm
     have h2N : (0 : ℝ) ≤ 2 * N := by positivity
     nlinarith
-  -- (7) the big windows, counted with (2.1)
+
   have h7 : (Big.card : ℝ) * ((F.c : ℝ) / 2) ^ q ≤ C * (N * F.r I U) ^ q := by
     have hJI : ∀ t : {t // t ∈ Big}, F.win t.1 ⊆ I := fun t => by
       have := (Finset.mem_filter.mp (Finset.mem_filter.mp t.2).1).2
@@ -291,7 +277,7 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
     calc _ ≤ _ := hsum
       _ ≤ C * F.Xc I U ^ q := hX
       _ ≤ C * (N * F.r I U) ^ q := mul_le_mul_of_nonneg_left hXq hC0
-  -- combine
+
   have hr0 := F.r_nonneg I U
   have hrA : (A : ℝ) / N + F.B' I U ≤ F.r I U := by
     unfold FlagSetup.r; have := F.Bm_nonneg I U; rw [hA]; linarith
@@ -330,10 +316,6 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
   linarith
 
 open Filter in
-/-- **Lemma 5.1, (5.2)**, uniform form.  For every `ε > 0` there are `δ > 0` and `m₀` such that for
-every setup with `m ≥ m₀` windows and `b ≥ m^{-d-δ}` (`d = 1/p`, `β = 1 - d`), every interval `I`,
-label set `U` and event `E` (with `S ∈ I`, `P ∈ U`, probability `z > 0`):
-`-log r(I,U) ≤ dℓ + β(ℓ-L)_+ + εL`, `ℓ = -log z`, `L = log m`. -/
 theorem lemma5_1_eq5_2_unif {p : ℝ} (hp : 1 < p) (h4 : Prop_eq2_1 p) :
     ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∃ m0 : ℕ, ∀ m : ℕ, m0 ≤ m → ∀ {N : ℕ} (F : FlagSetup N),
       F.m = m → (m : ℝ) ^ (-(1 / p + δ)) ≤ F.b → ∀ (I : Set ℝ), I.OrdConnected →
@@ -389,7 +371,6 @@ theorem lemma5_1_eq5_2_unif {p : ℝ} (hp : 1 < p) (h4 : Prop_eq2_1 p) :
   nlinarith [mul_le_mul_of_nonneg_right hgap hL0]
 
 open Filter in
-/-- **Lemma 5.1, (5.2)** along a family of setups with `m` windows and `b ≥ m^{-d-o(1)}`. -/
 theorem lemma5_1_eq5_2 {p : ℝ} (hp : 1 < p) (h4 : Prop_eq2_1 p) (Nf : ℕ → ℕ) (F : ∀ m, FlagSetup (Nf m))
     (hFm : ∀ᶠ m : ℕ in atTop, (F m).m = m)
     (hb : ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop, (m : ℝ) ^ (-(1 / p + ε)) ≤ (F m).b) :

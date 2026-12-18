@@ -4,47 +4,6 @@ public import Halving.Process
 public import Halving.BoundaryDiscrete
 public import Halving.Packing
 
-/-!
-# The random choices of §6.1
-
-The random choice is the family `choiceFam ω` of processes
-(`Packing.fam`, shared input `I` and parameters `Pa`) indexed by the scales
-`ω : Fin L → Fin Pa.nR` with weights `wθ L Pa.δK ω = ∏ prD (ω k)` (§6.1: the scale of segment `l+1`
-is `D_h`, `h = ω (l mod L)`, independent of the history and of the other segments).  The two
-discrete shifts of segment `l+1` at the history `h` are chosen deterministically (`chooseP`): for the
-terms `κs i` (`i < m`) of (2.6) (Lemma 2.6) at that history, summed over the end cells, strips and
-selection outcomes with their probabilities and averaged over the scale with its law, the chosen
-shifts make the sum of the terms, each divided by its average over the shifts, at most its average
-(`pick`).  The shifts of segment `l+1` depend only on the records of the first `l` segments
-(`thAt`, `thF`, recursion on `l`).
-
-* 1. `pick`, `pick_le`: each term at the chosen point is at most `m` times its average.
-* 2. Lemma 2.6 for the shifts of the process (margins `a/2^{J+1}` of the root side, `a < 2^J`, i.e.
-  uniform on half the root side), any sample: `eq2_6_half`, `eq2_6_half_two` (plane,
-  `≤ Kgrid κ C J' J · D`), `Kgrid_le` (`Kgrid ≤ (576 κ(1+log₂(1/κ)) + 32·2^{J'}/2^J)(1+C)`).  From
-  `eq2_6_disc` (Halving/BoundaryDiscrete) after moving the sample off the shift lattice.
-* §3–4 `mk`, `RecF_mk` (the records after `l` segments only depend on the random data of the
-  first `l` segments), `scl`, `wθ`, `sum_wθ`, `sum_resample` (independence of the scales).
-* 5. the trees of a segment in the coordinates of Lemma 2.6: `zN` (sample), `gshift` (grid
-  shift), `cellAt_eq`, `σN` (`σ_e` as a set function), `tree_mass_eq`; the boundary term `Bterm`
-  (`Boundary.countedTrunc` summed over the levels `j < Jt`), its value `Obj` at a history,
-  `chooseP`; `sum_Bterm_le`, `sum_Obj_le` (average over the shifts `≤ Kgrid · D̄ ·` probability).
-* 6. the construction: `thAt`, `thF`, `choiceFam`, `cho`, `thF_cho`, `shF`; `RecF_update`, `shF_update`
-  (segment `l+1` up to its shifts does not depend on its own scale); **`hDbar`** (hypothesis of
-  `Packing.avg_Dsel_eq`); `hw`, `hw1`; **`Obj_shift_le`** (each term at the chosen shifts `≤ m ×`
-  its average over the shifts); `bnd` (the term of a flag in a segment), **`bnd_seg_le`**.
-* 7. **`bnd_total`**: `E Σ_{l<n} Σ_selected bnd ≤ m · Kgrid · E Σ_selected D` (`Packing.Dsel`).
-* 8. the form of `LowerBound.B_eq2_6`: `BT` on a `Rectangles.Tree`, `BT_le_Bterm`, `sum_atom` (`σ_e` is the
-  conditional law of the point on the atom), **`BT_seg_le`**.
-* 9. proximity to a midline implies the proximity of Lemma 2.6: `nearBdry_of_mid`,
-  `nearBdry_of_ymid`, `nearBdry_of_ycell` (Lemma 5.3, vertical midline), `nearBdry_of_xcell`,
-  `nearBdry_of_farB` (the midline flag of the
-  leaves of information `> CD`, (6.8)), `nearBdry_of_xmid` (the first discard in the proof of
-  Proposition 6.2, `|x_P - (x_j + 2^{-j-1})| < κ_x 2^{-j}`).
-* 10. `tpath`, `cyl_tpath`, **`B_eq2_6_eq_BT`**: `LowerBound.B_eq2_6` on the tree of a segment with
-  the path of child choices `tpath` is `BT`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -59,16 +18,12 @@ namespace Choices
 
 open Finset Process
 
-/-! ## 1. A shift below the average for several terms at once -/
-
 section Pick
 
 variable {X : Type*} [Fintype X] [Nonempty X] {m : ℕ}
 
-/-- The sum of the terms at `x`, each divided by its total over `X`. -/
 def normSum (F : Fin m → X → ℝ) (x : X) : ℝ := ∑ i, F i x / ∑ y, F i y
 
-/-- A point minimizing `normSum`. -/
 def pick (F : Fin m → X → ℝ) : X :=
   Classical.choose (exists_min_image univ (normSum F) univ_nonempty)
 
@@ -87,7 +42,6 @@ theorem sum_normSum_le (F : Fin m → X → ℝ) (hF : ∀ i x, 0 ≤ F i x) :
         · rw [div_self h.ne']
     _ = m := by simp
 
-/-- **Each term at the chosen point is at most (number of terms) × its average.** -/
 theorem pick_le (F : Fin m → X → ℝ) (hF : ∀ i x, 0 ≤ F i x) (i : Fin m) :
     F i (pick F) ≤ m * ((∑ y, F i y) / Fintype.card X) := by
   have hX : (0 : ℝ) < Fintype.card X := by exact_mod_cast Fintype.card_pos
@@ -113,16 +67,12 @@ theorem pick_le (F : Fin m → X → ℝ) (hF : ∀ i x, 0 ≤ F i x) (i : Fin m
 
 end Pick
 
-/-! ## 2. Lemma 2.6 for the discrete shifts of the process -/
-
 section Grid
 
 open Boundary
 
 variable {k : ℕ}
 
-/-- The grid shift, in units of the root side, for the margins `b / 2^M` of the root side.  The
-process takes the margin `frac J a` times the half side, i.e. `M = J + 1`, `b = a < 2^J`. -/
 def nshift {n : ℕ} (M : ℕ) (b : Fin k → Fin n) : Fin k → ℝ :=
   fun c => -(((b c : ℕ) : ℝ) / 2 ^ M)
 
@@ -169,7 +119,6 @@ lemma cellIdx_nshift_congr {n M i : ℕ} (hi : i ≤ M) (b : Fin k → Fin n) {y
     cellIdx (nshift M b) i y c = cellIdx (nshift M b) i y' c := by
   rw [cellIdx_nshift hi, cellIdx_nshift hi, h]
 
-/-- Move a sample off the lattice `2^{-M} ℤ` without changing its `2^{-M}`-cells. -/
 lemma exists_perturb (z : Fin k → ℝ) (M : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ z' : Fin k → ℝ, ∀ c, ⌊(2 : ℝ) ^ M * z' c⌋ = ⌊(2 : ℝ) ^ M * z c⌋ ∧
       (∀ n : ℤ, (2 : ℝ) ^ M * z' c ≠ n) ∧ z c ≤ z' c ∧ z' c - z c ≤ δ := by
@@ -205,8 +154,6 @@ lemma exists_perturb (z : Fin k → ℝ) (M : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     rw [add_sub_cancel_left, div_le_iff₀ hM]
     linarith
 
-/-- **Lemma 2.6 (2.6) for the shifts of the process**: the margins `a / 2^{J+1}` of the root side,
-`a < 2^J` uniform (uniform on half the root side), levels `j < J'`, any sample `z`. -/
 theorem eq2_6_half (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ0 : ∀ S, 0 ≤ σ S)
     (hσ1 : σ Set.univ ≤ 1) {κ C D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (z : Fin k → ℝ) {J J' : ℕ} (hJ : J' ≤ J) :
@@ -317,7 +264,6 @@ theorem eq2_6_half (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ0
     _ ≤ _ := hmain
     _ = _ := by rw [e]; ring
 
-/-- The constant of (2.6) in the plane for the shifts of the process. -/
 def Kgrid (κ C : ℝ) (J' J : ℕ) : ℝ :=
   4 * (36 * 2 * (2 * κ) * (1 + Real.logb 2 (1 / (2 * κ))) * (1 + C) +
     8 * 2 * (1 + C) * 2 ^ J' / 2 ^ (J + 1))
@@ -348,7 +294,6 @@ theorem Kgrid_le {κ C : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2) (hC : 0 ≤ 
     field_simp; ring
   nlinarith
 
-/-- (2.6) in the plane for the shifts of the process, as `K_grid · D`. -/
 theorem eq2_6_half_two (σ : Set (Fin 2 → ℝ) → ℝ) (hσm : Monotone σ) (hσ0 : ∀ S, 0 ≤ σ S)
     (hσ1 : σ Set.univ ≤ 1) {κ C D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2) (hC : 0 ≤ C) (hD : 0 ≤ D)
     (z : Fin 2 → ℝ) {J J' : ℕ} (hJ : J' ≤ J) :
@@ -358,20 +303,15 @@ theorem eq2_6_half_two (σ : Set (Fin 2 → ℝ) → ℝ) (hσm : Monotone σ) (
   unfold Kgrid
   push_cast
   ring
-
 end Grid
-
-/-! ## 3. The family of processes -/
 
 section Family
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-- The random data of all segments. -/
 abbrev ThFun (N : ℕ) (C : Type) (Pa : Params) : Type :=
   ℕ → C × List (SegRec N) → Fin (2 ^ Pa.J) × Fin (2 ^ Pa.J) × Fin Pa.nR
 
-/-- The process with input `I`, parameters `Pa` and random data `th`. -/
 def mk (I : Input N Φ C) (Pa : Params) (th : ThFun N C Pa) : Proc N Φ C :=
   { toInput := I, toParams := Pa, θ := th }
 
@@ -381,8 +321,6 @@ theorem stepRec_mk (I : Input N Φ C) (Pa : Params) (th th' : ThFun N C Pa) (l :
   have e2 : (mk I Pa th').stepRec l = (mk I Pa (fun _ => th' l)).stepRec l := rfl
   rw [e1, e2, h]
 
-/-- **The records after `l` segments only depend on the random data of the first `l`
-segments.** -/
 theorem RecF_mk (I : Input N Φ C) (Pa : Params) (th th' : ThFun N C Pa) :
     ∀ l, (∀ k < l, th k = th' k) → (mk I Pa th).RecF l = (mk I Pa th').RecF l
   | 0, _ => rfl
@@ -394,12 +332,8 @@ theorem RecF_mk (I : Input N Φ C) (Pa : Params) (th th' : ThFun N C Pa) :
 
 end Family
 
-/-! ## 4. The scales: independent, with the law of §6.1 -/
-
 section Scales
 
-/-- The scale index of segment `l+1`: the coordinate `l mod L` of `ω` (independent coordinates
-for the segments `l < L`). -/
 def scl (L : ℕ) [NeZero L] {R : ℕ} (ω : Fin L → Fin R) (l : ℕ) : Fin R :=
   ω ⟨l % L, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne L))⟩
 
@@ -409,7 +343,6 @@ theorem scl_of_lt {L : ℕ} [NeZero L] {R : ℕ} (ω : Fin L → Fin R) {l : ℕ
   congr 1
   exact Fin.ext (Nat.mod_eq_of_lt hl)
 
-/-- The weight of a choice of scales: independent coordinates, each with the law `prD` of §6.1. -/
 def wθ (L : ℕ) (δK : ℝ) {R : ℕ} (ω : Fin L → Fin R) : ℝ := ∏ k, Rectangles.prD δK R (ω k)
 
 theorem sum_prD_fin {δK : ℝ} {R : ℕ} (hδ : 0 < δK) (hR : 1 ≤ R) :
@@ -432,7 +365,6 @@ theorem sum_wθ {L : ℕ} {δK : ℝ} {R : ℕ} (hδ : 0 < δK) (hR : 1 ≤ R) :
   rw [← Fintype.prod_sum (fun (_ : Fin L) (d : Fin R) => Rectangles.prD δK R d)]
   simp [sum_prD_fin hδ hR]
 
-/-- **The scales are independent**: the scale of segment `k` can be resampled with its law. -/
 theorem sum_resample {L R : ℕ} (p : Fin R → ℝ) (hp1 : ∑ d, p d = 1) (k : Fin L)
     (H : (Fin L → Fin R) → Fin R → ℝ) (hH : ∀ ω d d', H (Function.update ω k d') d = H ω d) :
     ∑ ω : Fin L → Fin R, (∏ j, p (ω j)) * H ω (ω k) =
@@ -470,13 +402,9 @@ theorem sum_resample {L R : ℕ} (p : Fin R → ℝ) (hp1 : ∑ d, p d = 1) (k :
 
 end Scales
 
-/-! ## 5. The boundary terms of a segment in the coordinates of Lemma 2.6 -/
-
 section Geom
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] (π : Proc N Φ C)
-
-/-- The pair of discrete shifts as a vector. -/
 def svec {J : ℕ} (a : Fin (2 ^ J) × Fin (2 ^ J)) : Fin 2 → Fin (2 ^ J) := ![a.1, a.2]
 
 theorem svec_eq {J : ℕ} (a : Fin (2 ^ J) × Fin (2 ^ J)) :
@@ -484,17 +412,12 @@ theorem svec_eq {J : ℕ} (a : Fin (2 ^ J) × Fin (2 ^ J)) :
   funext i
   fin_cases i <;> rfl
 
-/-- The sample in units of the root sides, measured from the unshifted corner: the abscissa
-`(x - x₀)/(2ρ)` and the sheared ordinate `(y - s_c x - v Aρ|c|)/(2Aρ|c|)`. -/
 def zN (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) : Fin 2 → ℝ :=
   ![(π.x p - hx0 h) / rootW h, (π.sy c p - (v : ℝ) * π.sh (hρ h) c) / π.rootH h c]
 
-/-- The grid shift of segment `l+1` at the history `h`, in units of the root sides. -/
 def gshift (l : ℕ) (h : C × List (SegRec N)) : Fin 2 → ℝ :=
   nshift (π.J + 1) (svec ((π.θ l h).1, (π.θ l h).2.1))
 
-/-- **The cells of the tree of a segment are the cells `Q_j` of Lemma 2.6** for the grid shift
-`gshift` and the sample `zN`. -/
 theorem cellAt_eq (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (j : ℕ) (p : Fin N)
     (hW : 0 < rootW h) (hH : 0 < π.rootH h c) :
     π.cellAt l h c v j p = (Boundary.cellIdx (gshift π l h) j (zN π h c v p) 0,
@@ -510,7 +433,6 @@ theorem cellAt_eq (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (j : �
   · congr 1; field_simp; ring
   · congr 1; field_simp; ring
 
-/-- `σ_e` of the segment as a set function in the coordinates `zN`. -/
 def σN (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (S : Set (Fin 2 → ℝ)) : ℝ :=
   ∑ q : {p // p ∈ π.locSet h c v}, π.σloc prev l h c v q * (if zN π h c v q.1 ∈ S then 1 else 0)
@@ -538,8 +460,6 @@ theorem σN_univ_le (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C ×
     rw [π.σloc_sum prev l h c v hp₀]
   · have : IsEmpty {p // p ∈ π.locSet h c v} := ⟨fun q => hne ⟨q.1, q.2⟩⟩
     rw [Finset.univ_eq_empty, sum_empty]; norm_num
-
-/-- **The masses of the tree cells are the `σ_e`-masses of the cells `Q_j` of Lemma 2.6.** -/
 theorem tree_mass_eq (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N))
     (c : C) (v : ℤ) (p : Fin N) (hg : π.Good h c v p) (j : ℕ) (q : {q // q ∈ π.locSet h c v}) :
     (π.tree prev l h c v p hg).mass j q =
@@ -561,19 +481,11 @@ theorem tree_mass_eq (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C �
   · rw [if_pos hy, if_pos ((hcell y).2 hy), mul_one]; rfl
   · rw [if_neg hy, if_neg (fun h' => hy ((hcell y).1 h')), mul_zero]
 
-/-- **The boundary term of (2.6)** at the point `p` of segment `l+1` with history `h`, end cell
-`c`, strip `v`, scale `D` and discrete shifts `a`: the information of the levels `j < Jt`,
-truncated at `C D`, counted when the parent has `σ_e`-mass `≥ 2^{-D}` and the sample is within `κ`
-times the parent side of a boundary of the parent or of a child (`Boundary.countedTrunc`). -/
 def Bterm (prev : Fin N → C → List (SegRec N)) (κ D : ℝ) (Jt l : ℕ) (h : C × List (SegRec N))
     (c : C) (v : ℤ) (a : Fin (2 ^ π.J) × Fin (2 ^ π.J)) (p : Fin N) : ℝ :=
   ∑ j ∈ range Jt, Boundary.countedTrunc (σN π prev l h c v) π.Cc D κ (nshift (π.J + 1) (svec a))
     (zN π h c v p) j
 
-/-- **The boundary term at the history `h` of segment `l+1`** as a function of the discrete
-shifts `a`: summed over the flags with this history whose segment is selected (all end cells,
-strips and selection outcomes, with their probabilities) and averaged over the scale with its law
-`prD`. -/
 def Obj (prev : Fin N → C → List (SegRec N)) (κ : ℝ) (Jt l : ℕ) (h : C × List (SegRec N))
     (a : Fin (2 ^ π.J) × Fin (2 ^ π.J)) : ℝ :=
   ∑ g, π.μ g * (if π.histW prev l g = h ∧ π.selected l g
@@ -583,7 +495,6 @@ def Obj (prev : Fin N → C → List (SegRec N)) (κ : ℝ) (Jt l : ℕ) (h : C 
 
 instance instNonemptyFinTwoPow (J : ℕ) : Nonempty (Fin (2 ^ J)) := ⟨⟨0, Nat.two_pow_pos J⟩⟩
 
-/-- **The shifts chosen at the history `h` of segment `l+1`** (`pick` for the terms `κs i`). -/
 def chooseP {m : ℕ} (κs : Fin m → ℝ) (Jt : ℕ) (prev : Fin N → C → List (SegRec N)) (l : ℕ)
     (h : C × List (SegRec N)) : Fin (2 ^ π.J) × Fin (2 ^ π.J) :=
   pick fun i a => Obj π prev (κs i) Jt l h a
@@ -604,7 +515,6 @@ theorem Obj_nonneg (prev : Fin N → C → List (SegRec N)) (κ : ℝ) (Jt l : �
       (Bterm_nonneg π _ _ (Rectangles.Dh_pos hδ _).le hC _ _ _ _ _ _ _)
   · exact le_rfl
 
-/-- **The average of a boundary term over the shifts** (Lemma 2.6, `eq2_6_half_two`). -/
 theorem sum_Bterm_le (prev : Fin N → C → List (SegRec N)) {κ D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2)
     (hD : 0 ≤ D) {Jt : ℕ} (hJt : Jt ≤ π.J) (hC : 0 ≤ π.Cc) (l : ℕ) (h : C × List (SegRec N))
     (c : C) (v : ℤ) (p : Fin N) :
@@ -619,8 +529,6 @@ theorem sum_Bterm_le (prev : Fin N → C → List (SegRec N)) {κ D : ℝ} (hκ0
     (σN_univ_le π _ _ _ _ _) hκ0 hκ1 hC hD (zN π h c v p) hJt
   rwa [div_le_iff₀ (by positivity)] at this
 
-/-- **The average of `Obj` over the shifts is at most `K_grid D̄` times the probability of the
-selected flags with the history `h`.** -/
 theorem sum_Obj_le (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N))
     {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2) {Jt : ℕ} (hJt : Jt ≤ π.J) (hδ : 0 < π.δK)
     (hR : 1 ≤ π.nR) (hC : 0 ≤ π.Cc) :
@@ -656,19 +564,13 @@ theorem sum_Obj_le (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × 
           mul_le_mul_of_nonneg_left (h1.trans h2.le) (π.μ_pos g).le
       _ = _ := by ring
   · simp only [if_neg hc, mul_zero, sum_const_zero, zero_mul, le_refl]
-
 end Geom
-
-/-! ## 6. The construction -/
 
 section Construction
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 variable (I : Input N Φ C) (Pa : Params) {m : ℕ} (κs : Fin m → ℝ) (Jt L : ℕ) [NeZero L]
 
-/-- The random data after the shifts of the segments `< n` have been chosen: the scales are
-`scl L ω`; the shifts of segment `l+1` (`l < n`) at the history `h` are `chooseP` for the
-process with the earlier choices. -/
 def thAt (ω : Fin L → Fin Pa.nR) : ℕ → ThFun N C Pa
   | 0 => fun l _ => (⟨0, Nat.two_pow_pos _⟩, ⟨0, Nat.two_pow_pos _⟩, scl L ω l)
   | n + 1 => fun l h => if l = n then
@@ -676,12 +578,8 @@ def thAt (ω : Fin L → Fin Pa.nR) : ℕ → ThFun N C Pa
        (chooseP (mk I Pa (thAt ω n)) κs Jt ((mk I Pa (thAt ω n)).RecF n) n h).2, scl L ω l)
     else thAt ω n l h
 
-/-- **The random data for the scales `ω`**: segment `l+1` uses the scale `scl L ω l` and the
-shifts chosen at its history, given the choices of the segments `≤ l`. -/
 def thF (ω : Fin L → Fin Pa.nR) : ThFun N C Pa := fun l h => thAt I Pa κs Jt L ω (l + 1) l h
 
-/-- **The family of processes** (`Packing.fam`): input `I`, parameters `Pa`, and for the scales
-`ω : Fin L → Fin Pa.nR` the random data `thF ω`; the weights are `wθ L Pa.δK`. -/
 def choiceFam (ω : Fin L → Fin Pa.nR) : Proc N Φ C := Packing.fam I Pa (thF I Pa κs Jt L) ω
 
 theorem choiceFam_μ (ω : Fin L → Fin Pa.nR) : (choiceFam I Pa κs Jt L ω).μ = I.μ := rfl
@@ -714,7 +612,6 @@ theorem RecF_choiceFam (ω : Fin L → Fin Pa.nR) (l : ℕ) :
     (choiceFam I Pa κs Jt L ω).RecF l = (mk I Pa (thAt I Pa κs Jt L ω l)).RecF l :=
   RecF_mk I Pa _ _ l fun k hk => (thAt_stable I Pa κs Jt L ω l k hk).symm
 
-/-- The chosen shifts only depend on the input, the parameters and the records `prev`. -/
 theorem chooseP_mk (th th' : ThFun N C Pa) (prev : Fin N → C → List (SegRec N)) (l : ℕ)
     (h : C × List (SegRec N)) :
     chooseP (mk I Pa th) κs Jt prev l h = chooseP (mk I Pa th') κs Jt prev l h := rfl
@@ -724,13 +621,10 @@ theorem chooseP_choiceFam (ω ω' : Fin L → Fin Pa.nR) (prev : Fin N → C →
     chooseP (choiceFam I Pa κs Jt L ω) κs Jt prev l h = chooseP (choiceFam I Pa κs Jt L ω') κs Jt prev l h :=
   chooseP_mk I Pa κs Jt (thF I Pa κs Jt L ω) (thF I Pa κs Jt L ω') prev l h
 
-/-- The shifts chosen for segment `l+1` of `choiceFam ω` at the history `h`. -/
 def cho (ω : Fin L → Fin Pa.nR) (l : ℕ) (h : C × List (SegRec N)) :
     Fin (2 ^ Pa.J) × Fin (2 ^ Pa.J) :=
   chooseP (choiceFam I Pa κs Jt L ω) κs Jt ((choiceFam I Pa κs Jt L ω).RecF l) l h
 
-/-- **The random data of segment `l+1` at the history `h`**: the shifts `cho` (computed from the
-records of the first `l` segments) and the scale `scl L ω l`. -/
 theorem thF_cho (ω : Fin L → Fin Pa.nR) (l : ℕ) (h : C × List (SegRec N)) :
     thF I Pa κs Jt L ω l h =
       ((cho I Pa κs Jt L ω l h).1, (cho I Pa κs Jt L ω l h).2, scl L ω l) := by
@@ -764,7 +658,6 @@ theorem scl_update {ω : Fin L → Fin Pa.nR} {k : Fin L} {d : Fin Pa.nR} {j : �
   rw [Nat.mod_eq_of_lt (by omega : j < L)] at h1
   omega
 
-/-- The random data of the segments `≤ j < k` do not depend on the scale of segment `k+1`. -/
 theorem thF_update (ω : Fin L → Fin Pa.nR) (k : Fin L) (d : Fin Pa.nR) :
     ∀ j, j < k.val → thF I Pa κs Jt L (Function.update ω k d) j = thF I Pa κs Jt L ω j := by
   intro j
@@ -777,17 +670,12 @@ theorem thF_update (ω : Fin L → Fin Pa.nR) (k : Fin L) (d : Fin Pa.nR) :
     rw [thF_cho, thF_cho, cho_congr I Pa κs Jt L (Function.update ω k d) ω j h hR,
       scl_update Pa L hj]
 
-/-- **The process up to segment `l` does not depend on the scale of segment `l+1`.** -/
 theorem RecF_update (ω : Fin L → Fin Pa.nR) {l : ℕ} (hl : l < L) (d : Fin Pa.nR) :
     (choiceFam I Pa κs Jt L (Function.update ω ⟨l, hl⟩ d)).RecF l = (choiceFam I Pa κs Jt L ω).RecF l :=
   RecF_mk I Pa _ _ l fun i hi => thF_update I Pa κs Jt L ω ⟨l, hl⟩ d i hi
-
-/-- The discrete shifts of segment `l+1` at the history `h`. -/
 def shF (ω : Fin L → Fin Pa.nR) (l : ℕ) (h : C × List (SegRec N)) :
     Fin (2 ^ Pa.J) × Fin (2 ^ Pa.J) :=
   (((choiceFam I Pa κs Jt L ω).θ l h).1, ((choiceFam I Pa κs Jt L ω).θ l h).2.1)
-
-/-- **The shifts of segment `l+1` do not depend on its scale.** -/
 theorem shF_eq_cho (ω : Fin L → Fin Pa.nR) (l : ℕ) (h : C × List (SegRec N)) :
     shF I Pa κs Jt L ω l h = cho I Pa κs Jt L ω l h := by
   show ((thF I Pa κs Jt L ω l h).1, (thF I Pa κs Jt L ω l h).2.1) = _
@@ -799,8 +687,6 @@ theorem shF_update (ω : Fin L → Fin Pa.nR) {l : ℕ} (hl : l < L) (d : Fin Pa
   rw [shF_eq_cho, shF_eq_cho,
     cho_congr I Pa κs Jt L (Function.update ω ⟨l, hl⟩ d) ω l h (RecF_update I Pa κs Jt L ω hl d)]
 
-/-- **`hDbar` of `Packing.avg_Dsel_eq`**: the scale of every segment has mean `D̄` over the random
-choice, whatever the flag. -/
 theorem hDbar (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (l : ℕ) (g : Φ) :
     Packing.avg (wθ L Pa.δK) (fun ω => (choiceFam I Pa κs Jt L ω).Dsc l g) = Rectangles.Dbar Pa.δK Pa.nR := by
   set k : Fin L := ⟨l % L, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne L))⟩ with hk
@@ -816,8 +702,6 @@ theorem hDbar (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (l : ℕ) (g : Φ) :
   simp only [expect_D_fin hδ hR]
   rw [← sum_mul, h2, one_mul]
 
-/-- **Each boundary term at the chosen shifts is at most `m` times its average over the shifts**
-(segment `l+1`, any history `h`). -/
 theorem Obj_shift_le (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (ω : Fin L → Fin Pa.nR)
     (l : ℕ) (h : C × List (SegRec N)) (i : Fin m) :
     Obj (choiceFam I Pa κs Jt L ω) ((choiceFam I Pa κs Jt L ω).RecF l) (κs i) Jt l h
@@ -836,7 +720,6 @@ theorem Obj_shift_le (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (�
   rw [hcard] at this
   exact this
 
-/-- Regrouping a sum over flags by their histories. -/
 theorem regroup {α β : Type*} [Fintype α] [DecidableEq β] (f : α → β) (P : α → Prop)
     [DecidablePred P] (μ : α → ℝ) (Y : α → β → ℝ) :
     ∑ b ∈ univ.image f, ∑ a, μ a * (if f a = b ∧ P a then Y a b else 0) =
@@ -857,7 +740,6 @@ theorem regroup {α β : Type*} [Fintype α] [DecidableEq β] (f : α → β) (P
   · rw [if_neg hP]
     exact sum_eq_zero fun b _ => if_neg fun h => hP h.2
 
-/-- The flag sum of segment `l+1` with explicit records `prev`, shifts `sh` and scale `D`. -/
 def Gs (π : Proc N Φ C) (prev : Fin N → C → List (SegRec N))
     (sh : C × List (SegRec N) → Fin (2 ^ π.J) × Fin (2 ^ π.J)) (κ D : ℝ) (Jt l : ℕ) : ℝ :=
   ∑ g, π.μ g * (if π.selected l g then
@@ -875,8 +757,6 @@ theorem Gs_choiceFam (ω ω' : Fin L → Fin Pa.nR) (prev : Fin N → C → List
     Gs (choiceFam I Pa κs Jt L ω) prev sh κ D Jt l = Gs (choiceFam I Pa κs Jt L ω') prev sh κ D Jt l :=
   Gs_mk I Pa Jt (thF I Pa κs Jt L ω) (thF I Pa κs Jt L ω') prev sh κ D l
 
-/-- **The boundary term of the flag `g` in segment `l+1`** of the process `π`: `Bterm` at the
-actual history, end cell, strip, scale and shifts. -/
 def bnd (π : Proc N Φ C) (κ : ℝ) (Jt l : ℕ) (g : Φ) : ℝ :=
   Bterm π (π.RecF l) κ (π.Dsc l g) Jt l (π.hist l g) (π.cOf l g) (π.vOf l g)
     ((π.θ l (π.hist l g)).1, (π.θ l (π.hist l g)).2.1) (π.P g)
@@ -885,7 +765,6 @@ theorem bnd_nonneg (π : Proc N Φ C) (κ : ℝ) (Jt l : ℕ) (g : Φ) (hδ : 0 
     (hC : 0 ≤ π.Cc) : 0 ≤ bnd π κ Jt l g :=
   Bterm_nonneg π _ _ (by unfold Proc.Dsc Proc.scale; exact (Rectangles.Dh_pos hδ _).le) hC _ _ _ _ _ _ _
 
-/-- The flag sum of segment `l+1` of `choiceFam ω` for the scale `D_d`. -/
 def Hs (κ : ℝ) (l : ℕ) (ω : Fin L → Fin Pa.nR) (d : Fin Pa.nR) : ℝ :=
   Gs (choiceFam I Pa κs Jt L ω) ((choiceFam I Pa κs Jt L ω).RecF l) (shF I Pa κs Jt L ω l)
     κ (Rectangles.Dh Pa.δK d) Jt l
@@ -943,9 +822,6 @@ theorem sum_prD_Hs (κ : ℝ) (l : ℕ) (ω : Fin L → Fin Pa.nR) :
     exact sum_congr rfl fun d _ => by ring
   · simp only [if_neg hs, mul_zero, sum_const_zero]
 
-/-- **(2.6) for the chosen shifts, one segment**: averaged over the random choice, the boundary
-terms `κs i` of segment `l+1` (`l < L`) over the selected flags are at most `m K_grid D̄` times
-the probability of selection. -/
 theorem bnd_seg_le (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt : Jt ≤ Pa.J)
     (i : Fin m) (hκ0 : 0 < κs i) (hκ1 : κs i ≤ 1 / 2) {l : ℕ} (hl : l < L) :
     ∑ ω, wθ L Pa.δK ω * ∑ g, I.μ g *
@@ -999,9 +875,6 @@ theorem bnd_seg_le (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt
         unfold wθ
         ring
 
-
-/-! ## 7. All segments, in the notation of `Halving/Packing.lean` -/
-
 theorem ite_selected_choiceFam (ω : Fin L → Fin Pa.nR) (l : ℕ) (g : Φ) (a b : ℝ) :
     (if (choiceFam I Pa κs Jt L ω).selected l g then a else b) =
       (if I.sel (l + 1) (I.P g) (I.cell (l + 1) (I.S g)) = true then a else b) := by
@@ -1009,8 +882,6 @@ theorem ite_selected_choiceFam (ω : Fin L → Fin Pa.nR) (l : ℕ) (g : Φ) (a 
   · rw [if_pos hs, if_pos (show (choiceFam I Pa κs Jt L ω).selected l g from hs)]
   · rw [if_neg hs, if_neg (show ¬ (choiceFam I Pa κs Jt L ω).selected l g from hs)]
 
-/-- **(2.6) for the chosen shifts, all segments `l < n ≤ L`**: the expected total boundary term
-`κs i` over the selected segments is at most `m K_grid E Σ_selected D` (`Packing.Dsel`). -/
 theorem bnd_total (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt : Jt ≤ Pa.J)
     (i : Fin m) (hκ0 : 0 < κs i) (hκ1 : κs i ≤ 1 / 2) {n : ℕ} (hn : n ≤ L) :
     Packing.avg (wθ L Pa.δK) (fun ω => Packing.Ex (choiceFam I Pa κs Jt L ω) (fun g =>
@@ -1052,10 +923,6 @@ theorem bnd_total (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt 
   refine sum_le_sum fun l hl => (hseg l hl).trans (le_of_eq ?_)
   ring
 
-/-! ## 9. Proximity to a midline -/
-
-/-- Within `κ` times the side of the level-`j` cell of its midline in some coordinate (a boundary
-of the children) is proximity in the sense of Lemma 2.6. -/
 theorem nearBdry_of_mid {k : ℕ} {κ : ℝ} (ω z : Fin k → ℝ) (j : ℕ) (c : Fin k)
     (h : |(z c - ω c) - ((⌊(z c - ω c) * 2 ^ j⌋ : ℝ) + 1 / 2) / 2 ^ j| ≤ κ / 2 ^ j) :
     Boundary.NearBdry κ ω j z := by
@@ -1107,8 +974,6 @@ theorem zN_sub_gshift_y (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) 
   field_simp
   ring
 
-/-- The abscissa within `κ` times the side of `X_j` of its midline (the first discard in the proof
-of Proposition 6.2, `x` measured in units of the root width from the root's left end). -/
 theorem nearBdry_of_xmid (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (p : Fin N) (hW : 0 < rootW h) (j : ℕ) {κ : ℝ}
     (hx : |(π.x p - π.rootX l h) / rootW h -
@@ -1122,8 +987,6 @@ theorem nearBdry_of_xmid (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N))
   rw [e]
   exact hx
 
-/-- The abscissa within `κ` times the side of its level-`j` cell of the cell's midline (actual
-coordinates) is proximity in the sense of Lemma 2.6. -/
 theorem nearBdry_of_xcell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (j : ℕ) (p : Fin N) (hW : 0 < rootW h) (hH : 0 < π.rootH h c) {κ : ℝ}
     (hx : |π.x p - (π.rootX l h + (((π.cellAt l h c v j p).1 : ℝ) + 1 / 2) * (rootW h / 2 ^ j))| ≤
@@ -1143,8 +1006,6 @@ theorem nearBdry_of_xcell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)
   rw [show κ * (rootW h / 2 ^ j) = rootW h * (κ / 2 ^ j) by ring] at hx
   exact le_of_mul_le_mul_left hx hW
 
-/-- The sheared ordinate within `κ` times the height of its level-`j` cell of the cell's midline
-(actual coordinates; Lemma 5.3 with `κ = 2/A`) is proximity in the sense of Lemma 2.6. -/
 theorem nearBdry_of_ycell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (j : ℕ) (p : Fin N) (hW : 0 < rootW h) (hH : 0 < π.rootH h c) {κ : ℝ}
     (hy : |π.sy c p - (π.rootY l h c v + (((π.cellAt l h c v j p).2 : ℝ) + 1 / 2) *
@@ -1164,9 +1025,6 @@ theorem nearBdry_of_ycell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)
   rw [show κ * (π.rootH h c / 2 ^ j) = π.rootH h c * (κ / 2 ^ j) by ring] at hy
   exact le_of_mul_le_mul_left hy hH
 
-/-- **The midline flag of a leaf of information `> C D`** (`Proc.farB`, §6.1): if `P` is not
-farther than `κ` times the sides from both midlines of its level-`j` cell, it is near a boundary
-in the sense of Lemma 2.6 with `κ = π.κ`. -/
 theorem nearBdry_of_farB (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (j : ℕ) (p : Fin N) (hW : 0 < rootW h) (hH : 0 < π.rootH h c)
     (hf : π.farB l h c v j p = false) :
@@ -1176,7 +1034,6 @@ theorem nearBdry_of_farB (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N))
   rcases hf with hx | hy
   · exact nearBdry_of_xcell π l h c v j p hW hH (not_lt.1 hx)
   · exact nearBdry_of_ycell π l h c v j p hW hH (not_lt.1 hy)
-
 end Construction
 
 end Choices

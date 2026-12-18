@@ -3,19 +3,6 @@ module
 public import Halving.Process.TreeInput
 public import Halving.Thm2_2.Hyp
 
-/-!
-# The input of the process from a tree model: the good position after a selected segment (`Thm2_2.HGood`)
-
-On the inputs `TreeInput.treeInput M σ` of the tree models, if segment `l+1` is selected at the point `p` and the
-end cell `c`, then `c` is the slope cell at a good position `d` of a flag `g` with point `p`
-(`good_at_dpt`: a selected segment is immediately followed by a good position, Proposition 4.5).  The conditioning event
-`{P = p, end cell = c}` is the cell `cellP pt d g` of `Segments` (`cF_eq_iff_key`), and the two fine
-cells `kL`, `kR` of `GoodAt` (depth `d + 1 + r₀`) are, in the normalised slope
-`u = (S - s_c)/|c|`, the intervals `[kL/2^{r₀+1} - k, (kL+1)/2^{r₀+1} - k]` and the same for `kR`
-(`u_bounds`), contained in `[0,1]`, at distance at least `γ`, each of conditional probability at
-least `α` (`mass_bound`).  Hence `HypGoodPos (treeInput M σ) (min α 1) γ` (`hGood_holds`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -32,13 +19,10 @@ open Finset Process SlopeTree Forks Segments
 
 variable {M : TreeModel} {σ : SegPar}
 
-/-- `Finset.mem_filter` for any decidability instance (taken by unification, not synthesized). -/
 theorem mem_filter_any {α : Type*} {p : α → Prop} (inst : DecidablePred p) {s : Finset α} {a : α} :
     a ∈ @Finset.filter α p inst s ↔ a ∈ s ∧ p a :=
   @Finset.mem_filter α p inst s a
 
-/-- Two flags have the same end cell after `n` segments iff they have the same slope cell at the
-depth of the end cell of one of them. -/
 theorem cF_eq_iff_key (n : ℕ) (g f : M.Φ) :
     cF M σ n f = cF M σ n g ↔ M.T.key (dpt M σ n g) f = M.T.key (dpt M σ n g) g := by
   constructor
@@ -53,14 +37,10 @@ theorem cF_eq_iff_key (n : ℕ) (g f : M.Φ) :
     unfold cF
     rw [hd, h]
 
-/-- **At a selected segment the end cell lies at a good position**: a selected segment is immediately
-followed by a good position (Proposition 4.5, `Segments.PathData.Sel`). -/
 theorem good_at_dpt {l : ℕ} {g : M.Φ}
     (hS : (pth M σ g).Sel σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam (dpt M σ (l + 1) g)) :
     M.T.GoodAt M.pt σ.lam0 σ.α σ.γ σ.r0 (dpt M σ (l + 1) g) g := hS.2.1
 
-/-- The fine cell of depth `d + 1 + r` of a flag in terms of the normalised slope
-`u = (S - s_c)/|c|` relative to the cell `c = (d, k)`: `kF ≤ (u + k) 2^{r+1} < kF + 1`. -/
 theorem u_bounds (d : ℕ) (k : ℤ) (r : ℕ) (f : M.Φ) {kF : ℤ}
     (hF : M.T.key (d + 1 + r) f = kF) :
     (kF : ℝ) / 2 ^ (r + 1) - k ≤ (M.F.flagSlope f.1 - scA M (d, k)) / wcA (d, k) ∧
@@ -80,10 +60,6 @@ theorem u_bounds (d : ℕ) (k : ℤ) (r : ℕ) (f : M.Φ) {kF : ℤ}
   · rw [sub_le_iff_le_add, div_le_iff₀ hP]; linarith
   · rw [lt_sub_iff_add_lt, lt_div_iff₀ hP]; linarith
 
-/-- **The mass bound**: a subset `t` of the cell `cellP pt d g` (`d` the end cell depth) whose
-normalised slopes lie in `U` and whose mass is at least `a` times that of the cell gives the
-conditional probability `≥ a` of `U` given the point and the end cell, in the form of
-`HypGoodPos`. -/
 theorem mass_bound {l : ℕ} {g : M.Φ} {a : ℝ} (ha : 0 ≤ a) (U : Set ℝ) (t : Finset M.Φ)
     (hm : a * M.T.cmP M.pt (dpt M σ (l + 1) g) g ≤ M.T.mass t)
     (ht : ∀ f ∈ t, f ∈ M.T.cellP M.pt (dpt M σ (l + 1) g) g ∧
@@ -115,9 +91,6 @@ theorem mass_bound {l : ℕ} {g : M.Φ} {a : ℝ} (ha : 0 ≤ a) (U : Set ℝ) (
   · intro f _ _
     exact (M.T.μ_pos f).le
 
-/-- **`Thm2_2.HGood`**: on the inputs `treeInput M σ` of the tree models, the first position after a selected
-segment is good, with `αE = min α 1` and `γE = γ` (`Segments.FlagTree.GoodAt`: the two fine cells of the good
-position give the two sets). -/
 theorem hGood_holds : Thm2_2.HGood := by
   intro lam0 α γ r0 hl0 hl1 hα hγ
   refine ⟨min α 1, γ, lt_min hα one_pos, min_le_right _ _, hγ, ?_⟩
@@ -133,7 +106,7 @@ theorem hGood_holds : Thm2_2.HGood := by
   have hc : cF M σ (l + 1) g = (dpt M σ (l + 1) g, k) := by
     unfold cF
     rw [hk]
-  -- the fine cells
+
   have hP : (0 : ℝ) < 2 ^ r0 := by positivity
   have hP2 : (2 : ℝ) ^ (r0 + 1) = 2 * 2 ^ r0 := by rw [pow_succ]; ring
   have h2r : (0 : ℤ) < 2 ^ r0 := by positivity

@@ -4,18 +4,6 @@ public import Halving.Flags.Defs
 public import Halving.Marks.ChainsAbstract
 public import Halving.Marks.ChainsCyclic
 
-/-!
-# §5.1: the two flows of a `FlagSetup`
-
-* Facts on a `StepSys`: monotone slopes, the structure of an exchange step, the crossing slope of
-  two points that swap their marking between two states, the monotonicity of exchange slopes.
-* The actual flow: on an exchange step `j` with slope in `I` the marker moves from `out j` to
-  `inn j` (`FlowSpec` along the states, steps `exSteps I`).
-* The compressed flow: along the retained states `ρ i`, on each compressed step lying in `I`
-  the lost points are matched to the gained points by the `c`-th cyclic matching.
-* Geometry: every move, actual or compressed, goes to the right with sheared slope in `[0, θ]`.
--/
-
 @[expose] public section
 
 namespace Halving.Marks.Chain
@@ -45,7 +33,6 @@ theorem σ_strict {a b : ℕ} (hab : a < b) (hb : b ≤ S.T) : S.σ a < S.σ b :
 theorem mem_M {j : ℕ} {i : Fin N} : i ∈ S.M j ↔ S.θ j < S.σ j * S.x i - S.y i := by
   unfold StepSys.M; exact mem_thrSet
 
-/-- Two points swapping their marking between two states cross at a slope strictly between. -/
 theorem cross_slope {j₁ j₂ : ℕ} (hσ : S.σ j₁ < S.σ j₂) {l g : Fin N}
     (hl1 : l ∈ S.M j₁) (hg1 : g ∉ S.M j₁) (hl2 : l ∉ S.M j₂) (hg2 : g ∈ S.M j₂) :
     S.x l < S.x g ∧ S.σ j₁ < (S.y g - S.y l) / (S.x g - S.x l) ∧
@@ -128,7 +115,6 @@ theorem mem_active {I : Set ℝ} {i : Fin N} :
   unfold StepSys.active
   simp
 
-/-- The actual flow. -/
 theorem act_flow {I : Set ℝ} (hI : I.OrdConnected) :
     FlowSpec S.M (S.exSteps I) (fun j _ => S.inn j) where
   maps := by
@@ -155,8 +141,6 @@ end Step
 
 section Geom
 
-/-- A move from `l` to `g` with `x l < x g` and slope in `[sI, sI + θ]` rises, in the sheared
-coordinate `y - sI x`, by between `0` and `θ` times the horizontal distance. -/
 theorem rel_of_slope {xl yl xg yg sI θ : ℝ} (hx : xl < xg)
     (h1 : sI ≤ (yg - yl) / (xg - xl)) (h2 : (yg - yl) / (xg - xl) ≤ sI + θ) :
     xl < xg ∧ 0 ≤ (yg - sI * xg) - (yl - sI * xl) ∧
@@ -175,11 +159,9 @@ section Comp
 
 variable {N : ℕ} (F : FlagSetup N)
 
-/-- States along the retained states. -/
 noncomputable def Mc (i : ℕ) : Finset (Fin N) := F.M (F.ρ i)
 
 open Classical in
-/-- The compressed steps lying in `I`. -/
 noncomputable def compR (I : Set ℝ) : Finset ℕ :=
   (range (2 * F.m - 1)).filter fun i => Set.Icc (F.σ (F.ρ i)) (F.σ (F.ρ (i + 1))) ⊆ I
 
@@ -231,7 +213,6 @@ theorem card_Lc_eq {i : ℕ} (hi : i + 1 < 2 * F.m) :
   unfold Ls Gs
   omega
 
-/-- The compressed flow with the `c`-th cyclic matchings. -/
 theorem comp_flow {I : Set ℝ} (hI : I.OrdConnected) (c : ℕ) :
     FlowSpec (Mc F) (compR F I) (fun i => shift (Ls (Mc F) i) (Gs (Mc F) i) c) where
   maps := by
@@ -253,7 +234,6 @@ theorem comp_flow {I : Set ℝ} (hI : I.OrdConnected) (c : ℕ) :
     refine hI.out hl hr ⟨le_trans (σρ_mono F hlt.le (by omega)) hs.1,
       le_trans hs.2 (σρ_mono F (by omega) (by omega))⟩
 
-/-- Gained points of compressed steps in `I` are active. -/
 theorem Gc_active {I : Set ℝ} {i : ℕ} (hi : i ∈ compR F I) {g : Fin N}
     (hg : g ∈ Gs (Mc F) i) : g ∈ F.active I := by
   have hi1 := compR_lt F hi
@@ -273,7 +253,6 @@ theorem Gc_active {I : Set ℝ} {i : ℕ} (hi : i ∈ compR F I) {g : Fin N}
     · exact le_trans hs.2.2.le (σ_mono F.toStepSys (by omega) hT)
   exact (mem_active F.toStepSys).2 ⟨j, hj, Or.inr hj3⟩
 
-/-- A compressed move crosses at a slope in `I`. -/
 theorem comp_slope {I : Set ℝ} {i : ℕ} (hi : i ∈ compR F I) {l g : Fin N}
     (hl : l ∈ Ls (Mc F) i) (hg : g ∈ Gs (Mc F) i) :
     F.x l < F.x g ∧ (F.y g - F.y l) / (F.x g - F.x l) ∈ I := by

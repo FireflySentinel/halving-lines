@@ -2,15 +2,6 @@ module
 
 public import Halving.Thm2_2.ChoiceCases
 
-/-!
-# Proof of Theorem 2.2: the contradiction for the chosen parameters
-
-`final_step`: for the parameters chosen in `dExp_eq_one_of` (`Halving/Thm2_2/Choice.lean`) and a tree
-model `MM` far enough along the sequence, the number of segments `n` (`exists_n`), the
-bound of the leaf depths (`DepthStmt`) and the numerical conditions of `Halving.Thm2_2.ChoiceCases` give the
-hypotheses of `contra_inst`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -25,7 +16,6 @@ namespace Thm2_2
 
 open Finset Process SlopeTree TreeInput Packing
 
-/-- **The contradiction for the chosen parameters and one model.** -/
 theorem final_step
     (hd : dExp < 1)
     (hnextS : NextSegStmt)
@@ -197,13 +187,13 @@ theorem final_step
     (ho : o < K)
     (hsel0 : g0 * (MM.L2 / K) ≤ MM.T.E (MM.nsel lam0 α γ r0 K B g1 Λ₀ o)) :
     False := by
-  -- the number of segments and the leaf depths
+
   obtain ⟨n, hn1, hnM, hnCs⟩ := exists_n MM ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩ hlam0 hlam01
     (show 1 ≤ K by omega) hL1 hLK
   haveI : NeZero n := ⟨by omega⟩
   have hnCs' : (n : ℝ) ≤ Cs * (MM.L2 / K) := by rw [hCs, hct]; exact hnCs
   obtain ⟨ND, hND⟩ := hdepth MM A (by linarith only [hA4])
-  -- common bounds
+
   have hL0 : 0 < MM.L2 := by linarith only [hL1]
   have hL0' : 0 ≤ MM.L2 := hL0.le
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n

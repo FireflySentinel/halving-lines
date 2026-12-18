@@ -5,27 +5,6 @@ public import Halving.Flags.Critical
 public import Halving.Marks
 public import Halving.LowerBound.Leaves
 
-/-!
-# Lemma 5.5 for the flags of a `FlagSetup` (used in Lemma 6.3)
-
-`lemma5_5_flags`: Lemma 5.5 (`lem:dispersed`) for a law `ν` of flags of a `Flags.FlagSetup`
-with `S ∈ I`, `P ∈ U`, cut into slope cells `J` (ordered, pairwise disjoint, inside `I`), with
-`Y = a(S) - S x₀ + y₀`, the retained set `Fs` (`LowerBound.SBand`), and (5.7);
-conclusion (5.8) with the local mass `r` of the flag setup.  This is `Marks.lemma5_5` (the bridge
-`Lemma5_5.lemma5_5_bridge`) with:
-
-* the cells `J` of Lemma 5.5, `r J = N r(J,U)`, `r(I) = N r(I,U)`, `a J = μ(A_J ∩ U) + B(J,U)`
-  and `b' J = B'(J,U)` in point units, (5.1) from `Flags.lemma5_1_eq5_1`;
-* the auxiliary system of Lemma 5.1 (`Flags.StepSys.exists_auxSpec`, `aux_isThr`,
-  `aux_blockAct`) for `I` and `U ∩ A_I`, built on the refined sweep `Lemma5_5Flags.refine` (a state
-  very close to every swap), as a unit-mass `TSys` (`FlagsCrit.thrTSys`);
-* the state of a flag: the state inserted just before its swap; its projection
-  `a - s x₀ + y₀` is within `|Y|/2` of `Y` (`InsOK.app`).
-
-(2.1) enters as `Lemma5_5.Hyp_eq2_1 p` (which also gives `Flags.Prop_eq2_1 p`,
-`prop_eq2_1_of`), Lemma 5.4 as `Lemma5_5.Hyp_lemma5_4 p`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -40,8 +19,6 @@ namespace Lemma5_5Flags
 
 open Finset Flags
 
-/-- (2.1) for threshold systems (`Lemma5_5.Hyp_eq2_1 p`) gives (2.1) in the form `Flags.Prop_eq2_1`
-(the proof of `prop_eq2_1_dExp` with `sum_act_rpow_le` replaced by the hypothesis). -/
 theorem prop_eq2_1_of {p : ℝ} (h4 : Lemma5_5.Hyp_eq2_1 p) : Flags.Prop_eq2_1 p := by
   intro q hq
   obtain ⟨Cq, hCq, hsum⟩ := h4 hq
@@ -113,7 +90,6 @@ theorem prop_eq2_1_of {p : ℝ} (h4 : Lemma5_5.Hyp_eq2_1 p) : Flags.Prop_eq2_1 p
         key
     _ = Cq * ((Flags.blockAct x y σ θ a b : ℕ) : ℝ) ^ q := by rw [hpar]
 
-/-- The band `Lemma5_5.band` is the signed dyadic band `LowerBound.SBand`. -/
 theorem band_sband {z : ℝ} (hz : z ≠ 0) {D : Bool × ℤ} (h : Lemma5_5.band z = D) :
     LowerBound.SBand D.1 D.2 z := by
   subst h
@@ -122,7 +98,6 @@ theorem band_sband {z : ℝ} (hz : z ≠ 0) {D : Bool × ℤ} (h : Lemma5_5.band
     |z| < (2 : ℝ) ^ (Int.log 2 |z| + 1)
   exact ⟨by simp, Int.zpow_log_le_self (by norm_num) hav, Int.lt_zpow_succ_log_self (by norm_num) _⟩
 
-/-- Swaps with slopes in an interval to the left of another come first. -/
 theorem ex_lt {N : ℕ} (S : StepSys N) {A B : Set ℝ} (hAB : ∀ s ∈ A, ∀ s' ∈ B, s < s') {j j' : ℕ}
     (hj : j ∈ S.exSteps A) (hj' : j' ∈ S.exSteps B) : j < j' := by
   rw [StepSys.mem_exSteps] at hj hj'
@@ -138,8 +113,6 @@ theorem Nr_eq {N : ℕ} (F : FlagSetup N) (hN : 0 < N) (K : Set ℝ) (U : Finset
   rw [F.r_eq]
   field_simp
 
-/-- **Lemma 5.5 for the flags of a `FlagSetup`** (`lem:dispersed`): `c₂` depends only on `p`,
-`c₃` only on `p, α`, `K` only on `p, α, q`. -/
 theorem lemma5_5_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
     (h5 : Lemma5_5.Hyp_lemma5_4 p) :
     ∃ c2 : ℝ, 0 < c2 ∧ ∀ α : ℝ, 0 < α → α ≤ 1 → ∃ c3 : ℝ, 0 < c3 ∧
@@ -169,7 +142,7 @@ theorem lemma5_5_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
   refine ⟨K, fun u0 hu0 => ?_⟩
   intro N F I U n Jc Φ _ ν fl cell Fs x0 y0 hI hJ hJI hord hfl hS hP hcell hν hν1 hz hFs hband
     h57
-  -- the swap of a flag
+
   have hex : ∀ f, F.IsEx (F.exit (fl f).1 (fl f).2) ∧
       (fl f).2 = F.out (F.exit (fl f).1 (fl f).2) := by
     intro f
@@ -192,7 +165,7 @@ theorem lemma5_5_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
   have hN : 0 < N := Fin.pos ((fl f0).2)
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
   have hNne : (N : ℝ) ≠ 0 := hNr.ne'
-  -- local masses
+
   have hXc1 : ∀ (K : Set ℝ) (f : Φ), e f ∈ F.exSteps K → 1 ≤ F.Xc K U := by
     intro K f hf
     unfold StepSys.Xc
@@ -208,7 +181,7 @@ theorem lemma5_5_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
     have h2 := F.B'_nonneg K U
     have h3 : 0 ≤ (N : ℝ) * F.B' K U := mul_nonneg hNr.le h2
     linarith
-  -- the refined sweep and the auxiliary system
+
   let S' : StepSys N := refine F.toStepSys x0 y0
   have he' : ∀ f, 2 * e f + 1 ∈ S'.exSteps (Jc (cell f)) := fun f =>
     odd_mem_refine_exSteps F.toStepSys x0 y0 (heJ f)
@@ -228,7 +201,7 @@ theorem lemma5_5_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
   have hTf : T.FixedRank := FlagsCrit.thrTSys_fixedRank hthr hlohi.le
   have hXc : ∀ K, K ⊆ I → S'.Xc K U' = F.Xc K U := fun K hK => by
     rw [refine_Xc, Xc_inter F.toStepSys hK]
-  -- states
+
   have hloJ : ∀ J, S'.lo I hE ≤ S'.lo (Jc J) (hJne J) := fun J =>
     StepSys.lo_le_lo (hJI J) (hJne J) hE
   have hhiJ : ∀ J, S'.hi (Jc J) (hJne J) ≤ S'.hi I hE := fun J =>
@@ -282,7 +255,7 @@ theorem lemma5_5_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
     show S'.hi (Jc J) (hJne J) - S'.lo I hE ≤ 2 * e f + 1 - S'.lo I hE
     rw [hhieq J]
     omega
-  -- activities and the total mass
+
   have hact : ∀ J, (F.Xc (Jc J) U : ℝ) = T.act (sJ0 J) (sJ1 J) := by
     intro J
     rw [FlagsCrit.thrTSys_act]
@@ -315,7 +288,7 @@ theorem lemma5_5_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
     have := F.B'_nonneg I U
     have : 0 ≤ (N : ℝ) * F.B' I U := mul_nonneg hNr.le this
     linarith
-  -- the approximation at the representatives
+
   have happ : ∀ f ∈ Fs, |T.a (st f) - T.s (st f) * x0 + y0 -
       (F.aS (fl f) - F.flagSlope (fl f) * x0 + y0)| ≤
       |F.aS (fl f) - F.flagSlope (fl f) * x0 + y0| / 2 := by
@@ -337,7 +310,7 @@ theorem lemma5_5_flags {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
       rw [← h2]
     rw [ha, hs, hzf]
     exact (δs_spec F.toStepSys x0 y0 (e f)).2.app (hexe f) (hzf ▸ hz f hf)
-  -- (5.1) in the scaled form
+
   have h10' : ∑ J, ((N : ℝ) * F.r (Jc J) U) ^ q ≤ C10 * ((N : ℝ) * F.r I U) ^ q := by
     have h := h10 F U I hI (Fin n) Jc hJ hJI hdisj
     simp only [Real.mul_rpow hNr.le (F.r_nonneg _ _)]

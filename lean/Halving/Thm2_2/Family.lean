@@ -3,28 +3,6 @@ module
 public import Halving.Thm2_2.Hyp
 public import Halving.Prop6_2.VerticalInfo
 
-/-!
-# Proof of Theorem 2.2: the statements on the processes of the random choices and on the inputs `treeInput`
-
-Proofs of the statements `RposStmt`, `PathsStmt`, `L55Stmt`, `NearStmt`,
-`EvStmt` of `Halving/Thm2_2/Hyp.lean`.
-
-* `rpos_holds`: the local mass `r(I, U) = M.F.r (ocHull I) U` of `treeInput` is positive when the slope
-  of a flag lies in `I` and its point in `U` (`Process.flag_r_pos`).
-* `paths_holds`: Lemma 5.2, (5.3) (`Lemma5_3.flag_R_paths_eq5_3`); on order-connected slope sets the
-  local mass of `treeInput` is that of the flag setup (`TreeInput.treeInput_r_eq`).
-* `l55_holds`: Lemma 5.5 on the history cells (`Lemma6_3.HypL55`) for `p = 1/d`.  The proof of
-  `Lemma6_3.hypL55_of_flags` only uses the local mass on the slope intervals `Icell` of the end
-  angle cells; `hypL55_of_flags_oc` is that proof with the hypothesis `π.r = F.r` replaced by
-  equality on these intervals, which holds for `treeInput`.
-* `near_holds`: the `𝒪`-leaves near a midline (the first exclusion in the proof of Lemma 6.3).
-  On `𝒪` with `P` not far from the midlines, `(C - 1) D ≤ bMid` (`Lemma6_3.over_near_le_bMid`);
-  `bMid` is at most the boundary term `Choices.bnd` with `κ = π.κ` (`bMid_le_bnd`: a level near a
-  midline in the sense of `farB` is near a boundary in the sense of Lemma 2.6,
-  `Choices.nearBdry_of_farB`); Lemma 2.6 for the chosen shifts (`Choices.bnd_total`) bounds the average.
-* `ev_holds`: `Prop6_2.vInfo_eq_vl`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -37,20 +15,16 @@ open Classical
 namespace Halving
 namespace Thm2_2
 
-/-! ## The local masses of the inputs `treeInput` -/
-
 section TreeInputs
 
 open Finset Process SlopeTree TreeInput
 
-/-- On order-connected slope sets the local mass of a process on `treeInput` is that of the flag setup. -/
 theorem r_A {M : TreeModel} {σ : SegPar} {π : Proc M.N M.Φ (ℕ × ℤ)} (hI : π.toInput = treeInput M σ)
     {I : Set ℝ} (hIc : I.OrdConnected) (U : Finset (Fin M.N)) : π.r I U = M.F.r I U := by
   rcases π with ⟨I0, Pa, θ⟩
   obtain rfl : I0 = treeInput M σ := hI
   exact treeInput_r_eq (M := M) (σ := σ) hIc U
 
-/-- The flags of a process on `treeInput` are flags of `M.F`. -/
 theorem flags_A {M : TreeModel} {σ : SegPar} {π : Proc M.N M.Φ (ℕ × ℤ)}
     (hI : π.toInput = treeInput M σ) :
     ∀ g, ∃ f ∈ M.F.flags, π.P g = f.2 ∧ π.S g = M.F.flagSlope f := by
@@ -59,7 +33,6 @@ theorem flags_A {M : TreeModel} {σ : SegPar} {π : Proc M.N M.Φ (ℕ × ℤ)}
   obtain rfl : I0 = treeInput M σ := hI
   exact ⟨g.1, g.2, rfl, rfl⟩
 
-/-- **`RposStmt`**: the local masses of the inputs `treeInput` are positive on the flags. -/
 theorem rpos_holds : RposStmt := by
   intro M σ π hI
   rcases π with ⟨I0, Pa, θ⟩
@@ -67,7 +40,6 @@ theorem rpos_holds : RposStmt := by
   intro g I U hS hP
   exact flag_r_pos M.F g.2 (subset_ocHull I hS) hP
 
-/-- **`PathsStmt`**: the mark paths of Lemma 5.2 for the processes on the inputs `treeInput`. -/
 theorem paths_holds : PathsStmt := by
   obtain ⟨C12, hC, h⟩ := Lemma5_3.flag_R_paths_eq5_3
   refine ⟨C12, hC, fun M σ π hI => ?_⟩
@@ -82,8 +54,6 @@ theorem paths_holds : PathsStmt := by
     exact h4 X Y hX hY
 
 end TreeInputs
-
-/-! ## Lemma 5.5 on the history cells -/
 
 section L55
 
@@ -107,15 +77,15 @@ theorem hypL55_of_flags_oc {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
   intro N Φ _ C _ π F hH hx hy hr hfl
   unfold HypL55
   intro l g u0 hu0 hμg x0 y0 Fs hD h57
-  -- the history cell
+
   have hmemH : ∀ {ω : Φ}, ω ∈ hAt π.model l g ↔ π.hist l ω = π.hist l g := fun {ω} => by
     rw [mem_hAt]
     exact π.obs3_eq l ω g
   have ham : 0 < π.model.toFilt.am (3 * l) g := π.model.toFilt.am_pos (3 * l) hμg
   have hsumH : ∑ ω ∈ hAt π.model l g, π.μ ω = π.model.toFilt.am (3 * l) g := rfl
-  -- the flags of `F`
+
   choose fl hflm hflP hflS using hfl
-  -- the next end angle cells, ordered by their left ends
+
   let cs : Finset C := (hAt π.model l g).image (π.cOf l)
   have hIco : ∀ (c : C) (s : ℝ), s ∈ π.Icell c ↔ π.sc c ≤ s ∧ s < π.sc c + π.wc c :=
     fun c s => Iff.rfl
@@ -194,7 +164,7 @@ theorem hypL55_of_flags_oc {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
     intro x
     rw [← hflP, ← hmemH.1 x.2]
     exact (Proc.hist_props hH l x.1).2.1
-  -- the conditional law
+
   let ν : Φ' → ℝ := fun x => π.μ x.1 / π.model.toFilt.am (3 * l) g
   have hν0 : ∀ x, 0 ≤ ν x := fun x => div_nonneg (π.μ_pos x.1).le ham.le
   have hν1 : ∑ x, ν x = 1 := by
@@ -250,7 +220,7 @@ theorem hypL55_of_flags_oc {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
     calc _ = _ := e2
       _ = _ := e1.symm
       _ ≤ _ := hDb pos i
-  -- the conditional probabilities of the cells
+
   have ham_x : ∀ x : Φ', π.model.toFilt.am (3 * l) x.1 = π.model.toFilt.am (3 * l) g := by
     intro x
     exact π.model.toFilt.am_congr (3 * l) ((mem_hAt π.model).1 x.2)
@@ -274,7 +244,7 @@ theorem hypL55_of_flags_oc {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
     refine e2.trans ?_
     unfold Filt.cond
     rw [ham_x, ham1, Finset.sum_div]
-  -- (5.7)
+
   have h57' : ∑ J ∈ univ.filter (fun J => (2 : ℝ) ^ (-(c2 * u0)) < ∑ x with cell x = J, ν x),
       (∑ x with cell x = J, ν x) ≤ α / 4 := by
     rw [sum_fiber_filter cell ν (fun J => (2 : ℝ) ^ (-(c2 * u0)) < ∑ x with cell x = J, ν x)]
@@ -288,12 +258,12 @@ theorem hypL55_of_flags_oc {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
     refine (e2.trans (Finset.sum_div _ _ _).symm).le.trans ?_
     rw [div_le_iff₀ ham]
     exact h57
-  -- Lemma 5.5
+
   have key := hK u0 hu0 F (π.Icell (π.hist l g).1) (Usp (π.hist l g).2) Jc ν (fun x => fl x.1)
     cell Fs' x0 y0 (by unfold Proc.Icell; exact Set.ordConnected_Ico)
     (fun J => by show (π.Icell (cJ J)).OrdConnected; unfold Proc.Icell; exact Set.ordConnected_Ico)
     hJI hord (fun x => hflm x.1) hflJ hflU hcellJ hν0 hν1 hz' hα' hband' h57'
-  -- back to the flags of the cell
+
   have hfib : ∀ h : Fin ks.card → ℝ,
       ∑ J, (∑ x with cell x = J, ν x) * h J = ∑ x, ν x * h (cell x) := by
     intro h
@@ -320,7 +290,7 @@ theorem hypL55_of_flags_oc {p : ℝ} (hp : 1 < p) (h4 : Lemma5_5.Hyp_eq2_1 p)
         F.r (π.Icell (cJ (cell x))) (Usp (π.hist l g).2)) = _
     rw [hcell_c]
   rw [hlhs, hrhs] at key
-  -- multiply by the probability of the cell
+
   have hmul : ∀ X : Φ → ℝ, ∑ ω ∈ hAt π.model l g, π.model.μ ω * X ω =
       π.model.toFilt.am (3 * l) g * ∑ x : Φ', ν x * X x.1 := by
     intro X
@@ -340,9 +310,6 @@ end L55
 section L55A
 
 open Finset Process SlopeTree TreeInput
-
-/-- **`L55Stmt`**: Lemma 5.5 on the history cells (`Lemma6_3.HypL55`) for the processes on the inputs
-`treeInput`, `p = 1/d`. -/
 theorem l55_holds : L55Stmt := by
   intro hd
   have hd0 : 0 < dExp := lt_of_lt_of_le (by norm_num) half_le_dExp
@@ -360,17 +327,12 @@ theorem l55_holds : L55Stmt := by
 
 end L55A
 
-/-! ## The `𝒪`-leaves near a midline -/
-
 section Near
 
 open Finset Process Choices
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-- **`bMid` is at most the boundary term of Lemma 2.6** with `κ = π.κ` (levels `j < Jt`), once the
-leaf has depth `≤ Jt`: at a level counted in `bMid`, `P` is not far from the midlines of its cell
-(`farB = false`), hence near a boundary in the sense of Lemma 2.6 (`nearBdry_of_farB`). -/
 theorem bMid_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (g : Φ)
     (hJt : Proc.leafDepth hH l g ≤ Jt) (hδ : 0 < π.δK) (hC : 0 ≤ π.Cc) :
     Lemma6_3.bMid hH l g ≤ bnd π π.κ Jt l g := by
@@ -408,8 +370,6 @@ theorem bMid_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (g : �
   · rw [if_neg hc]
     exact hnn j
 
-/-- Pointwise: `(C - 1)` times the `D` of an `𝒪`-leaf near a midline is at most the boundary term of
-the selected segment. -/
 theorem over_near_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (g : Φ)
     (hJt : Proc.leafDepth hH l g ≤ Jt) (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) :
     (π.Cc - 1) * (if Proc.Over hH l g ∧ ¬ Lemma6_3.farLab (π.recOf l g).lab then π.Dsc l g else 0)
@@ -423,7 +383,6 @@ theorem over_near_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (
     · exact bnd_nonneg π _ _ _ _ hδ (by linarith)
     · exact le_rfl
 
-/-- **`NearStmt`**: the `𝒪`-leaves near a midline, averaged over the random choice. -/
 theorem near_holds : NearStmt := by
   intro N Φ _ C _ I Pa m κs Jt L _ hδ hR hC hJt i hκ hκ0 hκ1 n hn hH hdep
   have hC1 : 0 < Pa.Cc - 1 := by linarith
@@ -454,9 +413,6 @@ theorem near_holds : NearStmt := by
 
 end Near
 
-/-! ## The vertical information -/
-
-/-- **`EvStmt`**: the vertical information of `HorizInfo` is the `v_l` of the segment model. -/
 theorem ev_holds : EvStmt := by
   intro N Φ _ C _ π l g
   exact Prop6_2.vInfo_eq_vl π l g

@@ -3,27 +3,6 @@ module
 public import Halving.Lemma6_3.Defs
 public import Halving.Packing
 
-/-!
-# Lemma 6.3: the `𝒪`-leaves to which Lemma 5.5 is not applied
-
-See the proof of Lemma 6.3 (`lem:heavyleaves`).
-On the process of §6.1 (`Process.Proc`) we bound the `D`-weighted loss of the leaves of
-information `> CD` (the event `𝒪`, `Proc.Over`) whose label is excluded in the proof of
-Lemma 6.3:
-
-* `small_classes_le`: labels of `σ_e`-probability below `2^{-2D}`.  Given the history, the end
-  cell and the strip of segment `l+1`, the labels on `𝒪` are (centre, midline flag), with fewer
-  than `2^D` centres (`card_over_records`), so they carry total conditional probability at most
-  `2 · 2^D · 2^{-2D}`, and `D · 2 · 2^{-D} ≤ 2` (`LowerBound.mul_rpow_neg_le_one`).  Hence the loss is
-  at most `2` per segment index.
-* `near_midline_le`: labels indicating proximity to a midline.  On `𝒪` the truncated information
-  of the last split is at least `(C - 1) D` (`over_near_le_bMid`), so the loss is at most
-  `1/(C - 1)` times the expected (2.6) quantity of Lemma 2.6 (`lem:boundary`) on the near-midline
-  levels, `bMid`.  The bound of this quantity by `K · E Σ_sel D` for the chosen shifts (the random
-  choices) is the explicit hypothesis `hB`.
-* `notgood_le`: the two together, the form of the hypothesis `hNG` of `eq6_8_seg`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -39,8 +18,6 @@ namespace Lemma6_3
 open Finset Process
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
-
-/-! ### Transport along an atom -/
 
 section Congr
 
@@ -59,8 +36,6 @@ theorem lmass_congr (prev : Fin N → C → List (SegRec N)) (l : ℕ) {h h' : C
   subst e1 e2 e3; rfl
 
 variable {π}
-
-/-- Membership in the atom of `σ_e`: same history, end cell and strip, selected. -/
 theorem mem_atom_iff (l : ℕ) (g0 g : Φ) :
     g ∈ π.atom l g0 ↔
       (π.hist l g = π.hist l g0 ∧ π.cOf l g = π.cOf l g0 ∧ π.vOf l g = π.vOf l g0) ∧
@@ -79,22 +54,16 @@ theorem Dsc_eq_of_mem {l : ℕ} {g0 g : Φ} (hg : g ∈ π.atom l g0) : π.Dsc l
 
 end Congr
 
-/-! ### The records of `𝒪` in an atom: fewer than `2 · 2^D` -/
-
 section Records
 
 variable {π : Proc N Φ C}
 
-/-- **The labels on `𝒪`** in the atom of `σ_e` of segment `l+1` (history, end cell, strip,
-selection): the records of the flags of the atom whose leaf has information `> CD` number at
-most `2 · 2^D` (fewer than `2^D` centres selected by the parents of the leaves, times the
-midline flag). -/
 theorem card_over_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ) :
     ((((π.atom l g0).filter (fun g => Proc.Over hH l g)).image (π.recOf l)).card : ℝ) ≤
       2 * 2 ^ π.Dsc l g0 := by
   have hg0 := Proc.good_of_flag hH l g0
   have hD0 : 0 ≤ π.Dsc l g0 := π.Dsc_nonneg hδ l g0
-  -- the tree of the atom (the same for every root point)
+
   let T0 := π.tree (π.RecF l) l (π.hist l g0) (π.cOf l g0) (π.vOf l g0) (π.P g0) hg0
   let D := π.scale l (π.hist l g0)
   let X := {q // q ∈ π.locSet (π.hist l g0) (π.cOf l g0) (π.vOf l g0)}
@@ -104,14 +73,14 @@ theorem card_over_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ)
     fun g hg => Proc.atom_sub_loc hH l g0 g hg
   let cenX : X → X := fun q => T0.cen D (T0.leafLevel D q - 1) (T0.cell (T0.leafLevel D q - 1) q)
   let SO : Finset X := univ.filter fun q => ∃ g ∈ π.atom l g0, Proc.Over hH l g ∧ π.P g = q.1
-  -- the leaf mass of a flag of the atom in the tree of the atom
+
   have hlm : ∀ g (hg : g ∈ π.atom l g0), Proc.leafMass hH l g =
       T0.mass (T0.leafLevel D ⟨π.P g, hmemP g hg⟩) ⟨π.P g, hmemP g hg⟩ := by
     intro g hg
     obtain ⟨⟨h1, h2, h3⟩, -⟩ := (mem_atom_iff l g0 g).1 hg
     rw [Proc.leafMass_eq, lmass_congr π _ l _ (hgq ⟨π.P g, hmemP g hg⟩) h1 h2 h3]
     rfl
-  -- a leaf of `𝒪` is not the root
+
   have hlv : ∀ q ∈ SO, 1 ≤ T0.leafLevel D q := by
     intro q hq
     obtain ⟨g, hg, ho, hPq⟩ := (mem_filter.1 hq).2
@@ -130,7 +99,7 @@ theorem card_over_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ)
     · have : (2 : ℝ) ^ (-π.Dsc l g0) < 1 :=
         Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
       linarith
-  -- every record of `𝒪` is a centre with a flag
+
   have hsub : ((π.atom l g0).filter (fun g => Proc.Over hH l g)).image (π.recOf l) ⊆
       ((SO.image cenX) ×ˢ (univ : Finset Bool)).image
         (fun a => π.recOver (π.hist l g0) (π.cOf l g0) (π.vOf l g0) (a.1.1, a.2)) := by
@@ -160,22 +129,17 @@ theorem card_over_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ)
 
 end Records
 
-/-! ### Labels of small probability -/
-
 section Small
 
 variable {π : Proc N Φ C}
 
-/-- **One atom**: the flags of the atom of `σ_e` of segment `l+1` lying on `𝒪` in a class of
-`σ_e`-probability below `2^{-2D}`, weighted by `D`, carry at most twice the probability of the
-atom. -/
 theorem atom_small_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ) :
     ∑ g ∈ π.atom l g0, π.μ g *
         (if Proc.Over hH l g ∧ classMass π l g < 2 ^ (-(2 * π.Dsc l g)) then π.Dsc l g else 0)
       ≤ 2 * ∑ g ∈ π.atom l g0, π.μ g := by
   have hD0 : 0 ≤ π.Dsc l g0 := π.Dsc_nonneg hδ l g0
   have hA0 : 0 ≤ ∑ g ∈ π.atom l g0, π.μ g := sum_nonneg fun g _ => (π.μ_pos g).le
-  -- the flags in question
+
   have e1 : ∑ g ∈ π.atom l g0, π.μ g *
         (if Proc.Over hH l g ∧ classMass π l g < 2 ^ (-(2 * π.Dsc l g)) then π.Dsc l g else 0) =
       π.Dsc l g0 * ∑ g ∈ (π.atom l g0).filter (fun g => Proc.Over hH l g ∧
@@ -187,7 +151,7 @@ theorem atom_small_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ) :
   rw [e1]
   set Sm := (π.atom l g0).filter (fun g => Proc.Over hH l g ∧
     classMass π l g < 2 ^ (-(2 * π.Dsc l g0))) with hSm
-  -- each class has probability below `2^{-2D}` times that of the atom
+
   have hfib : ∀ r ∈ Sm.image (π.recOf l), ∑ g ∈ Sm with π.recOf l g = r, π.μ g ≤
       2 ^ (-(2 * π.Dsc l g0)) * ∑ g ∈ π.atom l g0, π.μ g := by
     intro r hr
@@ -215,7 +179,7 @@ theorem atom_small_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ) :
       _ = classMass π l g1 * ∑ g ∈ π.atom l g0, π.μ g := by rw [← ham, hcm]
       _ ≤ 2 ^ (-(2 * π.Dsc l g0)) * ∑ g ∈ π.atom l g0, π.μ g :=
           mul_le_mul_of_nonneg_right hsm1.le hA0
-  -- number of classes
+
   have hcard : ((Sm.image (π.recOf l)).card : ℝ) ≤ 2 * 2 ^ π.Dsc l g0 := by
     refine le_trans ?_ (card_over_records hH hδ l g0)
     have hSmsub : Sm ⊆ (π.atom l g0).filter (fun g => Proc.Over hH l g) := by
@@ -248,7 +212,6 @@ theorem atom_small_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ) :
         apply mul_le_mul_of_nonneg_right _ hA0; linarith
     _ = 2 * ∑ g ∈ π.atom l g0, π.μ g := by ring
 
-/-- **One segment index**: summing over the atoms. -/
 theorem small_step_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) :
     ∑ g, π.μ g *
         (if Proc.Over hH l g ∧ classMass π l g < 2 ^ (-(2 * π.Dsc l g)) then π.Dsc l g else 0)
@@ -288,9 +251,6 @@ theorem small_step_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) :
         exact sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun g _ _ => (π.μ_pos g).le)
     _ = 2 := by rw [π.μ_sum, mul_one]
 
-/-- **Labels of small probability** (proof of Lemma 6.3): the `D`-weighted probability of the
-leaves of `𝒪` whose class (centre, midline flag) has `σ_e`-probability below `2^{-2D}` is at most
-`2` per segment index. -/
 theorem small_classes_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (n : ℕ) :
     ∑ g, π.μ g * ∑ l ∈ range n,
         (if Proc.Over hH l g ∧ classMass π l g < 2 ^ (-(2 * π.Dsc l g)) then π.Dsc l g else 0)
@@ -304,29 +264,19 @@ theorem small_classes_le (hH : π.Hyp) (hδ : 0 ≤ π.δK) (n : ℕ) :
 
 end Small
 
-/-! ### Labels near a midline -/
-
 section Near
 
 variable (π : Proc N Φ C)
 
-/-- `P` lies within `κ` times the sides of a midline of its depth-`j` cell in the tree of segment
-`l+1` (the flag `farB` is false). -/
 def NearMid (l : ℕ) (g : Φ) (j : ℕ) : Prop :=
   π.farB l (π.hist l g) (π.cOf l g) (π.vOf l g) j (π.P g) = false
 
 variable {π}
 
-/-- The information `log₂ (σ_e(Q_j(P)) / σ_e(Q_{j+1}(P)))` of the split at depth `j` along `P` in
-the tree of segment `l+1`. -/
 def splitInfo (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) : ℝ :=
   -Real.logb 2 ((Proc.treeOf hH l g).mass (j + 1) (Proc.ptOf hH l g) /
     (Proc.treeOf hH l g).mass j (Proc.ptOf hH l g))
 
-/-- **The quantity of (2.6) on the near-midline levels** along `P` in the tree of segment `l+1`
-(Lemma 2.6, `lem:boundary`): the split informations truncated at `C D`, summed over the levels
-`j` above the leaf with `σ_e(Q_j(P)) ≥ 2^{-D}` at which `P` is within `κ` times the sides of a
-midline of `Q_j(P)`, i.e. of a boundary of the child `Q_{j+1}(P)`. -/
 def bMid (hH : π.Hyp) (l : ℕ) (g : Φ) : ℝ :=
   ∑ j ∈ range (Proc.leafDepth hH l g),
     if (2 : ℝ) ^ (-π.Dsc l g) ≤ (Proc.treeOf hH l g).mass j (Proc.ptOf hH l g) ∧ NearMid π l g j
@@ -354,7 +304,6 @@ theorem bMid_term_nonneg (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 0 ≤ π.Cc) (
   · exact le_min (splitInfo_nonneg hH l g j) (mul_nonneg hC (π.Dsc_nonneg hδ l g))
   · exact le_rfl
 
-/-- `σ_e` gives the point of a selected flag positive probability. -/
 theorem sigmaE_pt_pos (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) :
     0 < (Proc.treeOf hH l g).σ (Proc.ptOf hH l g) := by
   rw [Proc.sigmaE_eq hH l g hs (Proc.ptOf hH l g)]
@@ -364,9 +313,6 @@ theorem sigmaE_pt_pos (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) :
   · exact lt_of_lt_of_le (π.μ_pos g) (single_le_sum (fun g' _ => (π.μ_pos g').le)
       (Proc.self_mem_atom l g hs))
 
-/-- **On `𝒪` near a midline** (proof of Lemma 6.3, `LowerBound.last_step_info` on the process): the
-truncated information of the last split is at least `(C - 1) D` and the last level is counted
-in `bMid`. -/
 theorem over_near_le_bMid (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (l : ℕ) (g : Φ)
     (ho : Proc.Over hH l g) (hn : ¬ farLab (π.recOf l g).lab) :
     (π.Cc - 1) * π.Dsc l g ≤ bMid hH l g := by
@@ -377,7 +323,7 @@ theorem over_near_le_bMid (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) 
       (Rectangles.Tree.self_mem_node _ _))
   have hleaf : Proc.leafMass hH l g =
       (Proc.treeOf hH l g).mass (Proc.leafDepth hH l g) (Proc.ptOf hH l g) := rfl
-  -- the leaf is not the root
+
   have hτ1 : 1 ≤ Proc.leafDepth hH l g := by
     by_contra h0
     have h00 : Proc.leafDepth hH l g = 0 := by omega
@@ -391,7 +337,7 @@ theorem over_near_le_bMid (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) 
     · have : (2 : ℝ) ^ (-π.Dsc l g) < 1 :=
         Real.rpow_lt_one_of_one_lt_of_neg (by norm_num) (by linarith)
       linarith
-  -- the parent of the leaf is heavy
+
   have hpar : (2 : ℝ) ^ (-π.Dsc l g) <
       (Proc.treeOf hH l g).mass (Proc.leafDepth hH l g - 1) (Proc.ptOf hH l g) := by
     have hlt : Proc.leafDepth hH l g - 1 < (Proc.treeOf hH l g).leafLevel (π.Dsc l g)
@@ -402,14 +348,14 @@ theorem over_near_le_bMid (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) 
     unfold Rectangles.Tree.Stops at hns
     rw [not_or, not_le] at hns
     exact hns.1
-  -- `P` is near a midline of the parent
+
   have hnm : NearMid π l g (Proc.leafDepth hH l g - 1) := by
     rw [Proc.recOf_over hH l g ho] at hn
     have hn' : ¬ (π.farB l (π.hist l g) (π.cOf l g) (π.vOf l g) (Proc.leafDepth hH l g - 1)
         (π.P g) = true) := hn
     unfold NearMid
     simpa using hn'
-  -- the last split carries information at least `(C - 1) D`
+
   have hinfo : (π.Cc - 1) * π.Dsc l g ≤ splitInfo hH l g (Proc.leafDepth hH l g - 1) := by
     unfold splitInfo
     rw [show Proc.leafDepth hH l g - 1 + 1 = Proc.leafDepth hH l g by omega]

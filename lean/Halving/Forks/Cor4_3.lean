@@ -2,19 +2,6 @@ module
 
 public import Halving.Forks.Lemma4_2
 
-/-!
-# §4.2: the terminal cell, Corollary 4.3
-
-The terminal cell E of a flag is the first cell on its path of mass at most τ = m^(-a_0).
-H(E) = a_0 L + o(L) and H(E | P) ≥ (a_0 - d) L - o(L).  Entropies are written as sums over the
-equally likely flags (N times the entropy).
-
-The excess of -log P(E) over a_0 L comes from the last split, which carries at most log (1/l)
-unless it is rare; the rare splits are bounded by Lemma 4.2.  For the second bound,
-H(E | P) ≥ H(t | P) - H(t | E), H(t | P) = L - I(t; P) ≥ L - log (1/b), and each terminal
-cell meets at most m^(1 - a_0) + 2 windows, so H(t | E) ≤ (1 - a_0) L + log 3.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
@@ -24,8 +11,6 @@ open Finset Real
 namespace FlagConfig
 
 set_option maxHeartbeats 1000000 in
-/-- Corollary 4.3: H(E) = a_0 L + o(L) and H(E | P) ≥ (a_0 - d) L - o(L), uniformly, written for the sums
-over the N equally likely flags (SE = N H(E), SEP = N H(E | P)); a_0 = (1 + d)/2, d = 1/p. -/
 theorem cor4_3 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (H : Lemma4_2Data C p CA CB) (Np : ℕ) (pt : Φ → Fin Np),
@@ -70,14 +55,14 @@ theorem cor4_3 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 
     rwa [Real.exp_zero] at this
   have hlog1τ : Real.log (1 / τ) = a0 * L := by
     rw [hτa, one_div, Real.log_inv, Real.log_exp]; ring
-  -- the rare part from Lemma 4.2
+
   have hRR : C.RR l' τ ≤ η / 2 * (N * L) := by
     have h := h6 C H (by
       calc Real.log (1 / H.b) ≤ (1 / p + min δ6 (η / 2)) * L := hbL
         _ ≤ (1 / p + δ6) * L := by
           apply mul_le_mul_of_nonneg_right _ (by linarith); linarith [min_le_left δ6 (η / 2)]) hN hL6
     exact (C.RR_mono (τ := τ) hl'l).trans h
-  -- H(E)
+
   have hSE1 := C.SE_ge hτ hτ0
   rw [hlog1τ] at hSE1
   have hSE2 := C.SE_le hτ hτ1 hτ0 hl'0 hl'1
@@ -93,8 +78,7 @@ theorem cor4_3 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 
     have h1 : N * (a0 * L + Real.log (1 / l')) ≤ N * (a0 * L + η / 2 * L) :=
       mul_le_mul_of_nonneg_left (by linarith) hNpos.le
     linarith
-  · -- H(E | P) ≥ H(t | P) - H(t | E)
-    have hchain := C.SEP_ge_win hτ pt hinj
+  · have hchain := C.SEP_ge_win hτ pt hinj
     have hHtP := C.HtP_ge hNp pt
     have hHtE := C.HtE_le hτ hτ0
     rw [← hNdef] at hHtP hHtE

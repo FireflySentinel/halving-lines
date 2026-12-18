@@ -2,22 +2,6 @@ module
 
 public import Halving.Marks.ChainsFlows
 
-/-!
-# §5.1: the chain families
-
-A weighted family of chains is a list of pairs (weight, chain).  `wsum` is its total weight and
-`msum fam Q` the weight of the chains meeting `Q`.  For a slope interval `I` and a label set `U`
-we build five families:
-
-* `A`: each active point of `U` as a one-point chain of weight `1/N`;
-* `Bx`: for each exchange in `I` with exactly one end in `U`, that end, weight `1/N`;
-* `Bm`: the marker paths of the actual flow inside `U`, weight `1/N` each;
-* `Cx`: for each compressed transfer in `I` with exactly one end in `U`, that end, weight
-  `1/(N D)` (`D` the one-sided distance of the step in points);
-* `Cm`: the marker paths of the compressed flow inside `U` for the `c`-th cyclic matchings,
-  weight `1/(N K)` each, `c < K`.
--/
-
 @[expose] public section
 
 namespace Halving.Marks.Chain
@@ -28,15 +12,12 @@ section Fam
 
 variable {V : Type*}
 
-/-- Total weight of a family. -/
 def wsum (fam : List (ℝ × List V)) : ℝ := (fam.map Prod.fst).sum
 
 open Classical in
-/-- Weight of the chains of a family meeting `Q`. -/
 noncomputable def msum (fam : List (ℝ × List V)) (Q : V → Prop) : ℝ :=
   (fam.map fun p => if ∃ P ∈ p.2, Q P then p.1 else 0).sum
 
-/-- The family indexed by a finite set. -/
 noncomputable def famOf {α : Type*} (S : Finset α) (w : α → ℝ) (ch : α → List V) :
     List (ℝ × List V) :=
   S.toList.map fun a => (w a, ch a)
@@ -75,7 +56,6 @@ theorem msum_nonneg {fam : List (ℝ × List V)} (h : ∀ p ∈ fam, 0 ≤ p.1) 
   · exact h p hp
   · exact le_rfl
 
-/-- Well-formed family: nonnegative weights, chains inside `U` and chains for `Rel`. -/
 def Good (U : Finset V) (Rel : V → V → Prop) (fam : List (ℝ × List V)) : Prop :=
   ∀ p ∈ fam, 0 ≤ p.1 ∧ (∀ P ∈ p.2, P ∈ U) ∧ p.2.IsChain Rel
 
@@ -94,7 +74,6 @@ theorem good_famOf {α : Type*} {U : Finset V} {Rel : V → V → Prop} {S : Fin
   exact h a ha
 
 open Classical in
-/-- One-point chains of constant weight. -/
 theorem msum_single {α : Type*} (S : Finset α) (c : ℝ) (f : α → V) (Q : V → Prop) :
     msum (famOf S (fun _ => c) fun a => [f a]) Q = c * (S.filter fun a => Q (f a)).card := by
   rw [msum_famOf]
@@ -102,13 +81,11 @@ theorem msum_single {α : Type*} (S : Finset α) (c : ℝ) (f : α → V) (Q : V
   rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
 
 open Classical in
-/-- Constant weights. -/
 theorem msum_const {α : Type*} (S : Finset α) (c : ℝ) (ch : α → List V) (Q : V → Prop) :
     msum (famOf S (fun _ => c) ch) Q = c * (S.filter fun a => ∃ P ∈ ch a, Q P).card := by
   rw [msum_famOf, ← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
 
 open Classical in
-/-- Constant weights on a sigma index set. -/
 theorem msum_sigma_const {α β : Type*} (s : Finset α) (t : α → Finset β) (c : ℝ)
     (ch : α → β → List V) (Q : V → Prop) :
     msum (famOf (s.sigma fun a => t a) (fun _ => c) fun a => ch a.1 a.2) Q =
@@ -122,10 +99,8 @@ theorem msum_sigma_const {α β : Type*} (s : Finset α) (t : α → Finset β) 
 end Fam
 
 section Pairs
-
 variable {V : Type*} [DecidableEq V]
 
-/-- The end lying in `U` of a pair with exactly one end in `U`. -/
 def uend (U : Finset V) (a b : V) : V := if a ∈ U then a else b
 
 theorem card_xp (L G U' : Finset V) :
@@ -142,8 +117,6 @@ theorem card_xp (L G U' : Finset V) :
     tauto
 
 open Classical in
-/-- A pair with exactly one end in `U ∩ Q` either has exactly one end in `U`, lying in `Q`, or
-both ends in `U` and exactly one in `Q`. -/
 theorem card_xp_filter_le (L G U : Finset V) (Q : V → Prop) :
     ((L ×ˢ G).filter fun p => p.1 ∈ U.filter Q ↔ p.2 ∉ U.filter Q).card ≤
       ((L ×ˢ G).filter fun p => (p.1 ∈ U ↔ p.2 ∉ U) ∧ Q (uend U p.1 p.2)).card +
@@ -175,15 +148,12 @@ section Families
 
 variable {N : ℕ} (F : FlagSetup N)
 
-/-- The chain relation of (5.3) in sheared coordinates. -/
 def chRel (sI θ : ℝ) (P Q : Fin N) : Prop :=
   F.x P < F.x Q ∧ 0 ≤ (F.y Q - sI * F.x Q) - (F.y P - sI * F.x P) ∧
     (F.y Q - sI * F.x Q) - (F.y P - sI * F.x P) ≤ θ * (F.x Q - F.x P)
 
-/-- An axis-parallel rectangle in sheared coordinates. -/
 def rect (sI : ℝ) (X Y : Set ℝ) (P : Fin N) : Prop := F.x P ∈ X ∧ F.y P - sI * F.x P ∈ Y
 
-/-- The coordinatewise order in sheared coordinates. -/
 def shLe (sI : ℝ) (P Q : Fin N) : Prop :=
   F.x P ≤ F.x Q ∧ F.y P - sI * F.x P ≤ F.y Q - sI * F.x Q
 
@@ -195,7 +165,6 @@ theorem rect_conv (sI : ℝ) {X Y : Set ℝ} (hX : X.OrdConnected) (hY : Y.OrdCo
 
 theorem shLe_of_chRel {sI θ : ℝ} {P Q : Fin N} (h : chRel F sI θ P Q) : shLe F sI P Q :=
   ⟨h.1.le, by linarith [h.2.1]⟩
-
 theorem chRel_of_slope {I : Set ℝ} {sI θ : ℝ} (hθ : ∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ)
     {l g : Fin N} (hx : F.x l < F.x g) (hs : (F.y g - F.y l) / (F.x g - F.x l) ∈ I) :
     chRel F sI θ l g :=
@@ -205,8 +174,6 @@ theorem chRel_act {I : Set ℝ} {sI θ : ℝ} (hθ : ∀ s ∈ I, sI ≤ s ∧ s
     (hj : j ∈ F.exSteps I) : chRel F sI θ (F.out j) (F.inn j) := by
   obtain ⟨h1, h2, h3⟩ := (mem_exSteps F.toStepSys).1 hj
   exact chRel_of_slope F hθ (exSlope_mem F.toStepSys h1 h2).1 h3
-
-/-! ### Family A -/
 
 open Classical in
 theorem famA (I : Set ℝ) (U : Finset (Fin N)) (Rel : Fin N → Fin N → Prop) :
@@ -219,8 +186,6 @@ theorem famA (I : Set ℝ) (U : Finset (Fin N)) (Rel : Fin N → Fin N → Prop)
   · intro Q
     rw [msum_single, inter_filter]
     apply le_of_eq; ring
-
-/-! ### Family Bx -/
 
 open Classical in
 theorem famBx (I : Set ℝ) (U : Finset (Fin N)) (Rel : Fin N → Fin N → Prop) :
@@ -244,8 +209,6 @@ theorem famBx (I : Set ℝ) (U : Finset (Fin N)) (Rel : Fin N → Fin N → Prop
     apply le_of_eq; ring
 
 open Classical in
-/-- `B(I, U ∩ Q)` splits into crossings of `U` with their `U`-end in `Q` and moves inside `U`
-with exactly one end in `Q`. -/
 theorem Bm_filter_le (I : Set ℝ) (U : Finset (Fin N)) (Q : Fin N → Prop) :
     F.Bm I (U.filter Q) ≤
       (((F.crossSteps I U).filter fun j => Q (uend U (F.out j) (F.inn j))).card : ℝ) / N +
@@ -276,8 +239,6 @@ theorem Bm_filter_le (I : Set ℝ) (U : Finset (Fin N)) (Q : Fin N → Prop) :
       · simp_all
     · intro a _ b _ h
       exact (Prod.ext_iff.1 h).1
-
-/-! ### Family Bm -/
 
 open Classical in
 theorem famBm {I : Set ℝ} (hI : I.OrdConnected) {sI θ : ℝ} (hθ : ∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ)
@@ -341,13 +302,9 @@ theorem famBm {I : Set ℝ} (hI : I.OrdConnected) {sI θ : ℝ} (hθ : ∀ s ∈
       rw [Ls_ex F.toStepSys a1 a2, mem_singleton] at hl
       rw [hl]; exact shLe_of_chRel F (chRel_act F hθ hk)
 
-/-! ### The compressed steps -/
-
-/-- One-sided distance (in points) of the compressed step `i`. -/
 noncomputable def Dc (i : ℕ) : ℕ := (Ls (Mc F) i).card
 
 open Classical in
-/-- Pairs of a compressed step with exactly one end in `U'`. -/
 noncomputable def xpc (i : ℕ) (U' : Finset (Fin N)) : ℕ :=
   ((Ls (Mc F) i ×ˢ Gs (Mc F) i).filter fun p => p.1 ∈ U' ↔ p.2 ∉ U').card
 
@@ -363,8 +320,6 @@ theorem B'_eq (I : Set ℝ) (U' : Finset (Fin N)) :
     rw [← card_xp]
     rfl
   · rfl
-
-/-! ### Family Cx -/
 
 open Classical in
 theorem famCx (I : Set ℝ) (U : Finset (Fin N)) (Rel : Fin N → Fin N → Prop) :
@@ -401,7 +356,6 @@ theorem famCx (I : Set ℝ) (U : Finset (Fin N)) (Rel : Fin N → Fin N → Prop
     ring
 
 open Classical in
-/-- `B'(I, U ∩ Q)` splits as `B(I,U ∩ Q)` does. -/
 theorem B'_filter_le (I : Set ℝ) (U : Finset (Fin N)) (Q : Fin N → Prop) :
     F.B' I (U.filter Q) ≤
       ∑ i ∈ compR F I, ((((Ls (Mc F) i ×ˢ Gs (Mc F) i).filter fun p =>
@@ -416,9 +370,6 @@ theorem B'_filter_le (I : Set ℝ) (U : Finset (Fin N)) (Q : Fin N → Prop) :
   rw [← Nat.cast_add, Nat.cast_le]
   exact card_xp_filter_le _ _ U Q
 
-/-! ### Family Cm -/
-
-/-- Common multiple of the one-sided distances of the compressed steps in `I`. -/
 noncomputable def Kc (I : Set ℝ) : ℕ := ∏ i ∈ compR F I, max (Dc F i) 1
 
 theorem Kc_pos (I : Set ℝ) : 0 < Kc F I := by
@@ -430,7 +381,6 @@ theorem Dc_dvd {I : Set ℝ} {i : ℕ} (hi : i ∈ compR F I) (hD : 0 < Dc F i) 
   have h : Dc F i ∣ max (Dc F i) 1 := by rw [max_eq_left hD]
   exact h.trans (dvd_prod_of_mem _ hi)
 
-/-- Averaging the counts of the `c`-th compressed flows over `c < K`. -/
 theorem sum_c_card (I : Set ℝ) (U : Finset (Fin N)) (P2 : Fin N → Fin N → Prop)
     [∀ a b, Decidable (P2 a b)] :
     ∑ c ∈ range (Kc F I), (((compR F I) ×ˢ U).filter fun e => e.2 ∈ Ls (Mc F) e.1 ∧
@@ -496,7 +446,7 @@ theorem famCm {I : Set ℝ} (hI : I.OrdConnected) {sI θ : ℝ} (hθ : ∀ s ∈
       hch a.1 (chRel F sI θ) (fun k hk l hl _ _ => comp_edge F hθ a.1 k hk l hl) a.2
         (mem_sigma.1 ha).2⟩
   · rw [wsum_famOf, sum_const, nsmul_eq_mul, card_sigma]
-    -- the gaining points are active
+
     have hgain : (U.filter fun g => ∃ k ∈ compR F I, g ∈ Gs (Mc F) k).card ≤
         (F.active I ∩ U).card := by
       apply card_le_card

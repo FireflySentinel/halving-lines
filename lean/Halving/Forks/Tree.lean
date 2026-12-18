@@ -2,22 +2,12 @@ module
 
 public import Halving.Forks.Info
 
-/-!
-# §4.2: abstract binary trees, segments, exits
-
-The representative tree of §4.2 is modelled as a family of nested leaf sets
-node n i (the cell of depth n containing the leaf i), each cell splitting into at most two
-cells at the next depth, until depth D where every cell is a single leaf.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
 open Finset Real
 
-/-- A binary tree of nested cells over a finite set of leaves, refined down to single
-leaves at depth D. -/
 structure NodeTree (ι : Type*) [Fintype ι] [DecidableEq ι] where
   node : ℕ → ι → Finset ι
   D : ℕ
@@ -33,17 +23,14 @@ namespace NodeTree
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (T : NodeTree ι)
 
-/-- The sibling cell hanging off the path of i at depth n + 1. -/
 def sib (n : ℕ) (i : ι) : Finset ι := T.node n i \ T.node (n + 1) i
 
-/-- Being a cell of the tree. -/
 def IsNode (W : Finset ι) : Prop := ∃ n i, W = T.node n i
 
 theorem node_mono {n n' : ℕ} (h : n ≤ n') (i : ι) : T.node n' i ⊆ T.node n i := by
   induction h with
   | refl => exact Finset.Subset.refl _
   | step _ ih => exact (T.node_succ_sub _ i).trans ih
-
 theorem node_eq_of_mem_le {n n' : ℕ} {i j : ι} (h : n ≤ n') (hj : j ∈ T.node n' i) :
     T.node n j = T.node n i :=
   T.node_eq n i j (T.node_mono h i hj)
@@ -63,21 +50,15 @@ theorem child_eq_or_sib {n : ℕ} {i j : ι} (hj : j ∈ T.node n i) :
   · exact Or.inl (T.node_eq _ _ _ h)
   · exact Or.inr (T.sib_eq_node (by rw [sib, Finset.mem_sdiff]; exact ⟨hj, h⟩))
 
-/-! ### Segments -/
-
 variable (s : Finset ι → ℝ) (κ : ℝ)
 
 open Classical in
-/-- The start depth of the segment containing depth n on the path of i. A new segment
-starts at depth n + 1 when the node value has dropped by the factor exp (-κ) since the
-current segment start, or when depth D is reached. -/
 noncomputable def st (i : ι) : ℕ → ℕ
   | 0 => 0
   | n + 1 => if n + 1 = T.D ∨ s (T.node (n + 1) i) ≤ Real.exp (-κ) * s (T.node (st i n) i)
       then n + 1 else st i n
 
 theorem st_zero (i : ι) : T.st s κ i 0 = 0 := rfl
-
 theorem st_succ (i : ι) (n : ℕ) : T.st s κ i (n + 1) =
     if n + 1 = T.D ∨ s (T.node (n + 1) i) ≤ Real.exp (-κ) * s (T.node (T.st s κ i n) i)
       then n + 1 else T.st s κ i n := by
@@ -119,8 +100,6 @@ theorem st_nojump (i : ι) (n : ℕ) (h : T.st s κ i (n + 1) ≠ n + 1) :
   · push_neg at hc
     exact hc
 
-/-- The segment structure depends only on the cell: leaves of a common cell of depth n have
-the same segment starts up to depth n. -/
 theorem st_congr {n : ℕ} {i j : ι} (hj : j ∈ T.node n i) :
     ∀ n', n' ≤ n → T.st s κ j n' = T.st s κ i n' := by
   intro n' hn'
@@ -165,7 +144,6 @@ theorem st_D (i : ι) : T.st s κ i T.D = T.D := by
   · obtain ⟨k, hk⟩ : ∃ k, T.D = k + 1 := ⟨T.D - 1, by omega⟩
     rw [hk, st_succ, if_pos (Or.inl hk.symm)]
 
-/-- The exit depth of the segment starting at depth n (meaningful when n < D). -/
 noncomputable def ex (i : ι) (n : ℕ) : ℕ :=
   if h : n < T.D then Nat.find (⟨T.D, h, T.st_D s κ i⟩ : ∃ e, n < e ∧ T.st s κ i e = e)
   else n + 1
@@ -185,7 +163,6 @@ theorem ex_le_D {i : ι} {n : ℕ} (h : n < T.D) : T.ex s κ i n ≤ T.D :=
 
 theorem lt_ex {i : ι} {n : ℕ} (h : n < T.D) : n < T.ex s κ i n := (T.ex_spec s κ h).1
 
-/-- Inside the segment started at a, the segment start stays a. -/
 theorem st_in_seg {i : ι} {a : ℕ} (ha : T.st s κ i a = a) (haD : a < T.D) :
     ∀ n, a ≤ n → n < T.ex s κ i a → T.st s κ i n = a := by
   intro n h1 h2
@@ -199,7 +176,6 @@ theorem st_in_seg {i : ι} {a : ℕ} (ha : T.st s κ i a = a) (haD : a < T.D) :
       omega
     · rw [h, ih']
 
-/-- Every depth below D lies in the segment of its start. -/
 theorem seg_of_lt {i : ι} {n : ℕ} (hn : n < T.D) :
     T.st s κ i (T.st s κ i n) = T.st s κ i n ∧ T.st s κ i n ≤ n ∧ n < T.ex s κ i (T.st s κ i n) ∧
       T.st s κ i n < T.D := by
@@ -261,31 +237,22 @@ theorem seg_value {i : ι} {a n : ℕ} (ha : T.st s κ i a = a) (haD : a < T.D)
 
 end NodeTree
 
-/-! ### Exits of a segment and their number -/
-
 namespace NodeTree
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (T : NodeTree ι) (s : Finset ι → ℝ) (κ : ℝ)
 
-/-- Hypothesis (A) at exponent q with constant C: pairwise disjoint cells under a cell V with
-values at least t s(V) number at most C t^(-q).  In §4.2 this follows from (2.1). -/
 def HypA (q C : ℝ) : Prop :=
   ∀ (n : ℕ) (i : ι) (F : Finset (Finset ι)) (t : ℝ), 0 < t →
     (∀ W ∈ F, T.IsNode W ∧ W ⊆ T.node n i ∧ t * s (T.node n i) ≤ s W) →
     (F : Set (Finset ι)).PairwiseDisjoint id → (F.card : ℝ) ≤ C * t ^ (-q)
 
-/-- Hypothesis (B) at ξ with constant C: along a downward path from a cell V, the sibling
-cells with values at least t s(V) number at most C t^(-1-ξ).  In §4.2 this follows from
-Lemma 4.1 and the neighbouring-rank comparison of (2.2). -/
 def HypB (ξ C : ℝ) : Prop :=
   ∀ (a : ℕ) (i : ι) (b : ℕ) (t : ℝ), 0 < t →
     (((Finset.Ico a b).filter (fun n => (T.sib n i).Nonempty ∧
         t * s (T.node a i) ≤ s (T.sib n i))).card : ℝ) ≤ C * t ^ (-(1 + ξ))
 
-/-- The exit cell of the leaf i from the segment started at depth a. -/
 noncomputable def exitNode (a : ℕ) (i : ι) : Finset ι := T.node (T.ex s κ i a) i
 
-/-- The exits of the segment started at the cell node a i0. -/
 noncomputable def exits (a : ℕ) (i0 : ι) : Finset (Finset ι) :=
   (T.node a i0).image (T.exitNode s κ a)
 
@@ -298,7 +265,6 @@ theorem st_start {i : ι} (hi : i ∈ T.node a i0) : T.st s κ i a = a := by
   rw [T.st_congr s κ hi a le_rfl, ha]
 
 theorem node_start {i : ι} (hi : i ∈ T.node a i0) : T.node a i = T.node a i0 := T.node_eq _ _ _ hi
-
 theorem exitNode_sub {i : ι} (hi : i ∈ T.node a i0) : T.exitNode s κ a i ⊆ T.node a i0 := by
   rw [← node_start ha haD hi]
   exact T.node_mono (T.lt_ex s κ haD).le i
@@ -335,25 +301,18 @@ end start
 
 end NodeTree
 
-/-! ### The second count of exits, from (A) and (B) -/
-
 namespace NodeTree
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (T : NodeTree ι) (s : Finset ι → ℝ) (κ : ℝ)
 
-/-- Pairs (depth, leaf) inside the segment started at node a i0. -/
 noncomputable def segPairs (a : ℕ) (i0 : ι) : Finset (ℕ × ι) :=
   (Finset.range T.D ×ˢ T.node a i0).filter (fun p => a ≤ p.1 ∧ T.st s κ p.2 p.1 = a)
 
-/-- Deepest pairs of the segment: all children are exits. -/
 noncomputable def deepPairs (a : ℕ) (i0 : ι) : Finset (ℕ × ι) :=
   (T.segPairs s κ a i0).filter (fun p => ∀ j ∈ T.node p.1 p.2, T.st s κ j (p.1 + 1) ≠ a)
-
 noncomputable def deepSets (a : ℕ) (i0 : ι) : Finset (Finset ι) :=
   (T.deepPairs s κ a i0).image (fun p => T.node p.1 p.2)
 
-/-- The cells that an exit hanging below the deep pair p can be: a sibling along its path
-(with value at least t s(V)) or one of its two children. -/
 noncomputable def hang (a : ℕ) (t : ℝ) (p : ℕ × ι) : Finset (Finset ι) :=
   ((Finset.Ico a p.1).filter (fun n => (T.sib n p.2).Nonempty ∧
       t * s (T.node a p.2) ≤ s (T.sib n p.2))).image (fun n => T.sib n p.2) ∪
@@ -395,7 +354,7 @@ theorem deep_depth_eq {p p' : ℕ × ι} (hp : p ∈ T.deepPairs s κ a i0)
   obtain ⟨k, hk1, hk2⟩ := hk
   simp only [deepPairs, Finset.mem_filter] at hp hp'
   rw [mem_segPairs ha haD] at hp hp'
-  -- if p.1 < p'.1 then p'.2 lies in node p.1 p.2 and continues the segment
+
   have key : ∀ {p p' : ℕ × ι}, (p.1 < T.D ∧ p.2 ∈ T.node a i0 ∧ a ≤ p.1 ∧ T.st s κ p.2 p.1 = a) ∧
       (∀ j ∈ T.node p.1 p.2, T.st s κ j (p.1 + 1) ≠ a) →
       (p'.1 < T.D ∧ p'.2 ∈ T.node a i0 ∧ a ≤ p'.1 ∧ T.st s κ p'.2 p'.1 = a) →
@@ -440,7 +399,6 @@ theorem seg_value_pair (hκ : 0 < κ) (hs : 0 < s (T.node a i0)) {p : ℕ × ι}
       exact Real.exp_lt_exp.mpr (by linarith)
     nlinarith
 
-/-- Every exit hangs below some deepest pair. -/
 theorem exit_hangs {E : Finset ι} (hE : E ∈ T.exits s κ a i0) {t : ℝ}
     (hEt : t * s (T.node a i0) ≤ s E) :
     ∃ p ∈ T.deepPairs s κ a i0, E ∈ T.hang s a t p := by
@@ -451,7 +409,7 @@ theorem exit_hangs {E : Finset ι} (hE : E ∈ T.exits s κ a i0) {t : ℝ}
   have hex := T.ex_spec s κ (i := j) haD
   set e := T.ex s κ j a with he_def
   have heD : e ≤ T.D := T.ex_le_D s κ haD
-  -- the candidate pairs below the parent of the exit
+
   set P := (T.segPairs s κ a i0).filter (fun p => p.2 ∈ T.node (e - 1) j ∧ e - 1 ≤ p.1) with hP
   have hP0 : (e - 1, j) ∈ P := by
     rw [hP, Finset.mem_filter, mem_segPairs ha haD]
@@ -461,7 +419,7 @@ theorem exit_hangs {E : Finset ι} (hE : E ∈ T.exits s κ a i0) {t : ℝ}
   rw [hP, Finset.mem_filter, mem_segPairs ha haD] at hpP
   obtain ⟨⟨hpD, hpV, hpa, hpst⟩, hpX, hpe⟩ := hpP
   have hXi : T.node (e - 1) p.2 = T.node (e - 1) j := T.node_eq _ _ _ hpX
-  -- p is deepest
+
   have hdeep : p ∈ T.deepPairs s κ a i0 := by
     rw [deepPairs, Finset.mem_filter]
     refine ⟨(mem_segPairs ha haD).mpr ⟨hpD, hpV, hpa, hpst⟩, ?_⟩
@@ -483,8 +441,7 @@ theorem exit_hangs {E : Finset ι} (hE : E ∈ T.exits s κ a i0) {t : ℝ}
   unfold hang
   rw [Finset.mem_union]
   rcases hpe.lt_or_eq with hlt | heq
-  · -- the exit is a sibling along the path of p.2
-    left
+  · left
     have hste : T.st s κ p.2 e = a := T.st_eq_of_le s κ hpst (by omega) (by omega)
     have hjn : j ∉ T.node e p.2 := by
       intro hjn
@@ -506,8 +463,7 @@ theorem exit_hangs {E : Finset ι} (hE : E ∈ T.exits s κ a i0) {t : ℝ}
     rw [Finset.mem_filter, Finset.mem_Ico]
     refine ⟨⟨by omega, by omega⟩, ⟨j, hjs⟩, ?_⟩
     rw [node_start ha haD hpV, ← hEs]; exact hEt
-  · -- the exit is a child of p
-    right
+  · right
     rw [Finset.mem_image]
     refine ⟨j, ?_, ?_⟩
     · rw [← heq, hXi]; exact T.mem_node _ _

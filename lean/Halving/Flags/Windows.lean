@@ -5,17 +5,6 @@ public import Halving.Flags.Generic
 public import Halving.Flags.Perturb
 public import Halving.Flags.Num
 
-/-!
-# §2.1, Lemma 2.4: the designated windows
-
-From a configuration with `m` disjoint intervals of one-sided endpoint distance at least `β₀`
-(a value below `D(m)`): sample `N` points with the original masses so that all endpoint marked
-sets and the net-lost sets keep their proportions, perturb to a generic position keeping all
-comparisons at the endpoints, normalise `x` and the slopes into `(0,1)`, move all endpoints to the
-same rank, record all exchanges by states, and cut each window when its distance first reaches a
-common integer number `c ≥ β₀N/2` of points.
--/
-
 @[expose] public section
 
 namespace Halving.Flags
@@ -23,8 +12,6 @@ namespace Halving.Flags
 open Finset
 
 open Classical in
-/-- `a` is a one-sided endpoint distance realised by `m` disjoint intervals of some configuration
-(the set whose supremum is `D(m)`). -/
 def DVal (m : ℕ) (a : ℝ) : Prop :=
   0 ≤ a ∧ ∃ (N : ℕ) (C : Sweep (Fin N)) (k : ℕ) (I : Intervals C m), 0 < N ∧
     ∀ t, a * N ≤ ((C.marked k (I.u t)) \ (C.marked k (I.v t))).card
@@ -68,7 +55,6 @@ theorem card_topSet_sdiff {x y : Fin N → ℝ} {s : ℝ} (hs : GenAt x y s) {a 
     rw [Nat.cast_sub h.le]
     exact le_max_left _ _
 
-/-- The affine normalisation `x ↦ λx + κ`, `y ↦ μy + νx`, slopes `s ↦ (μs + ν)/λ`. -/
 theorem vl_affine (x y : Fin N → ℝ) {lam : ℝ} (hlam : lam ≠ 0) (kap mu nu : ℝ) (i : Fin N)
     (s : ℝ) :
     vl (fun i => lam * x i + kap) (fun i => mu * y i + nu * x i) i ((mu * s + nu) / lam) =
@@ -89,8 +75,6 @@ theorem csl_affine (x y : Fin N → ℝ) {lam : ℝ} (hlam : lam ≠ 0) (kap mu 
   rw [e1, e2]
   field_simp
 
-/-- Discrete intermediate values: a count starting at `0`, reaching `≥ c`, growing by at most one
-per step, takes the value `c` at some later step. -/
 theorem exists_eq_of_step (g : ℕ → ℕ) {a b c : ℕ} (hab : a ≤ b) (ha : g a < c) (hb : c ≤ g b)
     (hstep : ∀ j, a ≤ j → j < b → g (j + 1) ≤ g j + 1) : ∃ j, a < j ∧ j ≤ b ∧ g j = c := by
   obtain ⟨j, h1, h2, h3, h4⟩ := StepSys.exists_switch (fun j => g j < c) hab ha (not_lt.mpr hb)
@@ -111,8 +95,6 @@ theorem card_sdiff_succ_le (S : StepSys N) {α j : ℕ} (hj : j < S.T) :
     · right; exact ⟨hi.1, hij⟩
   exact (card_le_card hsub).trans (card_insert_le _ _)
 
-/-- From a generic normalised configuration with `m` intervals of distance at least `c` at rank
-`k`: record all exchanges by states, cut each window at distance exactly `c`, choose exits. -/
 theorem flagSetup_of_generic (hN : 0 < N) {x y : Fin N → ℝ} (hx : Function.Injective x)
     (hpair : ∀ a b a' b', a ≠ b → a' ≠ b' → ¬((a = a' ∧ b = b') ∨ (a = b' ∧ b = a')) →
       csl x y a b ≠ csl x y a' b')

@@ -6,22 +6,6 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 set_option linter.unusedSectionVars false
 
-/-!
-# §3.3: finite weighted spaces, conditional averages, first crossings
-
-All flag distributions of the proof are finite.  A distribution is a nonnegative weight
-function `μ : Ω → ℝ` on a finite type; a partition is given by a label function `g : Ω → β`,
-whose atoms are the level sets.  `cavg μ g f ω` is the conditional average of `f` on the
-`g`-atom of `ω` (zero when that atom has mass zero).
-
-The two facts used in §3.3 are
-
-* the tower identity `ex_mul_cavg`: for `F` constant on `g`-atoms,
-  `E[F · E[f | g]] = E[F · f]`;
-* first-crossing bounds along nested partitions (`mass_low_le`, `mass_high_le`): sum over the
-  atoms where a conditional average first crosses a threshold.
--/
-
 namespace Halving.Likelihood
 
 open Finset
@@ -31,24 +15,18 @@ section Basic
 variable {Ω : Type*} [Fintype Ω]
 
 open Classical in
-/-- Indicator of an event. -/
 noncomputable def ind (E : Ω → Prop) (ω : Ω) : ℝ := if E ω then 1 else 0
 
-/-- Weighted sum of `f` under the weights `μ`. -/
 def ex (μ : Ω → ℝ) (f : Ω → ℝ) : ℝ := ∑ ω, μ ω * f ω
 
-/-- Mass of an event. -/
 noncomputable def mass (μ : Ω → ℝ) (E : Ω → Prop) : ℝ := ex μ (ind E)
 
-/-- Mass of the `g`-atom of `ω`. -/
 noncomputable def amass {β : Type*} (μ : Ω → ℝ) (g : Ω → β) (ω : Ω) : ℝ :=
   mass μ (fun y => g y = g ω)
 
-/-- Conditional average of `f` on the `g`-atom of `ω`. -/
 noncomputable def cavg {β : Type*} (μ : Ω → ℝ) (g : Ω → β) (f : Ω → ℝ) (ω : Ω) : ℝ :=
   ex μ (fun x => ind (fun y => g y = g ω) x * f x) / amass μ g ω
 
-/-- `F` is constant on the atoms of `g` (for a label `F`: `g` refines `F`). -/
 def Meas {β γ : Type*} (g : Ω → β) (F : Ω → γ) : Prop := ∀ ω ω', g ω = g ω' → F ω = F ω'
 
 theorem ind_pos {E : Ω → Prop} {ω : Ω} (h : E ω) : ind E ω = 1 := by
@@ -62,7 +40,6 @@ theorem ind_nonneg (E : Ω → Prop) (ω : Ω) : 0 ≤ ind E ω := by
 
 theorem ind_le_one (E : Ω → Prop) (ω : Ω) : ind E ω ≤ 1 := by
   unfold ind; split_ifs <;> norm_num
-
 theorem ind_mono {E E' : Ω → Prop} (h : ∀ ω, E ω → E' ω) (ω : Ω) : ind E ω ≤ ind E' ω := by
   by_cases hE : E ω
   · rw [ind_pos hE, ind_pos (h ω hE)]
@@ -203,7 +180,6 @@ theorem cavg_add {μ : Ω → ℝ} (g : Ω → β) (f₁ f₂ : Ω → ℝ) (ω 
   apply ex_congr
   intro x; ring
 
-/-- The tower identity: for `F` constant on `g`-atoms, `E[F · E[f | g]] = E[F · f]`. -/
 theorem ex_mul_cavg {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {g : Ω → β} {F : Ω → ℝ}
     (hF : Meas g F) (f : Ω → ℝ) :
     ex μ (fun ω => F ω * cavg μ g f ω) = ex μ (fun ω => F ω * f ω) := by
@@ -241,8 +217,6 @@ theorem ex_mul_cavg {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {g : Ω → β
     _ = ∑ ω, μ ω * (F ω * f ω) := Finset.sum_congr rfl (fun ω _ => (h1 ω).symm)
     _ = ex μ (fun ω => F ω * f ω) := rfl
 
-/-- If `g'` refines `g` and `F` is constant on `g`-atoms, conditioning on `g'` or on `g` gives
-the same weighted sum against `F`. -/
 theorem ex_mul_cavg_of_refines {γ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {g : Ω → β}
     {g' : Ω → γ} (hg : Meas g' g) {F : Ω → ℝ} (hF : Meas g F) (f : Ω → ℝ) :
     ex μ (fun ω => F ω * cavg μ g' f ω) = ex μ (fun ω => F ω * cavg μ g f ω) := by
@@ -254,9 +228,7 @@ section Crossing
 
 variable {Ω : Type*} [Fintype Ω]
 
-/-- `j` is the first index at which `P` holds. -/
 def First (P : ℕ → Ω → Prop) (j : ℕ) (ω : Ω) : Prop := P j ω ∧ ∀ j' < j, ¬ P j' ω
-
 open Classical in
 theorem first_iff (P : ℕ → Ω → Prop) {ω : Ω} (hex : ∃ j, P j ω) (j : ℕ) :
     First P j ω ↔ Nat.find hex = j := by
@@ -300,9 +272,6 @@ theorem meas_first {γ : Type*} {G : Ω → γ} {P : ℕ → Ω → Prop} {j : �
   · rintro ⟨h1, h2⟩
     exact ⟨Eq.mpr (hP j le_rfl) h1, fun j' hj' hp => h2 j' hj' (Eq.mp (hP j' hj'.le) hp)⟩
 
-/-- First crossing below `ω₀` (§3.3, angle separation): the samples whose conditional average
-along the nested partitions `g 0, …, g N` drops below `ω₀` somewhere while the conditional
-average on the finer partition `gF` is at least `α` have mass at most `ω₀ / α`. -/
 theorem mass_low_le {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {f : Ω → ℝ} (hf : ∀ ω, 0 ≤ f ω)
     {γ δ : Type*} (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j))
     (gF : Ω → δ) (N : ℕ) (hF : ∀ j ≤ N, Meas gF (g j)) {α ω₀ : ℝ} (hα : 0 < α)
@@ -357,7 +326,6 @@ theorem mass_low_le {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {f : Ω → �
         gcongr
         exact mass_le_univ hμ _
 
-/-- First crossing above `t`: `t · μ(crossing) ≤ E[1_{crossing} · f]`. -/
 theorem mass_high_le {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (f : Ω → ℝ) {γ : Type*}
     (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j)) (N : ℕ) (t : ℝ) :
     t * mass μ (fun ω => ∃ j ≤ N, t < cavg μ (g j) f ω)

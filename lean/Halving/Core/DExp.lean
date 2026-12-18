@@ -3,28 +3,18 @@ module
 public import Halving.Core.DFun
 public import Halving.Fekete
 
-/-!
-# Lemma 2.3: the critical exponent d
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Finset
 
-/-! ## The critical exponent d -/
-
-/-- `d = sup_{l ≥ 2} -log A(l) / log l` (Lemma 2.3). -/
 noncomputable def dExp : ℝ :=
   sSup ((fun l : ℕ => -Real.log (A l) / Real.log l) '' {l | 2 ≤ l})
-
-/-! ## Auxiliary facts -/
 
 theorem A_pos {l : ℕ} (hl : 1 ≤ l) : 0 < A l :=
   lt_of_lt_of_le (by positivity) (one_div_le_A hl)
 
-/-- `A l ≥ 1 / l` : submultiplicativity and `A (l ^ j) ≥ 1 / (l ^ j + 1)` . -/
 theorem one_div_le_A_of_pow {l : ℕ} (hl : 1 ≤ l) : 1 / (l : ℝ) ≤ A l := by
   have hl0 : (0 : ℝ) < l := by exact_mod_cast hl
   by_contra hlt
@@ -66,7 +56,6 @@ theorem dSet_nonempty :
     ((fun l : ℕ => -Real.log (A l) / Real.log l) '' {l | 2 ≤ l}).Nonempty :=
   ⟨_, 2, le_refl 2, rfl⟩
 
-/-- Below `d` there is an `l` with `A l ≤ l^{-σ}` . -/
 theorem exists_A_le_rpow {σ : ℝ} (hσ : σ < dExp) :
     ∃ l : ℕ, 2 ≤ l ∧ A l ≤ (l : ℝ) ^ (-σ) := by
   obtain ⟨_, ⟨l, hl, rfl⟩, hlt⟩ := exists_lt_of_lt_csSup dSet_nonempty hσ
@@ -81,7 +70,6 @@ theorem exists_A_le_rpow {σ : ℝ} (hσ : σ < dExp) :
   calc A l = Real.exp (Real.log (A l)) := (Real.exp_log hApos).symm
     _ ≤ _ := Real.exp_le_exp.2 (by linarith)
 
-/-- Fekete propagation of an exponent `σ ≥ 0` from a single `l` to all `m` . -/
 theorem A_bound_rpow {l : ℕ} (hl2 : 2 ≤ l) {σ : ℝ} (hσ : 0 ≤ σ)
     (hl : A l ≤ (l : ℝ) ^ (-σ)) :
     ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 1 ≤ m → A m ≤ C * (m : ℝ) ^ (-σ) := by
@@ -115,8 +103,6 @@ theorem A_bound_rpow {l : ℕ} (hl2 : 2 ≤ l) {σ : ℝ} (hσ : 0 ≤ σ)
     _ ≤ (l : ℝ) ^ σ * (m : ℝ) ^ (-σ) := by
       apply mul_le_mul_of_nonneg_left _ (Real.rpow_pos_of_pos hl0 _).le
       rw [← h6]; exact h5
-
-/-! ## Statements -/
 
 theorem half_sub_le_dExp {ε : ℝ} (hε : 0 < ε) : 1 / 2 - ε ≤ dExp := by
   set c : ℝ := (Real.log 8 + Real.log 2) / ε with hc
@@ -169,7 +155,6 @@ theorem dExp_le_one : dExp ≤ 1 :=
     rintro _ ⟨l, hl, rfl⟩
     exact dval_le_one hl)
 
-/-- Exact lower bound `A l ≥ l^{-d}` . -/
 theorem rpow_neg_dExp_le_A {l : ℕ} (hl : 2 ≤ l) : (l : ℝ) ^ (-dExp) ≤ A l := by
   have hl0 : (0 : ℝ) < l := by exact_mod_cast (show 0 < l by omega)
   have hlog : 0 < Real.log l := Real.log_pos (by exact_mod_cast hl)
@@ -180,7 +165,6 @@ theorem rpow_neg_dExp_le_A {l : ℕ} (hl : 2 ≤ l) : (l : ℝ) ^ (-dExp) ≤ A 
     _ ≤ Real.exp (Real.log (A l)) := Real.exp_le_exp.2 (by linarith)
     _ = A l := Real.exp_log hApos
 
-/-- Fekete upper bound `A m ≤ C_δ m^{-(d-δ)}` . -/
 theorem A_le_rpow_of_lt_dExp {δ : ℝ} (hδ : 0 < δ) :
     ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 1 ≤ m → A m ≤ C * (m : ℝ) ^ (-(dExp - δ)) := by
   by_cases h : dExp - δ ≤ 0
@@ -193,7 +177,6 @@ theorem A_le_rpow_of_lt_dExp {δ : ℝ} (hδ : 0 < δ) :
     obtain ⟨l, hl2, hl⟩ := exists_A_le_rpow (σ := dExp - δ) (by linarith)
     exact A_bound_rpow hl2 h.le hl
 
-/-- Lower bound for D: `D m ≥ (2m)^{-d} / 8` . -/
 theorem Dfun_lower {m : ℕ} (hm : 1 ≤ m) : ((2 * m : ℕ) : ℝ) ^ (-dExp) / 8 ≤ Dfun m := by
   have h1 := rpow_neg_dExp_le_A (l := 2 * m) (by omega)
   have h2 := A_le_eight_Dfun (m := 2 * m) (by omega)
@@ -201,7 +184,6 @@ theorem Dfun_lower {m : ℕ} (hm : 1 ≤ m) : ((2 * m : ℕ) : ℝ) ^ (-dExp) / 
   rw [e] at h2
   linarith
 
-/-- `d = 1` implies the core statement. -/
 theorem core_of_dExp_eq_one (hd : dExp = 1) :
     ∀ ε : ℝ, 0 < ε → ∃ l : ℕ, 2 ≤ l ∧ A l ≤ (l : ℝ) ^ (-(1 - ε)) := by
   intro ε hε

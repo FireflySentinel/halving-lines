@@ -2,19 +2,6 @@ module
 
 public import Halving.Likelihood.Ratio
 
-/-!
-# §3.3: angle separation at all levels, the chain rule, and (3.13)
-
-* `mass_sepExc_le`: given `S_i`, for each of the `M = 2^{r₀}` candidate fine cells, the samples
-  whose full point-conditional probability of the cell is at least `α` while the conditional
-  probability along the point-cell tree `(X_j, T)` drops below `ω₀` at some level have mass at
-  most `ω₀ / α`; summed over the candidates, `M ω₀ / α`.  Off this set the angle-separation
-  hypothesis of Lemma 3.2 holds at every level `j` simultaneously (`sep_all_levels`).
-* `info_chain_ge`: `-log σ(S_i | P, S_k)` is the sum of the one-step informations, each
-  nonnegative, and at least `c_* = -log(1 - α)` at every good position of `[k, i)`.
-* `eq3_13`: (3.12) (an explicit hypothesis), Lemma 3.4 and the chain rule give (3.13).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -27,13 +14,10 @@ variable {Ω : Type*} [Fintype Ω]
 
 section Separation
 
-/-- The angle-separation exceptional set: some candidate cell has full point-conditional
-probability at least `α` but conditional probability below `ω₀` at some level `j ≤ N`. -/
 def SepExc {γ δ : Type*} (μ : Ω → ℝ) (g : ℕ → Ω → γ) (gF : Ω → δ) (N M : ℕ)
     (cand : Fin M → Ω → Prop) (α ω₀ : ℝ) (ω : Ω) : Prop :=
   ∃ m, α ≤ cavg μ gF (ind (cand m)) ω ∧ ∃ j ≤ N, cavg μ (g j) (ind (cand m)) ω < ω₀
 
-/-- §3.3, first paragraph: the angle-separation exceptions have mass at most `M ω₀ / α`. -/
 theorem mass_sepExc_le {γ δ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (g : ℕ → Ω → γ)
     (hnest : ∀ j, Meas (g (j+1)) (g j)) (gF : Ω → δ) (N : ℕ) (hF : ∀ j ≤ N, Meas gF (g j))
     (M : ℕ) (cand : Fin M → Ω → Prop) {α ω₀ : ℝ} (hα : 0 < α) (hω₀ : 0 ≤ ω₀) :
@@ -67,7 +51,6 @@ end Separation
 
 section Chain
 
-/-- One step of the chain: for `t ≤ t'`, `σ(S_{t'} | P, S_t)` is the ratio of the atom masses. -/
 theorem pv_step {ρ κ : Type*} {μ : Ω → ℝ} (P : Ω → ρ) (S : ℕ → Ω → κ)
     (hS : ∀ t, Meas (S (t+1)) (S t)) {t t' : ℕ} (htt' : t ≤ t') (ω : Ω) :
     pv μ (fun x => (P x, S t x)) (S t') (S t' ω) ω =
@@ -88,8 +71,6 @@ theorem pv_step {ρ κ : Type*} {μ : Ω → ℝ} (P : Ω → ρ) (S : ℕ → �
   · rw [ind_neg (E := fun y => (P y, S t y) = (P ω, S t ω)) (by simp [h1]),
       ind_neg (E := fun y => (P y, S t' y) = (P ω, S t' ω)) (by simp [h1]), zero_mul]
 
-/-- The chain rule: `σ(S_{k+n} | P, S_k) = ∏_{t<n} σ(S_{k+t+1} | P, S_{k+t})` at a sample of
-positive weight. -/
 theorem chain_prod {ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (P : Ω → ρ)
     (S : ℕ → Ω → κ) (hS : ∀ t, Meas (S (t+1)) (S t)) {ω : Ω} (hω : 0 < μ ω) (k : ℕ) :
     ∀ n : ℕ, pv μ (fun x => (P x, S k x)) (S (k+n)) (S (k+n) ω) ω =
@@ -107,7 +88,6 @@ theorem chain_prod {ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)
         pv_step P S hS (show k ≤ k + n + 1 by omega) ω]
       field_simp [(hA (k+n)).ne', (hA k).ne']
 
-/-- The information form of the chain rule. -/
 theorem info_chain {ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (P : Ω → ρ)
     (S : ℕ → Ω → κ) (hS : ∀ t, Meas (S (t+1)) (S t)) {ω : Ω} (hω : 0 < μ ω) (k n : ℕ) :
     -Real.logb 2 (pv μ (fun x => (P x, S k x)) (S (k+n)) (S (k+n) ω) ω) =
@@ -117,8 +97,6 @@ theorem info_chain {ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)
   intro t _
   exact (pv_own_pos hμ _ (S (k+t+1)) hω).ne'
 
-/-- At a good position the chosen half has conditional probability at most `1 - α`: two
-candidate cells, in different halves, each have conditional probability at least `α`. -/
 theorem pv_le_of_sep {β κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (G : Ω → β) (s : Ω → κ)
     {V₁ V₂ : Ω → Prop} {h₁ h₂ : κ} (hne : h₁ ≠ h₂) (hV₁ : ∀ x, V₁ x → s x = h₁)
     (hV₂ : ∀ x, V₂ x → s x = h₂) {α : ℝ} (ω : Ω) (hα₁ : α ≤ cavg μ G (ind V₁) ω)
@@ -140,7 +118,6 @@ theorem pv_le_of_sep {β κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ �
   · exact one_side V₂ h₂ hV₂ (fun e => hne (h.symm.trans e)) hα₂
   · exact one_side V₁ h₁ hV₁ h hα₁
 
-/-- `-log σ(S_i | P, S_k) ≥ c_* · #(good positions in [k, i))`, `c_* = -log(1 - α)`. -/
 theorem info_chain_ge {ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (P : Ω → ρ)
     (S : ℕ → Ω → κ) (hS : ∀ t, Meas (S (t+1)) (S t)) {ω : Ω} (hω : 0 < μ ω) {k i : ℕ}
     (hki : k ≤ i) (goods : Finset ℕ) {α : ℝ}
@@ -177,16 +154,6 @@ end Chain
 
 section Eq3_13
 
-/-- (3.13) at one good position `i`, one sample and one level `j`, when `[i - B, i)` contains a
-major position; `k` is the first one.  Hypotheses taken from other sections:
-
-* `h39` — (3.12) (§3.3): `f_i(j) - f_{i-B}(j) ≥ B - log C₁₂ - log σ(S_i | G)` with
-  `G = g j`;
-* `hsep` — the good positions (Lemma 4.4): at a good position `t ∈ [k, i)` the chosen half has
-  conditional probability at most `1 - α` given `P, S_t` (see `pv_le_of_sep`);
-* `hfirst` — every good position in `[i - B, i)` is at least `k` (good positions are major).
-
-The sample lies outside the Lemma 3.4 exceptional set `RatioExc` with `u = 10 log B`. -/
 theorem eq3_13 {γ ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (P : Ω → ρ) (S : ℕ → Ω → κ)
     (hS : ∀ t, Meas (S (t+1)) (S t)) (g : ℕ → Ω → γ) (N B k i : ℕ) (hki : k ≤ i)
     {ω : Ω} (hω : 0 < μ ω)
@@ -213,8 +180,6 @@ theorem eq3_13 {γ ρ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) 
   have := mul_le_mul_of_nonneg_left hcard hc
   linarith
 
-/-- (3.13) when `[i - B, i)` contains no major position: (3.12) without its last term, and no good
-position in `[i - B, i)`. -/
 theorem eq3_13_noMajor (B i : ℕ) (hB : 1 ≤ B) (goods : Finset ℕ)
     (hnone : Ico (i - B) i ∩ goods = ∅) (α : ℝ) {fi fiB C₁₂ : ℝ}
     (h39 : (B:ℝ) - Real.logb 2 C₁₂ ≤ fi - fiB) :

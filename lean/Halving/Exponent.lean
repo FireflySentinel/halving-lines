@@ -2,13 +2,6 @@ module
 
 public import Halving.Sweep
 
-/-!
-# Elementary properties of `A`: bounds, monotonicity, submultiplicativity
-
-`A (m * l) ≤ A m * A l`: group `m * l` intervals into `m` blocks of `l` consecutive ones; inside a
-block delete the points that are inactive on the block, which keeps a fixed rank on the block.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -44,7 +37,6 @@ theorem lt_of_not_marked {k : ℕ} {s : ℝ} {i j : ι} (hi : i ∉ C.marked k s
   simp only [mem_filter, mem_univ, true_and] at hr ⊢
   exact lt_of_le_of_lt h hr
 
-/-- At a generic slope the rank-`k` marked set has exactly `min k N` points. -/
 theorem card_marked {k : ℕ} {s : ℝ} (hs : C.Generic s) :
     (C.marked k s).card = min k (Fintype.card ι) := by
   classical
@@ -109,7 +101,6 @@ section Comp
 variable {κ : Type*} (g : κ → ι) (hg : Function.Injective g)
 
 omit [Fintype ι] in
-/-- The sub-configuration of `C` along an injective map `g`. -/
 def comp : Sweep κ := ⟨C.x ∘ g, C.y ∘ g, C.hx.comp hg⟩
 
 omit [Fintype ι] in
@@ -118,8 +109,6 @@ theorem generic_comp {s : ℝ} (hs : C.Generic s) : (C.comp g hg).Generic s :=
 
 variable [Fintype κ] [DecidableEq ι]
 
-/-- With the rank equal to the number of marked points of the sub-configuration, the
-marked set of the sub-configuration is the trace of the marked set of `C`. -/
 theorem comp_marked {k : ℕ} {s : ℝ} (i : κ) :
     i ∈ (C.comp g hg).marked ((univ.filter fun j => g j ∈ C.marked k s).card) s ↔
       g i ∈ C.marked k s := by
@@ -140,8 +129,6 @@ theorem comp_marked {k : ℕ} {s : ℝ} (i : κ) :
       exact C.marked_of_lt hi hj
 
 include hg in
-/-- If every point outside the image of `g` is inactive on `[U, V]`, the number of marked
-points in the image of `g` is the same at all generic slopes of `[U, V]`. -/
 theorem card_comp_marked_eq {k : ℕ} {U V s t : ℝ} {A : Finset ι}
     (hgA : ∀ i, g i ∈ A) (hAg : ∀ a ∈ A, ∃ i, g i = a)
     (hA : ∀ j, j ∉ A → ¬ C.Active k U V j)
@@ -186,9 +173,6 @@ theorem card_comp_marked_eq {k : ℕ} {U V s t : ℝ} {A : Finset ι}
 
 end Comp
 
-/-- Deleting the points inactive on `[U, V]` gives a configuration on as many points as the
-activity of `[U, V]`, with one fixed rank, in which every subinterval of `[U, V]` is at least
-as active as in `C`. -/
 theorem exists_restrict [DecidableEq ι] (k : ℕ) {U V : ℝ} (hU : C.Generic U) (hUV : U ≤ V) :
     ∃ (n : ℕ) (D : Sweep (Fin n)) (k' : ℕ), n = C.activity k U V ∧
       (∀ s, C.Generic s → D.Generic s) ∧

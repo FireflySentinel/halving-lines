@@ -3,38 +3,6 @@ module
 public import Halving.Process.LocalMass
 public import Halving.LowerBound
 
-/-!
-# (6.1)–(6.4), (6.10) and the lower bound of Theorem 2.2 for the process of §6.1
-
-The process of §6.1 is `Process.Proc`; a choice of all the
-random data (shifts and scales) is one `Proc`, and the random choice is a finite family
-`π : Θ → Proc N Φ C` with probability weights `w` (`Θ` finite); `fam` builds such a family with
-shared input and parameters.
-
-For one choice (section `Fixed`):
-* `Et`, `Ev`, `Ez`, `Eell`, `EaSum`: expectations of `t`, `v`, `z`, `ℓ`, `∑ a_l` (the
-  `Rectangles.SegModel` of the process); `Erf = E[-log₂ r_f]`; `Ang`, `Vert`, `Space`: the expected
-  log-ratios of the local mass along the path on the angle, vertical and spatial steps;
-  `Msum = ℳ`, `Hsum = ℋ`, `Dover = 𝒟`, `Dsel = E Σ_sel D`, `Nsel = E #(selected segments)`,
-  `Nsing = E #(heavy singletons)`.
-* `tele` (telescoping, `r₀ ≤ 1`), `vert_ge` ((5.4) with (2.5)), `ang_ge` ((5.1) with (2.5)),
-  `space_ge` ((5.3): `r_new ≤ C₈ r_old`), `eq6_4`, `Et_le` (Lemma 6.1: `E t ≤ E Σ a_l`), `eq6_2`
-  (`Rectangles.SegModel.path_end` on the process), `sel_split`, `Msum_le`, `Dover_le`.
-* `eq6_1`: (6.1), `E z ≤ ℳ + 𝒟 + n (log₂ 6 + 2 b₀)`, by (2.5) with a code on the records
-  (`wZ`; node bound `wZ_children`, `sum_wq_le`).
-* `single_exc`, `Nsing_le` (§6.2): heavy singletons only on the exceptional paths.
-
-For the random choice (section `Avg`): `avg w f = Σ_θ w θ f θ`; the hypotheses of (6.2) for the
-family (`HypEq6_2`); the averaged (6.2), (6.1), (6.4); `eq6_3` ((6.3), `LowerBound.eq6_3`) and
-`thm2_2_lower` (`ℋ ≥ β g₀ W_*/2` of Theorem 2.2, `LowerBound.eq6_10`, `thm2_2_lower`);
-`avg_Dsel_eq` (§6.1: `E Σ_sel D = D̄ E #(selected segments)`).
-
-Explicit hypotheses (proved elsewhere): those of `HypEq6_2` (`Proc.Hyp` and (5.2) for events,
-from the tree model and the flag setups; the stopping information of Corollary 4.3; the numerical conditions of
-§6.2), `hDsel`/`hsel` (§4.3 with §6.1, see `avg_Dsel_eq`), `hL53` (Lemma 5.3), `hEq6_8` ((6.8)),
-`hpt` (point masses, see `Packing.pt_mass_le` in `Halving/Packing/FlagInput.lean`), and the error budget of Theorem 2.2.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -51,13 +19,10 @@ open Finset Process
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
-/-! ## One choice of the random data -/
-
 section Fixed
 
 variable (π : Proc N Φ C)
 
-/-- Expectation over the flags. -/
 def Ex (f : Φ → ℝ) : ℝ := ∑ g, π.μ g * f g
 
 theorem Ex_mono {f f' : Φ → ℝ} (h : ∀ g, f g ≤ f' g) : Ex π f ≤ Ex π f' :=
@@ -78,60 +43,39 @@ theorem Ex_smul (a : ℝ) (f : Φ → ℝ) : Ex π (fun g => a * f g) = a * Ex �
 theorem Ex_nonneg {f : Φ → ℝ} (h : ∀ g, 0 ≤ f g) : 0 ≤ Ex π f :=
   sum_nonneg fun g _ => mul_nonneg (π.μ_pos g).le (h g)
 
-/-- `E t`. -/
 def Et (n : ℕ) : ℝ := Ex π (π.model.t n)
-/-- `E v`. -/
 def Ev (n : ℕ) : ℝ := Ex π (π.model.v n)
-/-- `E z`. -/
 def Ez (n : ℕ) : ℝ := Ex π (π.model.z n)
-/-- `E ℓ`. -/
 def Eell (n : ℕ) : ℝ := Ex π (π.model.ell n)
-/-- `E Σ_l a_l` (`= H(E)` after `n` segments). -/
 def EaSum (n : ℕ) : ℝ := Ex π (π.model.aSum n)
-/-- `E[-log₂ r_f]`, `r_f = r(I_n, U_n)`. -/
 def Erf (n : ℕ) : ℝ := Ex π (fun g => -Real.logb 2 (π.rr (3 * n) g))
-/-- Expected log-ratios `log₂ (r(I_l,U_l) / r(I_{l+1},U_l))` on the angle steps. -/
 def Ang (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n, Real.logb 2 (π.rr (3 * l) g / π.rr (3 * l + 1) g))
-/-- Expected log-ratios on the vertical steps. -/
 def Vert (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n, Real.logb 2 (π.rr (3 * l + 1) g / π.rr (3 * l + 1 + 1) g))
-/-- Expected log-ratios on the spatial steps (extra refinement of the regular leaves). -/
 def Space (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n, Real.logb 2 (π.rr (3 * l + 2) g / π.rr (3 * l + 2 + 1) g))
-/-- `E Σ_sel D`. -/
 def Dsel (n : ℕ) : ℝ := Ex π (fun g => ∑ l ∈ range n, if π.selected l g then π.Dsc l g else 0)
-/-- `E #(selected segments)`. -/
 def Nsel (n : ℕ) : ℝ := Ex π (fun g => ∑ l ∈ range n, if π.selected l g then (1 : ℝ) else 0)
 
 variable {π}
 
-/-- `ℳ = E Σ_{regular leaves} M`, `M = -log₂ σ_e(leaf)`. -/
 def Msum (hH : π.Hyp) (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n,
     if Proc.Regular hH l g then -Real.logb 2 (Proc.leafMass hH l g) else 0)
-/-- `ℋ = E Σ_{regular leaves} Σ_{j < leaf depth} u_j`, (5.5). -/
 def Hsum (hH : π.Hyp) (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n,
     if Proc.Regular hH l g then ∑ j ∈ range (Proc.leafDepth hH l g), Proc.uInfo hH l g j else 0)
-/-- `𝒟 = E Σ_𝒪 D`. -/
 def Dover (hH : π.Hyp) (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n, if Proc.Over hH l g then π.Dsc l g else 0)
-/-- `E #(heavy singletons)`. -/
 def Nsing (hH : π.Hyp) (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n, if Proc.HeavySingle hH l g then (1 : ℝ) else 0)
-
-/-- The bound `Z_c = n (C δK + 2(b₀+1))` of the record exponents (Lemma 6.1). -/
 def Zc (π : Proc N Φ C) (n : ℕ) : ℝ := n * (π.Cc * π.δK + 2 * ((π.b0 : ℝ) + 1))
-
-/-- The exceptional event `{ℓ > a₂ L}` of §6.2, `a₂ = 1 - (1 - a₀)/2`. -/
 def Pexc (π : Proc N Φ C) (n : ℕ) (a0 L : ℝ) : ℝ :=
   ∑ g ∈ univ.filter (fun g => (1 - (1 - a0) / 2) * L < π.model.ell n g), π.μ g
 
-
 variable {q Cq Cv C8 : ℝ}
 
-/-- **Telescoping** along the path (`r₀ ≤ 1`): `Ang + Vert + Space ≤ E[-log₂ r_f]`. -/
 theorem tele (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (n : ℕ) :
     Ang π n + Vert π n + Space π n ≤ Erf π n := by
   unfold Ang Vert Space Erf
@@ -147,7 +91,6 @@ theorem tele (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (n : ℕ) :
 theorem rr_pos' (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (k : ℕ) (g : Φ) :
     0 < π.rr k g := by rw [← hR]; exact R.pos k g
 
-/-- **(5.4) with (2.5)** on the vertical steps: `E v - n log₂ C_v ≤ Vert`. -/
 theorem vert_ge (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCv : 0 < Cv) (n : ℕ) :
     Ev π n - n * Real.logb 2 Cv ≤ Vert π n := by
   have h := π.model.seg_expect 1 (by norm_num) R.wV (fun l ω => (R.wV_pos hCv l ω).le)
@@ -180,7 +123,6 @@ theorem vert_ge (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCv : 0 < C
   unfold Ev Vert
   linarith
 
-/-- **(6.4), first part** (`Rectangles.SegModel.RData.eq6_4_expect`): `(1/q) E t + E v ≤ E[-log₂ r_f] + n (…)`. -/
 theorem eq6_4 (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCq : 0 < Cq) (hCv : 0 < Cv)
     (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) : (1 / q) * Et π n + Ev π n ≤
       Erf π n + n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) := by
@@ -194,10 +136,8 @@ theorem eq6_4 (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr) (hCq : 0 < Cq)
   rw [e] at h
   exact h
 
-/-- **(6.4), second part** (`Rectangles.SegModel.lemma6_1_t_expect`): `E t ≤ E Σ a_l`. -/
 theorem Et_le (n : ℕ) : Et π n ≤ EaSum π n := π.model.lemma6_1_t_expect π.μ_pos n
 
-/-- `ℓ = t + v + z` in expectation. -/
 theorem Eell_eq (n : ℕ) : Eell π n = Et π n + Ev π n + Ez π n := by
   unfold Eell Et Ev Ez
   rw [← Ex_add, ← Ex_add]
@@ -208,10 +148,6 @@ theorem Et_nonneg (n : ℕ) : 0 ≤ Et π n := Ex_nonneg π fun g => π.model.t_
 theorem Ev_nonneg (n : ℕ) : 0 ≤ Ev π n := Ex_nonneg π fun g => π.model.v_nonneg n (π.μ_pos g)
 theorem Ez_nonneg (n : ℕ) : 0 ≤ Ez π n := Ex_nonneg π fun g => π.model.z_nonneg n (π.μ_pos g)
 
-/-- **(6.2)** for one choice of the random data: `Rectangles.SegModel.path_end` with the model, the local
-masses, the final atom (`obs_final`, `rEnd_rf`), (5.2) (`rEnd_eq5_2`) and the record counts
-(`card_records`) of the process.  The exceptional event `{ℓ > a₂ L}` has probability at most
-`4·2^{-s} + ε_{4.3}/x`, and `E[-log₂ r_f] ≤ d E ℓ + E_{5.2} + β ℓ_max ℙ(exception)`. -/
 theorem eq6_2 (hH : π.Hyp) (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr)
     (hCq : 0 < Cq) (hCv : 0 < Cv) (hC8 : 0 < C8) (hq : 0 < q)
     (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (hb : 1 ≤ π.b0) (n : ℕ)
@@ -239,16 +175,12 @@ theorem eq6_2 (hH : π.Hyp) (R : π.model.RData q Cq Cv C8) (hR : R.rr = π.rr)
   rw [hR] at h
   exact h
 
-/-! ### The selected segments -/
-
 theorem Regular_sel (hH : π.Hyp) {l : ℕ} {g : Φ} (h : Proc.Regular hH l g) : π.selected l g :=
   h.1
 theorem Over_sel (hH : π.Hyp) {l : ℕ} {g : Φ} (h : Proc.Over hH l g) : π.selected l g := h.1
 theorem Single_sel (hH : π.Hyp) {l : ℕ} {g : Φ} (h : Proc.HeavySingle hH l g) :
     π.selected l g := h.1
 
-/-- §6.4, pointwise: on a selected segment the leaf is regular (and then `M ≥ D`), in `𝒪`, or a
-heavy singleton (`D ≤ δK`). -/
 theorem sel_split_pt (hH : π.Hyp) (hδ : 0 < π.δK) (l : ℕ) (g : Φ) :
     (if π.selected l g then π.Dsc l g else 0) ≤
       (if Proc.Regular hH l g then -Real.logb 2 (Proc.leafMass hH l g) else 0) +
@@ -283,7 +215,6 @@ theorem sel_split_pt (hH : π.Hyp) (hδ : 0 < π.δK) (l : ℕ) (g : Φ) :
       ite_eq_right (fun h => hs (Single_sel hH h))]
     linarith
 
-/-- §6.4: `E Σ_sel D ≤ ℳ + 𝒟 + δK E #(heavy singletons)`. -/
 theorem sel_split (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) :
     Dsel π n ≤ Msum hH n + Dover hH n + π.δK * Nsing hH n := by
   unfold Dsel Msum Dover Nsing
@@ -292,7 +223,6 @@ theorem sel_split (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) :
   rw [mul_sum, ← sum_add_distrib, ← sum_add_distrib]
   exact sum_le_sum fun l _ => sel_split_pt hH hδ l g
 
-/-- (6.1), second part: `ℳ ≤ C · E Σ_sel D` (a regular leaf has `M ≤ C D`). -/
 theorem Msum_le (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 0 ≤ π.Cc) (n : ℕ) :
     Msum hH n ≤ π.Cc * Dsel π n := by
   unfold Msum Dsel
@@ -312,7 +242,6 @@ theorem Msum_le (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 0 ≤ π.Cc) (n : ℕ) :
   · rw [ite_eq_right hr]
     split_ifs <;> positivity
 
-/-- `𝒟 ≤ E Σ_sel D`. -/
 theorem Dover_le (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) : Dover hH n ≤ Dsel π n := by
   unfold Dover Dsel
   refine Ex_mono π fun g => sum_le_sum fun l _ => ?_
@@ -327,20 +256,16 @@ theorem Dover_nonneg (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) : 0 ≤ Dover hH
 
 end Fixed
 
-/-! ## (6.1): the information of the records -/
-
 section Eq6_1
 
 variable {π : Proc N Φ C}
 
-/-- The kind of a label. -/
 def kind {N : ℕ} : Lab N → ℕ
   | .none => 0
   | .leaf _ _ => 1
   | .heavy _ _ => 2
   | .single => 3
 
-/-- The selection bit of the record is the selection. -/
 theorem recOf_sel_iff (hH : π.Hyp) (l : ℕ) (g : Φ) :
     (π.recOf l g).sel = true ↔ π.selected l g := by
   by_cases hs : π.selected l g
@@ -350,7 +275,6 @@ theorem recOf_sel_iff (hH : π.Hyp) (l : ℕ) (g : Φ) :
   · rw [π.recOf_unsel l g hs]
     simp [Proc.recUnsel, hs]
 
-/-- The kind of the label of a selected record. -/
 theorem selRec_kind (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N))
     (c : C) (v : ℤ) (p : Fin N) (hg : π.Good h c v p) :
     kind (π.selRec prev l h c v p hg).lab =
@@ -359,8 +283,6 @@ theorem selRec_kind (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C ×
   unfold Proc.selRec
   split_ifs <;> rfl
 
-/-- The code weight of a selected segment: regular leaf (`M ≤ C D`) with its `b₀` extra layers,
-leaf of `𝒪` (class among fewer than `2 · 2^D`), heavy singleton. -/
 def wsel (Cc : ℝ) (b0 : ℕ) (D m : ℝ) : ℝ :=
   if m ≤ 2 ^ (-D) ∧ 2 ^ (-(Cc * D)) ≤ m then 1 / 3 * (2 : ℝ) ^ (-(2 * (b0 : ℝ))) * m
   else if m ≤ 2 ^ (-D) then 1 / 6 * (2 : ℝ) ^ (-D) else 1 / 6
@@ -374,12 +296,9 @@ theorem wsel_pos (Cc : ℝ) (b0 : ℕ) (D m : ℝ) : 0 < wsel Cc b0 D m := by
   · norm_num
 
 variable (π) in
-/-- The code weight of a root point of a selected segment. -/
 def wq (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : ℝ :=
   wsel π.Cc π.b0 (π.scale l h) (π.lmass (π.RecF l) l h c v p hg)
 
-/-- The code weight of the record of segment `l+1` (§6.1, (6.1)); `1/6` for an unselected
-segment. -/
 def wZ (hH : π.Hyp) (l : ℕ) (g : Φ) : ℝ :=
   if π.selected l g then wsel π.Cc π.b0 (π.Dsc l g) (Proc.leafMass hH l g) else 1 / 6
 
@@ -393,7 +312,6 @@ theorem wq_congr {l : ℕ} {h h' : C × List (SegRec N)} {c c' : C} {v v' : ℤ}
     wq π l h c v p hg = wq π l h' c' v' p hg' := by
   subst e1 e2 e3; rfl
 
-/-- Equal records at two root points of a segment give equal code weights. -/
 theorem wq_eq (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) {p p' : Fin N}
     (hg : π.Good h c v p) (hg' : π.Good h c v p')
     (e : π.selRec (π.RecF l) l h c v p hg = π.selRec (π.RecF l) l h c v p' hg') :
@@ -447,7 +365,6 @@ theorem wq_eq (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) {p p' : Fin
         omega
       rw [ite_eq_right h1, ite_eq_right h2]
 
-/-- The code weight is a function of the next history (`hwm` of (2.5)). -/
 theorem wZ_meas (hH : π.Hyp) (l : ℕ) (g g' : Φ)
     (hobs : π.model.toFilt.obs (3 * l + 2 + 1) g = π.model.toFilt.obs (3 * l + 2 + 1) g') :
     wZ hH l g = wZ hH l g' := by
@@ -482,10 +399,6 @@ theorem four_pow_mul (b : ℕ) : (4 : ℝ) ^ b * (2 : ℝ) ^ (-(2 * (b : ℝ))) 
     norm_num
   rw [e, ← Real.rpow_add (by norm_num), add_neg_cancel, Real.rpow_zero]
 
-/-- **The node bound of the code** at the root points of one segment: over root points with
-distinct records, the code weights add up to at most `5/6` (regular leaves `≤ 1/3`: leaves are
-disjoint and each has at most `4^{b₀}` cells `b₀` levels down; leaves of `𝒪` `≤ 1/3`: fewer
-than `2^D` centres with a flag; heavy singletons `≤ 1/6`). -/
 theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : Fin N)
     (hg0 : π.Good h c v p0) (hD : 0 ≤ π.scale l h) (hC : 1 ≤ π.Cc)
     (Q : Finset {q // q ∈ π.locSet h c v})
@@ -502,7 +415,7 @@ theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : F
   rw [← sum_filter_add_sum_filter_not Q (fun q => m q ≤ 2 ^ (-D) ∧ 2 ^ (-(π.Cc * D)) ≤ m q),
     ← sum_filter_add_sum_filter_not
       (Q.filter fun q => ¬ (m q ≤ 2 ^ (-D) ∧ 2 ^ (-(π.Cc * D)) ≤ m q)) (fun q => m q ≤ 2 ^ (-D))]
-  -- regular leaves
+
   have hR : ∑ q ∈ Q.filter (fun q => m q ≤ 2 ^ (-D) ∧ 2 ^ (-(π.Cc * D)) ≤ m q),
       wsel π.Cc π.b0 D (m q) ≤ 1 / 3 := by
     set QR := Q.filter (fun q => m q ≤ 2 ^ (-D) ∧ 2 ^ (-(π.Cc * D)) ≤ m q) with hQR
@@ -581,7 +494,7 @@ theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : F
         ≤ 1 / 3 * (2 : ℝ) ^ (-(2 * (π.b0 : ℝ))) * 4 ^ π.b0 :=
           mul_le_mul_of_nonneg_left hsum (by positivity)
       _ = 1 / 3 := by linear_combination (1 / 3 : ℝ) * h4
-  -- leaves of 𝒪
+
   have hO : ∑ q ∈ (Q.filter fun q => ¬ (m q ≤ 2 ^ (-D) ∧ 2 ^ (-(π.Cc * D)) ≤ m q)).filter
       (fun q => m q ≤ 2 ^ (-D)), wsel π.Cc π.b0 D (m q) ≤ 1 / 3 := by
     set QO := (Q.filter fun q => ¬ (m q ≤ 2 ^ (-D) ∧ 2 ^ (-(π.Cc * D)) ≤ m q)).filter
@@ -642,7 +555,7 @@ theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : F
     have := mul_le_mul_of_nonneg_right hc (show 0 ≤ 1 / 6 * (2 : ℝ) ^ (-D) by positivity)
     have e : (2 : ℝ) * 2 ^ D * (1 / 6 * 2 ^ (-D)) = 1 / 3 := by linear_combination (1 / 3 : ℝ) * h2D
     linarith
-  -- heavy singletons
+
   have hS : ∑ q ∈ (Q.filter fun q => ¬ (m q ≤ 2 ^ (-D) ∧ 2 ^ (-(π.Cc * D)) ≤ m q)).filter
       (fun q => ¬ m q ≤ 2 ^ (-D)), wsel π.Cc π.b0 D (m q) ≤ 1 / 6 := by
     set QS := (Q.filter fun q => ¬ (m q ≤ 2 ^ (-D) ∧ 2 ^ (-(π.Cc * D)) ≤ m q)).filter
@@ -671,8 +584,6 @@ theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : F
     linarith
   linarith
 
-/-- **The node bound of the code** (`hwn` of (2.5)): over flags of one node with distinct next
-histories, the code weights add up to at most `1`. -/
 theorem wZ_children (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (l : ℕ) (g : Φ) (T : Finset Φ)
     (hT : ∀ g' ∈ T, π.model.toFilt.obs (3 * l + 2) g' = π.model.toFilt.obs (3 * l + 2) g)
     (hinj : Set.InjOn (π.model.toFilt.obs (3 * l + 2 + 1)) T) :
@@ -755,7 +666,6 @@ theorem wZ_node (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (l : ℕ) (g
     (fun g g' hgg => wZ_meas hH l g g' hgg) g 1
     (fun T hT hinj => wZ_children hH hδ hC l g T hT hinj)
 
-/-- The code length against the costs: `-log₂ w ≤ 1_reg M + 1_𝒪 D + log₂ 6 + 2 b₀`. -/
 theorem neg_logb_wZ_le (hH : π.Hyp) (hδ : 0 < π.δK) (l : ℕ) (g : Φ) :
     -Real.logb 2 (wZ hH l g) ≤
       (if Proc.Regular hH l g then -Real.logb 2 (Proc.leafMass hH l g) else 0) +
@@ -795,9 +705,6 @@ theorem neg_logb_wZ_le (hH : π.Hyp) (hδ : 0 < π.δK) (l : ℕ) (g : Φ) :
   · rw [ite_eq_right hs, ite_eq_right (fun h => hs (Regular_sel hH h)), ite_eq_right (fun h => hs (Over_sel hH h)),
       h6]
     linarith
-
-/-- **(6.1)**, first part, for one choice of the random data: `E z ≤ ℳ + 𝒟 + n (log₂ 6 + 2 b₀)`
-(`Rectangles.SegModel.seg_expect`, i.e. (2.5), with the code `wZ` on the record steps). -/
 theorem eq6_1 (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (n : ℕ) :
     Ez π n ≤ Msum hH n + Dover hH n + n * (Real.logb 2 6 + 2 * π.b0) := by
   have h := π.model.seg_expect 2 (by norm_num) (wZ hH) (fun l g => (wZ_pos hH l g).le)
@@ -838,13 +745,10 @@ theorem eq6_1 (hH : π.Hyp) (hδ : 0 < π.δK) (hC : 1 ≤ π.Cc) (n : ℕ) :
 
 end Eq6_1
 
-/-! ## Heavy singletons only on exceptional paths (§6.2) -/
-
 section Single
 
 variable {π : Proc N Φ C}
 
-/-- `ℓ ≤ -log₂ μ(f)`: the path atom contains the flag. -/
 theorem ell_le (n : ℕ) (g : Φ) : π.model.ell n g ≤ -Real.logb 2 (π.μ g) := by
   unfold Rectangles.SegModel.ell
   have h1 : π.μ g ≤ π.model.toFilt.am (3 * n) g :=
@@ -852,10 +756,6 @@ theorem ell_le (n : ℕ) (g : Φ) : π.model.ell n g ≤ -Real.logb 2 (π.μ g) 
   have := Real.logb_le_logb_of_le (b := 2) (by norm_num) (π.μ_pos g) h1
   linarith
 
-/-- **§6.2: no heavy singleton off the exceptions.**  If every point has total mass `μ_P` with
-`μ_P 2^{a₂L} ≤ 2^{-δK}` (from `1/(bN)`, Lemma 2.4 and `N ≥ m^{10}`), a heavy singleton in a segment
-`l < n` forces `ℓ > a₂ L`: the atom of `σ_e` contains the path atom (probability `2^{-ℓ}`), so the
-singleton has `σ_e`-mass at most `μ_P 2^ℓ`. -/
 theorem single_exc (hH : π.Hyp) (hδ : 0 < π.δK) {n l : ℕ} (hl : l < n) {g : Φ}
     (hs : Proc.HeavySingle hH l g) {a2L : ℝ}
     (hpt : ∀ p, (∑ g' ∈ univ.filter (fun g' => π.P g' = p), π.μ g') * 2 ^ a2L ≤ 2 ^ (-π.δK)) :
@@ -865,7 +765,7 @@ theorem single_exc (hH : π.Hyp) (hδ : 0 < π.δK) {n l : ℕ} (hl : l < n) {g 
   set T := Proc.treeOf hH l g
   set pt := Proc.ptOf hH l g
   set D := π.Dsc l g
-  -- the leaf of a heavy singleton is the point itself
+
   have hstop := Rectangles.Tree.stops_leafLevel (T := T) D pt
   have hmass : 2 ^ (-D) < T.mass (T.leafLevel D pt) pt := hs.2
   have hcard : (T.node (T.leafLevel D pt) pt).card ≤ 1 := by
@@ -878,7 +778,7 @@ theorem single_exc (hH : π.Hyp) (hδ : 0 < π.δK) {n l : ℕ} (hl : l < n) {g 
   have hσ : T.mass (T.leafLevel D pt) pt = T.σ pt := by
     unfold Rectangles.Tree.mass; rw [hnode, sum_singleton]
   rw [hσ, Proc.sigmaE_eq hH l g hs.1 pt] at hmass
-  -- the atom contains the path atom
+
   set A := π.atom l g
   have hsub : univ.filter (fun g' => π.model.toFilt.obs (3 * n) g' = π.model.toFilt.obs (3 * n) g)
       ⊆ A := by
@@ -900,14 +800,14 @@ theorem single_exc (hH : π.Hyp) (hδ : 0 < π.δK) {n l : ℕ} (hl : l < n) {g 
     sum_le_sum_of_subset_of_nonneg hsub (fun g' _ _ => (π.μ_pos g').le)
   have ham : 0 < π.model.toFilt.am (3 * n) g := π.model.toFilt.am_pos _ (π.μ_pos g)
   have hAp : 0 < ∑ g' ∈ A, π.μ g' := lt_of_lt_of_le ham hA
-  -- 2^{-a₂L} ≤ am
+
   have h2am : (2 : ℝ) ^ (-a2L) ≤ π.model.toFilt.am (3 * n) g := by
     have : -a2L ≤ Real.logb 2 (π.model.toFilt.am (3 * n) g) := by
       unfold Rectangles.SegModel.ell at hle; linarith
     calc (2 : ℝ) ^ (-a2L) ≤ 2 ^ Real.logb 2 (π.model.toFilt.am (3 * n) g) :=
           Real.rpow_le_rpow_of_exponent_le (by norm_num) this
       _ = _ := Real.rpow_logb (by norm_num) (by norm_num) ham
-  -- the numerator
+
   set μP := ∑ g' ∈ univ.filter (fun g' => π.P g' = π.P g), π.μ g'
   have hnum : ∑ g' ∈ A.filter (fun g' => π.P g' = pt.1), π.μ g' ≤ μP :=
     sum_le_sum_of_subset_of_nonneg (fun g' hg' => mem_filter.2 ⟨mem_univ _, (mem_filter.1 hg').2⟩)
@@ -918,7 +818,7 @@ theorem single_exc (hH : π.Hyp) (hδ : 0 < π.δK) {n l : ℕ} (hl : l < n) {g 
   have h2pos : (0 : ℝ) < 2 ^ a2L := Real.rpow_pos_of_pos (by norm_num) _
   have hinv : (2 : ℝ) ^ a2L * 2 ^ (-a2L) = 1 := by
     rw [← Real.rpow_add (by norm_num), add_neg_cancel, Real.rpow_zero]
-  -- σ_e(P) ≤ μ_P / μ(A) ≤ μ_P 2^{a₂L} ≤ 2^{-δK}
+
   have hle1 : (∑ g' ∈ A.filter (fun g' => π.P g' = pt.1), π.μ g') / ∑ g' ∈ A, π.μ g' ≤
       μP * 2 ^ a2L := by
     rw [div_le_iff₀ hAp]
@@ -929,7 +829,6 @@ theorem single_exc (hH : π.Hyp) (hδ : 0 < π.δK) {n l : ℕ} (hl : l < n) {g 
           mul_le_mul_of_nonneg_left (h2am.trans hA) (mul_nonneg hμP h2pos.le)
   linarith
 
-/-- `E #(heavy singletons) ≤ n ℙ(exception)`. -/
 theorem Nsing_le (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) (a0 L : ℝ)
     (hpt : ∀ p, (∑ g' ∈ univ.filter (fun g' => π.P g' = p), π.μ g') *
       2 ^ ((1 - (1 - a0) / 2) * L) ≤ 2 ^ (-π.δK)) :
@@ -962,17 +861,12 @@ theorem Nsel_le (n : ℕ) (π : Proc N Φ C) : Nsel π n ≤ n := by
               sum_le_sum fun l _ => by split_ifs <;> norm_num
           _ = n := by rw [sum_const, card_range, nsmul_eq_mul, mul_one]
     _ = n := Ex_const π _
-
 end Single
-
-/-! ## The family of processes -/
 
 section Fam
 
 variable {Θ : Type}
 
-/-- The process for the random choice `t`: shared input and parameters, the random data
-`th t`. -/
 def fam (I : Input N Φ C) (Pa : Params)
     (th : Θ → ℕ → C × List (SegRec N) → Fin (2 ^ Pa.J) × Fin (2 ^ Pa.J) × Fin Pa.nR) (t : Θ) :
     Proc N Φ C :=
@@ -983,13 +877,10 @@ variable (I : Input N Φ C) (Pa : Params)
 
 end Fam
 
-/-! ## The random choice -/
-
 section Avg
 
 variable {Θ : Type} [Fintype Θ] (w : Θ → ℝ)
 
-/-- Average over the random choice (weights `w`). -/
 def avg (f : Θ → ℝ) : ℝ := ∑ θ, w θ * f θ
 
 variable {w}
@@ -1015,11 +906,9 @@ theorem avg_nonneg (hw : ∀ θ, 0 ≤ w θ) {f : Θ → ℝ} (h : ∀ θ, 0 ≤
 
 variable {q Cq Cv C8 : ℝ}
 
-/-- The error of (6.2): `E_{5.2} + β ℓ_max (4·2^{-s} + ε_{4.3}/x)`. -/
 def err_eq6_2 (d E52 ellMax s x epsC43 : ℝ) : ℝ :=
   E52 + (1 - d) * ellMax * (4 * (2 : ℝ) ^ (-s) + epsC43 / x)
 
-/-- The error `n (|log₂ C_q|/q + |log₂ C_v| + |log₂ C₈|)` of (6.4). -/
 def errB (q Cq Cv C8 : ℝ) (n : ℕ) : ℝ :=
   n * (|Real.logb 2 Cq| / q + |Real.logb 2 Cv| + |Real.logb 2 C8|)
 
@@ -1041,7 +930,6 @@ theorem err_eq6_2_nonneg {d E52 ellMax s x epsC43 : ℝ} (hd1 : d < 1) (hE52 : 0
   have : 0 ≤ 1 - d := by linarith
   positivity
 
-/-- The hypotheses of (6.2) for every choice of the random data. -/
 structure HypEq6_2 (π : Θ → Proc N Φ C) (Pa : Params) (q Cq Cv C8 : ℝ) (n : ℕ)
     (d L E52 a0 epsC43 ellMax s x : ℝ) : Prop where
   hH : ∀ θ, (π θ).Hyp
@@ -1078,7 +966,6 @@ theorem HypEq6_2.Zc_eq {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} (hPa : 
     show (π θ).δK = Pa.δK from congrArg Params.δK (hPa θ),
     show (π θ).b0 = Pa.b0 from congrArg Params.b0 (hPa θ)]
 
-/-- (6.2) for one choice of the family. -/
 theorem HypEq6_2.path_end {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr) (θ : Θ) :
@@ -1092,7 +979,6 @@ theorem HypEq6_2.path_end {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L
     (e1 ▸ H.hC) (e3 ▸ H.hb) n d L E52 (H.h52 θ) a0 epsC43 (H.hC43a θ) (H.hC43b θ) ellMax
     (H.hellMax θ) H.hellMax0 s x H.hx H.hd0 H.hd1 H.hdq H.hL H.ha0 (hZ ▸ H.hc1) (hZ ▸ H.hc2)
 
-/-- **(6.2), averaged over the random choice.** -/
 theorem avg_eq6_2 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
@@ -1110,7 +996,6 @@ theorem avg_eq6_2 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 
       ≤ avg w (fun θ => d * Eell (π θ) n + err_eq6_2 d E52 ellMax s x epsC43) := avg_mono hw hθ
     _ = _ := by rw [avg_add, avg_smul, avg_const hw1]
 
-/-- The exceptional probability of §6.2, averaged. -/
 theorem avg_Pexc {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
@@ -1119,7 +1004,6 @@ theorem avg_Pexc {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 e
   have := avg_mono hw fun θ => (H.path_end R hR θ).1
   rwa [avg_const hw1] at this
 
-/-- (6.2) in the form used by (6.3) and (6.10): `E[-log₂ r_f] ≤ d E(t + v + z) + e_{6.2}`. -/
 theorem avg_eq6_2' {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
@@ -1135,15 +1019,12 @@ theorem avg_eq6_2' {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0
     exact sum_congr rfl fun θ _ => congrArg (w θ * ·) (Eell_eq (π := π θ) n)
   rwa [e] at this
 
-/-- The error `n (log₂ 6 + 2 b₀)` of (6.1). -/
 def err_eq6_1 (b0 : ℕ) (n : ℕ) : ℝ := n * (Real.logb 2 6 + 2 * b0)
-
 theorem err_eq6_1_nonneg (b0 n : ℕ) : 0 ≤ err_eq6_1 b0 n := by
   unfold err_eq6_1
   have : 0 ≤ Real.logb 2 6 := Real.logb_nonneg (by norm_num) (by norm_num)
   positivity
 
-/-- **(6.1)**, first part, averaged: `E z ≤ ℳ + 𝒟 + n (log₂ 6 + 2 b₀)`. -/
 theorem avg_eq6_1 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x) :
@@ -1160,7 +1041,6 @@ theorem avg_eq6_1 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 
   have := avg_mono hw h
   rwa [avg_add, avg_add, avg_const hw1] at this
 
-/-- `E #(heavy singletons) ≤ n ℙ(exception)`, averaged (§6.2). -/
 theorem avg_Nsing {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
@@ -1174,10 +1054,6 @@ theorem avg_Nsing {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 
   rw [avg_smul] at h
   exact h.trans (mul_le_mul_of_nonneg_left (avg_Pexc hw hw1 H R hR) (Nat.cast_nonneg n))
 
-/-- **(6.3)** on the concrete model, averaged over the random choice (`LowerBound.eq6_3`):
-`E(v + z) ≤ C₁₁ (C W_* + (d - 1/q) L' + e_{6.1} + e_B + e_{6.2})`, `C₁₁ = (1 + 2/(1-d)) (1 + 2C₇)`,
-`L' = a₀ L + ε_{4.3}` (bound of `E t`), `e_{6.1} = n (log₂ 6 + 2 b₀)`.  Explicit hypothesis: `hDsel`
-(`E Σ_sel D ≤ C₇ W_*`, from §6.1 and §4.3; see `avg_Dsel_eq`). -/
 theorem eq6_3 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
@@ -1190,7 +1066,7 @@ theorem eq6_3 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC
   have e1 : ∀ θ, (π θ).Cc = Pa.Cc := fun θ => congrArg Params.Cc (H.hPa θ)
   have e2 : ∀ θ, (π θ).δK = Pa.δK := fun θ => congrArg Params.δK (H.hPa θ)
   have hδ : ∀ θ, 0 < (π θ).δK := fun θ => (e2 θ).symm ▸ H.hδ
-  -- (6.4), averaged
+
   have hlow : (1 / q) * avg w (fun θ => Et (π θ) n) + avg w (fun θ => Ev (π θ) n) -
       errB q Cq Cv C8 n ≤ avg w (fun θ => Erf (π θ) n) := by
     have h : ∀ θ, (1 / q) * Et (π θ) n + Ev (π θ) n - errB q Cq Cv C8 n ≤ Erf (π θ) n := by
@@ -1201,7 +1077,7 @@ theorem eq6_3 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC
     have := avg_mono hw h
     rwa [avg_sub, avg_add, avg_smul, avg_const hw1] at this
   have hup := avg_eq6_2' hw hw1 H R hR
-  -- E t ≤ a₀ L + ε_{4.3}
+
   have hEt : avg w (fun θ => Et (π θ) n) ≤ a0 * L + epsC43 := by
     have := avg_mono hw (fun θ => (Et_le (π := π θ) n).trans (H.hC43b θ))
     rwa [avg_const hw1] at this
@@ -1220,10 +1096,6 @@ theorem eq6_3 {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC
     (errB_nonneg H.hq n) (err_eq6_2_nonneg H.hd1 H.hE52 H.hellMax0 H.hx H.heps) (err_eq6_1_nonneg _ _)
     hlow hup (avg_eq6_1 hw hw1 H) hM hDd
 
-/-- **Theorem 2.2** on the concrete model, averaged over the random choice (`LowerBound.eq6_10`, `thm2_2_lower`):
-`ℋ ≥ h_* W_*`, `h_* = β g₀ / 2`.  Explicit hypotheses: `hL53` (Lemma 5.3), `hEq6_8` ((6.8)), `hsel`
-(`E Σ_sel D ≥ g₀ W_*`, §4.3 with §6.1; see `avg_Dsel_eq`), `hpt` (point masses, §6.2), and the
-error budget `hq'`, `herr`, `hsmall` (parameter choice). -/
 theorem thm2_2_lower {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
     (H : HypEq6_2 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
@@ -1270,9 +1142,6 @@ theorem thm2_2_lower {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 
     H.hdq h611 hCbig (avg_nonneg hw fun θ => Dover_nonneg (H.hH θ) (hδ θ) n)
     (avg_nonneg hw fun θ => Ev_nonneg (π := π θ) n) hEt hMD hq' herr hsmall
 
-/-- **The scales of §6.1** in the average: if the input is shared by the family and the scale of
-every segment has mean `D̄` over the random choice (whatever the flag; §6.1: `D` independent
-of the history), then `E Σ_sel D = D̄ E #(selected segments)`. -/
 theorem avg_Dsel_eq {π : Θ → Proc N Φ C} (I : Input N Φ C) (hI : ∀ θ, (π θ).toInput = I)
     (Dbar : ℝ) (hDbar : ∀ l g, avg w (fun θ => (π θ).Dsc l g) = Dbar) (θ0 : Θ) (n : ℕ) :
     avg w (fun θ => Dsel (π θ) n) = Dbar * Nsel (π θ0) n := by

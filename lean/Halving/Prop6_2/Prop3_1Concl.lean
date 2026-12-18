@@ -2,10 +2,6 @@ module
 
 public import Halving.Prop6_2.Prop3_1Hyp
 
-/-!
-# Proposition 6.2: Proposition 3.1 at the start of the segments, `ℛ_j(f)` and the conclusion
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -28,7 +24,6 @@ variable {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {θs : ℝ}
   {ky : C → ℤ} (hL : Link π T θs dep ky)
 
 include hL in
-/-- The final cell of the segment in the dyadic coordinates of its start cell. -/
 theorem link_end (l : ℕ) (g : Φ) :
     π.sc (π.cOf l g) = π.sc (c0 π l g) +
         (((ky (π.cOf l g) : ℝ) - 2 ^ nE π l g dep * ky (c0 π l g)) / 2 ^ nE π l g dep) *
@@ -90,8 +85,6 @@ theorem dleft_end (l : ℕ) (g : Φ) :
 
 end End
 
-/-! ## `ℛ_j(f)` of the process lies in `ℛ_j(f)` of (3.3) -/
-
 theorem Rset_hist {π : Proc N Φ C} {l : ℕ} {g g' : Φ} {j : ℕ} (h : g' ∈ Rset π l g j) :
     π.hist l g' = π.hist l g :=
   (mem_filter.1 h).2.1
@@ -121,7 +114,7 @@ theorem Rset_sub {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {θ
   have hsN : sN π l g' g' = sN π l g g' := by rw [sN_hist e]
   have hxN : xN π l g' g' = xN π l g g' := by rw [xN_hist e]
   have hyN : yN π l g' g' = yN π l g g' := by rw [yN_hist e]
-  -- the slope cell of depth n
+
   have hd1 := dcell_end hH hL l g
   have hd2 := dcell_end hH hL l g'
   rw [hn, ec, hc0, hsN] at hd2
@@ -140,7 +133,7 @@ theorem Rset_sub {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {θ
   · unfold Covariance.Zfun
     simp only
     rw [hsN, hxN, hyN, hl2, hl1]
-    -- the difference of the intercepts
+
     obtain ⟨-, hwc⟩ := link_end hL l g
     have hw0 : 0 < π.wc (c0 π l g) := hH.wc_pos _
     obtain ⟨hρ0, -, -⟩ := Proc.hist_props hH l g
@@ -199,13 +192,6 @@ theorem mass_Rset_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ}
     exact Set.indicator_nonneg (fun f _ => div_nonneg (π.μ_pos f.1).le
       (d.hm_pos π.μ_pos g).le) f
 
-/-! ## Proposition 3.1 gives `Prop31At` -/
-
-/-- **Proposition 3.1 at the start of the segments.**  From Proposition 3.1 for fixed `B, C_B, K`
-(`P31Concl`, given by `exists_P31Concl`) and Proposition 4.5 on the selected segments (`h45`: at
-least `gK` good positions, `0 ≤ a_l ≤ ΛK`, the covering condition (3.4) with `a_* = a_l`), the
-hypotheses of §3 on every atom (`hHy`), `Prop31At` holds with `ν = c_* g/8` and the sets `Eset62`,
-`Xset62` chosen by Proposition 3.1. -/
 theorem prop31At_of {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {θs : ℝ}
     {dep : C → ℕ} {ky : C → ℤ} (hL : Link π T θs dep ky)
     {α γ gg κx Λ ε : ℝ} {r0 B : ℕ} {CB : ℝ} {K : ℕ}

@@ -2,21 +2,6 @@ module
 
 public import Mathlib
 
-/-!
-# §5.1: chains, the combinatorial part
-
-* Abstract successor chains: a finite edge set `E` with endpoints `src`, `dst`, a partial
-  successor `nxt` linking an edge to a later edge starting where it ends, injective on `E`.
-  The maximal successor paths are indexed by the *heads* (edges that are no successor); their
-  number equals the number of edges without successor, every edge lies on the path of some head,
-  and for a relation `le` increasing along edges and a predicate `Q` convex for `le`, the number
-  of edges with exactly one end in `Q` is at most twice the number of paths meeting `Q`.
-* Flows along a state sequence `M : ℕ → Finset V`: on each step `k ∈ R` the lost points
-  `M k \ M (k+1)` are sent injectively by `π k` to the gained points; for a label set `U` the
-  marker moves inside `U` form successor chains, whose number is at most the number of gaining
-  points of `U` plus the number of moves leaving `U`.
--/
-
 @[expose] public section
 
 namespace Halving.Marks.Chain
@@ -27,7 +12,6 @@ section Abstract
 
 variable {ι V : Type*}
 
-/-- `i`-fold iterate of a partial successor map. -/
 def iter (nxt : ι → Option ι) : ℕ → ι → Option ι
   | 0, e => some e
   | i + 1, e => (nxt e).bind (iter nxt i)
@@ -54,7 +38,6 @@ theorem iter_succ' (nxt : ι → Option ι) (i : ℕ) (e : ι) :
     show (nxt a).bind (iter nxt 0) = nxt a
     cases nxt a <;> rfl
 
-/-- The successor path from `e`, with at most `n` further steps. -/
 def follow (nxt : ι → Option ι) : ℕ → ι → List ι
   | 0, e => [e]
   | n + 1, e => e :: (match nxt e with
@@ -77,11 +60,9 @@ theorem follow_ne_nil (nxt : ι → Option ι) (n : ℕ) (e : ι) : ∃ t, follo
     | none => exact ⟨[], follow_succ_none n h⟩
     | some e' => exact ⟨_, follow_succ_some n h⟩
 
-/-- Points of the path from `e`: its first source, then the successive targets. -/
 def pts (src dst : ι → V) (nxt : ι → Option ι) (n : ℕ) (e : ι) : List V :=
   src e :: (follow nxt n e).map dst
 
-/-- Hypotheses on a successor map. -/
 structure NxtSpec (E : Finset ι) (src dst : ι → V) (τ : ι → ℕ) (nxt : ι → Option ι) : Prop where
   mem : ∀ e ∈ E, ∀ e', nxt e = some e' → e' ∈ E
   link : ∀ e ∈ E, ∀ e', nxt e = some e' → src e' = dst e
@@ -174,7 +155,6 @@ theorem NxtSpec.iter_mem (hs : NxtSpec E src dst τ nxt) :
     | none => rw [hn] at h; simp at h
     | some e' => rw [hn] at h; exact hs.iter_mem i e' a (hs.mem e he e' hn) h
 
-/-- Heads: edges of `E` that are the successor of no edge of `E`. -/
 def heads [DecidableEq ι] (E : Finset ι) (nxt : ι → Option ι) : Finset ι :=
   E.filter fun h => ∀ e ∈ E, nxt e ≠ some h
 
@@ -222,7 +202,6 @@ theorem NxtSpec.iter_le_succ (hs : NxtSpec E src dst τ nxt) (le : V → V → P
     have := hs.iter_le le hrefl htrans hle d a' b (hs.mem a ha a' hn) h
     rwa [hs.link a ha a' hn] at this
 
-/-- Two edges on the path of the same head, the first strictly before the second. -/
 theorem NxtSpec.order_of_iter (hs : NxtSpec E src dst τ nxt) (le : V → V → Prop)
     (hrefl : ∀ a, le a a) (htrans : ∀ a b c, le a b → le b c → le a c)
     (hle : ∀ e ∈ E, le (src e) (dst e)) {h e₁ e₂ : ι} (hh : h ∈ E) {i₁ i₂ : ℕ}
@@ -235,8 +214,6 @@ theorem NxtSpec.order_of_iter (hs : NxtSpec E src dst τ nxt) (le : V → V → 
   exact hs.iter_le_succ le hrefl htrans hle _ e₁ e₂ he₁ this
 
 open Classical in
-/-- The crossing count: edges with exactly one end in a `le`-convex set `Q` are at most twice the
-heads whose path meets `Q`. -/
 theorem NxtSpec.card_cross_le [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) (n : ℕ) (hn : ∀ e ∈ E, τ e ≤ n)
     (le : V → V → Prop) (hrefl : ∀ a, le a a) (htrans : ∀ a b c, le a b → le b c → le a c)
     (hle : ∀ e ∈ E, le (src e) (dst e)) (Q : V → Prop)
@@ -251,7 +228,7 @@ theorem NxtSpec.card_cross_le [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) (
     exact (hr e he).choose_spec
   have hHE : ∀ h ∈ heads E nxt, h ∈ E := fun h hh => (mem_filter.1 hh).1
   set HQ := (heads E nxt).filter fun h => ∃ P ∈ pts src dst nxt n h, Q P
-  -- incoming and outgoing crossings
+
   have hIn : (E.filter fun e => ¬ Q (src e) ∧ Q (dst e)).card ≤ HQ.card := by
     apply card_le_card_of_injOn hd
     · intro e he
@@ -307,7 +284,6 @@ theorem NxtSpec.card_cross_le [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) (
     _ ≤ 2 * HQ.card := by omega
 
 open Classical in
-/-- The number of heads equals the number of edges without successor. -/
 theorem NxtSpec.card_heads [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) :
     (heads E nxt).card = (E.filter fun e => nxt e = none).card := by
   have h1 := card_filter_add_card_filter_not (s := E) (fun h => ∀ e ∈ E, nxt e ≠ some h)
@@ -342,13 +318,10 @@ section Flow
 
 variable {V : Type*} [DecidableEq V]
 
-/-- Points lost at step `k`. -/
 def Ls (M : ℕ → Finset V) (k : ℕ) : Finset V := M k \ M (k + 1)
 
-/-- Points gained at step `k`. -/
 def Gs (M : ℕ → Finset V) (k : ℕ) : Finset V := M (k + 1) \ M k
 
-/-- A property true at `a` and false at `b ≥ a` changes from true to false at some step. -/
 theorem exists_switch (p : ℕ → Prop) {a b : ℕ} (hab : a ≤ b) (ha : p a) (hb : ¬ p b) :
     ∃ k, a ≤ k ∧ k < b ∧ p k ∧ ¬ p (k + 1) := by
   induction b with
@@ -372,7 +345,6 @@ theorem exists_entry (M : ℕ → Finset V) {g : V} {a b : ℕ} (hab : a ≤ b) 
   obtain ⟨k, h1, h2, h3, h4⟩ := exists_switch (fun k => g ∉ M k) hab ha (by simpa using hb)
   exact ⟨k, h1, h2, by simp only [not_not] at h4; simp [Gs, h3, h4]⟩
 
-/-- Hypotheses on a flow along the state sequence `M`. -/
 structure FlowSpec (M : ℕ → Finset V) (R : Finset ℕ) (π : ℕ → V → V) : Prop where
   maps : ∀ k ∈ R, ∀ l ∈ Ls M k, π k l ∈ Gs M k
   inj : ∀ k ∈ R, ∀ l₁ ∈ Ls M k, ∀ l₂ ∈ Ls M k, π k l₁ = π k l₂ → l₁ = l₂
@@ -380,13 +352,10 @@ structure FlowSpec (M : ℕ → Finset V) (R : Finset ℕ) (π : ℕ → V → V
 
 variable (M : ℕ → Finset V) (R : Finset ℕ) (π : ℕ → V → V) (U : Finset V)
 
-/-- Moves inside `U`: step `k ∈ R`, lost point `l ∈ U` sent into `U`. -/
 def fE : Finset (ℕ × V) := (R ×ˢ U).filter fun e => e.2 ∈ Ls M e.1 ∧ π e.1 e.2 ∈ U
 
-/-- Later steps of `R` at which the target of the move `e` is lost. -/
 def fS (e : ℕ × V) : Finset ℕ := R.filter fun k => e.1 < k ∧ π e.1 e.2 ∈ Ls M k
 
-/-- The successor of a move: the next loss of its target, if it is a move inside `U`. -/
 noncomputable def fnxt (e : ℕ × V) : Option (ℕ × V) :=
   if hS : (fS M R π e).Nonempty then
     (if π ((fS M R π e).min' hS) (π e.1 e.2) ∈ U then some ((fS M R π e).min' hS, π e.1 e.2)
@@ -394,7 +363,6 @@ noncomputable def fnxt (e : ℕ × V) : Option (ℕ × V) :=
   else none
 
 variable {M R π U}
-
 theorem mem_fE {e : ℕ × V} :
     e ∈ fE M R π U ↔ e.1 ∈ R ∧ e.2 ∈ U ∧ e.2 ∈ Ls M e.1 ∧ π e.1 e.2 ∈ U := by
   simp [fE, and_assoc]
@@ -425,7 +393,6 @@ theorem FlowSpec.same_target (hF : FlowSpec M R π) {e₁ e₂ : ℕ × V} (h₁
   have := hF.inj _ h₁.1 _ h₁.2.2.1 e₂.2 (hk ▸ h₂.2.2.1) (by rw [hg, hk])
   exact Prod.ext hk this
 
-/-- Two moves with the same target whose next losses coincide (or both are absent) are equal. -/
 theorem FlowSpec.inj_of_next (hF : FlowSpec M R π) {e₁ e₂ : ℕ × V} (h₁ : e₁ ∈ fE M R π U)
     (h₂ : e₂ ∈ fE M R π U) (hg : π e₁.1 e₁.2 = π e₂.1 e₂.2)
     (hnext : ∀ k ∈ fS M R π e₁, ∀ k' ∈ fS M R π e₂, (∀ j ∈ fS M R π e₁, k ≤ j) →
@@ -483,8 +450,6 @@ theorem FlowSpec.nxtSpec (hF : FlowSpec M R π) :
     rw [← a1, ← a2]; exact hk
 
 open Classical in
-/-- Tail count: moves inside `U` without successor are at most the gaining points of `U` plus the
-moves leaving `U`. -/
 theorem FlowSpec.card_tails (hF : FlowSpec M R π) :
     ((fE M R π U).filter fun e => fnxt M R π U e = none).card ≤
       (U.filter fun g => ∃ k ∈ R, g ∈ Gs M k).card +
@@ -533,7 +498,6 @@ theorem FlowSpec.card_tails (hF : FlowSpec M R π) :
       rw [← a1, ← a2]; exact hf.1
 
 open Classical in
-/-- The chains of a flow inside `U`. -/
 theorem FlowSpec.chains (hF : FlowSpec M R π) (n : ℕ) (hn : ∀ k ∈ R, k ≤ n) :
     ∃ (H : Finset (ℕ × V)) (ch : ℕ × V → List V),
       H.card ≤ (U.filter fun g => ∃ k ∈ R, g ∈ Gs M k).card +

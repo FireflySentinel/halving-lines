@@ -4,30 +4,16 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Algebra.Field.GeomSum
 
-/-!
-# §6.3, Lemma 3.3: numerical lemmas
-
-The scale distribution of §6.1, the origin-end density and the factor `1/ln 2` at the end of the
-second flag, the estimates used when discarding horizontal positions and the lower bound for both
-horizontal children (all in the proof of Proposition 6.2), and the final choice of `R` and `K` in
-Lemma 3.3.
-
-Notation: `a` stands for `δK`, so that `D_h = a·2^{-h}` (`h < R`).
--/
-
 @[expose] public section
 
 namespace Halving.MutualInfo
 
 open Finset Real
 
-/-- The scale `D_h = a · 2^{-h}` of §6.1, with `a = δK`. -/
 noncomputable def Dsc (a : ℝ) (h : ℕ) : ℝ := a / 2 ^ h
 
-/-- `Z = ∑_{h<R} 1 / D_h`. -/
 noncomputable def Zsc (a : ℝ) (R : ℕ) : ℝ := ∑ h ∈ range R, 1 / Dsc a h
 
-/-- `Pr(D = D_h) = 1 / (Z D_h)`. -/
 noncomputable def piSc (a : ℝ) (R : ℕ) (h : ℕ) : ℝ := 1 / (Zsc a R * Dsc a h)
 
 theorem Zsc_eq {a : ℝ} (ha : 0 < a) (R : ℕ) : Zsc a R = (2 ^ R - 1) / a := by
@@ -45,8 +31,6 @@ theorem Zsc_pos {a : ℝ} (ha : 0 < a) {R : ℕ} (hR : 0 < R) : 0 < Zsc a R := b
   have : (1:ℝ) < 2 ^ R := one_lt_pow₀ (by norm_num) hR.ne'
   exact div_pos (by linarith) ha
 
-/-- Proposition 6.2: the origin-end density.  If the value `u` is counted at scale `D_h` only when
-`u ≤ C·D_h`, its mean over the scale distribution is at most `2C / Z`. -/
 theorem origin_density {a : ℝ} (ha : 0 < a) {R : ℕ} (hR : 0 < R) {C u : ℝ} (hC : 0 < C)
     (hu : 0 ≤ u) (cnt : ℕ → Prop) [DecidablePred cnt]
     (hcnt : ∀ h, cnt h → u ≤ C * Dsc a h) :

@@ -4,27 +4,6 @@ public import Halving.Likelihood.Prob
 public import Halving.Likelihood.Num
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
-/-!
-# §3.3: the likelihood ratio of Lemma 3.4 (ii)
-
-Fix a major angle prefix `S_k` and a depth `i` among the next `B` levels.  Write `s = S_i`.  The
-partitions `G_j = g j` (nested in `j`) are refined by `gF = (P, S_k)`, and given `S_k` the variable
-`s` takes at most `2^B` values.  With `p_j(V) = σ(S_i = V | G_j)`, `p_∞(V) = σ(S_i = V | P, S_k)` and
-`p^*(V) = max_{j ≤ N} p_j(V)`, the exceptional event `RatioExc` is `p_j(S_i) > 2^u p_∞(S_i)` for some
-`j ≤ N`.  The proof:
-
-* maximal inequality `σ(p^*(V) > t) ≤ m_V / t` with `m_V = σ(S_i = V)` (`mass_pmax_gt_le`);
-* integrating over `0 < t < 1`: `E[p^*(V)] ≤ m_V (1 + ln(1/m_V))` (`ex_eq_integral_mass`,
-  `integral_tail_le`), and summing over at most `2^B` values: `∑_V E[p^*(V)] ≤ 1 + B ln 2`
-  (`entropy_sum_le`);
-* given `P, S_k` the chance of sampling a `V` with `p_∞(V) < 2^{-u} p^*(V)` is at most
-  `2^{-u} ∑_V p^*(V)` (`mass_val_ratio_le`).
-
-So the mass of `RatioExc` is at most `2^{-u} (1 + B ln 2)` times the total
-(`mass_ratioExc_le_of_vals`), and off it `-log σ(S_i | G_j) ≥ -log σ(S_i | P, S_k) - u`
-(`info_of_not_ratioExc`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -35,17 +14,13 @@ open Finset
 
 variable {Ω : Type*} [Fintype Ω]
 
-/-- `σ(s = v | g)` at `ω`. -/
 noncomputable def pv {β κ : Type*} (μ : Ω → ℝ) (g : Ω → β) (s : Ω → κ) (v : κ) (ω : Ω) : ℝ :=
   cavg μ g (ind fun x => s x = v) ω
 
-/-- At the value `v`: `p_j(v) > 2^u p_∞(v)` for some `j ≤ N`. -/
 def RatioAt {γ δ κ : Type*} (μ : Ω → ℝ) (s : Ω → κ) (g : ℕ → Ω → γ) (gF : Ω → δ)
     (N : ℕ) (u : ℝ) (v : κ) (ω : Ω) : Prop :=
   ∃ j ≤ N, (2:ℝ) ^ u * pv μ gF s v ω < pv μ (g j) s v ω
 
-/-- The exceptional event of Lemma 3.4 (ii): `-log σ(S_i | G_j) < -log σ(S_i | P, S_k) - u` for some
-`j ≤ N`, i.e. `p_j(S_i) > 2^u p_∞(S_i)` (this is `RatioAt … (S_i) ω`). -/
 def RatioExc {γ δ κ : Type*} (μ : Ω → ℝ) (s : Ω → κ) (g : ℕ → Ω → γ) (gF : Ω → δ)
     (N : ℕ) (u : ℝ) (ω : Ω) : Prop :=
   ∃ j ≤ N, (2:ℝ) ^ u * pv μ gF s (s ω) ω < pv μ (g j) s (s ω) ω
@@ -62,7 +37,6 @@ theorem pv_own_pos {β κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)
     {ω : Ω} (hω : 0 < μ ω) : 0 < pv μ g s (s ω) ω :=
   cavg_ind_pos hμ g hω (E := fun x => s x = s ω) rfl
 
-/-- `p^*(v) = max_{j ≤ N} σ(s = v | g j)`. -/
 noncomputable def pmax {γ κ : Type*} (μ : Ω → ℝ) (s : Ω → κ) (g : ℕ → Ω → γ) (N : ℕ) (v : κ)
     (ω : Ω) : ℝ :=
   (Finset.range (N+1)).sup'
@@ -95,7 +69,6 @@ theorem pmax_le_one {γ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω
   intro j _
   exact pv_le_one hμ (g j) s v ω
 
-/-- The maximal inequality: `t · σ(p^*(v) > t) ≤ σ(s = v)`. -/
 theorem mass_pmax_gt_le {γ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (s : Ω → κ)
     (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j)) (N : ℕ) (v : κ) (t : ℝ) :
     t * mass μ (fun ω => t < pmax μ s g N v ω) ≤ mass μ (fun x => s x = v) := by
@@ -127,7 +100,6 @@ theorem antitone_ind_lt (f : Ω → ℝ) (ω : Ω) :
   · rw [ind_neg (E := fun x => b < f x) hb]
     exact ind_nonneg _ _
 
-/-- `∫_0^1 1{t < c} dt = c` for `0 ≤ c ≤ 1`. -/
 theorem integral_ind_lt (f : Ω → ℝ) (ω : Ω) (h0 : 0 ≤ f ω) (h1 : f ω ≤ 1) :
     ∫ t in (0:ℝ)..1, ind (fun x => t < f x) ω = f ω := by
   have hII : ∀ a b : ℝ,
@@ -150,7 +122,6 @@ theorem integral_ind_lt (f : Ω → ℝ) (ω : Ω) (h0 : 0 ≤ f ω) (h1 : f ω 
       exact ind_pos (E := fun x => t < f x) (lt_of_le_of_ne hmem.2 ht)
   rw [hleft, hright, add_zero]
 
-/-- Layer cake: `E[f] = ∫_0^1 σ(f > t) dt` for `0 ≤ f ≤ 1`. -/
 theorem ex_eq_integral_mass (μ : Ω → ℝ) (f : Ω → ℝ) (h0 : ∀ ω, 0 ≤ f ω) (h1 : ∀ ω, f ω ≤ 1) :
     ex μ f = ∫ t in (0:ℝ)..1, mass μ (fun ω => t < f ω) := by
   have hint : ∀ ω, IntervalIntegrable (fun t : ℝ => μ ω * ind (fun x => t < f x) ω) volume 0 1 :=
@@ -161,8 +132,6 @@ theorem ex_eq_integral_mass (μ : Ω → ℝ) (f : Ω → ℝ) (h0 : ∀ ω, 0 �
   intro ω _
   rw [intervalIntegral.integral_const_mul, integral_ind_lt f ω (h0 ω) (h1 ω)]
 
-/-- Integrating the tail bound `σ(p > t) ≤ min(M, m / t)` over `0 < t < 1`:
-`∫_0^1 σ(p > t) dt ≤ m (1 + ln(M/m))`. -/
 theorem integral_tail_le (φ : ℝ → ℝ) (hanti : Antitone φ) (m M : ℝ) (hm : 0 < m)
     (hmM : m ≤ M) (htail : ∀ t, 0 < t → t * φ t ≤ m) (hM : ∀ t, φ t ≤ M) :
     ∫ t in (0:ℝ)..1, φ t ≤ m * (1 + Real.log (M / m)) := by
@@ -194,9 +163,6 @@ theorem integral_tail_le (φ : ℝ → ℝ) (hanti : Antitone φ) (m M : ℝ) (h
 
 end LayerCake
 
-/-- One value `v`: the samples with `s = v` and `p_j(v) > 2^u p_∞(v)` for some `j ≤ N` have mass at
-most `2^{-u} E[p^*(v)]`.  The event `RatioAt … v` is determined by `gF`, so by the tower property
-its mass with `s = v` is `E[1_{RatioAt} p_∞(v)]`, and on it `p_∞(v) < 2^{-u} p^*(v)`. -/
 theorem mass_val_ratio_le {γ δ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (s : Ω → κ)
     (g : ℕ → Ω → γ) (gF : Ω → δ) (N : ℕ) (hF : ∀ j ≤ N, Meas gF (g j)) (u : ℝ) (v : κ) :
     mass μ (fun ω => s ω = v ∧ RatioAt μ s g gF N u v ω)
@@ -237,7 +203,6 @@ theorem mass_val_ratio_le {γ δ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 
           exact mul_nonneg (Real.rpow_nonneg (by norm_num) _) (pmax_nonneg hμ s g N v ω)
     _ = (2:ℝ) ^ (-u) * ex μ (pmax μ s g N v) := ex_const_mul _ _ _
 
-/-- `E[p^*(v)] ≤ m_v (1 + ln(M/m_v))` with `m_v = σ(s = v)`, `M` the total mass. -/
 theorem ex_pmax_le {γ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (s : Ω → κ)
     (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j)) (N : ℕ) (v : κ)
     (hm : 0 < mass μ (fun x => s x = v)) :
@@ -247,9 +212,6 @@ theorem ex_pmax_le {γ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)
   exact integral_tail_le _ (antitone_mass_gt hμ _) _ _ hm (mass_le_univ hμ _)
     (fun t _ => mass_pmax_gt_le hμ s g hnest N v t) (fun _ => mass_le_univ hμ _)
 
-/-- Lemma 3.4 (ii) for one pair `(k, i)`.  If `s` takes its values in a set `T`
-of at most `2^B` elements on the support of `μ`, the mass of `RatioExc` is at most
-`2^{-u} (1 + B ln 2)` times the total mass. -/
 theorem mass_ratioExc_le_of_vals {γ δ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (s : Ω → κ)
     (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j)) (gF : Ω → δ) (N : ℕ)
     (hF : ∀ j ≤ N, Meas gF (g j)) (B : ℕ) (T : Finset κ) (hT : T.card ≤ 2 ^ B)
@@ -319,8 +281,6 @@ theorem mass_ratioExc_le_of_vals {γ δ κ : Type*} {μ : Ω → ℝ} (hμ : ∀
     _ = ratioBound B u * mass μ (fun _ => True) := by
         unfold ratioBound; ring
 
-/-- Lemma 3.4 (ii): off `RatioExc`, for every `j ≤ N`,
-`-log σ(S_i | g j) ≥ -log σ(S_i | gF) - u`. -/
 theorem info_of_not_ratioExc {γ δ κ : Type*} {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (s : Ω → κ)
     (g : ℕ → Ω → γ) (gF : Ω → δ) (N : ℕ) (u : ℝ) {ω : Ω} (hω : 0 < μ ω)
     (hne : ¬ RatioExc μ s g gF N u ω) {j : ℕ} (hj : j ≤ N) :

@@ -2,17 +2,6 @@ module
 
 public import Halving.Segments.Selection
 
-/-!
-# §4.3: properties of the segments on the flag tree
-
-* `mc_congr`: the number of major positions before a level `i ≤ p + 1` is determined by the slope
-  cell at level `p`.
-* `sel_congr`: whether the segment ending before `p` is selected is determined by `P` and the
-  slope cell at level `p` (Proposition 4.5: selection depends only on `P` and the slope prefix
-  through the end of the segment).
-* `nM_le`: every path has at most `Θ/c₀ + 1` major positions, `c₀ = -log₂(1 - λ₀)`.
--/
-
 @[expose] public section
 
 namespace Halving.Segments
@@ -26,7 +15,6 @@ namespace FlagTree
 
 variable {Ω : Type*} [Fintype Ω] (T : FlagTree Ω) {β : Type*} (P : Ω → β)
 
-/-- The number of major positions before a level `i ≤ p + 1` is read off the slope cell at `p`. -/
 theorem mc_congr (τ : Ω → ℕ) (lam0 : ℝ) (good : ℕ → Ω → Prop) {p : ℕ} {ω ω' : Ω}
     (h : T.key p ω' = T.key p ω) {i : ℕ} (hi : i ≤ p + 1) :
     (T.pathOf τ lam0 good ω').mc i = (T.pathOf τ lam0 good ω).mc i := by
@@ -37,7 +25,6 @@ theorem mc_congr (τ : Ω → ℕ) (lam0 : ℝ) (good : ℕ → Ω → Prop) {p 
   show lam0 ≤ T.sb k ω' ↔ lam0 ≤ T.sb k ω
   rw [T.sb_congr (T.key_eq_of_le (show k ≤ p by have := mem_range.1 hk; omega) h)]
 
-/-- **The selection is decided by `P` and the slope cell at the end of the segment.** -/
 theorem sel_congr (τ : Ω → ℕ) (hτ : T.IsStop τ) (lam0 : ℝ) (good : ℕ → Ω → Prop)
     (hgoodc : ∀ i ω ω', ω' ∈ T.cellP P i ω → (good i ω' ↔ good i ω))
     {p : ℕ} {ω ω' : Ω} (h : ω' ∈ T.cellP P p ω) (K B : ℕ) (g ν Λ : ℝ) :
@@ -74,7 +61,6 @@ theorem sel_congr (τ : Ω → ℕ) (hτ : T.IsStop τ) (lam0 : ℝ) (good : ℕ
   rw [hgf, hinfo, hcov, hmc p (by omega)]
   exact and_congr (hτ p ω ω' hk) (and_congr_left' (hg p le_rfl))
 
-/-- **The number of major positions** of every path is at most `Θ/c₀ + 1`. -/
 theorem nM_le (τ : Ω → ℕ) (Θ : ℝ) (hΘ : 0 ≤ Θ) (hthr : ∀ ω i, i < τ ω → (2 : ℝ) ^ (-Θ) < T.cm i ω)
     (lam0 : ℝ) (hlam0 : 0 < lam0) (hlam01 : lam0 < 1) (good : ℕ → Ω → Prop) (ω : Ω) :
     ((T.pathOf τ lam0 good ω).nM : ℝ) ≤ Θ / (-logb 2 (1 - lam0)) + 1 := by
@@ -83,7 +69,6 @@ theorem nM_le (τ : Ω → ℕ) (Θ : ℝ) (hΘ : 0 ≤ Θ) (hthr : ∀ ω i, i 
   exact h
 
 end FlagTree
-
 end
 
 end Halving.Segments

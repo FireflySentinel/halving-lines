@@ -2,22 +2,12 @@ module
 
 public import Halving.Flags.Sampling
 
-/-!
-# §2.1, Lemma 2.4
-
-`m` disjoint designated windows, each of one-sided endpoint distance exactly `b = m^{-d+o(1)}`,
-`N` equal-mass points with `m^{10} ≤ N ≤ 2m^{10}`, `x` and all state slopes in `(0,1)`.  The
-hypotheses `hlow`, `hup` say `D(m) = m^{-d+o(1)}` (Lemma 2.3), `D(m)` being the supremum of the
-values `DVal m`.
--/
-
 @[expose] public section
 
 namespace Halving.Flags
 
 open Finset Filter
 
-/-- Lemma 2.4 for one `m`: from `β₀ ∈ DVal m` and `N` large, a setup with `b ≥ β₀/2`, `b ∈ DVal m`. -/
 theorem setup_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (hD : DVal m β0) (N : ℕ)
     (hNbig : 48 * (m : ℝ) < β0 ^ 2 * N) (hNβ : 16 ≤ β0 * N) :
     ∃ F : FlagSetup N, F.m = m ∧ β0 / 2 ≤ F.b ∧ DVal m F.b ∧ PairGeneric F.x F.y ∧
@@ -44,7 +34,6 @@ theorem rpow_neg_two_le {m : ℕ} (hm : 1 ≤ m) {e : ℝ} (he : e ≤ 2) :
     Real.rpow_le_rpow_of_exponent_le hm1 (by linarith)
   rwa [Real.rpow_neg (by positivity), Real.rpow_two, ← one_div] at this
 
-/-- The size conditions of `setup_of_dval` for `N = m^{10}`, `β₀ ≥ 1/(2m²)`, `m ≥ 6`. -/
 theorem size_ok {m : ℕ} (hm : 6 ≤ m) {β : ℝ} (hβ : 1 / (2 * (m : ℝ) ^ 2) ≤ β) :
     48 * (m : ℝ) < β ^ 2 * ((m ^ 10 : ℕ) : ℝ) ∧ 16 ≤ β * ((m ^ 10 : ℕ) : ℝ) := by
   have hm6 : (6 : ℝ) ≤ m := by exact_mod_cast hm
@@ -68,10 +57,6 @@ theorem size_ok {m : ℕ} (hm : 6 ≤ m) {β : ℝ} (hβ : 1 / (2 * (m : ℝ) ^ 
     norm_num at this ⊢
     linarith
 
-/-- **Lemma 2.4** (`lem:windows`).  If `D(m) = m^{-d+o(1)}` (in the form `hlow`, `hup`), there is one
-family of setups: a generic configuration (distinct `x`, distinct slopes of segments) of
-`m^{10} ≤ N ≤ 2m^{10}` points with `m` designated windows, `x` and all state slopes in `(0,1)`
-(for large `m`), and `b = m^{-d+o(1)}`. -/
 theorem lemma2_4 (d : ℝ) (hd1 : d ≤ 1)
     (hlow : ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop, ∃ β, DVal m β ∧ (m : ℝ) ^ (-(d + ε)) ≤ β)
     (hup : ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop, ∀ β, DVal m β → β ≤ (m : ℝ) ^ (-(d - ε))) :

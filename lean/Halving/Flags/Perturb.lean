@@ -2,35 +2,22 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-/-!
-# §2.1, Lemma 2.4: generic perturbation
-
-Finitely many lines `s ↦ s * x i - y i` (repetitions allowed) and finitely many slopes `s ∈ S` with
-separating values `θ s` (no line passes through `θ s` at `s`).  A small perturbation makes the
-`x` distinct, the crossing slopes of distinct pairs distinct, no crossing slope in `S`, and keeps
-every line on the same side of every `θ s`.
--/
-
 @[expose] public section
 
 namespace Halving.Flags
 
-/-- Crossing slope of the lines of `i` and `j`. -/
 noncomputable def cslope {N : ℕ} (x y : Fin N → ℝ) (i j : Fin N) : ℝ := (y j - y i) / (x j - x i)
 
 lemma cslope_comm {N : ℕ} (x y : Fin N → ℝ) (i j : Fin N) : cslope x y i j = cslope x y j i := by
   unfold cslope
   rw [← neg_div_neg_eq]
   congr 1 <;> ring
-
-/-- Genericity of the points indexed by `T`. -/
 def PGen {N : ℕ} (S : Finset ℝ) (T : Finset (Fin N)) (x y : Fin N → ℝ) : Prop :=
   (∀ i ∈ T, ∀ j ∈ T, i ≠ j → x i ≠ x j) ∧
   (∀ i ∈ T, ∀ j ∈ T, ∀ k ∈ T, ∀ l ∈ T, i ≠ j → k ≠ l → ¬((i = k ∧ j = l) ∨ (i = l ∧ j = k)) →
     cslope x y i j ≠ cslope x y k l) ∧
   (∀ i ∈ T, ∀ j ∈ T, i ≠ j → cslope x y i j ∉ S)
 
-/-- Every line stays on its side of every `θ s`. -/
 def PSide {N : ℕ} (S : Finset ℝ) (θ : ℝ → ℝ) (x0 y0 x y : Fin N → ℝ) : Prop :=
   ∀ s ∈ S, ∀ i, s * x i - y i ≠ θ s ∧ (θ s < s * x i - y i ↔ θ s < s * x0 i - y0 i)
 
@@ -135,8 +122,7 @@ lemma pgen_step {N : ℕ} (S : Finset ℝ) (θ : ℝ → ℝ) (x0 y0 x y : Fin N
   · intro i hi j hj k hk l hl hij hkl hne
     rcases hmem i hi with him | hiT <;> rcases hmem j hj with hjm | hjT
     · exact absurd (him.trans hjm.symm) hij
-    · -- i = m, j ∈ T
-      rcases hmem k hk with hkm | hkT <;> rcases hmem l hl with hlm | hlT
+    · rcases hmem k hk with hkm | hkT <;> rcases hmem l hl with hlm | hlT
       · exact absurd (hkm.trans hlm.symm) hkl
       · rw [him, hkm]
         refine key2 j hjT l hlT ?_
@@ -147,8 +133,7 @@ lemma pgen_step {N : ℕ} (S : Finset ℝ) (θ : ℝ → ℝ) (x0 y0 x y : Fin N
         intro hjk
         exact hne (Or.inr ⟨him.trans hlm.symm, hjk⟩)
       · rw [him]; exact key1 j hjT k hkT l hlT
-    · -- j = m, i ∈ T
-      rcases hmem k hk with hkm | hkT <;> rcases hmem l hl with hlm | hlT
+    · rcases hmem k hk with hkm | hkT <;> rcases hmem l hl with hlm | hlT
       · exact absurd (hkm.trans hlm.symm) hkl
       · rw [hjm, hkm, cslope_comm x' y' i m]
         refine key2 i hiT l hlT ?_
@@ -159,8 +144,7 @@ lemma pgen_step {N : ℕ} (S : Finset ℝ) (θ : ℝ → ℝ) (x0 y0 x y : Fin N
         intro hik
         exact hne (Or.inl ⟨hik, hjm.trans hlm.symm⟩)
       · rw [hjm, cslope_comm x' y' i m]; exact key1 i hiT k hkT l hlT
-    · -- i, j ∈ T
-      rcases hmem k hk with hkm | hkT <;> rcases hmem l hl with hlm | hlT
+    · rcases hmem k hk with hkm | hkT <;> rcases hmem l hl with hlm | hlT
       · exact absurd (hkm.trans hlm.symm) hkl
       · rw [hkm]; exact (key1 l hlT i hiT j hjT).symm
       · rw [hlm, cslope_comm x' y' k m]; exact (key1 k hkT i hiT j hjT).symm

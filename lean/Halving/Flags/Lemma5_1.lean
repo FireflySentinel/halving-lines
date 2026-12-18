@@ -4,12 +4,6 @@ public import Halving.Flags.AuxSystem
 public import Halving.Flags.Num
 public import Mathlib.Algebra.BigOperators.Field
 
-/-!
-# §5, Lemma 5.1, (5.1)
-
-`∑_J r(J,U)^q ≤ C_q r(I,U)^q` for pairwise disjoint intervals `J ⊆ I`, `q > p`.
--/
-
 @[expose] public section
 
 namespace Halving.Flags
@@ -180,7 +174,6 @@ theorem aux_blockAct {U : Finset (Fin N)} {I : Set ℝ} (hI : I.OrdConnected)
           · rintro ⟨h1, _, h3⟩; exact ⟨h1, h3⟩
           · rintro ⟨h1, h2⟩; exact ⟨h1, S.exSteps_mono hKI h1, h2⟩
 
-/-- Exchange blocks of disjoint intervals do not overlap. -/
 theorem block_order {J J' : Set ℝ} (hJ : J.OrdConnected) (hJ' : J'.OrdConnected)
     (hd : Disjoint J J') (h : (S.exSteps J).Nonempty) (h' : (S.exSteps J').Nonempty) :
     S.hi J h ≤ S.lo J' h' ∨ S.hi J' h' ≤ S.lo J h := by
@@ -207,7 +200,6 @@ namespace StepSys
 
 variable {N : ℕ}
 
-/-- `|A_K ∩ U| + #{exchanges in K with exactly one end in U}` (counted in points). -/
 noncomputable def Xc (S : StepSys N) (K : Set ℝ) (U : Finset (Fin N)) : ℝ :=
   ((S.active K ∩ U).card : ℝ) + (S.crossSteps K U).card
 
@@ -218,8 +210,6 @@ theorem Xc_eq_zero (S : StepSys N) {K : Set ℝ} (U : Finset (Fin N)) (h : S.exS
     S.Xc K U = 0 := by
   simp [Xc, S.active_eq_empty h, S.crossSteps_eq_empty U h]
 
-/-- (2.1) applied to the auxiliary system: for pairwise disjoint intervals `J ⊆ I`,
-`∑_J (μ(A_J ∩ U) + B(J,U))^q ≤ C_q (μ(A_I ∩ U) + B(I,U))^q` (in point units). -/
 theorem Xc_bound {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < q) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {N : ℕ} (S : StepSys N) (U : Finset (Fin N)) (I : Set ℝ),
       I.OrdConnected → ∀ (ι : Type) [Fintype ι] (J : ι → Set ℝ), (∀ i, (J i).OrdConnected) →
@@ -305,7 +295,6 @@ theorem B'_nonneg (I : Set ℝ) (U : Finset (Fin N)) : 0 ≤ F.B' I U := by
 theorem Bm_nonneg (I : Set ℝ) (U : Finset (Fin N)) : 0 ≤ F.Bm I U := by
   unfold StepSys.Bm; positivity
 
-/-- Each complete compressed step is counted in at most one of disjoint subintervals. -/
 theorem sum_B'_le (I : Set ℝ) (U : Finset (Fin N)) {ι : Type} [Fintype ι] (J : ι → Set ℝ)
     (hJI : ∀ i, J i ⊆ I) (hdisj : Pairwise fun i i' => Disjoint (J i) (J i')) :
     ∑ i, F.B' (J i) U ≤ F.B' I U := by
@@ -338,8 +327,6 @@ theorem r_nonneg (I : Set ℝ) (U : Finset (Fin N)) : 0 ≤ F.r I U := by
 
 end FlagSetup
 
-/-- **Lemma 5.1, (5.1).**  For `q > p` there is `C_q` such that for every `U` and pairwise disjoint
-intervals `J ⊆ I`, `∑_J r(J,U)^q ≤ C_q r(I,U)^q`. -/
 theorem lemma5_1_eq5_1 {p : ℝ} (hp : 1 ≤ p) (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {N : ℕ} (F : FlagSetup N) (U : Finset (Fin N)) (I : Set ℝ),
       I.OrdConnected → ∀ (ι : Type) [Fintype ι] (J : ι → Set ℝ), (∀ i, (J i).OrdConnected) →

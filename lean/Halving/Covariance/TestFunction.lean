@@ -2,26 +2,12 @@ module
 
 public import Halving.Covariance.Finite
 
-/-!
-# §3 of the paper, Lemma 3.2: the test function and the covariance
-
-The proof of Lemma 3.2 compares 𝔼[(a - ā) φ(w + a b₁)] under ρ₀ with the same expectation
-computed on the two verticals B₁, B₂.  Here φ(t) = t on [-h, h], φ is linear from ±h to 0 at ±R
-and vanishes outside [-R, R]; its slopes lie in [-κ, 1] with κ = h/(R - h) (phi_add_mono,
-phi_sub_mono).  For the law τ of a given T, with mean ā and variance V, the function
-C(t) = 𝔼_τ[(a - ā) φ(t + a Δ)] equals Δ V when |t| ≤ h - 1 and is at least -κ Δ V everywhere
-(covf_center, covf_lower); for Δ = 0 it vanishes (covf_zero).  Two slope sets of τ-mass at
-least ω at distance at least γ give V ≥ ω γ²/4 (var_lower).
--/
-
 @[expose] public section
 
 namespace Halving.Covariance
 
 open Finset
 
-/-- The test function of Lemma 3.2: t on [-h, h], linear to 0 at ±R, 0 outside [-R, R]
-(for κ = h/(R - h)). -/
 noncomputable def phi (κ R t : ℝ) : ℝ :=
   min (max t (min 0 (-(κ * (R + t))))) (max 0 (κ * (R - t)))
 
@@ -75,7 +61,6 @@ section Phi
 
 variable {κ R : ℝ}
 
-/-- The slopes of φ are at least -κ. -/
 theorem phi_add_mono (hκ : 0 ≤ κ) : Monotone fun t => phi κ R t + κ * t := by
   have hid : Monotone fun t : ℝ => t + κ * t := fun x y h => by
     show x + κ * x ≤ y + κ * y
@@ -98,7 +83,6 @@ theorem phi_add_mono (hκ : 0 ≤ κ) : Monotone fun t => phi κ R t + κ * t :=
       (mono_min_add (f := fun _ => 0) (g := fun t => -(κ * (R + t))) h0 hneg))
     (mono_max_add (f := fun _ => 0) (g := fun t => κ * (R - t)) h0 hpos)
 
-/-- The slopes of φ are at most 1. -/
 theorem phi_sub_mono (hκ : 0 ≤ κ) : Monotone fun t => t - phi κ R t := by
   have hid : Monotone fun t : ℝ => t - t := fun x y _ => by
     show x - x ≤ y - y
@@ -168,7 +152,6 @@ theorem phi_abs_le (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (hR : 0 ≤ R) (t : ℝ) 
     rw [phi_zero, sub_zero, sub_zero] at this
     linarith [not_le.1 ht]
 
-/-- φ(t) = t on [-h, h]. -/
 theorem phi_eq_self (hκ : 0 ≤ κ) {h : ℝ} (hκR : κ * (R - h) = h) {t : ℝ} (ht : |t| ≤ h) :
     phi κ R t = t := by
   rw [abs_le] at ht
@@ -192,7 +175,6 @@ theorem abs_mul_le_one_of {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) : |x * y
   rw [abs_mul]
   nlinarith [abs_nonneg x, abs_nonneg y]
 
-/-- x φ(u) is Lipschitz in (x, u) for |x| ≤ 1. -/
 theorem abs_mul_phi_sub (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (hR : 0 ≤ R) (x x' u u' : ℝ)
     (hx' : |x'| ≤ 1) :
     |x * phi κ R u - x' * phi κ R u'| ≤ R * |x - x'| + |u - u'| := by
@@ -208,7 +190,6 @@ theorem abs_mul_phi_sub (hκ0 : 0 ≤ κ) (hκ1 : κ ≤ 1) (hR : 0 ≤ R) (x x'
 
 end Phi
 
-/-- C(t) = 𝔼[(a - ā) φ(t + a Δ) | T]. -/
 noncomputable def covf {Ω : Type*} [Fintype Ω] (μ : Ω → ℝ) (T : Set Ω) (a : Ω → ℝ)
     (ā κ R Δ t : ℝ) : ℝ :=
   avg μ T fun ω => (a ω - ā) * phi κ R (t + a ω * Δ)
@@ -217,14 +198,12 @@ section Cov
 
 variable {Ω : Type*} [Fintype Ω] {μ : Ω → ℝ} {T : Set Ω} {a : Ω → ℝ} {ā κ R : ℝ}
 
-/-- For Δ = 0 the inner integral vanishes. -/
 theorem covf_zero (hcent : avg μ T (fun ω => a ω - ā) = 0) (t : ℝ) :
     covf μ T a ā κ R 0 t = 0 := by
   unfold covf
   simp only [mul_zero, add_zero]
   rw [avg_mul_const, hcent, zero_mul]
 
-/-- C(t) = 0 when |t| ≥ R + 1. -/
 theorem covf_far (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1) (hκ : 0 ≤ κ) {Δ t : ℝ}
     (hΔ : |Δ| ≤ 1) (ht : R + 1 ≤ |t|) : covf μ T a ā κ R Δ t = 0 := by
   unfold covf
@@ -233,7 +212,6 @@ theorem covf_far (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1) (hκ : 0 ≤ κ) {Δ t
       rw [phi_eq_zero_of_far hκ (abs_mul_le_one_of (abs_le_one_of (ha ω)) hΔ) ht, mul_zero]
   rw [e, avg_zero]
 
-/-- C(t) ≥ -κ Δ V, from the lower bound -κ on the slopes of φ. -/
 theorem covf_lower (hμ : ∀ ω, 0 ≤ μ ω) (hcent : avg μ T (fun ω => a ω - ā) = 0) (hκ : 0 ≤ κ)
     {Δ : ℝ} (hΔ : 0 ≤ Δ) (t : ℝ) :
     -(κ * Δ * avg μ T (fun ω => (a ω - ā) * a ω)) ≤ covf μ T a ā κ R Δ t := by
@@ -263,7 +241,6 @@ theorem covf_lower (hμ : ∀ ω, 0 ≤ μ ω) (hcent : avg μ T (fun ω => a ω
   unfold covf
   linarith
 
-/-- C(t) = Δ V when |t| ≤ h - 1, since φ is the identity on [-h, h]. -/
 theorem covf_center (hcent : avg μ T (fun ω => a ω - ā) = 0) (ha : ∀ ω, 0 ≤ a ω ∧ a ω ≤ 1)
     (hκ : 0 ≤ κ) {h : ℝ} (hκR : κ * (R - h) = h) {Δ t : ℝ} (hΔ0 : 0 ≤ Δ) (hΔ1 : Δ ≤ 1)
     (ht : |t| ≤ h - 1) :
@@ -282,8 +259,6 @@ theorem covf_center (hcent : avg μ T (fun ω => a ω - ā) = 0) (ha : ∀ ω, 0
     fun ω => t * (a ω - ā) + Δ * ((a ω - ā) * a ω) from funext e]
   rw [avg_add, avg_const_mul, avg_const_mul, hcent, mul_zero, zero_add]
 
-/-- The variance of τ is at least ω γ²/4 when τ gives mass at least ω to each of two sets at
-distance at least γ. -/
 theorem var_lower (hμ : ∀ ω, 0 ≤ μ ω) (hT : 0 < mass μ T)
     (hcent : avg μ T (fun ω => a ω - ā) = 0) {J₁ J₂ : Set ℝ} {γ ω₀ : ℝ} (hγ : 0 < γ)
     (hJ : ∀ x ∈ J₁, ∀ y ∈ J₂, γ ≤ |x - y|)

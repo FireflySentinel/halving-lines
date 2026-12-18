@@ -2,17 +2,6 @@ module
 
 public import Halving.Thm2_2.ChoiceInst
 
-/-!
-# Proof of Theorem 2.2: the choice of the parameters
-
-See the proof of Theorem 2.2 (the parameters are
-chosen in the order `ζ = (1 - dExp) g₀/4`; `C`; `A`; `κ`; `B`; `δ`; `R`; `q`; `K`; `m`, with `κ_x`
-and `ε` of Proposition 3.1 chosen with `κ`).  `dExp_eq_one_of`: under the explicit hypothesis
-`HGood` and the statements of `Halving.Thm2_2.Hyp`, `dExp = 1`.  The numerical lemmas are in
-`Halving.Thm2_2.ChoiceNum` and `Halving.Thm2_2.ChoiceCases`, the contradiction for the chosen parameters is
-`final_step` (`Halving.Thm2_2.ChoiceInst`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -27,10 +16,6 @@ namespace Thm2_2
 
 open Finset Process SlopeTree TreeInput Packing
 
-/-- **Theorem 2.2 (`d = 1`)** under the explicit hypothesis `HGood` and the statements
-of `Halving.Thm2_2.Hyp` proved in `Halving/SlopeTree.lean` and `Halving/Thm2_2/*.lean`.  The
-parameters are chosen here; the contradiction for the chosen parameters is `final_step`
-(`Halving/Thm2_2/ChoiceInst.lean`). -/
 theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthStmt)
     (hnextS : NextSegStmt) (hrposS : RposStmt) (hpathsS : PathsStmt) (hl55S : L55Stmt)
     (hnearS : NearStmt) (hevS : EvStmt) : dExp = 1 := by
@@ -41,10 +26,10 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
   have hβ0 : 0 < (1 - dExp) := by linarith only [hd]
   have hβ1 : (1 - dExp) ≤ 1 / 2 := by linarith only [hd12]
   have hβ2 : (1 - dExp) ^ 2 ≤ (1 - dExp) / 2 := by nlinarith only [hβ0, hβ1]
-  -- the tree models
+
   obtain ⟨lam0, α, γ, g0, g1, Λ₀, r0, hlam0, hlam01, hα, hγ, hg0, hg1, hα12, hγ1, hr0, hg11, hΛ₀1, M,
     m1, hM1, hM2, hbev, h52ev, hJev, -, φ, hφ, B0A, hselA⟩ := hTree hd
-  -- constants
+
   set! ct := -Real.logb 2 (1 - lam0) with hct
   have hct0 : 0 < ct :=
     neg_pos.2 (Real.logb_neg one_lt_two (by linarith only [hlam01]) (by linarith only [hlam0]))
@@ -70,12 +55,12 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
   have hτ0 : 0 < τ := by positivity
   set! Cv' := (1 + 2 / (1 - dExp)) * (1 + 2 * Cs) * (Cc + 1) with hCv'
   have hCv'0 : 0 < Cv' := by positivity
-  -- the parameters of Proposition 3.1
+
   set! ν := Prop3_1.nu α g1 with hν_def
   have hν : 0 < ν := Prop6_2.nu_pos hα (by linarith only [hα12]) hg1
   set! Λ := Λ₀ + ν + Cc + 1 with hΛ
   have hΛ1 : 1 ≤ Λ := by linarith only [hΛ, hΛ₀1, hν, hCc0]
-  -- A, κ, κ_x and the precision of the shifts
+
   set! θA := τ / (6 * (1 + Cc) * (1 + Cs)) with hθA
   set! θκ := τ * (Cc - 1) / (3 * c3 * Cc * (1 + Cc) * (1 + Cs)) with hθκ
   set! θx := ζ / (36 * (1 + Cc) * (1 + Cs)) with hθx
@@ -116,7 +101,7 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
   have hCB : 0 ≤ CB := le_max_right _ _
   obtain ⟨D0, hD0⟩ := Lemma6_3.hypDisp_of_scale (A := A) (κ := κ) (γ := γE) (Cc := Cc) hγE hκ0
     (by linarith only [hC7])
-  -- δ
+
   set! δ := min (min 1 ν) (min ((1 - dExp) ^ 2 / (48 * (1 + Cs) * Cc)) (min (ct / (4 * c2 * Cc))
     (min (τ * αE * ct / (12 * c3 * Cc * Cv')) (ζ * ν / (18 * Cc * Cv'))))) with hδ_def
   have hδ0 : 0 < δ := by positivity
@@ -136,7 +121,7 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
     have h1 : Cs / (1 + Cs) ≤ 1 := by rw [div_le_one (by positivity)]; linarith only []
     have h2 : (1 - dExp) ^ 2 / 48 * (Cs / (1 + Cs)) ≤ (1 - dExp) ^ 2 / 48 := mul_le_of_le_one_right (by positivity) h1
     linarith only [this, e, h2]
-  -- R
+
   obtain ⟨R0, hR0⟩ := exists_nat_ge (12 * Cc * CB * Cs / ζ)
   set! R := R0 + 1 with hR_def
   have hR1 : 1 ≤ R := Nat.le_add_left 1 R0
@@ -158,7 +143,7 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
       exact_mod_cast this
     have h3 := mul_le_mul_of_nonneg_left this hδ0.le
     linarith only [h3]
-  -- q
+
   set! ϑ := min ((1 - dExp) ^ 2 / 48) (min (η1 * ρD / 2) (1 / 8)) with hϑ
   have hϑ0 : 0 < ϑ := by positivity
   have hϑ1 : ϑ ≤ (1 - dExp) ^ 2 / 48 := min_le_left _ _
@@ -182,14 +167,14 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
   have hp1 : (1 : ℝ) ≤ 1 / dExp := by rw [le_div_iff₀ hd0]; linarith only [hd]
   obtain ⟨Cq, Cv, C8, hCq, hCv, hC8, hRd⟩ := exists_rdata_A hp1 prop_eq2_1_dExp hq1
   obtain ⟨c5, hc5, hL55⟩ := hl55q q hq1 hq2
-  -- s
+
   obtain ⟨kS, hks⟩ := rpow_neg_small (show 0 < min (g0 * ρD / (48 * (1 + Cs) * δ)) (τ * ρD / 144)
     by positivity)
   set! s : ℝ := (kS : ℝ) with hs
   have hs0 : 0 ≤ s := Nat.cast_nonneg kS
   have hs1 : (2 : ℝ) ^ (-s) ≤ g0 * ρD / (48 * (1 + Cs) * δ) := hks.trans (min_le_left _ _)
   have hs2 : (2 : ℝ) ^ (-s) ≤ τ * ρD / 144 := hks.trans (min_le_right _ _)
-  -- the constants of the conditions on K
+
   set! b0 : ℕ := kA + 3 with hb0_def
   set! Lc := Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8 with hLc
   set! EB := |Real.logb 2 Cq| / q + |Real.logb 2 Cv| + |Real.logb 2 C8| with hEB
@@ -236,7 +221,7 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
     exact ⟨E, X, h1, h2.trans (le_max_left _ _), h3⟩
   have hδK0 : 0 < δ * K := by positivity
   have hDb : Rectangles.Dbar (δ * K) R = ρD * K := Dbar_eq hδK0 hR1
-  -- the model: m large
+
   set! ε52 := min ((1 - dExp) ^ 2 / 48) (τ * ρD / 3) with hε52
   have hε520 : 0 < ε52 := by positivity
   set! η := min (1 / 2) (min (τ * ρD / 1152) (g0 * ρD * (1 - dExp) / (384 * (1 + Cs) * δ))) with hη
@@ -280,7 +265,7 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
   have hm2 : 2 ≤ (M (φ m)).F.m := (hM2 (φ m)).1
   have hNup : (M (φ m)).N ≤ 2 * (M (φ m)).F.m ^ 10 := (hM2 (φ m)).2
   have hNlow : (M (φ m)).F.m ^ 10 ≤ (M (φ m)).N := by rw [hMM1.1]; exact hMM1.2.1
-  -- the remaining facts on the constants
+
   have hη1a : η1 ≤ (1 - dExp) * g0 / 12 := min_le_left _ _
   have hη1b : η1 ≤ 1 / 4 := min_le_right _ _
   have hb0 : 4 * A ≤ (2 : ℝ) ^ b0 := by
@@ -293,7 +278,7 @@ theorem dExp_eq_one_of (hgood : HGood) (hTree : TreeModelsStmt) (hdepth : DepthS
   have hη3 : η ≤ τ * ρD / 1152 := (min_le_right _ _).trans (min_le_left _ _)
   have hη4 : η ≤ g0 * ρD * (1 - dExp) / (384 * (1 + Cs) * δ) :=
     (min_le_right _ _).trans (min_le_right _ _)
-  -- the segment parameters and the contradiction
+
   obtain ⟨o, ho, hsel0⟩ := hselA4 m hmm0
   exact final_step hd hnextS hrposS hnearS hevS hdepth hd0 hβ0 hβ2 hlam0 hlam01 hα hα12 hg0 hg1 hΛ₀1
     hct hct0 hCs hCs0 hc2 hc3 hαE hC12 hGP hpaths hC7 hCc0 hCbig hζ hη1a hη1b hτ hζ0

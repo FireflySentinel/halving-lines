@@ -2,16 +2,6 @@ module
 
 public import Halving.Prop3_1.Defs
 
-/-!
-# Lemma 3.4 (`lem:likelihood`)
-
-Both parts are the per-segment exception counts of `Likelihood` (`Likelihood.sep_exceptions_per_segment`,
-`Likelihood.ratio_exceptions_per_segment`) for the partitions of §3.3: `(S_i, X_j, T)` with
-`T = [Z_i]_{2^{B-i-j}}`, refined by `(P, S_i)`, and `G_j = (S_k, X_j, [Z_k]_{2^{c/2} h})`, refined by
-`(P, S_k)`.  The positions are counted through the major cells (at most `K` along every path).
-Auxiliary statements are in the namespace `Halving.Prop3_1.L34`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -29,8 +19,6 @@ open Finset
 variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
 namespace L34
-
-/-! ### Dyadic cells as natural numbers -/
 
 theorem ccell_div (j d : ℕ) (t : ℝ) : ccell j t = ccell (j + d) t / 2 ^ d := by
   unfold ccell
@@ -66,8 +54,6 @@ theorem gc_nest {t : ℝ} {k : ℤ} {v v' : ℝ} (h : gc t (k - 1) v = gc t (k -
     rw [pow_one, mul_comm, ← zpow_add_one₀ (by norm_num : (2 : ℝ) ≠ 0), sub_add_cancel]
   rw [e] at this
   exact this
-
-/-! ### The partitions -/
 
 section Labels
 
@@ -147,7 +133,6 @@ theorem lR_of_gPS (θZ : ℕ → ℝ) (B c : ℕ) {k : ℕ} (i j : ℕ) {f f' : 
   rw [hS, hx, hZ]
 
 include hH in
-/-- At most `K` major positions along every path. -/
 theorem card_major (I : ℕ) (f : Ω) :
     (((range I).filter (fun i => major i (scell S i f))).card : ℝ) ≤ K := by
   have hsub : (range I).filter (fun i => major i (scell S i f)) ⊆
@@ -157,7 +142,6 @@ theorem card_major (I : ℕ) (f : Ω) :
     exact ⟨mem_range.2 (hH.major_lt f i hi.2), hi.2⟩
   exact_mod_cast (card_le_card hsub).trans (hH.major_K f)
 
-/-- The angle cell `S_i` of the pair `p = (k, i)`, for `i ≤ k + B` (constant otherwise). -/
 def sP (S : Ω → ℝ) (B : ℕ) (p : ℕ × ℕ) (f : Ω) : ℕ :=
   if p.2 ≤ p.1 + B then Sn S p.2 f else 0
 
@@ -192,7 +176,6 @@ theorem sP_vals (B : ℕ) (p : ℕ × ℕ) (f : Ω) :
 
 end Labels
 
-/-- Counting through an injection into the positions where ¤R¤ holds. -/
 theorem count_le {α ι : Type*} (s : Finset α) (I : Finset ι) (Q : α → Prop) (R : ι → Prop)
     {instQ : DecidablePred Q} {instR : DecidablePred R} (φ : α → ι)
     (hφ : ∀ a ∈ s, Q a → φ a ∈ I ∧ R (φ a))
@@ -209,8 +192,6 @@ theorem count_le {α ι : Type*} (s : Finset α) (I : Finset ι) (Q : α → Pro
 
 end L34
 
-/-- **Lemma 3.4 (i)**: for any fixed `Z_i`-grid shifts, the expected number of good positions with
-an angle separation failure is at most `2^{r₀+1} K ω/α` (`Likelihood.sep_exceptions_per_segment`). -/
 theorem lemma3_4_i {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ} {major : ℕ → ℤ → Prop}
     {K : ℕ} (hH : Hyp σ P x y S n major K) {α γ ω : ℝ} (hα : 0 < α) (hω : 0 ≤ ω) (r0 : ℕ)
     (θZ : ℕ → ℝ) (B Nj Imax : ℕ) :
@@ -236,9 +217,6 @@ theorem lemma3_4_i {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : �
   exact L34.count_le _ _ _ _ (fun i => i) (fun i hi h => ⟨hi, h.1.1, h.2⟩)
     (fun a _ b _ _ _ hab => hab)
 
-/-- **Lemma 3.4 (ii)**: for any fixed `Z_i`-grid shifts, the expected number of positions `i` with
-a major position in `[i-B, i)` and the ratio failure at the first one `k` is at most `27 K/B⁷`
-(`Likelihood.ratio_exceptions_per_segment`). -/
 theorem lemma3_4_ii {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ} {major : ℕ → ℤ → Prop}
     {K : ℕ} (hH : Hyp σ P x y S n major K) (θZ : ℕ → ℝ) (B c Nj Imax : ℕ) (hB : 1 ≤ B) :
     ∑ f, σ f * (((range Imax).filter (fun i => hasMajor S major B i f ∧

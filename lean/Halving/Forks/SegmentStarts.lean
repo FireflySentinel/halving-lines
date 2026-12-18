@@ -2,15 +2,10 @@ module
 
 public import Halving.Forks.Steps
 
-/-!
-# §4.2: segment starts along a path, and the rare-bifurcation sum
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
-/-- Telescoping sums. -/
 theorem telescope (f : ℕ → ℝ) {a b : ℕ} (h : a ≤ b) :
     ∑ n ∈ Finset.Ico a b, (f n - f (n + 1)) = f a - f b := by
   induction b, h using Nat.le_induction with
@@ -25,9 +20,7 @@ namespace NodeTree
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (T : NodeTree ι) (s : Finset ι → ℝ) (κ : ℝ)
 
-/-- The segment starts on the path of i. -/
 noncomputable def starts (i : ι) : Finset ℕ := (Finset.range T.D).filter (fun a => T.st s κ i a = a)
-
 theorem sum_by_starts (i : ι) (F : ℕ → ℝ) :
     ∑ n ∈ Finset.range T.D, F n = ∑ a ∈ T.starts s κ i, ∑ n ∈ Finset.Ico a (T.ex s κ i a), F n := by
   rw [← Finset.sum_fiberwise_of_maps_to (g := T.st s κ i) (t := T.starts s κ i)]
@@ -51,7 +44,6 @@ theorem sum_over_starts (X : ι → ℕ → ℝ) :
   intro i a
   simp [starts, and_comm]
 
-/-- Lifting an estimate proved for every segment start to all paths. -/
 theorem lift_starts (X Y : ι → ℕ → ℝ)
     (h : ∀ a i0, T.st s κ i0 a = a → a < T.D →
       ∑ i ∈ T.node a i0, X i a ≤ ∑ i ∈ T.node a i0, Y i a) :
@@ -76,7 +68,6 @@ theorem start_mem {i : ι} {a : ℕ} (ha : a ∈ T.starts s κ i) : T.st s κ i 
   simp only [starts, Finset.mem_filter, Finset.mem_range] at ha
   exact ⟨ha.2, ha.1⟩
 
-/-- Total information along every path is log m. -/
 theorem sum_inc (i : ι) : ∑ n ∈ Finset.range T.D, T.inc n i = Real.log (Fintype.card ι) := by
   have : ∀ n ∈ Finset.range T.D, T.inc n i =
       Real.log ((T.node n i).card : ℝ) - Real.log ((T.node (n + 1) i).card : ℝ) := by
@@ -94,10 +85,7 @@ namespace NodeTree
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (T : NodeTree ι) (s : Finset ι → ℝ) (κ : ℝ)
 
-/-- Value drop of the segment of i started at depth a. -/
 noncomputable def udrop (i : ι) (a : ℕ) : ℝ := vdrop s (T.node a i) (T.exitNode s κ a i)
-
-/-- The total of rare-bifurcation information over all paths (m times the average). -/
 noncomputable def rareSum (l : ℝ) : ℝ :=
   ∑ i, ∑ n ∈ Finset.range T.D, (if T.rare l n i then T.inc n i else 0)
 
@@ -144,7 +132,7 @@ theorem udrop_nonneg (i : ι) {a : ℕ} (ha : a ∈ T.starts s κ i) : 0 ≤ T.u
 theorem small_starts (hκ : 0 < κ) (i : ι) :
     ((T.starts s κ i).filter (fun a => T.udrop s κ i a < κ)).card ≤ 1 := by
   have hpos := T.s_pos s hb hs2b hmono
-  -- a start with small drop exits at depth D
+
   have hD : ∀ a ∈ (T.starts s κ i).filter (fun a => T.udrop s κ i a < κ), T.ex s κ i a = T.D := by
     intro a ha
     rw [Finset.mem_filter] at ha

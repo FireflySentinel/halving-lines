@@ -2,16 +2,6 @@ module
 
 public import Halving.Process
 
-/-!
-# The process of §6.1: the hypotheses of `rdata` for the local mass of a flag setup
-
-For a `Flags.FlagSetup` `F`, the local mass `F.r` satisfies (5.1) (`R_eq5_1`, from `Flags.lemma5_1_eq5_1`
-under `Flags.Prop_eq2_1`), (5.4) (`R_eq5_4`, `Marks.Chain.chains_eq5_4`), the consequence of (5.3) used for
-the extra refinement (`R_eq5_3`, `Marks.Chain.chains_eq5_3`), positivity at flags and `r ≤ 1` for all
-points.  With a `Proc` whose points, coordinates and local mass are those of `F` and whose flags
-are flags of `F`, these give all hypotheses of `Proc.rdata` except `Proc.Hyp`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -25,7 +15,6 @@ namespace Process
 
 open Finset Flags
 
-/-- (5.1) for `F.r`, with a positive constant uniform in `N` and `F`. -/
 theorem flag_R_eq5_1 {p : ℝ} (hp : 1 ≤ p) (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) :
     ∃ Cq : ℝ, 0 < Cq ∧ ∀ {N : ℕ} (F : FlagSetup N), R_eq5_1 F.r q Cq := by
   obtain ⟨C, hC0, hC⟩ := lemma5_1_eq5_1 hp h4 hq
@@ -35,12 +24,10 @@ theorem flag_R_eq5_1 {p : ℝ} (hp : 1 ≤ p) (h4 : Prop_eq2_1 p) {q : ℝ} (hq 
   have h0 : 0 ≤ F.r I U ^ q := Real.rpow_nonneg (FlagSetup.r_nonneg F I U) q
   nlinarith
 
-/-- (5.4) for `F.r`. -/
 theorem flag_R_eq5_4 : ∃ Cv : ℝ, 0 < Cv ∧ ∀ {N : ℕ} (F : FlagSetup N), R_eq5_4 F.x F.y F.r Cv := by
   obtain ⟨C', hC', h⟩ := Marks.Chain.chains_eq5_4
   exact ⟨C', hC', fun {N} F => h N F⟩
 
-/-- `r(I, U ∩ Q) ≤ C₈ r(I, U)` for sheared rectangles `Q`, from (5.3). -/
 theorem flag_R_eq5_3 : ∃ C8 : ℝ, 0 < C8 ∧ ∀ {N : ℕ} (F : FlagSetup N), R_eq5_3 F.x F.y F.r C8 := by
   obtain ⟨C, hC, h⟩ := Marks.Chain.chains_eq5_3
   refine ⟨C * C, mul_pos hC hC, ?_⟩
@@ -53,7 +40,6 @@ theorem flag_R_eq5_3 : ∃ C8 : ℝ, 0 < C8 ∧ ∀ {N : ℕ} (F : FlagSetup N),
   · exact le_rfl
   · exact hw0 k
 
-/-- The local mass of §5 is positive at a flag: `P ∈ A_I ∩ U` when the slope of the flag lies in `I`. -/
 theorem flag_r_pos {N : ℕ} (F : FlagSetup N) {f : ℕ × Fin N} (hf : f ∈ F.flags) {I : Set ℝ}
     {U : Finset (Fin N)} (hS : F.flagSlope f ∈ I) (hU : f.2 ∈ U) : 0 < F.r I U := by
   rw [F.mem_flags] at hf
@@ -70,7 +56,6 @@ theorem flag_r_pos {N : ℕ} (F : FlagSetup N) {f : ℕ × Fin N} (hf : f ∈ F.
   unfold FlagSetup.r
   linarith
 
-/-- §5: `r(I, all points) ≤ 1` for every slope set `I`. -/
 theorem flag_r_le_one {N : ℕ} (F : FlagSetup N) (I : Set ℝ) : F.r I univ ≤ 1 := by
   have hB : F.Bm I univ = 0 := by
     unfold StepSys.Bm

@@ -2,26 +2,6 @@ module
 
 public import Mathlib
 
-/-!
-# §6.1, §6.2: finite probability toolkit
-
-Everything in §6.1, §6.2 happens on a finite probability space: the flags `(P, S)` with their
-probability, and the histories along a path form a filtration by nested finite partitions.
-This file provides
-
-* atoms and their masses (`massOf`, `atomMass`);
-* the representative bound used to turn a bound over the *distinct children* of a node into a
-  bound on the node average (`sum_div_atomMass_le_reps`);
-* filtrations `Filt` with conditional probabilities `cond`, information `info`, and the chain
-  rule (the information along a path is minus the log of the final atom mass);
-* the tower identity at one step and the likelihood-ratio bound (2.5) in product form:
-  for weights with node sums at most one, `E[∏ w / ℙ(atom)] ≤ 1`, hence the tail bound
-  `ℙ{∑ log (w/cond) > s} ≤ 2^{-s}`, the expectation bound `E ∑ log (w / cond) ≤ 0`, and the
-  one-step bound `E[w / cond] ≤ 1`.
-
-All logarithms are `Real.logb 2`.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -33,14 +13,11 @@ section Atoms
 
 variable {Ω : Type*} [Fintype Ω] {K K' : Type*} [DecidableEq K] [DecidableEq K']
 
-/-- Mass of the fibre `{f = a}`. -/
 noncomputable def massOf (μ : Ω → ℝ) (f : Ω → K) (a : K) : ℝ :=
   ∑ ω ∈ univ.filter (fun ω => f ω = a), μ ω
 
-/-- Mass of the atom of `f` containing `ω`. -/
 noncomputable def atomMass (μ : Ω → ℝ) (f : Ω → K) (ω : Ω) : ℝ := massOf μ f (f ω)
 
-/-- `f` determines `g`: the partition of `f` refines that of `g`. -/
 def Coarser (f : Ω → K) (g : Ω → K') : Prop := ∀ ω ω', f ω = f ω' → g ω = g ω'
 
 variable {μ : Ω → ℝ}
@@ -58,7 +35,6 @@ theorem le_atomMass (hμ : ∀ ω, 0 ≤ μ ω) (f : Ω → K) (ω : Ω) : μ ω
 theorem atomMass_pos (hμ : ∀ ω, 0 ≤ μ ω) (f : Ω → K) {ω : Ω} (hω : 0 < μ ω) :
     0 < atomMass μ f ω :=
   lt_of_lt_of_le hω (le_atomMass hμ f ω)
-
 theorem atomMass_congr {f : Ω → K} {ω ω' : Ω} (h : f ω = f ω') :
     atomMass μ f ω = atomMass μ f ω' := by
   unfold atomMass; rw [h]
@@ -77,7 +53,6 @@ theorem atomMass_of_const {f : Ω → K} (hf : ∀ ω ω', f ω = f ω') (ω : �
   unfold atomMass massOf
   rw [filter_true_of_mem (fun ω' _ => hf ω' ω)]
 
-/-- Summing fibre masses over a set of values. -/
 theorem sum_massOf_eq (f : Ω → K) (T : Finset K) :
     ∑ a ∈ T, massOf μ f a = ∑ ω ∈ univ.filter (fun ω => f ω ∈ T), μ ω := by
   unfold massOf
@@ -90,8 +65,6 @@ theorem sum_massOf_eq (f : Ω → K) (T : Finset K) :
   simp only [mem_filter, mem_univ, true_and]
   exact ⟨fun h => ⟨by rw [h]; exact ha, h⟩, fun h => h.2⟩
 
-/-- Distinct `f`-atoms met by a set lying in one `g`-atom have total mass at most that `g`-atom,
-when `f` refines `g`. -/
 theorem sum_massOf_image_le (hμ : ∀ ω, 0 ≤ μ ω) {f : Ω → K} {g : Ω → K'} (hfg : Coarser f g)
     (s : Finset Ω) (ω₀ : Ω) (hs : ∀ ω ∈ s, g ω = g ω₀) :
     ∑ a ∈ s.image f, massOf μ f a ≤ atomMass μ g ω₀ := by
@@ -105,10 +78,6 @@ theorem sum_massOf_image_le (hμ : ∀ ω, 0 ≤ μ ω) {f : Ω → K} {g : Ω �
     exact hs ω' hω's
   · intro ω _ _; exact hμ ω
 
-/-- **Representatives.**  Inside a finite set `s`, for `h ≥ 0` constant on the atoms of `f`,
-`∑_{ω ∈ s} μ ω h ω / ℙ(f-atom of ω)` is at most the sum of `h` over a family of
-representatives of distinct `f`-atoms met by `s`.  A node average of a weight is thus bounded by
-the corresponding sum over distinct children. -/
 theorem sum_div_atomMass_le_reps (hμ : ∀ ω, 0 ≤ μ ω) (f : Ω → K) (s : Finset Ω) (h : Ω → ℝ)
     (hh : ∀ ω, 0 ≤ h ω) (hhf : ∀ ω ω', f ω = f ω' → h ω = h ω') :
     ∃ R ⊆ s, Set.InjOn f R ∧ ∑ ω ∈ s, μ ω * h ω / atomMass μ f ω ≤ ∑ ω ∈ R, h ω := by
@@ -159,7 +128,6 @@ theorem sum_div_atomMass_le_reps (hμ : ∀ ω, 0 ≤ μ ω) (f : Ω → K) (s :
             mul_le_mul_of_nonneg_right hsub (div_nonneg (hh _) hA.le)
         _ = h (rep a) := by field_simp
 
-/-- Restricting a sum of `μ` to an event: an implication off null points is enough. -/
 theorem sum_filter_le_of_imp (hμ : ∀ ω, 0 ≤ μ ω) (A B : Ω → Prop) [DecidablePred A]
     [DecidablePred B] (hAB : ∀ ω, 0 < μ ω → A ω → B ω) :
     ∑ ω ∈ univ.filter A, μ ω ≤ ∑ ω ∈ univ.filter B, μ ω := by
@@ -172,7 +140,6 @@ theorem sum_filter_le_of_imp (hμ : ∀ ω, 0 ≤ μ ω) (A B : Ω → Prop) [De
     · rw [ite_eq_left hA, ite_eq_left (hAB ω hpos hA)]
   · rw [ite_eq_right hA]; split_ifs <;> simp [hμ ω]
 
-/-- Union bound for two events. -/
 theorem sum_filter_le_add (hμ : ∀ ω, 0 ≤ μ ω) (A B C : Ω → Prop) [DecidablePred A]
     [DecidablePred B] [DecidablePred C] (h : ∀ ω, A ω → B ω ∨ C ω) :
     ∑ ω ∈ univ.filter A, μ ω ≤ ∑ ω ∈ univ.filter B, μ ω + ∑ ω ∈ univ.filter C, μ ω := by
@@ -185,7 +152,6 @@ theorem sum_filter_le_add (hμ : ∀ ω, 0 ≤ μ ω) (A B C : Ω → Prop) [Dec
     · rw [ite_eq_left hA, ite_eq_left hC]; split_ifs <;> simp [hμ ω]
   · rw [ite_eq_right hA]; split_ifs <;> simp [hμ ω]
 
-/-- Markov's inequality in the form used with likelihood ratios. -/
 theorem markov (hμ : ∀ ω, 0 ≤ μ ω) (ρ : Ω → ℝ) (hρ : ∀ ω, 0 ≤ ρ ω) (c : ℝ) (hc : 0 < c)
     (A : Ω → Prop) [DecidablePred A] (hA : ∀ ω, 0 < μ ω → A ω → c ≤ ρ ω) :
     ∑ ω ∈ univ.filter A, μ ω ≤ (∑ ω, μ ω * ρ ω) / c := by
@@ -202,10 +168,6 @@ theorem markov (hμ : ∀ ω, 0 ≤ μ ω) (ρ : Ω → ℝ) (hρ : ∀ ω, 0 �
 
 end Atoms
 
-/-! ## Filtrations -/
-
-/-- A finite probability space with a filtration by nested observations: `obs k ω` is the history
-after `k` steps; `obs 0` is trivial and `obs (k+1)` refines `obs k`. -/
 structure Filt (Ω : Type*) [Fintype Ω] (K : Type*) where
   μ : Ω → ℝ
   nonneg : ∀ ω, 0 ≤ μ ω
@@ -218,17 +180,12 @@ namespace Filt
 
 variable {Ω : Type*} [Fintype Ω] {K : Type*} [DecidableEq K] (F : Filt Ω K)
 
-/-- Probability of the history atom after `k` steps. -/
 noncomputable def am (k : ℕ) (ω : Ω) : ℝ := atomMass F.μ (F.obs k) ω
 
-/-- Conditional probability of step `k` given the history before it. -/
 noncomputable def cond (k : ℕ) (ω : Ω) : ℝ := F.am (k + 1) ω / F.am k ω
 
-/-- Conditional information of step `k`. -/
 noncomputable def info (k : ℕ) (ω : Ω) : ℝ := -Real.logb 2 (F.cond k ω)
 
-/-- The average over the node of `ω` at step `k` of `w / ℙ(child)`, i.e. the sum of `w` over the
-children of the node (weighted by the part of each child inside the node). -/
 noncomputable def nodeSum (k : ℕ) (w : Ω → ℝ) (ω : Ω) : ℝ :=
   ∑ ω' ∈ univ.filter (fun ω' => F.obs k ω' = F.obs k ω), F.μ ω' * w ω' / F.am (k + 1) ω'
 
@@ -245,13 +202,10 @@ theorem am_zero (ω : Ω) : F.am 0 ω = 1 := by
 theorem am_nonneg (k : ℕ) (ω : Ω) : 0 ≤ F.am k ω := atomMass_nonneg F.nonneg _ _
 
 theorem am_pos (k : ℕ) {ω : Ω} (hω : 0 < F.μ ω) : 0 < F.am k ω := atomMass_pos F.nonneg _ hω
-
 theorem am_congr (k : ℕ) {ω ω' : Ω} (h : F.obs k ω = F.obs k ω') : F.am k ω = F.am k ω' :=
   atomMass_congr h
-
 theorem am_anti {j k : ℕ} (hjk : j ≤ k) (ω : Ω) : F.am k ω ≤ F.am j ω :=
   atomMass_le_of_coarser F.nonneg (fun _ _ h => F.obs_le hjk h) ω
-
 theorem cond_pos (k : ℕ) {ω : Ω} (hω : 0 < F.μ ω) : 0 < F.cond k ω :=
   div_pos (F.am_pos _ hω) (F.am_pos _ hω)
 
@@ -269,15 +223,12 @@ theorem info_eq (k : ℕ) {ω : Ω} (hω : 0 < F.μ ω) :
   rw [Real.logb_div (F.am_pos _ hω).ne' (F.am_pos _ hω).ne']
   ring
 
-/-- **Chain rule.** The information along a path is minus the log of the final atom mass. -/
 theorem sum_info (n : ℕ) {ω : Ω} (hω : 0 < F.μ ω) :
     ∑ k ∈ range n, F.info k ω = -Real.logb 2 (F.am n ω) := by
   rw [sum_congr rfl (fun k _ => F.info_eq k hω),
     sum_range_sub' (fun k => Real.logb 2 (F.am k ω)) n, F.am_zero, Real.logb_one]
   ring
 
-/-- **Tower identity at one step.**  For `X` constant on the atoms of step `k`,
-`E[X · ℙ(node) v / ℙ(child)] = E[X · nodeSum v]`. -/
 theorem sum_mul_tower (k : ℕ) (X v : Ω → ℝ)
     (hX : ∀ ω ω', F.obs k ω = F.obs k ω' → X ω = X ω') :
     ∑ ω, F.μ ω * X ω * (F.am k ω * v ω / F.am (k + 1) ω)
@@ -305,15 +256,12 @@ theorem sum_mul_tower (k : ℕ) (X v : Ω → ℝ)
   rw [hA]
   ring
 
-/-- Weights for the product form of (2.5): `w k` is a function of the history after step `k+1`,
-nonnegative, and its node sums are at most one. -/
 structure Weights where
   w : ℕ → Ω → ℝ
   nonneg : ∀ k ω, 0 ≤ w k ω
   meas : ∀ k ω ω', F.obs (k + 1) ω = F.obs (k + 1) ω' → w k ω = w k ω'
   node : ∀ k ω, F.nodeSum k (w k) ω ≤ 1
 
-/-- The true conditional probabilities have node sums at most one. -/
 theorem nodeSum_cond_le_one (k : ℕ) (ω : Ω) : F.nodeSum k (F.cond k) ω ≤ 1 := by
   unfold nodeSum
   have hterm : ∀ ω' ∈ univ.filter (fun ω' => F.obs k ω' = F.obs k ω),
@@ -336,7 +284,6 @@ theorem cond_meas (k : ℕ) (ω ω' : Ω) (h : F.obs (k + 1) ω = F.obs (k + 1) 
   unfold cond
   rw [F.am_congr (k + 1) h, F.am_congr k (F.obs_succ k ω ω' h)]
 
-/-- Mixed weights: `w k` on the steps with `p k`, true conditional probabilities elsewhere. -/
 noncomputable def mixWeights (p : ℕ → Prop) [DecidablePred p] (w : ℕ → Ω → ℝ)
     (hw0 : ∀ k, p k → ∀ ω, 0 ≤ w k ω)
     (hwm : ∀ k, p k → ∀ ω ω', F.obs (k + 1) ω = F.obs (k + 1) ω' → w k ω = w k ω')
@@ -361,7 +308,6 @@ theorem prod_meas (W : F.Weights) (n : ℕ) (ω ω' : Ω) (h : F.obs n ω = F.ob
   intro k hk
   exact W.meas k ω ω' (F.obs_le (Nat.succ_le_of_lt (mem_range.1 hk)) h)
 
-/-- **Likelihood ratio (2.5), product form.** `E[∏_{k<n} w_k / ℙ(atom after n steps)] ≤ 1`. -/
 theorem lr_expect (W : F.Weights) (n : ℕ) :
     ∑ ω, F.μ ω * ((∏ k ∈ range n, W.w k ω) / F.am n ω) ≤ 1 := by
   induction n with
@@ -391,7 +337,6 @@ theorem lr_expect (W : F.Weights) (n : ℕ) :
       _ = ∑ ω, F.μ ω * X ω := by simp
       _ ≤ 1 := ih
 
-/-- **Likelihood ratio (2.5), tail bound.** `ℙ{∏ w > 2^s ℙ(atom)} ≤ 2^{-s}`. -/
 theorem lr_tail (W : F.Weights) (n : ℕ) (s : ℝ) :
     ∑ ω ∈ univ.filter (fun ω => (2 : ℝ) ^ s * F.am n ω < ∏ k ∈ range n, W.w k ω), F.μ ω
       ≤ (2 : ℝ) ^ (-s) := by
@@ -407,7 +352,6 @@ theorem lr_tail (W : F.Weights) (n : ℕ) (s : ℝ) :
     _ ≤ 1 / (2 : ℝ) ^ s := div_le_div_of_nonneg_right (F.lr_expect W n) h2s.le
     _ = (2 : ℝ) ^ (-s) := by rw [Real.rpow_neg (by norm_num), one_div]
 
-/-- Sum of log-ratios along a path, when all weights are positive. -/
 theorem sum_logb_ratio (W : F.Weights) (n : ℕ) {ω : Ω} (hω : 0 < F.μ ω)
     (hpos : ∀ k, 0 < W.w k ω) :
     ∑ k ∈ range n, Real.logb 2 (W.w k ω / F.cond k ω)
@@ -421,7 +365,6 @@ theorem sum_logb_ratio (W : F.Weights) (n : ℕ) {ω : Ω} (hω : 0 < F.μ ω)
     Real.logb_prod _ _ (fun k _ => (hpos k).ne')]
   ring
 
-/-- **(2.5), log form of the tail.** `ℙ{∑_k log₂(w_k / cond_k) > s} ≤ 2^{-s}`. -/
 theorem lr_tail_log (W : F.Weights) (hpos : ∀ k ω, 0 < F.μ ω → 0 < W.w k ω) (n : ℕ) (s : ℝ) :
     ∑ ω ∈ univ.filter (fun ω => s < ∑ k ∈ range n, Real.logb 2 (W.w k ω / F.cond k ω)), F.μ ω
       ≤ (2 : ℝ) ^ (-s) := by
@@ -433,8 +376,6 @@ theorem lr_tail_log (W : F.Weights) (hpos : ∀ k ω, 0 < F.μ ω → 0 < W.w k 
   have hP : 0 < ∏ k ∈ range n, W.w k ω := prod_pos fun k _ => hpos k ω hω
   rw [Real.lt_logb_iff_rpow_lt (by norm_num) (div_pos hP hA), lt_div_iff₀ hA] at h
   exact h
-
-/-- **(2.5), expectation form.** `E ∑_k log₂(w_k / cond_k) ≤ 0`. -/
 theorem lr_expect_log (W : F.Weights) (hμ : ∀ ω, 0 < F.μ ω) (hpos : ∀ k ω, 0 < W.w k ω)
     (n : ℕ) : ∑ ω, F.μ ω * ∑ k ∈ range n, Real.logb 2 (W.w k ω / F.cond k ω) ≤ 0 := by
   set ρ : Ω → ℝ := fun ω => (∏ k ∈ range n, W.w k ω) / F.am n ω
@@ -456,7 +397,6 @@ theorem lr_expect_log (W : F.Weights) (hμ : ∀ ω, 0 < F.μ ω) (hpos : ∀ k 
         apply div_nonpos_of_nonpos_of_nonneg _ hlog2.le
         linarith [F.lr_expect W n]
 
-/-- **One step of (2.5).** `E[w / cond_k] ≤ 1` for a weight at step `k` with node sums at most one. -/
 theorem step_ratio_expect (k : ℕ) (w : Ω → ℝ) (hwn : ∀ ω, F.nodeSum k w ω ≤ 1) :
     ∑ ω, F.μ ω * (w ω / F.cond k ω) ≤ 1 := by
   have hsplit : ∀ ω, F.μ ω * (w ω / F.cond k ω)
@@ -476,7 +416,6 @@ theorem step_ratio_expect (k : ℕ) (w : Ω → ℝ) (hwn : ∀ ω, F.nodeSum k 
           _ = F.μ ω := mul_one _
     _ = 1 := F.total
 
-/-- `max x 0 ≤ 2^x / ln 2`. -/
 theorem max_zero_le_rpow_div (x : ℝ) : max x 0 ≤ (2 : ℝ) ^ x / Real.log 2 := by
   have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
   have hpos : (0 : ℝ) < (2 : ℝ) ^ x / Real.log 2 :=
@@ -486,7 +425,6 @@ theorem max_zero_le_rpow_div (x : ℝ) : max x 0 ≤ (2 : ℝ) ^ x / Real.log 2 
   have := Real.add_one_le_exp (Real.log 2 * x)
   nlinarith
 
-/-- **Positive part of a one-step log-ratio.** `E[(log₂(w/cond_k))₊] ≤ 1 / ln 2`. -/
 theorem step_posPart_expect (k : ℕ) (w : Ω → ℝ) (hμ : ∀ ω, 0 < F.μ ω) (hw : ∀ ω, 0 < w ω)
     (hwn : ∀ ω, F.nodeSum k w ω ≤ 1) :
     ∑ ω, F.μ ω * max (Real.logb 2 (w ω / F.cond k ω)) 0 ≤ 1 / Real.log 2 := by
@@ -502,7 +440,6 @@ theorem step_posPart_expect (k : ℕ) (w : Ω → ℝ) (hμ : ∀ ω, 0 < F.μ �
           rw [sum_div]; apply sum_congr rfl; intro ω _; ring
     _ ≤ 1 / Real.log 2 :=
           div_le_div_of_nonneg_right (F.step_ratio_expect k w hwn) hlog2.le
-
 end Filt
 
 end Rectangles

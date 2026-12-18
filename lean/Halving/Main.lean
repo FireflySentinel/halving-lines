@@ -7,19 +7,13 @@ public import Halving.Exponent
 public import Halving.Fekete
 public import Halving.Core
 
-/-!
-# Main theorem: `h(n) = n^{1+o(1)}`
--/
-
 @[expose] public section
 
 namespace Halving
 
 open Filter Topology
 
-/-- Upper bound: for every `δ > 0`, `h n ≤ n ^ (1 + δ)` for all large `n`. -/
 theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → (h n : ℝ) ≤ (n : ℝ) ^ (1 + δ) := by
-  -- the exponent `a = 1 - ε = 2 / (2 + δ)` and its inverse `γ = 1 + δ / 2`
   set ε : ℝ := δ / (2 + δ) with hε
   have hε0 : 0 < ε := by positivity
   have hε1 : ε < 1 := by
@@ -29,7 +23,7 @@ theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ �
   have hγ0 : 0 < γ := by positivity
   have haγ : (1 - ε) * γ = 1 := by
     rw [hε, hγ]; field_simp; ring
-  -- key estimate: a set with `n` points and `X ≥ 1` halving lines has `X ≤ (C n)^γ`
+
   have key : ∀ S : Finset Pt, NoThreeCollinear S → 0 < S.card →
       ((halvingLines S).card : ℝ) ≤ (C * (S.card : ℝ)) ^ γ := by
     intro S hS hn
@@ -62,14 +56,14 @@ theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ �
           = P ^ γ := by
             rw [hP, ← Real.rpow_mul hX0.le, haγ, Real.rpow_one]
         _ ≤ (C * (S.card : ℝ)) ^ γ := Real.rpow_le_rpow hP0.le h2 hγ0.le
-  -- choose the threshold
+
   refine ⟨⌈(C ^ γ) ^ (2 / δ)⌉₊ + 1, fun n hn => ?_⟩
   have hn1 : 1 ≤ n := by omega
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
   have hnN : (C ^ γ) ^ (2 / δ) ≤ (n : ℝ) := by
     have : ((⌈(C ^ γ) ^ (2 / δ)⌉₊ : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega)
     exact (Nat.le_ceil _).trans this
-  -- `n ^ (δ/2) ≥ C ^ γ`
+
   have hnδ : C ^ γ ≤ (n : ℝ) ^ (δ / 2) := by
     have h1 : ((C ^ γ) ^ (2 / δ)) ^ (δ / 2) ≤ (n : ℝ) ^ (δ / 2) :=
       Real.rpow_le_rpow (by positivity) hnN (by positivity)
@@ -78,7 +72,7 @@ theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ �
       have : 2 / δ * (δ / 2) = 1 := by field_simp
       rw [this, Real.rpow_one]
     rwa [h2] at h1
-  -- every set with `n` points and no three collinear has at most `n ^ (1 + δ)` halving lines
+
   have hbound : ∀ S : Finset Pt, S.card = n → NoThreeCollinear S →
       ((halvingLines S).card : ℝ) ≤ (n : ℝ) ^ (1 + δ) := by
     intro S hSn hS
@@ -91,7 +85,7 @@ theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ �
       congr 1; ring
     rw [h1, mul_comm (C ^ γ)]
     exact mul_le_mul_of_nonneg_left hnδ (Real.rpow_nonneg hn0.le γ)
-  -- pass to the supremum
+
   have hM : h n ≤ ⌊(n : ℝ) ^ (1 + δ)⌋₊ := by
     unfold h
     apply csSup_le'
@@ -100,15 +94,14 @@ theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ �
   calc (h n : ℝ) ≤ ((⌊(n : ℝ) ^ (1 + δ)⌋₊ : ℕ) : ℝ) := by exact_mod_cast hM
     _ ≤ (n : ℝ) ^ (1 + δ) := Nat.floor_le (by positivity)
 
-/-- `h(n) = n^{1+o(1)}` along even `n`. -/
 theorem h_exponent :
     Tendsto (fun k : ℕ => Real.log (h (2 * k)) / Real.log (2 * k)) atTop (𝓝 1) := by
-  -- `h (2 k) ≥ k`
+
   have hlow : ∀ k : ℕ, k ≤ h (2 * k) := by
     intro k
     have := h_lower (2 * k) (even_two_mul k)
     simpa using this
-  -- `log k / log (2 k) → 1`
+
   have hg : Tendsto (fun k : ℕ => Real.log k / Real.log (2 * k)) atTop (𝓝 1) := by
     have hlog : Tendsto (fun k : ℕ => Real.log k) atTop atTop :=
       Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
@@ -131,8 +124,7 @@ theorem h_exponent :
     field_simp
     ring
   refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
-  · -- lower bound
-    filter_upwards [hg.eventually (lt_mem_nhds ha), eventually_ge_atTop 1] with k hk hk1
+  · filter_upwards [hg.eventually (lt_mem_nhds ha), eventually_ge_atTop 1] with k hk hk1
     refine hk.trans_le ?_
     have hk0 : (0 : ℝ) < k := by exact_mod_cast hk1
     have hpos : 0 < Real.log (2 * (k : ℝ)) := by
@@ -142,8 +134,7 @@ theorem h_exponent :
     apply div_le_div_of_nonneg_right _ hpos.le
     apply Real.log_le_log hk0
     exact_mod_cast hlow k
-  · -- upper bound
-    obtain ⟨N₀, hN₀⟩ := h_upper ((b - 1) / 2) (by linarith)
+  · obtain ⟨N₀, hN₀⟩ := h_upper ((b - 1) / 2) (by linarith)
     filter_upwards [eventually_ge_atTop (N₀ + 1)] with k hk
     have hk1 : 1 ≤ k := by omega
     have hk0 : (0 : ℝ) < k := by exact_mod_cast hk1

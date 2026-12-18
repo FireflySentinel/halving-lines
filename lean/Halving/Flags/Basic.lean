@@ -2,10 +2,6 @@ module
 
 public import Halving.Flags.Defs
 
-/-!
-# §2.1: basic facts about state sequences, exchanges and flags
--/
-
 @[expose] public section
 
 namespace Halving.Flags
@@ -80,7 +76,6 @@ theorem enter_eq_inn {j : ℕ} (hj : j < S.T) {i : Fin N} (h1 : i ∉ S.M j) (h2
   have hno : i ≠ S.out j := fun e => (S.ex_facts hx).2.1 (e ▸ h2)
   exact h1 ((S.mem_succ_iff hj (fun _ => ⟨hno, hne⟩)).mp h2)
 
-/-- A predicate true at `α` and false at `β ≥ α` switches off at some `j ∈ [α, β)`. -/
 theorem exists_switch (P : ℕ → Prop) {α β : ℕ} (hαβ : α ≤ β) (hα : P α) (hβ : ¬ P β) :
     ∃ j, α ≤ j ∧ j < β ∧ P j ∧ ¬ P (j + 1) := by
   induction β with
@@ -93,19 +88,16 @@ theorem exists_switch (P : ℕ → Prop) {α β : ℕ} (hαβ : α ≤ β) (hα 
       · obtain ⟨j, h1, h2, h3, h4⟩ := ih (by omega) hP
         exact ⟨j, h1, by omega, h3, h4⟩
 
-/-- A point marked at `α` and unmarked at `β ≥ α` leaves through an exchange in `[α, β)`. -/
 theorem exists_exit {α β : ℕ} (hαβ : α ≤ β) (hβ : β ≤ S.T) {i : Fin N} (h1 : i ∈ S.M α)
     (h2 : i ∉ S.M β) : ∃ j, α ≤ j ∧ j < β ∧ S.IsEx j ∧ i = S.out j := by
   obtain ⟨j, h3, h4, h5, h6⟩ := exists_switch (fun j => i ∈ S.M j) hαβ h1 h2
   exact ⟨j, h3, h4, S.leave_eq_out (by omega) h5 h6⟩
 
-/-- A point unmarked at `α` and marked at `β ≥ α` enters through an exchange in `[α, β)`. -/
 theorem exists_entry {α β : ℕ} (hαβ : α ≤ β) (hβ : β ≤ S.T) {i : Fin N} (h1 : i ∉ S.M α)
     (h2 : i ∈ S.M β) : ∃ j, α ≤ j ∧ j < β ∧ S.IsEx j ∧ i = S.inn j := by
   obtain ⟨j, h3, h4, h5, h6⟩ := exists_switch (fun j => i ∉ S.M j) hαβ h1 (not_not.mpr h2)
   exact ⟨j, h3, h4, S.enter_eq_inn (by omega) h5 (not_not.mp h6)⟩
 
-/-- Exchanges move from the smaller to the larger `x`. -/
 theorem x_out_lt_x_inn {j : ℕ} (h : S.IsEx j) : S.x (S.out j) < S.x (S.inn j) := by
   obtain ⟨h1, h2, h3, h4⟩ := S.ex_facts h
   rw [S.mem_M] at h1 h4
@@ -128,7 +120,6 @@ theorem exSlope_mem {j : ℕ} (h : S.IsEx j) : S.σ j < S.exSlope j ∧ S.exSlop
   · rw [lt_div_iff₀ hpos]; nlinarith
   · rw [div_lt_iff₀ hpos]; nlinarith
 
-/-- At the slope of an exchange the two exchanged points have equal value. -/
 theorem val_out_eq_val_inn {j : ℕ} (h : S.IsEx j) :
     S.val (S.out j) (S.exSlope j) = S.val (S.inn j) (S.exSlope j) := by
   have hx := S.x_out_lt_x_inn h
@@ -151,8 +142,6 @@ theorem exSlope_le_iff {j j' : ℕ} (h : S.IsEx j) (h' : S.IsEx j') :
     · rw [e]
     · exact (S.exSlope_lt h h' e).le
 
-/-- (2.3): at the slope `S` of an exchange, `a(S) = S x_P - y_P` (`P` the leaving point)
-separates the points marked on both sides of the exchange from those marked on neither. -/
 theorem sep_at_exSlope {j : ℕ} (h : S.IsEx j) (i : Fin N) :
     (i ∈ S.M j → i ∈ S.M (j + 1) → S.val (S.out j) (S.exSlope j) < S.val i (S.exSlope j)) ∧
     (i ∉ S.M j → i ∉ S.M (j + 1) → S.val i (S.exSlope j) < S.val (S.out j) (S.exSlope j)) := by
@@ -209,7 +198,6 @@ theorem mem_flags {f : ℕ × Fin N} : f ∈ F.flags ↔ f.1 < F.m ∧ f.2 ∈ F
   classical
   unfold flags; simp
 
-/-- The flag slope lies strictly inside its window. -/
 theorem flagSlope_mem {f : ℕ × Fin N} (hf : f ∈ F.flags) :
     F.σ (F.u f.1) < F.flagSlope f ∧ F.flagSlope f < F.σ (F.v f.1) := by
   rw [mem_flags] at hf
@@ -219,7 +207,6 @@ theorem flagSlope_mem {f : ℕ × Fin N} (hf : f ∈ F.flags) :
   have hT := F.vT f.1 hf.1
   exact ⟨(F.σ_le_σ h1 (by omega)).trans_lt hm.1, hm.2.trans_le (F.σ_le_σ (by omega) hT)⟩
 
-/-- All flags have the same probability `1/(mc)`; there are `mc ≤ mN` of them. -/
 theorem card_flags : F.flags.card = F.m * F.c := by
   classical
   have : F.flags = Finset.map

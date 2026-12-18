@@ -2,20 +2,12 @@ module
 
 public import Halving.Forks.Tree
 
-/-!
-# §4.2: binned sums and value drops
-
-Sums over finite sets bounded through counts in unit bins, and the logarithmic drop of a node
-value.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
 open Finset Real
 
-/-- Sorting a finite sum into unit bins of a nonnegative parameter u. -/
 theorem sum_le_bins {α : Type*} (S : Finset α) (u : α → ℝ) (g : α → ℝ) (W B : ℕ → ℝ)
     (lo hi : ℕ) (hrange : ∀ E ∈ S, lo ≤ ⌊u E⌋₊ ∧ ⌊u E⌋₊ < hi)
     (hg : ∀ E ∈ S, g E ≤ W ⌊u E⌋₊) (hW : ∀ j, 0 ≤ W j)
@@ -38,7 +30,6 @@ theorem sum_le_bins {α : Type*} (S : Finset α) (u : α → ℝ) (g : α → �
         intro j hj
         exact mul_le_mul_of_nonneg_right (hB j hj) (hW j)
 
-/-- Value drop between a segment start V and a cell E. -/
 noncomputable def vdrop {ι : Type*} (s : Finset ι → ℝ) (V E : Finset ι) : ℝ := Real.log (s V / s E)
 
 end Halving.Forks

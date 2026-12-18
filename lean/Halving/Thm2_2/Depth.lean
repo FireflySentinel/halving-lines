@@ -2,23 +2,6 @@ module
 
 public import Halving.Thm2_2.Hyp
 
-/-!
-# Proof of Theorem 2.2: the depth of the leaves is bounded
-
-`Halving.Thm2_2.depth_holds : DepthStmt`.  For a model `M` there is `ND` such that, for every
-process on an input `treeInput M σ` with `b₀ ≥ 1`, every leaf (or heavy singleton) of every
-segment has depth at most `ND`, whatever the shifts, the scales and the precision `J`.
-
-* `stepRec_X_snd`, `hcell_snd_mem`: the horizontal cell after a regular leaf has width
-  `2ρ / 2^(j + b₀) ≤ ρ`, so the width of the horizontal cell of every history lies in `[0, 1]`
-  and the root rectangle of every segment has width `2ρ ≤ 2`.
-* `sep_x`: the abscissae of the points are distinct (`M.F.hx`), so there is `ND` with
-  `2 ≤ 2^ND |x_p - x_q|` for all distinct points.
-* At depth `ND` the horizontal side `2ρ / 2^ND ≤ 2 / 2^ND` of a cell is smaller than the distance
-  of any two distinct abscissae, so every depth-`ND` cell contains at most one point and the path
-  of `P` stops at depth `≤ ND`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -33,8 +16,6 @@ namespace Thm2_2
 
 open Finset Process SlopeTree TreeInput
 
-/-- The horizontal cell after a segment is unchanged, or it is a cell of the root of width
-`2ρ` at a depth `k ≥ b₀`. -/
 theorem stepRec_X_snd {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
     (π : Proc N Φ C) (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × List (SegRec N))
     (p : Fin N) (c : C) :
@@ -54,7 +35,6 @@ theorem stepRec_X_snd {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq
     · rw [dif_neg hg]; left; rfl
   · rw [if_neg hs]; left; rfl
 
-/-- **The width of the horizontal cell of every history lies in `[0, 1]`** (`b₀ ≥ 1`). -/
 theorem hcell_snd_mem {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
     (π : Proc N Φ C) (hb : 1 ≤ π.b0) :
     ∀ (l : ℕ) (p : Fin N) (c : C),
@@ -84,7 +64,6 @@ theorem hcell_snd_mem {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq
       · rw [div_le_one (by positivity)]
         linarith
 
-/-- **The abscissae of distinct points are `2 / 2^ND`-separated** for some `ND`. -/
 theorem sep_x (M : TreeModel) :
     ∃ ND : ℕ, ∀ p q : Fin M.N, p ≠ q → (2 : ℝ) ≤ 2 ^ ND * |M.F.x p - M.F.x q| := by
   have key : ∀ pq : Fin M.N × Fin M.N, ∃ j : ℕ,
@@ -107,8 +86,6 @@ theorem sep_x (M : TreeModel) :
   have h3 : 0 ≤ |M.F.x p - M.F.x q| := abs_nonneg _
   nlinarith
 
-/-- **The depth of the leaves is bounded** independently of the shifts, the scales and the
-precision `J` of the process. -/
 theorem depth_holds : DepthStmt := by
   intro M A hA
   obtain ⟨ND, hND⟩ := sep_x M

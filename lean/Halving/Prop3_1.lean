@@ -9,10 +9,6 @@ public import Halving.Prop3_1.Constants
 public import Halving.Prop3_1.Exceptions
 public import Halving.Prop3_1.Covering
 
-/-!
-# Proposition 3.1 (`prop:incidence`)
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -31,7 +27,6 @@ variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
 namespace Main
 
-/-- Markov's inequality on a finite weighted family. -/
 theorem sum_ind_lt_le {ι : Type*} [Fintype ι] (w F : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hF : ∀ i, 0 ≤ F i) {t : ℝ} (ht : 0 < t) :
     ∑ i, w i * (if t < F i then (1 : ℝ) else 0) ≤ (∑ i, w i * F i) / t := by
@@ -41,7 +36,6 @@ theorem sum_ind_lt_le {ι : Type*} [Fintype ι] (w F : ι → ℝ) (hw : ∀ i, 
   · nlinarith [hw i]
   · have := hw i; have := hF i; nlinarith
 
-/-- If the average of `h` is below the total weight, some point has `h < 1`. -/
 theorem exists_lt_one {ι : Type*} [Fintype ι] (w h : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hlt : ∑ i, w i * h i < ∑ i, w i) : ∃ i, h i < 1 := by
   by_contra hne
@@ -50,7 +44,6 @@ theorem exists_lt_one {ι : Type*} [Fintype ι] (w h : ι → ℝ) (hw : ∀ i, 
     Finset.sum_le_sum fun i _ => by nlinarith [hw i, hne i]
   linarith
 
-/-- Distinct values of a finite family are at distance at least `2^{-J}` for some `J`. -/
 theorem exists_sep {Ω : Type*} [Fintype Ω] (x : Ω → ℝ) :
     ∃ J : ℕ, ∀ f f', x f ≠ x f' → 1 / (2 : ℝ) ^ J ≤ |x f - x f'| := by
   classical
@@ -76,7 +69,6 @@ theorem exists_sep {Ω : Type*} [Fintype Ω] (x : Ω → ℝ) :
   · refine ⟨0, fun f f' hff => ?_⟩
     exact absurd ⟨_, Finset.mem_image.2 ⟨(f, f'), Finset.mem_filter.2 ⟨by simp, hff⟩, rfl⟩⟩ hne
 
-/-- Two values in the same dyadic cell of depth `j` are at distance less than `2^{-j}`. -/
 theorem abs_lt_of_dcell {t t' : ℝ} {j : ℕ} (h : Covariance.dcell j t' = Covariance.dcell j t) :
     |t - t'| < 1 / 2 ^ j := by
   have e := Covariance.dleft_eq_of_dcell_eq h
@@ -87,7 +79,6 @@ theorem abs_lt_of_dcell {t t' : ℝ} {j : ℕ} (h : Covariance.dcell j t' = Cova
   rw [e] at b1 b2
   rw [abs_lt]; constructor <;> linarith
 
-/-- Lemma 3.2 for some `r` gives it for every finer `r' ≥ r` (finer cells have smaller diameters). -/
 theorem Eq3_12Concl_mono {Ω : Type} [Fintype Ω] {c : ℕ} {ε₀ γ κ₀ ω χ C12 : ℝ} {B r r' : ℕ}
     (hrr : r ≤ r') (h : Eq3_12Concl Ω c ε₀ γ κ₀ ω χ C12 B r) :
     Eq3_12Concl Ω c ε₀ γ κ₀ ω χ C12 B r' := by
@@ -105,11 +96,6 @@ end Main
 
 set_option maxHeartbeats 4000000 in
 open Main Asm in
-/-- **Proposition 3.1** (`prop:incidence`).  Fix `α, γ, r₀`, `0 < g, κ_x < 1`, `A, Λ ≥ 1` and
-`ε > 0`; `ν = c_* g/8`.  For every sufficiently large `B` there is `C_B` such that for every
-sufficiently large `K`, for every finitely supported flag distribution `σ` with a stopped slope
-tree and major cells (at most `K` along a path), there are a set `ℰ` of flags and sets `𝒳(f)` of
-horizontal depths with (3.2), such that (3.5) holds under the hypotheses of the proposition. -/
 theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : α ≤ 1 / 2) (hγ0 : 0 < γ)
     (hγ1 : γ < 1) (hr0 : 1 ≤ r0) (hg0 : 0 < g) (hg1 : g < 1) (hκ0 : 0 < κx) (hκ1 : κx < 1)
     (hA : 1 ≤ A) (hΛ : 1 ≤ Λ) (hε : 0 < ε) :
@@ -125,7 +111,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
         κx / 2 ^ j ≤ |x f - x f'| → j ∉ X f → j ∉ X f' →
           a + 4 * nu α g * K ≤ -Real.logb 2 (Covariance.mass σ (Rset x y S n A j f)) := by
   classical
-  -- the constants c_*, ν, η, ω, ε₀, c
+
   have hcs : 0 < cstar α := by
     unfold cstar
     have := Real.logb_neg (b := 2) (by norm_num) (by linarith : (0 : ℝ) < 1 - α)
@@ -153,7 +139,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
   obtain ⟨m, hm1, hm2⟩ := num_c A (η / 256) (by positivity)
   set c := 2 * m with hc_def
   have hc2 : c / 2 = m := by omega
-  -- Lemma 3.2 and the conditions on B
+
   obtain ⟨C12, hC12, B8, hB8⟩ := exists_Eq3_12Concl c ε₀ γ (κx / 2) hε₀0 hγ0 (by positivity)
   set L := Real.logb 2 C12 with hL
   obtain ⟨B1, hB1⟩ := num_half L
@@ -176,7 +162,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
   have hBR : (1 : ℝ) ≤ B := by exact_mod_cast hB1n
   have hlogB : 0 ≤ Real.logb 2 (B : ℝ) := Real.logb_nonneg one_lt_two hBR
   obtain ⟨r1, χ, hχ, hL8r⟩ := hB8 B hB8' ω hω0
-  -- a finer r with 4 / 2^r ≤ κ_x / 2
+
   obtain ⟨rk, hrk⟩ := pow_unbounded_of_one_lt (8 / κx) (one_lt_two : (1 : ℝ) < 2)
   set r := max r1 rk with hr_def
   have hr : 4 / (2 : ℝ) ^ r ≤ κx / 2 := by
@@ -202,7 +188,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
     nlinarith
   intro Ω ρ _ _ σ P x y S n major hHyp
   have hσ := hHyp.nonneg
-  -- the depths and the grids
+
   obtain ⟨Jmax, hJsep⟩ := exists_sep x
   set Imax := (univ.sup n) + 1 with hImax_def
   have hnI : ∀ f, n f < Imax := fun f =>
@@ -225,8 +211,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
     fun f => (range Jmax).filter (fun j => Admissible σ x Λ K j f ∧ η * K / 16 <
       ∑ ζ : Grid Jmax Imax q p, pG Jmax Imax q p * Dcnt σ x y S major χ B r Jmax Imax ζ j f),
     ?_, ?_, ?_⟩
-  · -- (3.2): the mass of ℰ
-    refine (massE_le hσ hη0 hK0 r0 B c Jmax Imax q p hpG1
+  · refine (massE_le hσ hη0 hK0 r0 B c Jmax Imax q p hpG1
       (fun θZ => lemma3_4_i hHyp hα0 hω0.le r0 θZ B Jmax Imax)
       (fun θZ => lemma3_4_ii hHyp θZ B c Jmax Imax hB1n)).trans ?_
     have h1 : (2 : ℝ) ^ (r0 + 1) * (ω / α) = ε * η / 64 := by
@@ -239,8 +224,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
     have hεη : 0 < ε * η := by positivity
     rw [h1, div_le_iff₀ hη0]
     linarith
-  · -- (3.2): the mean size of 𝒳
-    exact sumX_le hσ (by linarith) hχ hη0 hK1 B r Jmax Imax q p hpG1
+  · exact sumX_le hσ (by linarith) hχ hη0 hK1 B r Jmax Imax q p hpG1
       (fun θW θZ => lemma3_3 hHyp (by linarith) θW θZ B r Imax Jmax)
   · intro f hf hfE hG a ha0 haΛ hcov j hadm f' hf' hR hsepx hjX hjX'
     have hxne : x f ≠ x f' := by
@@ -289,7 +273,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
       split_ifs with h
       · exact (Finset.mem_Ico.1 (Nat.find_spec h).1).2.le
       · exact le_rfl
-    -- the failures at a grid
+
     obtain ⟨Fl, hFl⟩ : ∃ Fl : Grid Jmax Imax q p → Finset ℕ, Fl = fun ζ => G.filter (fun i =>
       i < B ∨
       χ < Dij σ x y S (θW ζ) (θZ ζ) B r i j f ∨ χ < Dij σ x y S (θW ζ) (θZ ζ) B r i j f' ∨
@@ -349,7 +333,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
       have e6 : (A6.card : ℝ) = NI ζ := by rw [hA6d, hNI]
       rw [← e2, ← e3, ← e45, ← e6]
       exact hN'
-    -- the boundary exceptions on average
+
     have hpInt : 4 * ε₀ + 6 / 2 ^ (c / 2) + 2 * ((2 ^ (c / 2) + 2) / 2 ^ c) +
         8 * 2 ^ (Imax + Jmax) / 2 ^ q ≤ 6 * η / 256 := by
       rw [hc2]
@@ -401,7 +385,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
         calc K * (6 * η / 256) = 6 / 256 * (η * K) := by ring
           _ ≤ η * K / 16 := by linarith only [hηK]
       linarith only [h1, h2, hEf, hEf', hE34, hENI, h3, hKB]
-    -- the last intercept
+
     have hlast : ∑ ζ : Grid Jmax Imax q p, pG Jmax Imax q p *
         (if ¬ Covariance.Interior (θW ζ j) (2 ^ ((c : ℤ) - n f - j)) ((A + 2) / 2 ^ c) (Wv x y S j f)
           then (1 : ℝ) else 0) ≤ 1 / 8 := by
@@ -413,7 +397,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
       have hm2' : 2 * ((A + 2) / (2 : ℝ) ^ c) ≤ 1 / 16 := hm2
       refine h.trans ?_
       linarith only [h2, hm2', hη1]
-    -- a good grid
+
     have hMk : ∑ ζ : Grid Jmax Imax q p, pG Jmax Imax q p *
         (if η * K < ((Fl ζ).card : ℝ) then (1 : ℝ) else 0) ≤ 5 / 16 := by
       have hηK : 0 < η * K := by positivity
@@ -444,7 +428,7 @@ theorem prop3_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
       have : (0 : ℝ) ≤ (if η * K < ((Fl ζ).card : ℝ) then (1 : ℝ) else 0) := by
         split_ifs <;> norm_num
       exact absurd hζ (not_lt.2 (le_add_of_nonneg_left this))
-    -- (3.13) outside the failures, and the covering argument
+
     set F : ℕ → ℝ := fun i => fij x y S σ (θW ζ j) c j i f with hFdef
     set Sg := G.filter (fun i => Sat_eq3_13 F (fun i => i ∈ G) B (Real.logb 2 C12) cs i) with hSg
     have hbad : ((G \ Sg).card : ℝ) ≤ η * K := by

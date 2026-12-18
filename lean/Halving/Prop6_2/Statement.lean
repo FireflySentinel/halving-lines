@@ -4,16 +4,6 @@ public import Halving.Prop6_2.TreeModel
 public import Halving.Prop6_2.TreeHyp
 public import Halving.Prop6_2.Prop4_5
 
-/-!
-# Proposition 6.2: the final form
-
-`prop6_2_final`: Proposition 6.2 (prop:upper) on the tree model (`TreeInput.treeInput M σ`) with the
-random choices (`Choices.choiceFam`).  Proposition 3.1 enters through `P31Concl`
-(`exists_P31Concl` from `Prop3_1.prop3_1`), the hypotheses of §3 on the segment atoms are `Hy_A`, and
-Proposition 4.5 on the selected segments is `h45_A45` (from the selection `Sel` of the tree model).  Only numerical conditions on the parameters remain, together with the data of
-(6.2)–(6.3) (`Packing.HypEq6_2`, `RData`) used for `E v ≤ C_v W_*`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -33,8 +23,6 @@ section Final
 variable (M : TreeModel) (σp : SegPar) (Pa : Params) {m : ℕ} (κs : Fin m → ℝ) (Jt L : ℕ)
   [NeZero L]
 
-/-- **Proposition 6.2** (prop:upper): `ℋ ≤ ζ W_*` for the tree model and the random choices,
-under numerical conditions on the parameters only (and the data of (6.2), (6.3)). -/
 theorem prop6_2_final (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC1 : 1 ≤ Pa.Cc)
     {n J : ℕ} (hn : n ≤ L) (hJJ : J ≤ Jt) (hJt : Jt ≤ Pa.J)
     (hJ : ∀ ω l g, Proc.leafDepth (hyp_A (choiceFam (treeInput M σp) Pa κs Jt L ω) rfl hA) l g ≤ J)

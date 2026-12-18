@@ -2,29 +2,6 @@ module
 
 public import Halving.Covariance.Local
 
-/-!
-# §3 of the paper: local compatibility of two conditional distributions, and two nested
-partitions in one segment
-
-Files:
-* Halving.Covariance.Finite  : finite weighted sample spaces, conditional averages, relative entropy;
-* Halving.Covariance.TestFunction, Halving.Covariance.Comparisons, Halving.Covariance.Lemma3_2 : Lemma 3.2, (3.7), (3.8) (the test function
-  and the covariance, the two comparisons, the choice of constants);
-* Halving.Covariance.Grid    : dyadic cells, shifted grids, interior points, uniform shifts;
-* Halving.Covariance.Nested  : the inclusions of (3.12) and its multiplicative form;
-* Halving.Covariance.Local   : Lemma 3.2 in the coordinates (3.6);
-* Halving.Covariance (this file) : (3.12), and the probability of the boundary exceptions.
-
-Main statements:
-* lemma3_2          : Lemma 3.2;
-* lemma3_2_local    : Lemma 3.2 for σ given S_i, X_j in the coordinates (3.6);
-* eq3_12_of_bound, eq3_12_of_bound_noord : (3.12) from the conclusion (3.8);
-* eq3_12          : (3.12) with the hypotheses of Lemma 3.2 (Lemma3_2Local);
-* shift_exception_G, shift_exception_F : the boundary exceptions of (3.12) have probability
-  O(2^{-c/2}) over the uniform shifts (and volume_not_interior_le with δ = ε₀ for the interior
-  requirement of Lemma 3.2).
--/
-
 @[expose] public section
 
 namespace Halving.Covariance
@@ -37,7 +14,6 @@ section Log
 
 variable {Ω : Type*} [Fintype Ω] {σ : Ω → ℝ} {s x y : Ω → ℝ} {f : Ω}
 
-/-- **(3.12)**: f_i(j) - f_{i-B}(j) ≥ B - log C₁₂ - log σ(S_i | G). -/
 theorem eq3_12_of_bound (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c : ℕ}
     (hBi : B ≤ i) (hki : k ≤ i) (hik : i ≤ k + B) (hcB : c ≤ B) (θW θZ C₁₂ : ℝ) (hC : 0 < C₁₂)
     (hbound : mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
@@ -69,7 +45,6 @@ theorem eq3_12_of_bound (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c
 
 end Log
 
-/-- The hypotheses of Lemma 3.2 for σ given S_i, X_j in the coordinates (3.6) (see lemma3_2_local). -/
 structure Lemma3_2Local {Ω : Type*} [Fintype Ω] (ε₀ γ κ₀ ω₀ χ : ℝ) (B r : ℕ) (σ : Ω → ℝ)
     (s x y : Ω → ℝ) (f : Ω) (i j : ℕ) (θW θZ : ℝ) {α β γ' δ : Type*} (ah : Ω → α) (bh : Ω → β)
     (wh : Ω → γ') (zh : Ω → δ) (β₁ β₂ : β) (J₁ J₂ : Set ℝ) : Prop where
@@ -107,10 +82,6 @@ structure Lemma3_2Local {Ω : Type*} [Fintype Ω] (ε₀ γ κ₀ ω₀ χ : ℝ
       (Pev s x i j f ∩ (Tev s x y θZ B i j f ∩ {ω' | bh ω' = bh ω ∧ zh ω' = zh ω}))
       (Pev s x i j f ∩ Tev s x y θZ B i j f)) ≤ χ
 
-/-- **(3.12)** of the paper: for fixed c, ε₀, γ, κ₀ there is C₁₂, and for B large and every
-ω₀ > 0 there are r, χ, such that at every position i ≥ B where Lemma 3.2's conditions hold (with
-the Z_i-grid shift θZi), with k ∈ [i-B, i] (the first major position) and the sample away
-from the two cell boundaries of the proof, (3.12) holds. -/
 theorem eq3_12 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
     ∃ C₁₂ : ℝ, 0 < C₁₂ ∧ ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∀ ω₀ : ℝ, 0 < ω₀ →
     ∃ r : ℕ, ∃ χ : ℝ, 0 < χ ∧

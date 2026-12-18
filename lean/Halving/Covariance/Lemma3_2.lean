@@ -2,40 +2,6 @@ module
 
 public import Halving.Covariance.Comparisons
 
-/-!
-# §3 of the paper, Lemma 3.2
-
-**Lemma 3.2.**  On a probability space take 0 ≤ a, b' ≤ 1 and w = z - a b'.  H is a
-w-window and T a z-window; the sample f has w(f), z(f) at distance at least ε₀ 2^B from their
-boundaries.  ρ₀ is the law of (a, w) given H, τ the law of a given T, and τ has mass at least
-ω > 0 on each of two sets at distance at least γ.  Refine a, b', w, z to cells of width at most
-2^{-r} (labels ah, bh, wh, zh); two fine b'-cells B₁, B₂ at distance at least κ₀ each meet H
-with positive probability, and (3.7) holds with χ.  Then for every c, if B is large,
-for suitable r and χ > 0,
-
-    ρ₀{|w - w(f)| ≤ 2^c} ≤ C_loc 2^{-B}                                       (3.8)
-
-with C_loc depending only on c, ε₀, γ, κ₀.
-
-Formalization.  The probability space is a finite type Ω with weights μ ≥ 0 (conditional
-laws are formed with mass and avg, the relative entropy is kl, in bits).  H and T are events;
-the hypothesis "at distance at least ε₀ 2^B from the boundary" is used in the form: every ω
-with |w ω - w f| ≤ ε₀ 2^B lies in H, and every ω with |z ω - z f| ≤ ε₀ 2^B lies in T.
-B_ν is the event {bh = β_ν}.  The second line of (3.7) reads
-𝔼[1_T · D_KL(𝓛(â | T, b̂', ẑ) ‖ 𝓛(â | T)) | H, B_ν] ≤ χ, written with
-T.indicator and the event T ∩ {bh = bh ω ∧ zh = zh ω}.  The two separated sets for τ are
-arbitrary sets J₁, J₂ of reals.  The conclusion is stated without division:
-μ(H ∩ {|w - w f| ≤ 2^c}) ≤ C₁₂ 2^{-B} μ(H), with C₁₂ = 8 (2^c + 3)/ε₀ + 1.
-
-Proof (as in the paper).  Put w₀ = w(f), R = ε₀ 2^B/4, h = 2^c + 3, κ = h/(R - h) and let
-φ be the test function phi κ R (t on [-h, h], linear to 0 at ±R).  Choose b_ν on B_ν, ordered
-so that Δ = b₁ - b₂ ≥ κ₀.  For ν = 1, 2 the expectation 𝔼_ρ₀[(a - ā) φ(w - w₀ + a b₁)] is
-within 4R√χ + (2R + 5)2^{-r} of 𝔼[C_ν(z - w₀) | H, B_ν], where C_ν(t) = 𝔼_τ[(a - ā) φ(t + a(b₁ - b_ν))]
-(step_all).  C₁ = 0, while C₂ = Δ V on |t| ≤ h - 1 and C₂ ≥ -κ Δ V everywhere, V the variance
-of τ, which is at least ω γ²/4.  This bounds σ₂{|z - w₀| ≤ h - 1} (lemma3_2_core), and the
-first line of (3.7) carries the bound to ρ₀{|w - w₀| ≤ 2^c} (lemma3_2_final).
--/
-
 @[expose] public section
 
 namespace Halving.Covariance
@@ -44,7 +10,6 @@ open Finset
 
 universe u v₁ v₂ v₃ v₄
 
-/-- The choice of constants at the end of Lemma 3.2. -/
 theorem lemma3_2_arith {h R ε₀ P κ s ρ u : ℝ} (hε₀ : 0 < ε₀) (hP : 0 < P)
     (hR : R = ε₀ * P / 4) (hRh : 2 * h < R) (hh : 0 ≤ h) (hκ : κ = h / (R - h)) (hu : 0 < u)
     (hs1 : s ≤ 1 / (4 * P)) (hs2 : s ≤ u / (32 * R * P)) (hρ : ρ ≤ u / (8 * (2 * R + 5) * P)) :
@@ -81,7 +46,6 @@ theorem lemma3_2_arith {h R ε₀ P κ s ρ u : ℝ} (hε₀ : 0 < ε₀) (hP : 
     ring
   linarith
 
-/-- **Lemma 3.2** of the paper, (3.7), (3.8). -/
 theorem lemma3_2 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
     ∃ C₁₂ : ℝ, 0 < C₁₂ ∧ ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∀ ω₀ : ℝ, 0 < ω₀ →
     ∃ r : ℕ, ∃ χ : ℝ, 0 < χ ∧
@@ -151,13 +115,13 @@ theorem lemma3_2 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 
     rw [hρdef, ← one_div_pow]
     exact hr
   have hsq : √(s ^ 2) = s := Real.sqrt_sq hs.le
-  -- the slope bound κ = h/(R - h) of the test function
+
   obtain ⟨κ, hκdef⟩ : ∃ x : ℝ, x = h / (R - h) := ⟨_, rfl⟩
   have hRh' : 0 < R - h := by linarith
   have hκR : κ * (R - h) = h := by rw [hκdef]; exact div_mul_cancel₀ _ hRh'.ne'
   have hκ0 : 0 ≤ κ := by rw [hκdef]; exact div_nonneg hh0 hRh'.le
   have hκ1 : κ ≤ 1 := by rw [hκdef, div_le_one hRh']; linarith
-  -- the mean and the variance of τ
+
   obtain ⟨ā, hādef⟩ : ∃ x : ℝ, x = avg μ T a := ⟨_, rfl⟩
   have hcent : avg μ T (fun ω => a ω - ā) = 0 := by
     rw [avg_sub, avg_const hTpos.ne', hādef, sub_self]
@@ -167,7 +131,7 @@ theorem lemma3_2 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 
   have hV : v₀ ≤ avg μ T (fun ω => (a ω - ā) * a ω) := by
     rw [hv₀def]
     exact var_lower hμ hTpos hcent hγ hJ hJ₁ hJ₂
-  -- the window where H and T both hold
+
   have h4R : ε₀ * 2 ^ B = 4 * R := by rw [hRdef]; ring
   have hzone : ∀ ω, |z ω - w f| ≤ R + 3 → ω ∈ H ∧ ω ∈ T := by
     intro ω hω
@@ -183,7 +147,6 @@ theorem lemma3_2 (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 
       have h2 := hzw f
       rw [abs_sub_comm] at h2
       linarith
-  -- representatives b_ν of the two verticals
   obtain ⟨ω₁, hω₁, -⟩ := exists_of_mass_ne_zero hpos₁.ne'
   obtain ⟨ω₂, hω₂, -⟩ := exists_of_mass_ne_zero hpos₂.ne'
   have hb₁ : ∀ ω, bh ω = β₁ → |b ω - b ω₁| ≤ ρ := fun ω h' => hbh ω ω₁ (h'.trans hω₁.2.symm)

@@ -2,24 +2,6 @@ module
 
 public import Halving.Rectangles.PathInfo
 
-/-!
-# §6.2: the bound for `z` in the proof of Lemma 6.1, the path end and (6.2)
-
-* `lemma6_1_z_tail`, `lemma6_1_z_expect`: comparing the extra records of each segment with the uniform
-  distribution on its categories, `z ≤ ∑_l log₂ #categories_l + s` outside probability `2^{-s}`.
-* `path_end_min`: from (5.2) and (6.4), `β min(v, L - t - z) ≤ (d - d_q) t + d z + errors`.
-* `path_end_ptw`: if moreover `t + z ≤ (1 - 3Δ/4) L` and the right side is at most `βΔL/4`, then
-  `v ≤ ΔL/4` and `ℓ ≤ (1 - Δ/2) L`.
-* `am_eq_of_atom`: (5.2) applies to the complete path, because the path atom is
-  `{S ∈ I_f} ∩ {P ∈ U_f}`.
-* `path_end`: all of §6.2 on one finite path model: the exceptional probability is at most
-  `4·2^{-s} + ε₁₇/x`, off it `ℓ ≤ a₂ L`, and (6.2) holds with the error
-  `E₁₁ + β ℓ_max ℙ(exception)`.
-* `cond_point_mass_le`, `point_mass_bound`, `rpow_neg_lt_two_rpow`: off the exceptions every
-  point has conditional mass at most `2^{a₂L}/(bN) ≤ m^{a₂+e-10} < 2^{-D}`, so there is no
-  indivisible heavy atom there.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -29,8 +11,6 @@ namespace Rectangles
 
 open Finset
 
-/-- With `cz_l = C D_l + 2(b₀+1)` and `D_l ≤ δK` on at most `n` segments:
-`∑_l cz_l ≤ n (C δK + 2(b₀+1))`, which is `C₉ C δ L + O_A(𝒩)` in the bound for `z` (proof of Lemma 6.1) when `n ≤ C₇ L / K`. -/
 theorem sum_cz_le (n : ℕ) (C δK b0 : ℝ) (hC : 0 ≤ C) (Dl : ℕ → ℝ) (hD : ∀ l, Dl l ≤ δK) :
     ∑ l ∈ range n, (C * Dl l + 2 * (b0 + 1)) ≤ n * (C * δK + 2 * (b0 + 1)) := by
   calc _ ≤ ∑ l ∈ range n, (C * δK + 2 * (b0 + 1)) :=
@@ -42,10 +22,6 @@ namespace SegModel
 variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
 variable (M : SegModel Ω K A)
 
-/-! ### The bound for `z` in the proof of Lemma 6.1 -/
-
-/-- **The bound for `z` (proof of Lemma 6.1), tail form.**  If every family of distinct children of the extra step of segment `l`
-has at most `2^{cz_l}` members, then `ℙ{z > ∑_l cz_l + s} ≤ 2^{-s}`. -/
 theorem lemma6_1_z_tail (cz : ℕ → Ω → ℝ)
     (hczm : ∀ l ω ω', M.obs (3 * l + 2) ω = M.obs (3 * l + 2) ω' → cz l ω = cz l ω')
     (hcat : ∀ l ω (R : Finset Ω), (∀ ω' ∈ R, M.obs (3 * l + 2) ω' = M.obs (3 * l + 2) ω) →
@@ -95,9 +71,6 @@ theorem v_nonneg (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) : 0 ≤ M.v n ω :=
 
 end SegModel
 
-/-! ### The algebra of §6.2 -/
-
-/-- From (5.2) and (6.4): `β min(v, L - t - z) ≤ (d - d_q) t + d z + E₁ + E₂`, `β = 1 - d`. -/
 theorem path_end_min {d dq t v z L rfI E1 E2 : ℝ} (hd : d ≤ 1)
     (h11 : rfI ≤ d * (t + v + z) + (1 - d) * max (t + v + z - L) 0 + E1)
     (h22 : dq * t + v ≤ rfI + E2) :
@@ -120,8 +93,6 @@ theorem v_le_of_min {β v w c : ℝ} (hβ : 0 < β) (hmin : β * min v w ≤ β 
   · exact h1
   · exact absurd h1 (not_le.2 hw)
 
-/-- **§6.2, the path end, pathwise.**  With `Δ = 1 - a₀ > 0`: if `t + z ≤ (1 - 3Δ/4) L` and
-`(d - d_q) t + d z + E₁ + E₂ ≤ βΔL/4`, then `v ≤ ΔL/4` and `ℓ = t + v + z ≤ (1 - Δ/2) L`. -/
 theorem path_end_ptw {d dq t v z L rfI E1 E2 Δ : ℝ} (hd : d < 1) (hL : 0 < L) (hΔ : 0 < Δ)
     (h11 : rfI ≤ d * (t + v + z) + (1 - d) * max (t + v + z - L) 0 + E1)
     (h22 : dq * t + v ≤ rfI + E2)
@@ -140,14 +111,11 @@ variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
 variable {M : SegModel Ω K A}
 
 open Classical in
-/-- Probability of the event `{S ∈ I, P ∈ U}`. -/
 noncomputable def probSU {X Y : Type*} (μ : Ω → ℝ) (P : Ω → X) (S : Ω → Y) (I : Set Y)
     (U : Set X) : ℝ :=
   ∑ ω ∈ univ.filter (fun ω => S ω ∈ I ∧ P ω ∈ U), μ ω
 
 open Classical in
-/-- **(5.2) applies to complete paths.**  If the path atom after `n` segments is
-`{S ∈ I_f} ∩ {P ∈ U_f}` (§6.1), its probability is that of this event. -/
 theorem am_eq_of_atom {X Y : Type*} (P : Ω → X) (S : Ω → Y) (k : ℕ) (cellF : Ω → Set Y)
     (labF : Ω → Set X)
     (hatom : ∀ ω ω', M.obs k ω' = M.obs k ω ↔ (S ω' ∈ cellF ω ∧ P ω' ∈ labF ω)) (ω : Ω) :
@@ -161,15 +129,6 @@ theorem am_eq_of_atom {X Y : Type*} (P : Ω → X) (S : Ω → Y) (k : ℕ) (cel
 variable {q Cq Cv C8 : ℝ}
 
 open Classical in
-/-- **§6.2: the path end and (6.2).**
-
-Inputs: the path model `M` with flags of positive probability; local masses `R` satisfying (5.1),
-(5.4), (5.3) along the path; the final atom `{S ∈ I_f, P ∈ U_f}` with `r_f = r(I_f, U_f)`; (5.2) for
-every event `{S ∈ I, P ∈ U}` with error `E₁₁`; the stopping information `∑ a_l ≥ a₀ L` with
-`E ∑ a_l ≤ a₀ L + ε₁₇` (from Corollary 4.3); category counts `2^{cz_l}` with `∑_l cz_l ≤ Z_c` (for the bound for `z`);
-`ℓ ≤ ℓ_max`.  Under the numerical conditions `hc1`, `hc2` (the choices of §6.2: `δ` small,
-`d - d_q` small, `K` large), the exceptional event `{ℓ > (1 - Δ/2) L}` has probability at most
-`4·2^{-s} + ε₁₇/x`, and `E[-log r_f] ≤ d E ℓ + E₁₁ + β ℓ_max ℙ(exception)`, which is (6.2). -/
 theorem path_end (hμ : ∀ ω, 0 < M.μ ω) (R : M.RData q Cq Cv C8)
     (hCq : 0 < Cq) (hCv : 0 < Cv) (hC8 : 0 < C8) (hq : 0 < q)
     {X Y : Type*} (P : Ω → X) (S : Ω → Y) (r : Set Y → Set X → ℝ) (n : ℕ)
@@ -203,7 +162,7 @@ theorem path_end (hμ : ∀ ω, 0 < M.μ ω) (R : M.RData q Cq Cv C8)
   set Δ := 1 - a0 with hΔdef
   have hΔ : 0 < Δ := by linarith
   set E22 := n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) + (1 + 1 / q) * s
-  -- (5.2) along the path
+
   have h11p : ∀ ω, -Real.logb 2 (R.rr (3 * n) ω)
       ≤ d * M.ell n ω + (1 - d) * max (M.ell n ω - L) 0 + E11 := by
     intro ω
@@ -212,7 +171,7 @@ theorem path_end (hμ : ∀ ω, 0 < M.μ ω) (R : M.RData q Cq Cv C8)
     have := h11 (cellF ω) (labF ω) hpos
     rw [← hpr, ← hrf ω] at this
     exact this
-  -- the four bad events
+
   set B1 : Ω → Prop := fun ω => M.aSum n ω + s < M.t n ω
   set B2 : Ω → Prop := fun ω => x ≤ M.aSum n ω - a0 * L
   set B3 : Ω → Prop := fun ω => ∑ l ∈ range n, cz l ω + s < M.z n ω
@@ -233,7 +192,7 @@ theorem path_end (hμ : ∀ ω, 0 < M.μ ω) (R : M.RData q Cq Cv C8)
     apply sum_congr _ (fun _ _ => rfl)
     ext ω; simp only [mem_filter, mem_univ, true_and, B4, E22]
     constructor <;> intro h <;> linarith
-  -- off the bad events, ℓ ≤ (1 - Δ/2) L
+
   have hgood : ∀ ω, ¬ B1 ω → ¬ B2 ω → ¬ B3 ω → ¬ B4 ω → M.ell n ω ≤ (1 - Δ / 2) * L := by
     intro ω h1 h2 h3 h4
     simp only [B1, B2, B3, B4, not_lt, not_le] at h1 h2 h3 h4
@@ -252,7 +211,7 @@ theorem path_end (hμ : ∀ ω, 0 < M.μ ω) (R : M.RData q Cq Cv C8)
     have h11' := h11p ω
     rw [M.ell_eq n (hμ ω)] at h11' ⊢
     exact (path_end_ptw hd1 hL hΔ h11' h22 htz hrhs).2
-  -- exceptional probability
+
   have hEx : ∀ ω, (1 - (1 - a0) / 2) * L < M.ell n ω → B1 ω ∨ (B2 ω ∨ (B3 ω ∨ B4 ω)) := by
     intro ω hω
     by_contra hcon
@@ -269,7 +228,7 @@ theorem path_end (hμ : ∀ ω, 0 < M.μ ω) (R : M.RData q Cq Cv C8)
     have s3 := sum_filter_le_add M.nonneg (fun ω => B3 ω ∨ B4 ω) B3 B4 (fun ω h => h)
     linarith
   refine ⟨hprob, ?_⟩
-  -- (6.2)
+
   have hpos_part : ∀ ω, M.μ ω * max (M.ell n ω - L) 0
       ≤ M.μ ω * (if (1 - (1 - a0) / 2) * L < M.ell n ω then ellMax else 0) := by
     intro ω

@@ -2,40 +2,12 @@ module
 
 public import Halving.LowerBound.Info
 
-/-!
-# Lemma 5.3: the cost of the spatial refinement, (5.5), (6.1), Lemma 5.3
-
-We fix the end condition of a selected segment and the grid.  The conditional law σ_e is a
-finite weight σ on a finite type Ω of samples.  The nested dyadic rectangle tree of §6.1 is
-encoded by the child choices path ω j = (horizontal half, vertical half) at depth j, and the
-leaf depth τ ω is a stopping time.  The ordinary-leaf event is N0.
-
-* the leaf weights q_Y of Lemma 5.3 given a mark path Y (codeW): the horizontal children get the
-  conditional probabilities (5.5); within a horizontal child the unique vertical choice meeting Y
-  gets weight one, both get the conditional vertical probabilities if both meet Y, and a choice
-  missing Y gets weight zero.  Their products down to the leaves sum to at most one (kraft).
-* qavg, qavg_sum_le, qavg_ge, leaf_gibbs, info_refine : the averaged weights q = ∫ q_Y dΠ still
-  sum to at most one, q(Q) ≥ Π(paths meeting V) · 2^{-Σ u_j - E_∂}, and the Gibbs inequality on
-  the leaves; together E[1_{N0} (-log Π(hit V))] ≥ E[1_{N0} M] - E[1_{N0} (Σ u_j + E_∂)] - O(1).
-* chain_two_sides / near_of_case2 : if both vertical choices meet Y, the path crosses the midline
-  and the sample is within O(1/A) of it in units of the parent height.
-* lemma5_3_local : the per-segment form of Lemma 5.3; lemma5_3 : its sum over segments.
--/
-
 @[expose] public section
 
 namespace Halving.LowerBound
 
 open Finset Real
 
-/-! ### Averaged leaf weights and the Gibbs inequality on the leaves
-
-The proof of Lemma 5.3: each mark path Y gives leaf weights q_Y(Q) summing to at most one; the
-averaged weights q(Q) = ∫ q_Y(Q) dΠ(Y) still sum to at most one; for the leaf Q of a sample,
-q(Q) ≥ Π(paths meeting V) · 2^{-Σ_j u_j - E_∂}; and the Gibbs inequality on the leaves gives
-Σ_Q σ_e(Q) log(σ_e(Q)/q(Q)) ≥ -O(1). -/
-
-/-- The averaged weights q(v) = ∫ q_Y(v) dΠ(Y) = Σ_y Λ(y) q_y(v). -/
 noncomputable def qavg {𝒴 β : Type*} [Fintype 𝒴] (Λ : 𝒴 → ℝ) (q : 𝒴 → β → ℝ) (v : β) : ℝ :=
   ∑ y, Λ y * q y v
 
@@ -43,7 +15,6 @@ lemma qavg_nonneg {𝒴 β : Type*} [Fintype 𝒴] (Λ : 𝒴 → ℝ) (hΛ : �
     (q : 𝒴 → β → ℝ) (hq0 : ∀ y v, 0 ≤ q y v) (v : β) : 0 ≤ qavg Λ q v :=
   sum_nonneg fun y _ => mul_nonneg (hΛ y) (hq0 y v)
 
-/-- The averaged weights still sum to at most one. -/
 lemma qavg_sum_le {𝒴 β : Type*} [Fintype 𝒴] (Λ : 𝒴 → ℝ) (hΛ : ∀ y, 0 ≤ Λ y)
     (hΛ1 : ∑ y, Λ y = 1) (q : 𝒴 → β → ℝ) (T : Finset β) (hq1 : ∀ y, ∑ v ∈ T, q y v ≤ 1) :
     ∑ v ∈ T, qavg Λ q v ≤ 1 := by
@@ -54,8 +25,6 @@ lemma qavg_sum_le {𝒴 β : Type*} [Fintype 𝒴] (Λ : 𝒴 → ℝ) (hΛ : �
     _ ≤ ∑ y, Λ y * 1 := sum_le_sum fun y _ => mul_le_mul_of_nonneg_left (hq1 y) (hΛ y)
     _ = 1 := by simpa using hΛ1
 
-/-- If every path y of positive weight that meets the rectangle of the sample gives the leaf v a
-weight q_y(v) ≥ 2^{-ℓ}, then q(v) ≥ Π(paths meeting it) · 2^{-ℓ}, in logarithmic form. -/
 lemma qavg_ge {Ω 𝒴 β : Type*} [Fintype 𝒴] (Λ : 𝒴 → ℝ) (hΛ : ∀ y, 0 ≤ Λ y)
     (q : 𝒴 → β → ℝ) (hq0 : ∀ y v, 0 ≤ q y v)
     (hit : Ω → 𝒴 → Prop) [∀ ω y, Decidable (hit ω y)] (ω : Ω) (v : β) (ℓ : ℝ)
@@ -84,9 +53,6 @@ lemma qavg_ge {Ω 𝒴 β : Type*} [Fintype 𝒴] (Λ : 𝒴 → ℝ) (hΛ : ∀
   rw [logb_mul hlam.ne' h2.ne', logb_rpow (by norm_num) (by norm_num)] at hm
   linarith
 
-/-- The Gibbs inequality on the leaves: for weights q of total mass at most one on the leaves,
-Σ_{ω ∈ N0} σ(ω) log(σ(leaf)/q(leaf)) ≥ -2, i.e. the expected leaf information on N0 is at most
-the expected -log q plus 2. -/
 theorem leaf_gibbs {Ω β : Type*} [Fintype Ω] [DecidableEq β]
     (σ : Ω → ℝ) (hσ : ∀ ω, 0 ≤ σ ω) (N0 : Finset Ω)
     (V0 : Ω → β) (T : Finset β) (hT : ∀ ω ∈ N0, V0 ω ∈ T)
@@ -144,12 +110,6 @@ theorem leaf_gibbs {Ω β : Type*} [Fintype Ω] [DecidableEq β]
     nlinarith [log_two_ge_half]
   linarith
 
-/-- The inequality of Lemma 5.3 before the geometry is inserted.  Λ is the normalised mass Π of the
-mark paths, hit ω y says that the path y meets the rectangle V of the sample ω, and q y is the
-family of leaf weights q_Y given the path; on N0 every path of positive weight meeting V gives the
-leaf of the sample a weight at least 2^{-ℓ}.  Then, with the averaged weights q = ∫ q_Y dΠ
-(qavg_sum_le, qavg_ge) and the Gibbs inequality on the leaves (leaf_gibbs),
-E[1_{N0} (-log₂ Π(hit))] ≥ E[1_{N0} M] - E[1_{N0} ℓ] - 2. -/
 theorem info_refine {Ω 𝒴 β : Type*} [Fintype Ω] [Fintype 𝒴] [DecidableEq β]
     (σ : Ω → ℝ) (hσ : ∀ ω, 0 ≤ σ ω) (N0 : Finset Ω)
     (Λ : 𝒴 → ℝ) (hΛ : ∀ y, 0 ≤ Λ y) (hΛ1 : ∑ y, Λ y = 1)
@@ -177,13 +137,10 @@ theorem info_refine {Ω 𝒴 β : Type*} [Fintype Ω] [Fintype 𝒴] [DecidableE
     · rw [← mul_add]; exact mul_le_mul_of_nonneg_left (hper ω hω hp).2 hp.le
   linarith
 
-/-! ### The dyadic rectangle tree of §6.1 and the leaf code of Lemma 5.3 -/
-
 section Tree
 
 variable {Ω : Type*} [Fintype Ω]
 
-/-- The first k child choices (horizontal half, vertical half) along the path of ω. -/
 def pre (path : Ω → ℕ → Bool × Bool) (ω : Ω) : ℕ → List (Bool × Bool)
   | 0 => []
   | k + 1 => pre path ω k ++ [path ω k]
@@ -208,7 +165,6 @@ lemma pre_take (ω : Ω) {j k : ℕ} (h : j ≤ k) : (pre path ω k).take j = pr
       have : j - (pre path ω k).length = 0 := by simp; omega
       rw [this]; simp
     · subst h'; exact List.take_of_length_le (by simp)
-
 lemma pre_eq_of_le {ω ω' : Ω} {j k : ℕ} (h : pre path ω' k = pre path ω k) (hjk : j ≤ k) :
     pre path ω' j = pre path ω j := by
   rw [← pre_take path ω' hjk, h, pre_take path ω hjk]
@@ -224,10 +180,8 @@ lemma pre_succ_eq_iff (ω' : Ω) (s : List (Bool × Bool)) (a : Bool × Bool) :
 
 variable (σ : Ω → ℝ)
 
-/-- Mass of the dyadic rectangle reached by the word s. -/
 noncomputable def cyl (s : List (Bool × Bool)) : ℝ := ∑ ω with pre path ω s.length = s, σ ω
 
-/-- Mass of its horizontal child h (the horizontal cell X_{j+1} inside Q_j). -/
 noncomputable def cylH (s : List (Bool × Bool)) (h : Bool) : ℝ :=
   ∑ ω with pre path ω s.length = s ∧ (path ω s.length).1 = h, σ ω
 
@@ -277,15 +231,12 @@ lemma cyl_le_total (hσ : ∀ ω, 0 ≤ σ ω) (s) : cyl path σ s ≤ ∑ ω, �
 
 variable (σ)
 
-/-- The horizontal information (5.5): u_j = -log₂ σ_e(X_{j+1}(P) | Q_j(P)). -/
 noncomputable def uH (ω : Ω) (j : ℕ) : ℝ :=
   -logb 2 (cylH path σ (pre path ω j) (path ω j).1 / cyl path σ (pre path ω j))
 
-/-- The information of the step Q_j → Q_{j+1}. -/
 noncomputable def infoQ (ω : Ω) (j : ℕ) : ℝ :=
   -logb 2 (cyl path σ (pre path ω (j + 1)) / cyl path σ (pre path ω j))
 
-/-- The leaf information M = -log₂ σ_e(Q_τ(P)). -/
 noncomputable def Mleaf (τ : Ω → ℕ) (ω : Ω) : ℝ := -logb 2 (cyl path σ (pre path ω (τ ω)))
 
 variable {σ}
@@ -302,19 +253,12 @@ lemma infoQ_nonneg (hσ : ∀ ω, 0 ≤ σ ω) (ω : Ω) (j : ℕ) : 0 ≤ infoQ
 variable {𝒴 : Type*}
 
 open Classical in
-/-- The chain y can meet a candidate rectangle (the rectangle V of a candidate sample) inside
-the child a of the node s. -/
 def feas (cand : Finset Ω) (hit : Ω → 𝒴 → Prop) (y : 𝒴) (s : List (Bool × Bool))
     (a : Bool × Bool) : Prop :=
   ∃ ω' ∈ cand, pre path ω' (s.length + 1) = s ++ [a] ∧ hit ω' y
 
 variable (σ)
-
 open Classical in
-/-- The weights q_Y of Lemma 5.3 at one split, given the mark path y.  A child "meets y" when y meets
-the rectangle V of some candidate sample in it (feas).  The horizontal child gets its conditional
-probability (5.5); within it the vertical choice gets weight one if it is the unique one meeting
-y, its conditional vertical probability if both choices meet y, and weight zero if it misses y. -/
 noncomputable def codeW (cand : Finset Ω) (hit : Ω → 𝒴 → Prop) (y : 𝒴)
     (s : List (Bool × Bool)) (a : Bool × Bool) : ℝ :=
   if feas path cand hit y s a then
@@ -371,9 +315,6 @@ lemma wt_pre (cand : Finset Ω) (hit : Ω → 𝒴 → Prop) (y : 𝒴) (ω : Ω
   | zero => simp [pre, wt]
   | succ k ih => rw [pre_succ, wt_append, ih, wt_singleton, List.nil_append, prod_range_succ]
 
-/-- The weight q_Y at depth j along the path of a candidate sample whose rectangle V meets y: it
-is positive and at least 2^{-u_j}, or 2^{-(u_j + info_j)} at a level where both vertical choices
-meet y (then the sample is near the midline, near ω j). -/
 lemma codeW_true_path (hσ : ∀ ω, 0 ≤ σ ω) (cand : Finset Ω) (hit : Ω → 𝒴 → Prop) (y : 𝒴)
     (near : Ω → ℕ → Prop) [∀ ω j, Decidable (near ω j)]
     (ω : Ω) (hωc : ω ∈ cand) (hpos : 0 < σ ω) (hy : hit ω y) (j : ℕ)
@@ -414,23 +355,6 @@ lemma codeW_true_path (hσ : ∀ ω, 0 ≤ σ ω) (cand : Finset Ω) (hit : Ω �
 
 end Tree
 
-/-! ### The per-segment form of Lemma 5.3 -/
-
-/-- Lemma 5.3 for one selected segment, with the end condition and the grid fixed.
-* σ : the conditional law σ_e (total mass ≤ 1) on the samples Ω;
-* path, τ : the rectangle tree and the leaf depth (a stopping time); N0 : the ordinary leaves;
-* m, hit : the chains of (5.3) for the end angle cell and the current point set, with their
-  masses, and which of them meet the final small rectangle V of a sample;
-* rold, rnew : r before the refinement and r(I, U ∩ V) after it;
-* (5.3) in the form: total chain mass ≤ C12 rold and rnew ≤ C12 · (mass of chains meeting V);
-* hgeo : when the chain meets the rectangle of a candidate in the other vertical half of the
-  horizontal child taken by P at depth j, P is near the vertical dividing line (near ω j);
-  this is near_of_case2.
-Proof as in the paper: the weights q_Y (codeW) satisfy q_Y(Q) ≥ 2^{-Σ_j u_j - E_∂} when y meets V,
-the paths meeting V have Π-probability ≥ r_new / (C12² r_old) by (5.3), and info_refine averages
-the weights over Π and applies the Gibbs inequality on the leaves.
-Conclusion: E[1_{N0} log(r_old / r_new)] ≥ E[1_{N0} M] - E[1_{N0} Σ_j u_j]
-  - E[1_{N0} Σ_{j near} info_j] - O(1). -/
 theorem lemma5_3_local {Ω 𝒴 : Type*} [Fintype Ω] [Fintype 𝒴]
     (σ : Ω → ℝ) (hσ : ∀ ω, 0 ≤ σ ω) (hσ1 : ∑ ω, σ ω ≤ 1)
     (path : Ω → ℕ → Bool × Bool) (τ : Ω → ℕ)
@@ -456,8 +380,7 @@ theorem lemma5_3_local {Ω 𝒴 : Type*} [Fintype Ω] [Fintype 𝒴]
   have hσN0' : 0 ≤ ∑ ω ∈ N0, σ ω := sum_nonneg fun ω _ => hσ ω
   set M := ∑ y, m y with hMdef
   rcases (sum_nonneg fun y _ => hm y : 0 ≤ M).eq_or_lt with hM0 | hMpos
-  · -- no chains: then no sample of positive mass in N0
-    have hz : ∀ ω ∈ N0, σ ω = 0 := by
+  · have hz : ∀ ω ∈ N0, σ ω = 0 := by
       intro ω hω
       by_contra hne
       have hp : 0 < σ ω := lt_of_le_of_ne (hσ ω) (Ne.symm hne)
@@ -469,13 +392,13 @@ theorem lemma5_3_local {Ω 𝒴 : Type*} [Fintype Ω] [Fintype 𝒴]
       sum_eq_zero fun ω hω => by rw [hz ω hω, zero_mul]
     rw [hzero, hzero, hzero, hzero]
     linarith
-  -- normalised prior on chains
+
   set Λ : 𝒴 → ℝ := fun y => m y / M with hΛdef
   have hΛ0 : ∀ y, 0 ≤ Λ y := fun y => div_nonneg (hm y) hMpos.le
   have hΛ1 : ∑ y, Λ y = 1 := by rw [hΛdef]; simp only; rw [← sum_div, div_self hMpos.ne']
   have hΛhit : ∀ ω, ∑ y with hit ω y, Λ y = (∑ y with hit ω y, m y) / M := fun ω => by
     rw [hΛdef]; simp only; rw [sum_div]
-  -- (5.3) gives log(r_old / r_new) ≥ -log Λ(hit) - 2 log C12
+
   have h12log : ∀ ω ∈ N0, 0 < σ ω →
       -logb 2 (∑ y with hit ω y, Λ y) - 2 * logb 2 C12 ≤ logb 2 (rold / rnew ω) := by
     intro ω hω hp
@@ -493,7 +416,7 @@ theorem lemma5_3_local {Ω 𝒴 : Type*} [Fintype Ω] [Fintype 𝒴]
         logb_div hrold.ne' h1.ne']
       push_cast; ring
     linarith
-  -- the leaf code
+
   set cand := N0.filter (fun ω => 0 < σ ω) with hcand
   set V0 : Ω → List (Bool × Bool) := fun ω => pre path ω (τ ω) with hV0
   set q : 𝒴 → List (Bool × Bool) → ℝ := fun y v => wt (codeW path σ cand hit y) [] v with hqdef
@@ -550,7 +473,7 @@ theorem lemma5_3_local {Ω 𝒴 : Type*} [Fintype Ω] [Fintype 𝒴]
     rw [hΛhit]; exact div_pos hhit hMpos
   have hinfo := info_refine σ hσ N0 Λ hΛ0 hΛ1 hit V0 (N0.image V0)
     (fun ω hω => mem_image_of_mem V0 hω) q (fun y v => hq0 y v) hq1 ℓ hlam hcode
-  -- the fibre of the leaf is the leaf rectangle
+
   have hfib : ∀ ω, fibMass σ V0 (V0 ω) = cyl path σ (pre path ω (τ ω)) := by
     intro ω
     unfold fibMass cyl
@@ -566,7 +489,7 @@ theorem lemma5_3_local {Ω 𝒴 : Type*} [Fintype Ω] [Fintype 𝒴]
       have hl := hstop ω ω' h
       rw [hl]; exact h
   simp only [hfib] at hinfo
-  -- combine
+
   have hcomb : ∑ ω ∈ N0, σ ω * (-logb 2 (∑ y with hit ω y, Λ y)) - 2 * logb 2 C12
       ≤ ∑ ω ∈ N0, σ ω * logb 2 (rold / rnew ω) := by
     have hterm : ∀ ω ∈ N0, σ ω * (-logb 2 (∑ y with hit ω y, Λ y)) - σ ω * (2 * logb 2 C12)
@@ -589,17 +512,12 @@ theorem lemma5_3_local {Ω 𝒴 : Type*} [Fintype Ω] [Fintype 𝒴]
   unfold Mleaf
   linarith
 
-/-- The near-boundary part of the code length is dominated by the quantity bounded in (2.6):
-the expected information, truncated at C D, of the steps inside parents of mass ≥ 2^{-D}
-at which the sample is near a boundary. -/
 noncomputable def B_eq2_6 {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (path : Ω → ℕ → Bool × Bool)
     (near : Ω → ℕ → Prop) [∀ ω j, Decidable (near ω j)] (n : ℕ) (C D : ℝ) : ℝ :=
   ∑ ω, σ ω * ∑ j ∈ range n,
     (if (2 : ℝ) ^ (-D) ≤ cyl path σ (pre path ω j) ∧ near ω j then
       min (infoQ path σ ω j) (C * D) else 0)
 
-/-- On ordinary leaves (M ≤ C D, every ancestor of mass > 2^{-D}) the near-boundary code
-length is at most B_eq2_6. -/
 theorem near_le_B_eq2_6 {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (hσ : ∀ ω, 0 ≤ σ ω)
     (hσ1 : ∑ ω, σ ω ≤ 1) (path : Ω → ℕ → Bool × Bool) (τ : Ω → ℕ) (N0 : Finset Ω)
     (near : Ω → ℕ → Prop) [∀ ω j, Decidable (near ω j)] (n : ℕ) (C D : ℝ) (hCD : 0 ≤ C * D)

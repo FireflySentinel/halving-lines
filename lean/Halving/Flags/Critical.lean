@@ -3,15 +3,6 @@ module
 public import Halving.Core.Critical
 public import Halving.Flags
 
-/-!
-# The hypotheses of `Flags` at the critical exponent
-
-* `prop_eq2_1_dExp`: `Flags.Prop_eq2_1 (1 / dExp)` from `sum_act_rpow_le` (unit masses; renumber the states
-  `a, …, b` as `Fin (b - a + 1)`; sort the sub-blocks by `start + end` with `Tuple.sort` to get
-  `SIntervals`).
-* `hlow_dExp`, `hup_dExp`: Lemma 2.3 for `D`, from `Dfun_lower` and `Dfun_le_A`, `A_le_rpow_of_lt_dExp`.
--/
-
 @[expose] public section
 
 namespace Halving
@@ -24,14 +15,12 @@ open Finset
 
 variable {κ : Type*}
 
-/-- The unit-mass threshold system on the states `a, a + 1, …, a + n - 1`. -/
 noncomputable def thrTSys (x y : κ → ℝ) (σ θ : ℕ → ℝ) (a n : ℕ) : TSys κ n where
   x := x
   y := y
   μ := fun _ => 1
   s := fun k => σ (a + (k : ℕ))
   a := fun k => θ (a + (k : ℕ))
-
 theorem thrTSys_Mk [Fintype κ] (x y : κ → ℝ) (σ θ : ℕ → ℝ) (a n : ℕ) (k : Fin n) (i : κ) :
     (thrTSys x y σ θ a n).Mk k i ↔ i ∈ Flags.thrSet x y σ θ (a + (k : ℕ)) := by
   rw [Flags.mem_thrSet]

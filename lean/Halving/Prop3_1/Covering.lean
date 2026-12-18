@@ -2,10 +2,6 @@ module
 
 public import Halving.Prop3_1.Defs
 
-/-!
-# Proposition 3.1: the covering argument ((3.14) and the comparison with (3.4))
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -24,10 +20,6 @@ variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
 namespace Asm
 
-/-- **The covering argument of Proposition 3.1.**  `G` the good positions (all `< n`), `Sg ⊆ G`
-those satisfying (3.13) (in the form `Sat_eq3_13`), at most `ηK` good positions outside `Sg`,
-`|G| ≥ gK`, `F = f_·(j)` nondecreasing with `F 0 ≥ 0`, and (3.4) for `a`: then
-`a + 4νK ≤ F n` (greedy intervals `prop3_1_greedy`, `prop3_1_telescope`, (3.14)). -/
 theorem cover_arith (G Sg : Finset ℕ) (hSg : Sg ⊆ G) (nn B : ℕ) (hGn : ∀ i ∈ G, i < nn)
     (F : ℕ → ℝ) (hF : ∀ i i', i ≤ i' → i' ≤ nn → F i ≤ F i') (hF0 : 0 ≤ F 0)
     {C14 cs K ν Λ g η a : ℝ} (hcs : 0 ≤ cs) (hΛ : 0 ≤ Λ) (hν : 0 ≤ ν) (hK : 0 ≤ K)

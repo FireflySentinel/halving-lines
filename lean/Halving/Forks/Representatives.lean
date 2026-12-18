@@ -2,21 +2,12 @@ module
 
 public import Halving.Forks.Transfer
 
-/-!
-# §4.2: transfer by a random choice of representatives
-
-In each window choose a representative at random according to the flag distribution of that
-window.  At a rare split of the real slope tree before stopping, the expected rare information
-of the representative tree at the same cell controls the real rare information.
--/
-
 @[expose] public section
 
 namespace Halving.Forks
 
 open Finset Real
 
-/-- At a rare split the binary entropy is at most twice its smaller term. -/
 theorem split_le_two {a o b l : ℝ} (ha : 0 ≤ a) (ho : 0 ≤ o) (hb : b = a + o) (hl3 : l ≤ 1 / 3)
     (hal : a < l * b) :
     a * Real.log (b / a) + o * Real.log (b / o) ≤ 2 * (a * Real.log (b / a)) := by
@@ -47,8 +38,6 @@ theorem split_le_two {a o b l : ℝ} (ha : 0 ≤ a) (ho : 0 ≤ o) (hb : b = a +
     have := le_mul_of_one_le_right hapos.le hlog1
     linarith
 
-/-- The arithmetic of one cell: the representative split is rare and carries at least half the
-exponent of the real split. -/
 theorem choice_core {N m b a ρ ρj τ c l l' : ℝ} (hm : 0 < m) (hN : 0 < N) (hτm : 4 ≤ τ * m)
     (hτN : 1 / (τ * m) ≤ (1 / N) ^ c) (hb : τ * N < b) (hbN : b ≤ N) (ha1 : 1 ≤ a)
     (hal : a < l * b) (hl3 : l ≤ 1 / 3) (hl0 : 0 < l) (hc0 : 0 < c) (hc1 : c ≤ 1)
@@ -129,9 +118,6 @@ namespace FlagConfig
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
-/-- The rare information of the representative cell (n, k), when the real split at the cell
-is rare with smaller branch j: at least the size of the representative branch j times half
-the exponent of the real split. -/
 theorem rep_cell_lb {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l) (hl3 : l ≤ 1 / 3)
     (hl6 : Real.log 6 ≤ c / 2 * Real.log (1 / l)) (hll' : 6 * l ^ c ≤ l')
     (hτm : 4 ≤ τ * C.m) (hτN : 1 / (τ * C.m) ≤ (1 / (Fintype.card Φ : ℝ)) ^ c)
@@ -193,9 +179,6 @@ theorem rep_cell_lb {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l
         mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
     _ ≤ _ := hjterm
 
-/-! ### Random choice of representatives -/
-
-/-- The choices of one flag in each window. -/
 noncomputable def choices : Finset (Fin C.m → Φ) :=
   Fintype.piFinset (fun t => Finset.univ.filter (fun f => C.win f = t))
 
@@ -209,7 +192,6 @@ theorem card_choices : (C.choices.card : ℝ) = (C.F : ℝ) ^ C.m := by
   rw [Fintype.card_piFinset, Finset.prod_congr rfl (fun t _ => C.hwin t), Finset.prod_const,
     Finset.card_univ, Fintype.card_fin, Nat.cast_pow]
 
-/-- Every flag is chosen by F^(m-1) choices: counting the chosen flags with a property. -/
 theorem sum_choices_card (p : Φ → Prop) [DecidablePred p] :
     ∑ ω ∈ C.choices, ((Finset.univ.filter (fun t => p (ω t))).card : ℝ) =
       ((Finset.univ.filter p).card : ℝ) * (C.F : ℝ) ^ (C.m - 1) := by
@@ -255,15 +237,12 @@ theorem sum_choices_card (p : Φ → Prop) [DecidablePred p] :
     _ = ((Finset.univ.filter p).card : ℝ) * (C.F : ℝ) ^ (C.m - 1) := by
         rw [Finset.card_filter]; push_cast; try rfl
 
-/-- The configuration of a choice. -/
 noncomputable def ofChoice (x : C.choices) : FlagConfig Φ := C.withRep x.1 (C.mem_choices.mp x.2)
 
-/-- The rare information of the representative cell (n, k) of a choice. -/
 noncomputable def repCell (l' : ℝ) (x : C.choices) (n : ℕ) (k : ℤ) : ℝ :=
   ∑ t ∈ cellSet C.θ (C.ofChoice x).r n k,
     (if (C.ofChoice x).repTree.rare l' n t then (C.ofChoice x).repTree.inc n t else 0)
 
-/-- The per-cell transfer inequality, averaged over the choices. -/
 theorem cell_choice {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l) (hl3 : l ≤ 1 / 3)
     (hl6 : Real.log 6 ≤ c / 2 * Real.log (1 / l)) (hll' : 6 * l ^ c ≤ l')
     (hτm : 4 ≤ τ * C.m) (hτN : 1 / (τ * C.m) ≤ (1 / (Fintype.card Φ : ℝ)) ^ c) (n : ℕ) (k : ℤ) :
@@ -313,7 +292,7 @@ theorem cell_choice {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l
   rw [← hW1, ← hW2, ← hW] at hWc
   rw [← hW1, ← hW2, ← hW] at hinc
   rw [hsumW, hinc]
-  -- the smaller branch j
+
   obtain ⟨j, hj, hjl, hreal⟩ : ∃ j : ℤ, (j = 2 * k ∨ j = 2 * k + 1) ∧
       ((cellSet C.θ C.S (n + 1) j).card : ℝ) < l * W.card ∧
       (W1.card : ℝ) * Real.log ((W.card : ℝ) / W1.card) +
@@ -335,7 +314,7 @@ theorem cell_choice {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l
       have := split_le_two (o := (W1.card : ℝ)) (Nat.cast_nonneg _) (Nat.cast_nonneg _)
         (by rw [hWc]; ring) hl3 hrare
       linarith
-  -- an empty smaller branch carries no information
+
   rcases (Nat.cast_nonneg ((cellSet C.θ C.S (n + 1) j).card) : (0 : ℝ) ≤ _).eq_or_lt
     with h0 | hapos
   · rw [← h0, zero_mul, mul_zero] at hreal
@@ -369,9 +348,6 @@ theorem cell_choice {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l
     _ ≤ 4 / c * ∑ x ∈ C.choices.attach, C.repCell l' x n k :=
         mul_le_mul_of_nonneg_left hsumlb (by positivity)
 
-/-- The transfer inequality for a random choice of representatives: if every choice has
-representative rare information at most X, the real rare information before stopping is at
-most 4 / c · F · X. -/
 theorem transfer_choice {l l' τ c X : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1)
     (hl0 : 0 < l) (hl3 : l ≤ 1 / 3) (hl6 : Real.log 6 ≤ c / 2 * Real.log (1 / l))
     (hll' : 6 * l ^ c ≤ l')

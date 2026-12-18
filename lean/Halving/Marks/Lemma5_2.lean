@@ -2,25 +2,6 @@ module
 
 public import Halving.Marks.ChainsFamilies
 
-/-!
-# §5.1: chains, (5.3) and (5.4)
-
-Let `I` be a slope interval contained in `[sI, sI + θ]` and use the sheared coordinate
-`y - sI x`.
-
-* `chains_eq5_3` — (5.3): for every label set `U` there is a family of chains (rightward polylines,
-  sheared slopes in `[0, θ]`, or single points) inside `U`, of total weight at most `C r(I,U)`,
-  such that for every axis-parallel rectangle `Q = X × Y` (sheared coordinates)
-  `r(I, U ∩ Q) ≤ C · (weight of the chains meeting Q)`.
-* `chains_eq5_3_pw` — the same family, with the chain condition also stated for any two points of a
-  chain (the form `IsChain θ` of `Halving.LowerBound.Lemma5_3`).
-* `chains_eq5_4` — (5.4): if `U` lies in a vertical strip of width `ρ`, `A ≥ 1` and `θ ρ > 0`, then
-  for horizontal strips `Y_k` of height `A θ ρ`, `∑_k r(I, U ∩ Y_k) ≤ C' r(I, U)`.
-
-`C = 3`, `C' = 18`.  The chain condition is stated with `List.IsChain` (the current name of
-`List.Chain'`).
--/
-
 @[expose] public section
 
 namespace Halving.Marks.Chain
@@ -32,8 +13,6 @@ section Generic
 variable {V : Type*}
 
 open Classical in
-/-- If every chain of a family meets at most two of the sets `Q k`, the weights of the chains
-meeting the `Q k`, summed over `k`, are at most twice the total weight. -/
 theorem sum_msum_le {ι : Type*} (K : Finset ι) (fam : List (ℝ × List V)) (Q : ι → V → Prop)
     (h0 : ∀ p ∈ fam, 0 ≤ p.1)
     (h2 : ∀ p ∈ fam, (K.filter fun k => ∃ P ∈ p.2, Q k P).card ≤ 2) :
@@ -50,7 +29,6 @@ theorem sum_msum_le {ι : Type*} (K : Finset ι) (fam : List (ℝ × List V)) (Q
     have ht := ih (fun p hp => h0 p (List.mem_cons_of_mem _ hp))
       (fun p hp => h2 p (List.mem_cons_of_mem _ hp))
     linarith
-
 end Generic
 
 section Main
@@ -71,7 +49,6 @@ theorem r_nonneg (I : Set ℝ) (U : Finset (Fin N)) : 0 ≤ F.r I U := by
   linarith
 
 open Classical in
-/-- The assembled family, for fixed data. -/
 theorem main_eq5_3 {I : Set ℝ} (hI : I.OrdConnected) {sI θ : ℝ}
     (hθ : ∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ) (U : Finset (Fin N)) :
     ∃ fam : List (ℝ × List (Fin N)), Good U (chRel F sI θ) fam ∧ wsum fam ≤ 3 * F.r I U ∧
@@ -106,7 +83,6 @@ theorem main_eq5_3 {I : Set ℝ} (hI : I.OrdConnected) {sI θ : ℝ}
     unfold FlagSetup.r
     linarith
 
-/-- The chain relation is transitive. -/
 theorem chRel_trans {sI θ : ℝ} {a b c : Fin N} (h₁ : chRel F sI θ a b) (h₂ : chRel F sI θ b c) :
     chRel F sI θ a c :=
   ⟨h₁.1.trans h₂.1, by linarith [h₁.2.1, h₂.2.1], by linarith [h₁.2.2, h₂.2.2]⟩
@@ -122,8 +98,6 @@ theorem pw_any {α : Type*} {R : α → α → Prop} : ∀ {l : List α}, l.Pair
     · right; right; exact h.1 a ha'
     · exact pw_any h.2 a ha' b hb'
 
-/-- Any two points of a chain, ordered by abscissa, rise by between `0` and `θ` times their
-horizontal distance. -/
 theorem chain_pw {sI θ : ℝ} {l : List (Fin N)} (hl : l.IsChain (chRel F sI θ)) :
     ∀ P ∈ l, ∀ Q ∈ l, F.x P ≤ F.x Q →
       0 ≤ (F.y Q - sI * F.x Q) - (F.y P - sI * F.x P) ∧
@@ -136,7 +110,6 @@ theorem chain_pw {sI θ : ℝ} {l : List (Fin N)} (hl : l.IsChain (chRel F sI θ
   · exact ⟨h.2.1, h.2.2⟩
   · exact absurd h.1 (not_lt.2 hx)
 
-/-- At most two consecutive integers. -/
 theorem card_le_two {S : Finset ℤ} (h : ∀ a ∈ S, ∀ b ∈ S, b ≤ a + 1) : S.card ≤ 2 := by
   rcases S.eq_empty_or_nonempty with rfl | hS
   · simp
@@ -152,7 +125,6 @@ theorem card_le_two {S : Finset ℤ} (h : ∀ a ∈ S, ∀ b ∈ S, b ≤ a + 1)
 end Main
 
 open Classical in
-/-- **(5.3)**, §5.1. -/
 theorem chains_eq5_3 :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) (F : Halving.Flags.FlagSetup N) (I : Set ℝ), I.OrdConnected →
       ∀ (sI θ : ℝ), (∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ) → ∀ (U : Finset (Fin N)),
@@ -185,7 +157,6 @@ theorem chains_eq5_3 :
     · rw [if_neg h, if_neg (show ¬ ∃ P ∈ fam[k.1].2, rect F sI X Y P from h)]
 
 open Classical in
-/-- **(5.3)** with the chain condition also for any two points of a chain. -/
 theorem chains_eq5_3_pw :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) (F : Halving.Flags.FlagSetup N) (I : Set ℝ), I.OrdConnected →
       ∀ (sI θ : ℝ), (∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ) → ∀ (U : Finset (Fin N)),
@@ -204,9 +175,7 @@ theorem chains_eq5_3_pw :
   refine ⟨C, hC, fun N F I hI sI θ hθ U => ?_⟩
   obtain ⟨κ, hκ, w, ch, h1, h2, h3, h4, h5⟩ := h N F I hI sI θ hθ U
   exact ⟨κ, hκ, w, ch, h1, h2, h3, h4, fun k => chain_pw F (h4 k), h5⟩
-
 open Classical in
-/-- **(5.4)**, §5.1. -/
 theorem chains_eq5_4 :
     ∃ C' : ℝ, 0 < C' ∧ ∀ (N : ℕ) (F : Halving.Flags.FlagSetup N) (I : Set ℝ), I.OrdConnected →
       ∀ (sI θ : ℝ), (∀ s ∈ I, sI ≤ s ∧ s ≤ sI + θ) → ∀ (U : Finset (Fin N)) (x0 ρ : ℝ),
@@ -228,7 +197,7 @@ theorem chains_eq5_4 :
       ∑ k ∈ K, 3 * msum fam (rect F sI Set.univ (Yk k)) := by
     apply sum_le_sum; intro k _
     rw [e1]; exact hcov _ _ Set.ordConnected_univ (hY k)
-  -- each chain meets at most two strips
+
   have hmeet := sum_msum_le K fam (fun k => rect F sI Set.univ (Yk k))
     (fun p hp => (hgood p hp).1) (by
       intro p hp

@@ -3,16 +3,6 @@ module
 public import Halving.Core.Critical
 public import Halving.Forks.Bands
 
-/-!
-# `SlopeTree.GeomHyp`: Lemma 4.1 for rank-`R` systems of a sweep at given slopes
-
-For a sweep `C` (generic at the slopes used), a rank `R`, a point mass `w` and a finite set `E`
-of state indices with increasing slopes `σ e`, the threshold system whose state `e` marks the
-rank-`R` set `C.marked R (σ e)` has fixed rank; by Lemma 4.1 (`lemma4_1_sparse`, first case: band
-multiplicity of `σ e - s₀`), the distances across any family of consecutive pairs of `E` sum to at
-most `C_{ξ,b₁} |E|^ξ` times the total mass (`rk_bound`).
--/
-
 @[expose] public section
 
 namespace Halving.SlopeTreeGeom
@@ -20,7 +10,6 @@ namespace Halving.SlopeTreeGeom
 open Finset
 open Halving.Forks
 
-/-- The constant of Lemma 4.1 (`lemma4_1_sparse`); `0` for `ξ ≤ 0`. -/
 noncomputable def CL_lemma4_1 (ξ : ℝ) (b : ℕ) : ℝ :=
   if h : 0 < ξ then Classical.choose (lemma4_1_sparse h b) else 0
 
@@ -42,7 +31,6 @@ section Thr
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] (C : Sweep ι)
 
-/-- A threshold cutting out the rank-`R` marked set at slope `s`. -/
 noncomputable def thrOf (R : ℕ) (s : ℝ) : ℝ :=
   if h : (univ.filter fun i => i ∉ C.marked R s).Nonempty then
     (univ.filter fun i => i ∉ C.marked R s).sup' h (fun i => C.val i s)
@@ -71,7 +59,6 @@ theorem thrOf_spec (R : ℕ) (s : ℝ) (i : ι) : thrOf C R s < C.val i s ↔ i 
       linarith
   · exact absurd ⟨i, mem_univ i⟩ h'
 
-/-- The rank-`R` threshold system of `C` at the slopes `sl`, all points of mass `w`. -/
 noncomputable def rkSys (R : ℕ) (w : ℝ) {n : ℕ} (sl : Fin n → ℝ) : TSys ι n where
   x := C.x
   y := C.y
@@ -99,7 +86,6 @@ theorem rkSys_mass (R : ℕ) (w : ℝ) {n : ℕ} (sl : Fin n → ℝ) (U : Finse
 end Thr
 
 open Classical in
-/-- **Lemma 4.1 for rank systems.**  Distances across consecutive pairs `(a k, b k)` of `E`. -/
 theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [DecidableEq ι]
     (C : Sweep ι) (R : ℕ) {w : ℝ} (hw : 0 ≤ w) (σ : ℕ → ℝ) (E : Finset ℕ)
     (hσ : ∀ e ∈ E, ∀ e' ∈ E, e < e' → σ e < σ e')
@@ -158,7 +144,7 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
   have hL := CL_lemma4_1_spec hξ b1 T hv hfr s₀ hB
   rw [hT, rkSys_mass] at hL
   rw [Finset.card_univ] at hL
-  -- the index of a k
+
   let idx : κ → Fin E.card := fun k =>
     if h : ∃ t, e t = a k then h.choose else ⟨0, hnpos⟩
   have hidx : ∀ k ∈ K, e (idx k) = a k := by

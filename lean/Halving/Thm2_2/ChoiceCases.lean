@@ -2,16 +2,6 @@ module
 
 public import Halving.Thm2_2.ChoiceNum
 
-/-!
-# Proof of Theorem 2.2: the numerical conditions of `contra_inst`
-
-Each lemma is one numerical hypothesis of `Thm2_2.contra_inst`, derived from the choice of the
-parameters in `dExp_eq_one_of` (`Halving/Thm2_2/Choice.lean`).  Pure real arithmetic; the
-quantities are generic (`L = L₂` of the model, `K` the number of major positions of a complete
-segment, `n` the
-number of segments, `d = dExp`).
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -21,8 +11,6 @@ noncomputable section
 
 namespace Halving
 namespace Thm2_2
-
-/-! ## Derived bounds -/
 
 theorem c_F1 {d L K n Cs Cc δ : ℝ} (hK : 0 < K) (hL : 0 ≤ L) (hδ : 0 < δ) (hCc : 0 < Cc)
     (hn : n ≤ Cs * (L / K)) (hCsCcδ : Cs * Cc * δ ≤ (1 - d) ^ 2 / 48) :
@@ -36,8 +24,6 @@ theorem c_F3' {d L n Lc : ℝ} (hn : 0 ≤ n) (F3 : |Lc| * n ≤ (1 - d) ^ 2 / 4
     n * Lc ≤ (1 - d) ^ 2 / 48 * L := by
   have h1 := mul_le_mul_of_nonneg_left (le_abs_self Lc) hn
   linarith only [h1, F3]
-
-/-! ## The numerical hypotheses of `contra_inst` -/
 
 theorem c_hΛ0 {L0 ν Cc Λ : ℝ} (hΛ : Λ = L0 + ν + Cc + 1) (hν : 0 < ν) (hCc0 : 0 < Cc) :
     L0 ≤ Λ := by

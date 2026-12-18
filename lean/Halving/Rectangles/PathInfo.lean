@@ -2,32 +2,6 @@ module
 
 public import Halving.Rectangles.Prob
 
-/-!
-# §6.1, §6.2: information along a path, (6.5), (6.4), the bound for `z`, the path end and (6.2)
-
-Segment `l` of a path occupies three steps of the history filtration (§6.1):
-
-* step `3l` reveals the end angle cell `J` of the segment, conditional information `t_l`;
-* step `3l+1` reveals the vertical cell of height `A ρ |J|`, information `v_l`;
-* step `3l+2` reveals whether the segment is selected and, if so, the spatial leaf, the `b_0` extra
-  layers or the category on `𝒪`; information `z_l`.
-
-After reaching `E` the remaining steps are deterministic (information zero).  The angle
-filtration `ang` consists of the end angle cells alone; the history knows the current angle
-cell and the angle step reveals only the new one.  `a_l` is the original angle information.
-
-Main results:
-
-* `ell_eq`: `ℓ = t + v + z` (chain rule);
-* `eq6_5_ptw`, `eq6_5_pos`: the inequality without positive part behind (6.5), and (6.5);
-* `eq6_4_ptw`, `eq6_4_tail`, `eq6_4_expect`: (6.4), from (5.1), (5.4), (5.3) and (2.5);
-* `lemma6_1_t_tail`, `lemma6_1_t_expect`: `t ≤ ∑ a_l + s` outside probability `2^{-s}`;
-* `lemma6_1_z_tail`, `lemma6_1_z_expect`: `z ≤ ∑_l (log₂ #categories) + s`;
-* `path_end_min`, `v_le_of_min`: the algebra of §6.2 after (5.2);
-* `path_end`: the path end statement, the exceptional probability and (6.2);
-* `cond_point_mass_le`, `rpow_neg_lt_two_rpow`: no indivisible heavy atom off the exceptions.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -61,7 +35,6 @@ namespace Filt
 
 variable {Ω : Type*} [Fintype Ω] {K : Type*} [DecidableEq K] (F : Filt Ω K)
 
-/-- A node sum is bounded by the sums of the weight over families of distinct children. -/
 theorem nodeSum_le_of_children (k : ℕ) (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω)
     (hwm : ∀ ω ω', F.obs (k + 1) ω = F.obs (k + 1) ω' → w ω = w ω') (ω : Ω) (B : ℝ)
     (hB : ∀ R : Finset Ω, (∀ ω' ∈ R, F.obs k ω' = F.obs k ω) → Set.InjOn (F.obs (k + 1)) R →
@@ -73,26 +46,19 @@ theorem nodeSum_le_of_children (k : ℕ) (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w
 
 end Filt
 
-/-- §6.1 bookkeeping: the history filtration with three steps per segment and the angle
-filtration of end angle cells. -/
 structure SegModel (Ω : Type*) [Fintype Ω] (K A : Type*) extends Filt Ω K where
   ang : ℕ → Ω → A
   ang_zero : ∀ ω ω', ang 0 ω = ang 0 ω'
   ang_succ : ∀ l ω ω', ang (l + 1) ω = ang (l + 1) ω' → ang l ω = ang l ω'
-  /-- the history after `l` segments knows the current angle cell -/
   hist_ang : ∀ l ω ω', obs (3 * l) ω = obs (3 * l) ω' → ang l ω = ang l ω'
-  /-- the angle step reveals the new end angle cell -/
   step_ang : ∀ l ω ω', obs (3 * l + 1) ω = obs (3 * l + 1) ω' → ang (l + 1) ω = ang (l + 1) ω'
-  /-- ... and nothing else -/
   ang_step : ∀ l ω ω', obs (3 * l) ω = obs (3 * l) ω' → ang (l + 1) ω = ang (l + 1) ω' →
     obs (3 * l + 1) ω = obs (3 * l + 1) ω'
-
 namespace SegModel
 
 variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
 variable (M : SegModel Ω K A)
 
-/-- The angle filtration alone. -/
 def angF : Filt Ω A where
   μ := M.μ
   nonneg := M.nonneg
@@ -101,28 +67,20 @@ def angF : Filt Ω A where
   obs_zero := M.ang_zero
   obs_succ := M.ang_succ
 
-/-- `t_l`: conditional information of the end angle cell of segment `l`. -/
 noncomputable def tl (l : ℕ) (ω : Ω) : ℝ := M.toFilt.info (3 * l) ω
-/-- `v_l`: conditional information of the vertical cell. -/
 noncomputable def vl (l : ℕ) (ω : Ω) : ℝ := M.toFilt.info (3 * l + 1) ω
-/-- `z_l`: conditional information of the selection label, leaf, extra layers and categories. -/
 noncomputable def zl (l : ℕ) (ω : Ω) : ℝ := M.toFilt.info (3 * l + 2) ω
 noncomputable def t (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.tl l ω
 noncomputable def v (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.vl l ω
 noncomputable def z (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.zl l ω
-/-- `ℓ`: minus the log probability of the path atom after `n` segments. -/
 noncomputable def ell (n : ℕ) (ω : Ω) : ℝ := -Real.logb 2 (M.toFilt.am (3 * n) ω)
-/-- `a_l`: original angle information of segment `l`. -/
 noncomputable def al (l : ℕ) (ω : Ω) : ℝ := M.angF.info l ω
 noncomputable def aSum (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.al l ω
 
-/-- **§6.1: `ℓ = t + v + z`.**  The total information equals minus the log probability of the
-path atom. -/
 theorem ell_eq (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) : M.ell n ω = M.t n ω + M.v n ω + M.z n ω := by
   unfold ell t v z tl vl zl
   rw [← M.toFilt.sum_info (3 * n) hω, sum_range_three_mul, sum_add_distrib, sum_add_distrib]
 
-/-- `∑ a_l = -log₂ ℙ(E)` where `E` is the angle cell after `n` segments. -/
 theorem aSum_eq (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     M.aSum n ω = -Real.logb 2 (M.angF.am n ω) := M.angF.sum_info n hω
 
@@ -136,7 +94,6 @@ theorem aSum_le_ell (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) : M.aSum n ω ≤ M.
   have := (Real.logb_le_logb (b := 2) (by norm_num) h1 (lt_of_lt_of_le h1 h2)).2 h2
   linarith
 
-/-- **The inequality `∑_l (a_l - t_l) ≤ v + z` behind (6.5), pathwise.** -/
 theorem eq6_5_ptw (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     ∑ l ∈ range n, (M.al l ω - M.tl l ω) ≤ M.v n ω + M.z n ω := by
   have h1 := M.aSum_le_ell n hω
@@ -145,8 +102,6 @@ theorem eq6_5_ptw (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
   unfold aSum t at *
   linarith
 
-/-- The original angle conditional probability as a weight at the angle step has node sums at
-most one: distinct children are distinct subcells of the current angle cell. -/
 theorem nodeSum_angCond_le_one (l : ℕ) (ω : Ω) :
     M.toFilt.nodeSum (3 * l) (M.angF.cond l) ω ≤ 1 := by
   apply M.toFilt.nodeSum_le_of_children (3 * l) (M.angF.cond l)
@@ -178,8 +133,6 @@ theorem logb_angCond_div (l : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     Filt.info, Filt.info]
   ring
 
-/-- **(6.5).** `E ∑_l (a_l - t_l)₊ ≤ E(v+z) + n / ln 2`; the last term is
-`O(𝒩)` since the number of segments is at most `C₇𝒩`. -/
 theorem eq6_5_pos (n : ℕ) (hμ : ∀ ω, 0 < M.μ ω) :
     ∑ ω, M.μ ω * ∑ l ∈ range n, max (M.al l ω - M.tl l ω) 0
       ≤ ∑ ω, M.μ ω * (M.v n ω + M.z n ω) + n / Real.log 2 := by
@@ -216,9 +169,6 @@ theorem eq6_5_pos (n : ℕ) (hμ : ∀ ω, 0 < M.μ ω) :
     _ = ∑ ω, M.μ ω * (M.v n ω + M.z n ω) + n / Real.log 2 := by
         rw [sum_const, card_range, nsmul_eq_mul]; ring
 
-/-! ### Weights on one step of every segment -/
-
-/-- Weights `wl l` used at step `3l+j` of every segment, true conditional probabilities elsewhere. -/
 noncomputable def segWeights (j : ℕ) (wl : ℕ → Ω → ℝ) (hw0 : ∀ l ω, 0 ≤ wl l ω)
     (hwm : ∀ l ω ω', M.obs (3 * l + j + 1) ω = M.obs (3 * l + j + 1) ω' → wl l ω = wl l ω')
     (hwn : ∀ l ω, M.toFilt.nodeSum (3 * l + j) (wl l) ω ≤ 1) : M.toFilt.Weights :=
@@ -260,7 +210,6 @@ theorem segWeights_pos (j : ℕ) (wl : ℕ → Ω → ℝ) (hw0 : ∀ l ω, 0 �
   · exact hpos _ ω hω
   · exact M.toFilt.cond_pos k hω
 
-/-- (2.5) on one step of every segment: tail form. -/
 theorem seg_tail (j : ℕ) (hj : j < 3) (wl : ℕ → Ω → ℝ) (hw0 : ∀ l ω, 0 ≤ wl l ω)
     (hwm : ∀ l ω ω', M.obs (3 * l + j + 1) ω = M.obs (3 * l + j + 1) ω' → wl l ω = wl l ω')
     (hwn : ∀ l ω, M.toFilt.nodeSum (3 * l + j) (wl l) ω ≤ 1)
@@ -273,7 +222,6 @@ theorem seg_tail (j : ℕ) (hj : j < 3) (wl : ℕ → Ω → ℝ) (hw0 : ∀ l �
   intro ω hω h
   rwa [M.sum_logb_segWeights j hj wl hw0 hwm hwn n hω]
 
-/-- (2.5) on one step of every segment: expectation form. -/
 theorem seg_expect (j : ℕ) (hj : j < 3) (wl : ℕ → Ω → ℝ) (hw0 : ∀ l ω, 0 ≤ wl l ω)
     (hwm : ∀ l ω ω', M.obs (3 * l + j + 1) ω = M.obs (3 * l + j + 1) ω' → wl l ω = wl l ω')
     (hwn : ∀ l ω, M.toFilt.nodeSum (3 * l + j) (wl l) ω ≤ 1)
@@ -283,15 +231,11 @@ theorem seg_expect (j : ℕ) (hj : j < 3) (wl : ℕ → Ω → ℝ) (hw0 : ∀ l
     (fun k ω => M.segWeights_pos j wl hw0 hwm hwn (fun l ω _ => hpos l ω) k ω (hμ ω)) (3 * n)
   rwa [sum_congr rfl (fun ω _ => by rw [M.sum_logb_segWeights j hj wl hw0 hwm hwn n (hμ ω)])] at h
 
-/-! ### The bound `t ≤ ∑ a_l + s` after (6.4) (proof of Lemma 6.1) -/
-
 theorem angCond_meas (l : ℕ) (ω ω' : Ω)
     (h : M.obs (3 * l + 0 + 1) ω = M.obs (3 * l + 0 + 1) ω') :
     M.angF.cond l ω = M.angF.cond l ω' :=
   M.angF.cond_meas l ω ω' (M.step_ang l ω ω' h)
 
-/-- **The bound `t ≤ ∑ a_l + s` after (6.4), tail.**  Comparing with the original conditional angle probabilities,
-`ℙ{t > ∑_l a_l + s} ≤ 2^{-s}`. -/
 theorem lemma6_1_t_tail (n : ℕ) (s : ℝ) :
     ∑ ω ∈ univ.filter (fun ω => M.aSum n ω + s < M.t n ω), M.μ ω ≤ (2 : ℝ) ^ (-s) := by
   refine le_trans (sum_filter_le_of_imp M.nonneg _ _ ?_)
@@ -306,7 +250,6 @@ theorem lemma6_1_t_tail (n : ℕ) (s : ℝ) :
     exact sum_congr rfl (fun l _ => M.logb_angCond_div l hω)
   rw [this]; linarith
 
-/-- **The bound `t ≤ ∑ a_l` after (6.4), expectation:** `E t ≤ E ∑ a_l = H(E)`. -/
 theorem lemma6_1_t_expect (hμ : ∀ ω, 0 < M.μ ω) (n : ℕ) :
     ∑ ω, M.μ ω * M.t n ω ≤ ∑ ω, M.μ ω * M.aSum n ω := by
   have h := M.seg_expect 0 (by norm_num) (fun l => M.angF.cond l)
@@ -321,12 +264,6 @@ theorem lemma6_1_t_expect (hμ : ∀ ω, 0 < M.μ ω) (n : ℕ) :
   simp only [this, mul_sub, sum_sub_distrib] at h
   linarith
 
-/-! ### (6.4): local masses along the path -/
-
-/-- The local masses `r(I,U)` of the nodes along the path and the inputs used in §6.2:
-(5.1) for distinct angle children with `U` fixed, (5.4) for distinct vertical children, and the
-consequence `r_new ≤ C₈ r_old` of (5.3) for the extra spatial refinement.  `rr k` is the value at
-the node after `k` steps; initially `r ≤ 1`; and `r > 0` (by the definition of `r` in §5, since `P` is active in `I`). -/
 structure RData (q Cq Cv C8 : ℝ) where
   rr : ℕ → Ω → ℝ
   meas : ∀ k ω ω', M.obs k ω = M.obs k ω' → rr k ω = rr k ω'
@@ -345,9 +282,7 @@ namespace RData
 
 variable (R : M.RData q Cq Cv C8)
 
-/-- Weight of the angle step from (5.1). -/
 noncomputable def wA (l : ℕ) (ω : Ω) : ℝ := R.rr (3 * l + 1) ω ^ q / (Cq * R.rr (3 * l) ω ^ q)
-/-- Weight of the vertical step from (5.4). -/
 noncomputable def wV (l : ℕ) (ω : Ω) : ℝ := R.rr (3 * l + 1 + 1) ω / (Cv * R.rr (3 * l + 1) ω)
 
 variable (hCq : 0 < Cq) (hCv : 0 < Cv)
@@ -355,7 +290,6 @@ include hCq in
 theorem wA_pos (l : ℕ) (ω : Ω) : 0 < R.wA l ω :=
   div_pos (Real.rpow_pos_of_pos (R.pos _ ω) q)
     (mul_pos hCq (Real.rpow_pos_of_pos (R.pos _ ω) q))
-
 include hCv in
 theorem wV_pos (l : ℕ) (ω : Ω) : 0 < R.wV l ω :=
   div_pos (R.pos _ ω) (mul_pos hCv (R.pos _ ω))
@@ -393,17 +327,12 @@ theorem wV_node (l : ℕ) (ω : Ω) : M.toFilt.nodeSum (3 * l + 1) (R.wV l) ω �
         rw [sum_div]; apply sum_congr rfl; intro ω' hω'; rw [wV, hden ω' hω']
     _ ≤ 1 := div_le_one_of_le₀ (R.vert_eq5_4 l ω S hS hinj) hpos.le
 
-/-- Log-ratio sum on the angle steps. -/
 noncomputable def YA (n : ℕ) (ω : Ω) : ℝ :=
   ∑ l ∈ range n, Real.logb 2 (R.wA l ω / M.toFilt.cond (3 * l + 0) ω)
-/-- Log-ratio sum on the vertical steps. -/
 noncomputable def YV (n : ℕ) (ω : Ω) : ℝ :=
   ∑ l ∈ range n, Real.logb 2 (R.wV l ω / M.toFilt.cond (3 * l + 1) ω)
 
 include hCq hCv in
-/-- **(6.4), pathwise identity form.**
-`t/q + v ≤ -log₂ r_f + n (log₂ C_q / q + log₂ C_v + log₂ C₈) + Y_A / q + Y_V`,
-where `Y_A, Y_V` are the log-likelihood ratios of the weights from (5.1) and (5.4). -/
 theorem eq6_4_ptw (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     (1 / q) * M.t n ω + M.v n ω ≤ -Real.logb 2 (R.rr (3 * n) ω)
       + n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8)
@@ -470,8 +399,6 @@ theorem eq6_4_ptw (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) {ω : Ω} (hω : 0 < M.�
   nlinarith [hV, hS, hT, hx0]
 
 include hCq hCv in
-/-- **(6.4), tail form.**  Outside an event of probability at most `2·2^{-s}`,
-`t/q + v ≤ -log₂ r_f + n (log₂ C_q / q + log₂ C_v + log₂ C₈) + (1 + 1/q) s`. -/
 theorem eq6_4_tail (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) (s : ℝ) :
     ∑ ω ∈ univ.filter (fun ω => -Real.logb 2 (R.rr (3 * n) ω)
         + n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) + (1 + 1 / q) * s
@@ -496,8 +423,6 @@ theorem eq6_4_tail (hq : 0 < q) (hC8 : 0 < C8) (n : ℕ) (s : ℝ) :
     linarith
 
 include hCq hCv in
-/-- **(6.4), expectation form** (used in §6.4):
-`E[t]/q + E[v] ≤ E[-log₂ r_f] + n (log₂ C_q / q + log₂ C_v + log₂ C₈)`. -/
 theorem eq6_4_expect (hq : 0 < q) (hC8 : 0 < C8) (hμ : ∀ ω, 0 < M.μ ω) (n : ℕ) :
     ∑ ω, M.μ ω * ((1 / q) * M.t n ω + M.v n ω)
       ≤ ∑ ω, M.μ ω * (-Real.logb 2 (R.rr (3 * n) ω))

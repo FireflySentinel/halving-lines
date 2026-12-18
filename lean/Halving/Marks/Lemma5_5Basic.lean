@@ -2,17 +2,6 @@ module
 
 public import Mathlib
 
-/-!
-# Lemma 5.5 (§5.2): elementary tools
-
-* `Lemma5_5.band` : sign and dyadic band of a real number.
-* `Lemma5_5.gibbs` : the comparison (2.5) in the form `∑ P log w ≤ ∑ P log P + log W`.
-* prefix sums along `Fin n` and the cutting of a sequence of small masses into consecutive groups
-  of mass between `L` and `3L` (the groups of the proof of Lemma 5.5).
-* `Lemma5_5.sum_range_even_odd` : splitting a sum by parity of the index.
-* `Lemma5_5.le_of_rpow_le` : `X^q ≤ C Y^q`, `q ≥ 1` ⇒ `X ≤ (1 + C) Y` (used after Hölder).
--/
-
 @[expose] public section
 
 namespace Halving
@@ -20,10 +9,7 @@ namespace Lemma5_5
 
 open Finset Real
 
-/-- Sign and dyadic band `[2^i, 2^{i+1})` of a real number. -/
 noncomputable def band (z : ℝ) : Bool × ℤ := (decide (0 < z), Int.log 2 |z|)
-
-/-! ### The comparison (2.5) -/
 
 theorem gibbs {ι : Type*} [Fintype ι] (P w : ι → ℝ) (hP0 : ∀ i, 0 ≤ P i) (hP1 : ∑ i, P i = 1)
     (hw0 : ∀ i, 0 ≤ w i) (hpos : ∀ i, 0 < P i → 0 < w i) {W : ℝ} (hW : 0 < W)
@@ -56,13 +42,10 @@ theorem gibbs {ι : Type*} [Fintype ι] (P w : ι → ℝ) (hP0 : ∀ i, 0 ≤ P
   rw [← Finset.sum_div, ← Finset.sum_div, ← add_div]
   exact div_le_div_of_nonneg_right hs hl2.le
 
-/-! ### Prefix sums and groups -/
-
 section groups
 
 variable {n : ℕ} (m : Fin n → ℝ)
 
-/-- Prefix sum `∑_{J' ≤ J} m J'`. -/
 noncomputable def psum (J : Fin n) : ℝ := ∑ J' ∈ univ.filter (· ≤ J), m J'
 
 theorem psum_mono (hm : ∀ J, 0 ≤ m J) {J J' : Fin n} (h : J ≤ J') : psum m J ≤ psum m J' :=
@@ -84,7 +67,6 @@ theorem psum_eq (J : Fin n) : psum m J = ∑ J' ∈ univ.filter (· < J), m J' +
     exact le_iff_eq_or_lt
   rw [this, sum_insert (by simp), add_comm]
 
-/-- The mass of the cells whose prefix sum is below `c`. -/
 noncomputable def tsum' (c : ℝ) : ℝ := ∑ J ∈ univ.filter (fun J => psum m J < c), m J
 
 theorem tsum'_le (hm : ∀ J, 0 ≤ m J) {c : ℝ} (hc : 0 ≤ c) : tsum' m c ≤ c := by
@@ -146,10 +128,8 @@ theorem le_tsum' (hm : ∀ J, 0 ≤ m J) {ε : ℝ} (hε0 : 0 ≤ ε) (hε : ∀
     have := hε (E.min' h)
     linarith
 
-/-- Group index of a cell: `⌊psum / (2L)⌋`. -/
 noncomputable def gidx (L : ℝ) (J : Fin n) : ℕ := ⌊psum m J / (2 * L)⌋₊
 
-/-- Number of complete groups. -/
 noncomputable def gnum (L : ℝ) : ℕ := ⌊(∑ J, m J) / (2 * L)⌋₊
 
 theorem gidx_mono (hm : ∀ J, 0 ≤ m J) {L : ℝ} (hL : 0 < L) : Monotone (gidx m L) := by
@@ -279,8 +259,6 @@ theorem middle_ge (hm : ∀ J, 0 ≤ m J) {ε L : ℝ} (hε0 : 0 ≤ ε) (hε : 
 
 end groups
 
-/-! ### Parity split -/
-
 theorem sum_range_even_odd (F : ℕ → ℝ) (N : ℕ) :
     ∑ j ∈ range N, F j =
       ∑ i ∈ range ((N + 1) / 2), F (2 * i) + ∑ i ∈ range (N / 2), F (2 * i + 1) := by
@@ -300,13 +278,10 @@ theorem sum_range_even_odd (F : ℕ → ℝ) (N : ℕ) :
       rw [h1, h2, h3, sum_range_succ (fun i => F (2 * i + 1))]
       ring
 
-/-! ### Real powers -/
-
 theorem mul_rpow_sub_one {x q : ℝ} (hx : 0 ≤ x) (hq : q ≠ 0) : x * x ^ (q - 1) = x ^ q := by
   conv_rhs => rw [show q = 1 + (q - 1) by ring]
   rw [rpow_add' hx (by simpa using hq), rpow_one]
 
-/-- If `X^q ≤ C Y^q` with `q ≥ 1`, then `X ≤ (1 + C) Y`. -/
 theorem le_of_rpow_le {X Y C q : ℝ} (hY : 0 ≤ Y) (hC : 0 ≤ C) (hq : 1 ≤ q)
     (h : X ^ q ≤ C * Y ^ q) : X ≤ (1 + C) * Y := by
   have hq0 : q ≠ 0 := (by linarith : (0:ℝ) < q).ne'

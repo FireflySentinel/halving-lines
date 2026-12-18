@@ -2,54 +2,18 @@ module
 
 public import Halving.LowerBound.Lemma5_3
 
-/-!
-# §6.4: leaves of information above C D, (6.8), (6.3)
-
-* A finite model of the successive angular steps: a probability p on paths Ω, for each segment
-  index l the history cell F l ω after segment l and the end angle cell J l ω of segment l+1.
-  The conditional law of J given the cell is cpr, the information is tinfo, the cost of the step
-  is log₂ (r(I, U) / r(J, U)).
-* eq6_8_cells : summing the per-cell bound given by (5.1) and (2.5) (split_cost), improved by
-  c₃ u₀ on the cells where Lemma 5.5 applies, gives the expected angular cost.
-* eq6_8_B : the bound Σ_l Pr(𝓑_l) ≤ (4/α)(1 + (6/(c_t K)) E Σ_l (a_{l+1} - t_{l+1})_+), when on
-  every path at most one O-cell is followed by a segment which is not complete.
-* eq6_8_D : bookkeeping of the scale D over O-segments, giving (6.8).
-* sep_two_cells, identity_eq6_9, band_depth_card, band_mass : the estimates (6.9) and the band
-  bound C 2^{-(C-2)D} ≤ 2^{-CD/2} that make Lemma 5.5 applicable.
-* last_step_info : on an O-leaf the last step carries truncated information ≥ (C-1)D, which
-  bounds the near-midline O-leaves by (2.6).
-* SBand, DispHyp, condP, DispAt : the hypothesis of Lemma 5.5:
-  a retained set F of flags with Y ≠ 0 on F, π(F) ≥ α and π(F ∩ {Y ∈ D'}) ≤ 2^{-u₀} for
-  every signed dyadic band D'.  eq6_8_cells and eq6_8 use Lemma 5.5 exactly in this form.
-* heavy_disp : the set F of §6.4 satisfies DispHyp for the conditional law given the class,
-  with u₀ = C D / 2.
-* terminal_card, O_classes_card, selected_child_heavier : the terminal heavy nodes (heavy nodes
-  of the stopped tree without heavy child, heavy singletons included) are at most 2^D, so there
-  are at most 2 · 2^D classes on O; the child of the parent of an O-leaf that contains the
-  selected centre is heavier than the leaf, so it is another child.
-
-Numbering: equation, lemma and section numbers are those of the paper (`halving_lines.tex`).
--/
-
 @[expose] public section
 
 namespace Halving.LowerBound
 
 open Finset Real
 
-/-! ### The hypothesis of Lemma 5.5 -/
-
-/-- The signed dyadic band (pos, i): the sign of v is given by pos and 2^i ≤ |v| < 2^{i+1}
-(for v ≠ 0 the same sets as `Lemma5_5.band v = (pos, i)`, see `Lemma5_5Flags.band_sband`). -/
 def SBand (pos : Bool) (i : ℤ) (v : ℝ) : Prop :=
   (0 < v ↔ pos = true) ∧ (2 : ℝ) ^ i ≤ |v| ∧ |v| < (2 : ℝ) ^ (i + 1)
 
 noncomputable instance (pos : Bool) (i : ℤ) (v : ℝ) : Decidable (SBand pos i v) := by
   unfold SBand; infer_instance
 
-/-- The hypothesis of Lemma 5.5 for a finite distribution pr = π of the flag: there is a
-set Fs of flags with Y ≠ 0 on Fs, π(Fs) ≥ α, and π(Fs ∩ {Y ∈ D'}) ≤ 2^{-u₀} for every signed
-dyadic band D'.  Only the retained set is restricted, and there is no division by π(Fs). -/
 def DispHyp {Ω : Type*} (pr : Ω → ℝ) (Fs : Finset Ω) (Y : Ω → ℝ) (α u0 : ℝ) : Prop :=
   (∀ ω ∈ Fs, Y ω ≠ 0) ∧ α ≤ ∑ ω ∈ Fs, pr ω ∧
     ∀ (pos : Bool) (i : ℤ), ∑ ω ∈ Fs with SBand pos i (Y ω), pr ω ≤ (2 : ℝ) ^ (-u0)
@@ -60,15 +24,10 @@ variable {Ω Hc Jc : Type*} [Fintype Ω] [Fintype Hc] [DecidableEq Hc] [Fintype 
   [DecidableEq Jc]
 variable (p : Ω → ℝ) (F : ℕ → Ω → Hc) (J : ℕ → Ω → Jc)
 
-/-- Probability of the history cell h after segment l. -/
 noncomputable def PH (l : ℕ) (h : Hc) : ℝ := ∑ ω with F l ω = h, p ω
-/-- Probability of the cell h together with the end angle cell j of segment l+1. -/
 noncomputable def PHJ (l : ℕ) (h : Hc) (j : Jc) : ℝ := ∑ ω with F l ω = h ∧ J l ω = j, p ω
-/-- Conditional probability of the end angle cell j given the cell h. -/
 noncomputable def cpr (l : ℕ) (h : Hc) (j : Jc) : ℝ := PHJ p F J l h j / PH p F l h
-/-- The angular information t_{l+1} = -log₂ Pr(J | 𝓕_l). -/
 noncomputable def tinfo (l : ℕ) (ω : Ω) : ℝ := -logb 2 (cpr p F J l (F l ω) (J l ω))
-/-- The conditional entropy H(π) of the end angle cell in the cell h. -/
 noncomputable def Ent (l : ℕ) (h : Hc) : ℝ :=
   ∑ j, cpr p F J l h j * (-logb 2 (cpr p F J l h j))
 
@@ -90,7 +49,6 @@ lemma PHJ_nonneg (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) (j : Jc) : 0 ≤ P
 
 lemma cpr_nonneg (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) (j : Jc) : 0 ≤ cpr p F J l h j :=
   div_nonneg (PHJ_nonneg F J hp l h j) (PH_nonneg F hp l h)
-
 lemma cpr_sum (l : ℕ) (h : Hc) (hpos : 0 < PH p F l h) : ∑ j, cpr p F J l h j = 1 := by
   unfold cpr; rw [← sum_div, PHJ_sum, div_self hpos.ne']
 
@@ -104,7 +62,6 @@ lemma PH_mul_cpr (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) (j : Jc) :
     rw [this, ← h0, zero_mul]
   · unfold cpr; field_simp
 
-/-- Sum over a cell, regrouped by the end angle cell. -/
 lemma cell_sum (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) (g : Jc → ℝ) :
     ∑ ω with F l ω = h, p ω * g (J l ω) = PH p F l h * ∑ j, cpr p F J l h j * g j := by
   rw [mul_sum]
@@ -115,7 +72,6 @@ lemma cell_sum (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) (g : Jc → ℝ) :
   refine sum_congr rfl fun ω hω => ?_
   rw [(mem_filter.1 hω).2.2]
 
-/-- Sum over all paths, regrouped by cells and end angle cells. -/
 lemma sum_cells (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (g : Hc → Jc → ℝ) :
     ∑ ω, p ω * g (F l ω) (J l ω) = ∑ h, PH p F l h * ∑ j, cpr p F J l h j * g h j := by
   rw [← sum_fiberwise_of_maps_to (s := univ) (t := univ) (g := F l) (fun _ _ => mem_univ _)]
@@ -131,34 +87,24 @@ lemma sum_PH (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) : ∑ h, PH p F l h = ∑ ω, p
 variable (p)
 variable (rI : ℕ → Hc → ℝ) (rJ : ℕ → Hc → Jc → ℝ)
 
-/-- The cost log₂ (r(I_l, U_l) / r(J, U_l)) of the angular step of segment l+1. -/
 noncomputable def cst (l : ℕ) (h : Hc) (j : Jc) : ℝ := logb 2 (rI l h / rJ l h j)
 
-/-- The expected total angular cost. -/
 noncomputable def AngCost (Lm : ℕ) : ℝ :=
   ∑ ω, p ω * ∑ l ∈ range Lm, cst rI rJ l (F l ω) (J l ω)
 
-/-- The expected total angular information E t. -/
 noncomputable def Etot (Lm : ℕ) : ℝ := ∑ ω, p ω * ∑ l ∈ range Lm, tinfo p F J l ω
 
 open Classical in
-/-- The event 𝓑_l: the conditional law of the next end angle cell violates (5.7). -/
 def Bc (α c2 : ℝ) (u0 : ℕ → Hc → ℝ) (l : ℕ) (h : Hc) : Prop :=
   α / 4 < ∑ j with (2 : ℝ) ^ (-(c2 * u0 l h)) < cpr p F J l h j, cpr p F J l h j
-
-/-- The conditional law of the path given the history cell h after segment l. -/
 noncomputable def condP (l : ℕ) (h : Hc) (ω : Ω) : ℝ :=
   if F l ω = h then p ω / PH p F l h else 0
 
-/-- Lemma 5.5 is applicable at the history cell h after segment l with u₀ = u0 l h: some set of
-flags and some value Y (the quantity (6.9) for the recorded centre) satisfy DispHyp for the
-conditional law given h. -/
 def DispAt (α : ℝ) (u0 : ℕ → Hc → ℝ) (l : ℕ) (h : Hc) : Prop :=
   ∃ (Fs : Finset Ω) (Y : Ω → ℝ), DispHyp (condP p F l h) Fs Y α (u0 l h)
 
 variable {p}
 
-/-- The basic per-cell bound: (5.1) and (2.5) give Σ_J π_J log(r_I/r_J) ≥ (1/q) H(π) - (1/q) log C_q. -/
 lemma cell_basic (hp : ∀ ω, 0 ≤ p ω) (q Cq : ℝ) (hq : 0 < q) (hCq : 0 < Cq) (l : ℕ) (h : Hc)
     (hpos : 0 < PH p F l h) (hrI : 0 < rI l h) (hrJ0 : ∀ j, 0 ≤ rJ l h j)
     (hrJ : ∀ j, 0 < cpr p F J l h j → 0 < rJ l h j)
@@ -182,13 +128,7 @@ lemma cell_basic (hp : ∀ ω, 0 ≤ p ω) (q Cq : ℝ) (hq : 0 < q) (hCq : 0 < 
     sum_subset (subset_univ s) (fun j _ hj => by rw [hzero j hj]; simp)
   rw [e1, e2] at hc
   exact hc
-
 open Classical in
-/-- (6.8), first half: the expected angular cost is at least (1/q) E t - O(𝒩), plus c₃ u₀ on the
-good cells on which (5.7) holds.
-Hypotheses: h10 is (5.1) on every cell of positive probability (Lemma 5.1); hgood says that on the
-good cells the hypothesis of Lemma 5.5 (DispAt) holds; hL5 is Lemma 5.5 itself:
-DispAt and (5.7) give (5.8). -/
 theorem eq6_8_cells (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q Cq c3 c5 α c2 : ℝ)
     (hq : 0 < q) (hCq : 1 ≤ Cq) (hc5 : 0 ≤ c5)
     (u0 : ℕ → Hc → ℝ) (good : ℕ → Hc → Prop)
@@ -205,7 +145,7 @@ theorem eq6_8_cells (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : �
       ≤ AngCost p F J rI rJ Lm := by
   have hlogC : 0 ≤ logb 2 Cq := logb_nonneg (by norm_num) hCq
   have hK : 0 ≤ (1 / q) * logb 2 Cq + c5 := by positivity
-  -- regroup both sides by segments and cells
+
   have hA : AngCost p F J rI rJ Lm =
       ∑ l ∈ range Lm, ∑ h, PH p F l h * ∑ j, cpr p F J l h j * cst rI rJ l h j := by
     unfold AngCost
@@ -216,7 +156,7 @@ theorem eq6_8_cells (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : �
     rw [sum_congr rfl (fun ω _ => mul_sum (range Lm) _ (p ω)), sum_comm]
     refine sum_congr rfl fun l _ => ?_
     exact sum_cells F J hp l (fun h j => -logb 2 (cpr p F J l h j))
-  -- per-cell inequality
+
   have hcell : ∀ l ∈ range Lm, ∀ h,
       (1 / q) * (PH p F l h * Ent p F J l h) - PH p F l h * ((1 / q) * logb 2 Cq + c5)
         + c3 * (if good l h ∧ ¬ Bc p F J α c2 u0 l h then PH p F l h * u0 l h else 0)
@@ -250,11 +190,6 @@ theorem eq6_8_cells (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : �
   linarith
 
 open Classical in
-/-- (6.8), the bound on the events `𝓑_l` (which are contained in `𝒪`), counted on the cells `Ob` (the
-`𝒪`-cells): if on every path at most one `Ob`-cell is followed by an angular step with original
-information `a < c_t K/3` (the next segment is complete unless it is the last one), and
-`c₂ u₀ < c_t K/6`, then
-  `Σ_l Pr(Ob ∧ 𝓑_l) ≤ (4/α)(1 + (6/(c_t K)) E Σ_l (a_{l+1} - t_{l+1})_+)`. -/
 theorem eq6_8_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (α c2 ctK : ℝ) (hα : 0 < α)
     (hctK : 0 < ctK) (u0 : ℕ → Hc → ℝ) (a : ℕ → Ω → ℝ) (Ob : ℕ → Hc → Prop)
     (hR : ∀ ω, ∑ l ∈ range Lm, (if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0) ≤ 1)
@@ -359,9 +294,6 @@ theorem eq6_8_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) 
     _ ≤ _ := mul_le_mul_of_nonneg_left key (by positivity)
 
 open Classical in
-/-- (6.8), bookkeeping of the scale D: with u₀ = C D / 2, the gain on the cells where Lemma 5.5
-applies is at least (C/2) (𝒟 - (loss on O-segments that are not good) - D_max Σ_l Pr(𝓑_l)),
-where 𝒟 = E Σ_{O} D and `PB` bounds `Σ_l Pr(𝒪 ∧ 𝓑_l)`. -/
 theorem eq6_8_D (hp : ∀ ω, 0 ≤ p ω) (Lm : ℕ) (α c2 C Dmax : ℝ) (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax)
     (Dl : ℕ → Hc → ℝ) (hD0 : ∀ l h, 0 ≤ Dl l h) (hDmax : ∀ l h, Dl l h ≤ Dmax)
     (Oc good : ℕ → Hc → Prop) (eNG PB : ℝ)
@@ -398,14 +330,6 @@ theorem eq6_8_D (hp : ∀ ω, 0 ≤ p ω) (Lm : ℕ) (α c2 C Dmax : ℝ) (hC : 
   linarith
 
 open Classical in
-/-- (6.8) in the finite model: combining eq6_8_cells, eq6_8_B and eq6_8_D with u₀ = C D / 2,
-  AngCost ≥ (1/q) E t - L_m ((1/q) log₂ C_q + c₅)
-            + c₃ (C/2) (𝒟 - e_NG - D_max (4/α)(1 + (6/(c_t K)) E Σ (a - t)_+)),
-where 𝒟 = E Σ_{O} D.  Hypotheses from other sections: (5.1) on every cell (Lemma 5.1), Lemma 5.5 in
-the form (hL5: DispAt and (5.7) give (5.8)), the hypothesis of Lemma 5.5 on the good cells
-(hgood, supplied by heavy_disp), and `hR` (§6.4: at most one next segment on each path, the last one,
-is not complete, and complete ones have `a ≥ c_t K/3`): on every path at most one `𝒪`-cell is
-followed by an angular step with original information `a < c_t K/3`. -/
 theorem eq6_8 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q Cq c3 c5 α c2 C Dmax ctK : ℝ)
     (hq : 0 < q) (hCq : 1 ≤ Cq) (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2)
     (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax) (hctK : 0 < ctK) (hthr : c2 * (C * Dmax / 2) < ctK / 6)
@@ -447,10 +371,6 @@ theorem eq6_8 (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) (q
 
 end Steps
 
-/-! ### (6.9) and the band estimate that make Lemma 5.5 applicable -/
-
-/-- Two good fine cells: if u₁, u₂ ∈ [0,1] are at least γ apart and |u_k X - Y| < t for
-both, then |X| < 2t/γ and |Y| < (1 + 2/γ) t. -/
 theorem sep_two_cells {X Y t γ u1 u2 : ℝ} (hγ : 0 < γ) (hu1 : 0 ≤ u1 ∧ u1 ≤ 1)
     (hsep : γ ≤ |u1 - u2|) (h1 : |u1 * X - Y| < t) (h2 : |u2 * X - Y| < t) :
     |X| < 2 * t / γ ∧ |Y| < (1 + 2 / γ) * t := by
@@ -472,8 +392,6 @@ theorem sep_two_cells {X Y t γ u1 u2 : ℝ} (hγ : 0 < γ) (hu1 : 0 ≤ u1 ∧ 
   have e : (1 + 2 / γ) * t = t + 2 * t / γ := by ring
   rw [e]; linarith
 
-/-- §6.4: one of the two good fine cells lies entirely in the region |uX - Y| ≥ t, as soon as
-(1 + 2/γ) t ≤ μ ≤ max(|X|, |Y|). -/
 theorem one_cell_far {X Y t γ μ : ℝ} (hγ : 0 < γ) (hμ : μ ≤ max |X| |Y|)
     (ht : (1 + 2 / γ) * t ≤ μ) (U1 U2 : Set ℝ) (hU1 : ∀ u ∈ U1, 0 ≤ u ∧ u ≤ 1)
     (hsep : ∀ u ∈ U1, ∀ v ∈ U2, γ ≤ |u - v|) :
@@ -490,8 +408,6 @@ theorem one_cell_far {X Y t γ μ : ℝ} (hγ : 0 < γ) (hμ : μ ≤ max |X| |Y
     rw [max_lt_iff]; constructor <;> linarith
   linarith
 
-/-- Each band [2^i, 2^{i+1}) meets the ranges [t s₀ 2^{-j}, T s₀ 2^{-j}] for at most N depths j,
-as soon as 2T ≤ t 2^N. -/
 theorem band_depth_card (t T s0 : ℝ) (ht : 0 < t) (hs0 : 0 < s0) (i : ℤ) (N : ℕ)
     (hN : 2 * T ≤ t * 2 ^ N) (S : Finset ℕ)
     (hS : ∀ j ∈ S, ∃ v : ℝ, (2 : ℝ) ^ i ≤ v ∧ v < 2 ^ (i + 1) ∧ t * s0 ≤ v * 2 ^ j ∧
@@ -510,7 +426,7 @@ theorem band_depth_card (t T s0 : ℝ) (ht : 0 < t) (hs0 : 0 < s0) (i : ℤ) (N 
     have h2i : (0 : ℝ) < 2 ^ i := by positivity
     have hp0 : (0 : ℝ) < 2 ^ j0 := by positivity
     have hpj : (0 : ℝ) < 2 ^ j := by positivity
-    -- t s0 < 2 · 2^i 2^{j0} and 2^i 2^j ≤ T s0
+
     have e1 : t * s0 < 2 * 2 ^ i * 2 ^ j0 := by
       have : (2 : ℝ) ^ (i + 1) = 2 * 2 ^ i := by rw [zpow_add_one₀ (by norm_num)]; ring
       calc t * s0 ≤ v1 * 2 ^ j0 := hv1c
@@ -532,9 +448,6 @@ theorem band_depth_card (t T s0 : ℝ) (ht : 0 < t) (hs0 : 0 < s0) (i : ℤ) (N 
   calc S.card ≤ (Ico j0 (j0 + N)).card := card_le_card hsub
     _ = N := by simp
 
-/-- The band mass: if the taken flags have value in [t s₀ 2^{-j}, T s₀ 2^{-j}] at their
-separation depth j, and the taken flags of each depth have mass at most 4ε (at most four
-leaves per centre and depth, each of mass at most ε), then each band carries mass ≤ 4 N ε. -/
 theorem band_mass {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (hσ : ∀ ω, 0 ≤ σ ω) (G : Finset Ω)
     (jd : Ω → ℕ) (val : Ω → ℝ) (t T s0 ε : ℝ) (ht : 0 < t) (hs0 : 0 < s0) (N : ℕ)
     (hN : 2 * T ≤ t * 2 ^ N)
@@ -564,8 +477,6 @@ theorem band_mass {Ω : Type*} [Fintype Ω] (σ : Ω → ℝ) (hσ : ∀ ω, 0 �
     _ ≤ N * (4 * ε) := mul_le_mul_of_nonneg_right (by exact_mod_cast hS) hε
     _ = 4 * N * ε := by ring
 
-/-- Conditioning on a class of mass at least 2^{-2D}: 4 N 2^{-CD} / 2^{-2D} ≤ 2^{-CD/2} as soon
-as 4 N ≤ 2^{(C/2 - 2) D}. -/
 theorem band_cond_le (N C D : ℝ) (hN : 4 * N ≤ (2 : ℝ) ^ ((C / 2 - 2) * D)) :
     4 * N * (2 : ℝ) ^ (-(C * D)) / (2 : ℝ) ^ (-(2 * D)) ≤ (2 : ℝ) ^ (-(C * D / 2)) := by
   have h2 : (0 : ℝ) < 2 := by norm_num
@@ -575,15 +486,6 @@ theorem band_cond_le (N C D : ℝ) (hN : 4 * N ≤ (2 : ℝ) ^ ((C / 2 - 2) * D)
     _ = (2 : ℝ) ^ (-(C * D / 2)) * (2 : ℝ) ^ (-(2 * D)) := by
         rw [← rpow_add h2, ← rpow_add h2]; ring_nf
 
-
-/-- §6.4: the set F of the flags of a class satisfying the lower bound for (6.9) satisfies the
-hypothesis of Lemma 5.5 for the conditional law given the class, with
-u₀ = C D / 2: Y ≠ 0 on F, π(F) ≥ α, and π(F ∩ {Y ∈ D'}) ≤ 2^{-CD/2} for every signed dyadic
-band D'.  Here σ is σ_e, Cl is the class (σ_e(Cl) ≥ 2^{-2D}), Fs ⊆ Cl is F (conditional
-probability ≥ α given the class, from the good position), Y the value (6.9) for the recorded
-centre, jd the depth at which P and the centre are first separated, and leaf the leaf of the
-flag; at every depth the flags of F lie in at most four leaves, each of σ_e-mass at most
-2^{-CD}. -/
 theorem heavy_disp {Ω Lf : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq Lf] (σ : Ω → ℝ)
     (hσ : ∀ ω, 0 ≤ σ ω) (Cl Fs : Finset Ω) (hFC : Fs ⊆ Cl) (C D α : ℝ)
     (hCl : (2 : ℝ) ^ (-(2 * D)) ≤ ∑ ω ∈ Cl, σ ω)
@@ -603,7 +505,7 @@ theorem heavy_disp {Ω Lf : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq Lf
     intro G hG
     rw [sum_div]
     exact sum_congr rfl fun ω hω => if_pos (hFC (hG hω))
-  -- at every depth the flags of Fs have mass at most 4 · 2^{-CD}
+
   have hdepth : ∀ j, ∑ ω ∈ Fs with jd ω = j, σ ω ≤ 4 * (2 : ℝ) ^ (-(C * D)) := by
     intro j
     have hcard := hleaf4 j
@@ -659,10 +561,6 @@ theorem heavy_disp {Ω Lf : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq Lf
             _ ≤ (4 * (N : ℝ) * (2 : ℝ) ^ (-(C * D))) * S := mul_le_mul_of_nonneg_left hCl h4N
       _ ≤ (2 : ℝ) ^ (-(C * D / 2)) := hcond
 
-/-! ### O-leaves near a midline, and classes of small probability -/
-
-/-- D 2^{-D} ≤ 1 for D ≥ 0 (used for the classes of probability < 2^{-2D}: there are at most
-C_O 2^D of them, so their D-weighted mass is at most C_O). -/
 theorem mul_rpow_neg_le_one {D : ℝ} (hD : 0 ≤ D) : D * (2 : ℝ) ^ (-D) ≤ 1 := by
   have hl := log_two_ge_half
   have hl1 : Real.log 2 ≤ 1 := by

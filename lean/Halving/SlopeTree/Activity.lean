@@ -4,16 +4,6 @@ public import Halving.Flags.Critical
 public import Halving.SlopeTree.Config
 public import Halving.Forks
 
-/-!
-# `SlopeTree.GeomHyp`: the activity of slope intervals and (2.1)
-
-For a setup `F : Flags.FlagSetup N` (§2.1): `St F x y` is the set of states with slope in
-`[x, y]` (a block of consecutive states), `actSet F x y` the points whose marking is not constant
-on these states, and `actF F x y = |actSet F x y| / N` the activity of the slope interval.
-`actData` is `Forks.ActData` for the configuration `cfg F hm θ hθ` of every shift `θ`, with
-(2.1) from `prop_eq2_1_dExp` (`sum_act_rpow_le`), constant `CA`.
--/
-
 @[expose] public section
 
 namespace Halving.SlopeTreeGeom
@@ -26,16 +16,12 @@ section Act
 variable {N : ℕ} (F : FlagSetup N)
 
 open Classical in
-/-- The states with slope in `[x, y]`. -/
 noncomputable def St (x y : ℝ) : Finset ℕ :=
   (range (F.T + 1)).filter fun j => x ≤ F.σ j ∧ F.σ j ≤ y
 
 open Classical in
-/-- The points whose marking is not constant on the states with slope in `[x, y]`. -/
 noncomputable def actSet (x y : ℝ) : Finset (Fin N) :=
   univ.filter fun i => ∃ j ∈ St F x y, ∃ j' ∈ St F x y, i ∈ F.M j ∧ i ∉ F.M j'
-
-/-- The activity of the slope interval `[x, y]` (total mass one). -/
 noncomputable def actF (x y : ℝ) : ℝ := ((actSet F x y).card : ℝ) / N
 
 theorem mem_St {x y : ℝ} {j : ℕ} : j ∈ St F x y ↔ j ≤ F.T ∧ x ≤ F.σ j ∧ F.σ j ≤ y := by
@@ -138,7 +124,6 @@ theorem actF_eq_zero {x y : ℝ} (h : ¬ (St F x y).Nonempty) : actF F x y = 0 :
   rw [this]
   simp
 
-/-- Each window has activity at least `2b`: its net-lost and net-gained points. -/
 theorem actF_win {t : ℕ} (ht : t < F.m) : 2 * F.b ≤ actF F (F.σ (F.u t)) (F.σ (F.v t)) := by
   have huT := u_le_T F ht
   have hvT := F.vT t ht
@@ -174,7 +159,6 @@ theorem actF_win {t : ℕ} (ht : t < F.m) : 2 * F.b ≤ actF F (F.σ (F.u t)) (F
 
 end Act
 
-/-- The constant of (2.1) (`prop_eq2_1_dExp`); `0` for `q ≤ 1/d`. -/
 noncomputable def CA_eq2_1 (q : ℝ) : ℝ :=
   if h : 1 / dExp < q then Classical.choose (prop_eq2_1_dExp q h) else 0
 
@@ -182,7 +166,6 @@ section HEq2_1
 
 variable {N : ℕ} (F : FlagSetup N)
 
-/-- (2.1) for the activity of slope intervals. -/
 theorem actF_h_eq2_1 {q : ℝ} (hq : 1 / dExp < q) (κ : Type) (s : Finset κ) (J : κ → ℝ × ℝ) (x y : ℝ)
     (hin : ∀ i ∈ s, x ≤ (J i).1 ∧ (J i).1 ≤ (J i).2 ∧ (J i).2 ≤ y)
     (hd : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → (J i).2 ≤ (J j).1 ∨ (J j).2 ≤ (J i).1) :
@@ -197,7 +180,7 @@ theorem actF_h_eq2_1 {q : ℝ} (hq : 1 / dExp < q) (κ : Type) (s : Finset κ) (
   set C := Classical.choose (prop_eq2_1_dExp q hq)
   have hRHS : 0 ≤ C * actF F x y ^ q :=
     mul_nonneg hC0 (Real.rpow_nonneg (actF_nonneg F x y) q)
-  -- only intervals containing states contribute
+
   set s' := s.filter fun i => (St F (J i).1 (J i).2).Nonempty with hs'
   have hsum : ∑ i ∈ s, actF F (J i).1 (J i).2 ^ q = ∑ i ∈ s', actF F (J i).1 (J i).2 ^ q := by
     rw [hs', Finset.sum_filter_of_ne]
@@ -216,7 +199,7 @@ theorem actF_h_eq2_1 {q : ℝ} (hq : 1 / dExp < q) (κ : Type) (s : Finset κ) (
   set a := (St F x y).min' hSt0
   set b := (St F x y).max' hSt0
   have hbT : b ≤ F.T := ((mem_St F).1 ((St F x y).max'_mem hSt0)).1
-  -- the blocks
+
   let blk : κ → ℕ × ℕ := fun i =>
     if h : (St F (J i).1 (J i).2).Nonempty then
       ((St F (J i).1 (J i).2).min' h, (St F (J i).1 (J i).2).max' h) else (0, 0)
@@ -256,7 +239,7 @@ theorem actF_h_eq2_1 {q : ℝ} (hq : 1 / dExp < q) (κ : Type) (s : Finset κ) (
   have hpar : actF F x y = (blockAct F.x F.y F.σ F.θ a b : ℝ) / N := by
     unfold actF
     rw [actSet_card_eq F hSt0]
-  -- enumerate s'
+
   set e := s'.equivFin
   let blk' : Fin s'.card → ℕ × ℕ := fun k => blk (e.symm k)
   have key := hP (Fin N) F.x F.y F.σ F.θ a b F.hx (isThr_sub F hbT) s'.card blk'

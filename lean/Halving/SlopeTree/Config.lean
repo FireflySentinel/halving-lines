@@ -3,17 +3,6 @@ module
 public import Halving.SlopeTree.FlagTree
 public import Halving.Flags
 
-/-!
-# The tree model: the slope configuration of a setup and the choice of the grid shift
-
-For a setup `F : Flags.FlagSetup N` (§2.1): the flags `Fl F` (a window and a net-lost point), the
-point `ptF F f` of a flag, and for every shift `θ` with all state slopes in `[θ, θ + 2)` the
-configuration `cfg F hm θ hθ` (`Forks.FlagConfig`) (windows `[σ(u t), σ(v t)]`, flag slopes, representatives
-`σ(u t)`, a separating depth independent of `θ`).  `exists_good_shift`: averaging (2.6) over
-discrete shifts, some shift makes the expected information at positions near the midline at most
-`2 + 36 κ (1 + log(1/κ)) log m`, for every stopping threshold.
--/
-
 @[expose] public section
 
 namespace Halving.SlopeTree
@@ -26,19 +15,15 @@ section Setup
 
 variable {N : ℕ} (F : FlagSetup N)
 
-/-- The flags of a setup, as a type. -/
 abbrev Fl := {f : ℕ × Fin N // f ∈ F.flags}
 
-/-- The point of a flag. -/
 def ptF (f : Fl F) : Fin N := f.1.2
 
-/-- The shift `θ` puts all state slopes into the root cell `[θ, θ + 2)`. -/
 def RootOK (θ : ℝ) : Prop := ∀ j ≤ F.T, θ ≤ F.σ j ∧ F.σ j < θ + 2
 
 theorem flag_win_lt (f : Fl F) : f.1.1 < F.m := (F.mem_flags.1 f.2).1
 
 theorem u_le_T {t : ℕ} (ht : t < F.m) : F.u t ≤ F.T := (F.uv t ht).le.trans (F.vT t ht)
-
 theorem flagSlope_root {θ : ℝ} (hθ : RootOK F θ) (f : Fl F) :
     θ ≤ F.flagSlope f.1 ∧ F.flagSlope f.1 < θ + 2 := by
   have h := F.flagSlope_mem f.2
@@ -84,7 +69,6 @@ theorem rep_inj : Function.Injective (fun t : Fin F.m => F.σ (F.u t)) := by
     have := F.σ_lt_σ (show F.u t' < F.u t by omega) (u_le_T F t.2)
     linarith
 
-/-- Distinct reals are separated at every depth beyond a fixed one, for every shift. -/
 theorem exists_sep_depth_unif {ι : Type*} [Fintype ι] (x : ι → ℝ) (hx : Function.Injective x) :
     ∃ D : ℕ, ∀ D' : ℕ, D ≤ D' → ∀ θ : ℝ, ∀ i j, cidx θ D' (x i) = cidx θ D' (x j) → i = j := by
   set P := (Finset.univ : Finset (ι × ι)).filter (fun p => p.1 ≠ p.2) with hP
@@ -129,7 +113,6 @@ theorem exists_sepD : ∃ D : ℕ,
   exact ⟨max D1 D2, fun θ f g h => h1 _ (le_max_left _ _) θ f g h,
     fun θ t t' h => h2 _ (le_max_right _ _) θ t t' h⟩
 
-/-- A depth separating all flag slopes and all representatives, for every shift. -/
 noncomputable def sepD : ℕ := Classical.choose (exists_sepD F)
 
 theorem sepD_spec : (∀ θ (f g : Fl F), cidx θ (sepD F) (F.flagSlope f.1) =
@@ -154,7 +137,6 @@ theorem hwin_aux (t : Fin F.m) :
     refine ⟨⟨((t : ℕ), P), F.mem_flags.2 ⟨t.2, hP⟩⟩, ?_, rfl⟩
     simp
 
-/-- The slope configuration of the setup `F` with shift `θ`. -/
 noncomputable def cfg (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ) : FlagConfig (Fl F) where
   m := F.m
   F := F.c
@@ -204,9 +186,6 @@ theorem fiber_card_le (f : Fl F) :
       exact Subtype.ext (Prod.ext h (hg.trans hg'.symm))
   simpa using this
 
-/-! ### Choice of the shift -/
-
-/-- Reduction of a shift `w` into `[w₀, w₀ + 1/2)` modulo `1/2`. -/
 noncomputable def red (w₀ w : ℝ) : ℝ := w - ⌊2 * (w - w₀)⌋ / 2
 
 theorem red_spec (w₀ w : ℝ) : w₀ ≤ red w₀ w ∧ red w₀ w < w₀ + 1 / 2 := by
@@ -229,9 +208,6 @@ theorem logb_le_two_pow (m : ℕ) : Real.logb 2 m ≤ 2 ^ m := by
     rw [this]; exact h1
   linarith
 
-/-- **Choice of the shift.**  Some shift (with all state slopes in the root cell) makes the expected
-`P`-conditional information at the positions near the midline of their cell small, for every
-stopping threshold. -/
 theorem exists_good_shift (h18 : Eq2_6DiscHyp) (hσ : ∀ j ≤ F.T, 0 < F.σ j ∧ F.σ j < 1)
     {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) :
     ∃ θ : ℝ, ∃ hθ : RootOK F θ, ∀ {τ : ℝ} (hτ : 1 ≤ τ * Fintype.card (Fl F)),
@@ -239,7 +215,7 @@ theorem exists_good_shift (h18 : Eq2_6DiscHyp) (hσ : ∀ j ≤ F.T, 0 < F.σ j 
         if (tree (cfg F hm θ hθ)).Near (xn (cfg F hm θ hθ)) κ i f then
           (tree (cfg F hm θ hθ)).infoP (ptF F) i f else 0) ≤
         2 + 36 * κ * (1 + Real.logb 2 (1 / κ)) * Real.logb 2 F.m := by
-  -- a bound s < 1 for the state slopes
+
   obtain ⟨j0, hj0, hmax⟩ := Finset.exists_max_image (range (F.T + 1)) F.σ ⟨0, by simp⟩
   have hs1 : F.σ j0 < 1 := (hσ j0 (by simpa [Nat.lt_succ_iff] using hj0)).2
   have hs : ∀ j ≤ F.T, F.σ j ≤ F.σ j0 := fun j hj => hmax j (by simpa [Nat.lt_succ_iff] using hj)
@@ -258,7 +234,7 @@ theorem exists_good_shift (h18 : Eq2_6DiscHyp) (hσ : ∀ j ≤ F.T, 0 < F.σ j 
     rw [card_Fl]; push_cast; exact mul_pos hmR (by exact_mod_cast F.c_pos)
   set R : ℝ := 36 * ((1 : ℕ) : ℝ) * κ * (1 + Real.logb 2 (1 / κ)) * D₀ +
     8 * ((1 : ℕ) : ℝ) * D₀ * 2 ^ D / 2 ^ J with hR
-  -- (2.6) for each flag
+
   have hflag : ∀ f : Fl F, (∑ a : Fin 1 → Fin (2 ^ J), ∑ j ∈ range D,
       Boundary.countedFull (condLaw Sf (ptF F) f) κ (dsh ω₀ J a) (zpt Sf f) j) /
         (2 ^ J) ^ 1 ≤ R := by
@@ -275,7 +251,7 @@ theorem exists_good_shift (h18 : Eq2_6DiscHyp) (hσ : ∀ j ≤ F.T, 0 < F.σ j 
       refine ⟨(f, n), ?_⟩
       simp only [zpt, hω₀, hSf] at h ⊢
       linarith
-  -- averaging over the discrete shifts
+
   set X : (Fin 1 → Fin (2 ^ J)) → ℝ := fun a => ∑ f : Fl F,
     (∑ j ∈ range D, Boundary.countedFull (condLaw Sf (ptF F) f) κ (dsh ω₀ J a) (zpt Sf f) j) /
       Fintype.card (Fl F) with hX
@@ -301,7 +277,7 @@ theorem exists_good_shift (h18 : Eq2_6DiscHyp) (hσ : ∀ j ≤ F.T, 0 < F.σ j 
         push_cast
         field_simp
   obtain ⟨a, -, ha⟩ := Finset.exists_le_of_sum_le Finset.univ_nonempty hsumX
-  -- the shift
+
   set w' : ℝ := dsh ω₀ J a 0 with hw'
   set n : ℤ := ⌊2 * (w' - w₀)⌋ with hn
   have hred := red_spec w₀ w'

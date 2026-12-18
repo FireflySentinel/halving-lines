@@ -3,31 +3,6 @@ module
 public import Halving.MutualInfo.Info
 public import Halving.MutualInfo.Numeric
 
-/-!
-# §6.3: horizontal sampling and pairing
-
-The scale `D` is drawn from the scale distribution of §6.1 (`Dsc, piSc, Zsc, Dbar` in `Halving.MutualInfo.Numeric`).  Weights are
-attached to the horizontal positions `j` of the spatial tree; `u_j = log₂(1/p_x)` is (5.5).
-
-* `bad_weight_le`: a bad event not depending on the scale, with expected number of occurrences
-  `b_*`, carries horizontal weight at most `C D̄ b_*` (the weight of one segment and flag is at most
-  `C D`).
-* `horizontal_info_le_leaf`: the horizontal informations `u_j` along a path sum to at most the
-  information of the leaf, hence at most `C D` for a usual leaf.
-* The second exclusion in the proof of Proposition 6.2 (`prop6_2_px_sum`, `prop6_2_px_small`): the weight on the side whose conditional probability exceeds
-  `1 - λ_x` is at most `(D + C D) / (ln 2 · log₂(1/λ_x))` per unit mass; this is an arbitrarily
-  small multiple of `D` once `λ_x` is small.
-* The third exclusion, (6.6) (`binary_label_tail` together with `tail_bound_logb`, `markov_weighted` and
-  `eq6_6_fraction`): the three tail events.
-* The two densities relative to `σ`: the origin end (proof of Proposition 6.2) is `origin_density` (at most `2C/Z`), the
-  end of the second flag is `secondFlag_density` (at most `1/ln 2`, with no inverse label probability);
-  `avg_counted_le` is the averaging over `D` used there.
-* Pairing (first exclusion in the proof of Proposition 6.2, second flag): `secondFlag_sep_x` (the point is at distance at least
-  `κ_x 2^{-j}` from the line `x_j + 2^{-j-1}` separating the two children of `X_j`), `secondFlag_sep`,
-  `fine_cells_sep` (with `2^{1-r} ≤ κ_x/2` the fine cells are at distance `≥ κ_x/2`), `pair_close`.
-* The lower bound for both horizontal children (proof of Proposition 6.2) is `child_lower`.
--/
-
 @[expose] public section
 
 namespace Halving.MutualInfo
@@ -36,12 +11,6 @@ open Finset Real
 
 section Pairing
 
-/-- **The pair stays close in the local coordinates (3.6).**  The original point `(x, y)` with slope
-`s` and the point of the second flag `(x', y')` with slope `s'` lie in the same rectangle `Q_j` under the same end
-angular cell `S_n`: both abscissae are in `[x_j, x_j + 2^{-j}]`, both slopes and the left end `s_n` of
-`S_n` are in `[s_i, s_i + 2^{-i}]` (`i ≤ n`), and the sheared ordinates `y - s_n x` differ by at most
-`A · 2^{-j} · 2^{-n}`.  Then `z = 2^{i+j}(y - s_i x)` and `w = 2^{i+j}(y - s(x - x_j) - s_i x_j)` differ
-by at most `A + 3`. -/
 theorem pair_close {A x x' y y' s s' si sn xj : ℝ} {i j n : ℕ} (hA : 0 ≤ A) (hin : i ≤ n)
     (hx : xj ≤ x ∧ x ≤ xj + 1 / 2 ^ j) (hx' : xj ≤ x' ∧ x' ≤ xj + 1 / 2 ^ j)
     (hs : si ≤ s ∧ s ≤ si + 1 / 2 ^ i) (hs' : si ≤ s' ∧ s' ≤ si + 1 / 2 ^ i)
@@ -55,7 +24,7 @@ theorem pair_close {A x x' y y' s s' si sn xj : ℝ} {i j n : ℕ} (hA : 0 ≤ A
   have hn : (2:ℝ) ^ i ≤ 2 ^ n := pow_le_pow_right₀ (by norm_num) hin
   set a : ℝ := 2 ^ i * 2 ^ j with ha
   have ha0 : 0 < a := by positivity
-  -- the sheared ordinates in the scale of `S_i, X_j`
+
   have hz : |a * (y - si * x) - a * (y' - si * x')| ≤ A + 1 := by
     have e : a * (y - si * x) - a * (y' - si * x') =
         a * ((y - sn * x) - (y' - sn * x')) + a * ((sn - si) * (x - x')) := by ring

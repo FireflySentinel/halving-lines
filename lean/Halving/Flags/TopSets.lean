@@ -2,13 +2,6 @@ module
 
 public import Halving.Flags.Defs
 
-/-!
-# §2.1, Lemma 2.4: rank-`k` top sets at a slope
-
-`topSet x y k s` is the set of points with fewer than `k` points strictly above at slope `s`
-(the marked set `Sweep.marked` of `Halving/Sweep.lean`).
--/
-
 @[expose] public section
 
 namespace Halving.Flags
@@ -17,15 +10,12 @@ open Finset
 
 variable {N : ℕ}
 
-/-- The value of point `i` at slope `s`. -/
 def vl (x y : Fin N → ℝ) (i : Fin N) (s : ℝ) : ℝ := s * x i - y i
 
 open Classical in
-/-- The rank-`k` top set at slope `s`. -/
 noncomputable def topSet (x y : Fin N → ℝ) (k : ℕ) (s : ℝ) : Finset (Fin N) :=
   univ.filter fun i => (univ.filter fun j => vl x y i s < vl x y j s).card < k
 
-/-- All values are distinct at slope `s`. -/
 def GenAt (x y : Fin N → ℝ) (s : ℝ) : Prop := Function.Injective fun i => vl x y i s
 
 variable {x y : Fin N → ℝ} {k : ℕ} {s : ℝ}
@@ -93,7 +83,6 @@ theorem card_topSet (hs : GenAt x y s) (hk : k ≤ N) : (topSet x y k s).card = 
       exact ⟨i, hi ▸ hr, hi⟩
   rw [← card_image_of_injective _ hinj, this, card_range]
 
-/-- A separating value for the top set. -/
 theorem exists_sep_top (k : ℕ) (s : ℝ) :
     ∃ θ : ℝ, ∀ i, (i ∈ topSet x y k s ↔ θ < vl x y i s) ∧ vl x y i s ≠ θ := by
   classical
@@ -134,7 +123,6 @@ theorem exists_sep_top (k : ℕ) (s : ℝ) :
     exfalso
     exact hB ⟨i, Finset.mem_sdiff.mpr ⟨mem_univ _, fun h => hA ⟨_, h⟩⟩⟩
 
-/-- When exactly `k` points lie above a separating value, they form the top set. -/
 theorem topSet_eq_of_card {θ : ℝ} (hno : ∀ i, vl x y i s ≠ θ)
     (hcard : (univ.filter fun i => θ < vl x y i s).card = k) :
     topSet x y k s = univ.filter fun i => θ < vl x y i s := by

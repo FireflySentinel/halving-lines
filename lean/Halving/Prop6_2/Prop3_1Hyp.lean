@@ -2,19 +2,6 @@ module
 
 public import Halving.Prop6_2.Prop3_1Start
 
-/-!
-# Proposition 6.2: Proposition 3.1 at the start of the segments, the translation
-
-For the atom of the history `h = hist l g` (law `σ`, normalised coordinates of §6.3):
-* `Hy_of`: the hypotheses of §3 (`Prop3_1.Hyp`), from the stopping and major-cell facts of the tree model;
-* `mass_Xn`: the children of `X_j` in the form of `Prop3_1.Admissible`;
-* `link_end`, `dcell_end`: with the dyadic angle cells (`HorizInfo.Link`) the final cell of the segment is
-  the cell of relative depth `n` of the normalised slope;
-* `Rset_sub`: `ℛ_j(f)` of the process (`Rset`) lies in `ℛ_j(f)` of (3.3) (`Prop3_1.Rset`);
-* `prop31At_of`: Proposition 3.1 (`P31Concl`) gives `Prop31At` with `Eset62`, `Xset62`, given
-  Proposition 4.5 on the selected segments in the form of `Prop3_1.Gset` and `Prop3_1.Cover`.
--/
-
 @[expose] public section
 
 set_option linter.unusedSectionVars false
@@ -45,7 +32,6 @@ theorem sN_hist {l : ℕ} {g g' : Φ} (e : π.hist l g' = π.hist l g) : sN π l
   funext x; unfold sN c0; rw [e]
 
 include hH in
-/-- On the atom of a history the normalised abscissa lies in `[0,1)`. -/
 theorem xN_mem_hist {l : ℕ} {g g' : Φ} (e : π.hist l g' = π.hist l g) :
     0 ≤ xN π l g g' ∧ xN π l g g' < 1 := by
   obtain ⟨h1, h2, h3⟩ := Proc.hist_props hH l g'
@@ -72,8 +58,6 @@ theorem sN_mem (l : ℕ) (g : Φ) : 0 ≤ sN π l g g ∧ sN π l g g < 1 := by
   · rw [div_lt_one hw]; linarith [hm.2]
 
 end Coord
-
-/-! ## The hypotheses of §3 on the atom -/
 
 theorem Hy_of {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (T : Segments.FlagTree Φ) (dep : C → ℕ)
     (lam0 : ℝ) (K : ℕ) (g₀ : Φ)
@@ -108,8 +92,6 @@ theorem Hy_of {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (T : Segments.FlagTree 
       stop := fun f f' i h => hstop f f' i h
       major_lt := fun f i h => hmaj f i h
       major_K := fun f => hK f }
-
-/-! ## The children of `X_j` -/
 
 theorem hm_sdOf (π : Proc N Φ C) (l : ℕ) (T : Segments.FlagTree Φ) (dep : C → ℕ) (lam0 : ℝ)
     (g : Φ) : (sdOf π l T dep lam0).hm (π.hist l g) = hm π l g := by
