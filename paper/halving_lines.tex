@@ -119,7 +119,7 @@ The same argument gives $O_\varepsilon(n(k+1)^\varepsilon)$ $k$-edges for $0\le 
 Both theorems follow from an estimate for a rotating line. Let $X$ be a set of $N$ points with distinct abscissae such that the lines through two points of $X$ have distinct slopes, and let $1\le k<N$. For $s$ distinct from the slopes of these lines, let $M(s)$ consist of the $k$ points of $X$ with the largest values of $sx-y$, that is, the $k$ points below a line of slope $s$ that has exactly $k$ points of $X$ below it. For an interval $I$ of slopes, a point of $X$ is \emph{active} on $I$ if its membership in $M(s)$ is not constant for the slopes $s\in I$ at which $M(s)$ is defined. The \emph{activity} $b(I)$ of $I$ is the proportion of active points in $X$.
 
 \begin{theorem}\label{thm:packing}
-For every $\varepsilon>0$ there is a constant $C_\varepsilon$ with the following property. Let $X$ and $k$ be as above. Then among any $m$ intervals of slopes with pairwise disjoint interiors there is one, $I$, with $b(I)\le C_\varepsilon m^{-1+\varepsilon}$.
+For every $\varepsilon>0$ there is a constant $C_\varepsilon$ with the following property. Let $X$ and $k$ be as above, and let $m\ge1$ be an integer. Then among any $m$ intervals of slopes with pairwise disjoint interiors there is one, $I$, with $b(I)\le C_\varepsilon m^{-1+\varepsilon}$.
 \end{theorem}
 
 We refer to \Cref{thm:packing} as the packing theorem. For even $N$ and $k=N/2$ the changes of $M(s)$ correspond to the halving lines. Each change exchanges two points, so an interval of slopes containing exactly one change has activity $2/N$, and \Cref{thm:packing} applied to one interval around each change gives the upper bound in \Cref{thm:main}.
@@ -1250,7 +1250,7 @@ For even $n$, does every half-period of a simple allowable sequence on $n$ eleme
 \end{question}
 
 \subsection*{AI Declaration}
-The proof was discovered by OpenAI's GPT-6.3 Astra under the substantial direction of the author. The manuscript and the Lean formalization were written by Anthropic's Claude Opus~5.5. The author takes full responsibility for the content.
+The proof was discovered by OpenAI's GPT-6.3 Astra under the direction of the author. The manuscript and the Lean formalization were written by Anthropic's Claude Opus~5.5. The author takes full responsibility for the content.
 
 \begingroup
 \small
