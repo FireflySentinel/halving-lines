@@ -10,14 +10,6 @@ open Finset
 
 variable {N : ℕ}
 
-def vl (x y : Fin N → ℝ) (i : Fin N) (s : ℝ) : ℝ := s * x i - y i
-
-open Classical in
-noncomputable def topSet (x y : Fin N → ℝ) (k : ℕ) (s : ℝ) : Finset (Fin N) :=
-  univ.filter fun i => (univ.filter fun j => vl x y i s < vl x y j s).card < k
-
-def GenAt (x y : Fin N → ℝ) (s : ℝ) : Prop := Function.Injective fun i => vl x y i s
-
 variable {x y : Fin N → ℝ} {k : ℕ} {s : ℝ}
 
 open Classical in

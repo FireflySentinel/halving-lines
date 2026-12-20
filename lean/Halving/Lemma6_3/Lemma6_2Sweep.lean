@@ -1,6 +1,6 @@
 module
 
-public import Halving.Flags
+public import Halving.Flags.Lemma5_2
 
 @[expose] public section
 

@@ -70,7 +70,7 @@ private theorem active_endpoints {N : ℕ} (X : Sweep (Fin N)) (hN : 0 < N) (k :
   rw [Fintype.card_fin, div_mul_cancel₀ _ (by exact_mod_cast hN.ne' : (N : ℝ) ≠ 0)]
   exact_mod_cast hc
 
-theorem Proof.packing_theorem (ε : ℝ) (hε : 0 < ε) :
+theorem packing_theorem (ε : ℝ) (hε : 0 < ε) :
     ∃ Cε : ℝ, 0 < Cε ∧
     ∀ (N k m : ℕ) (X : Sweep (Fin N)),
       (∀ i j a b : Fin N, i < j → a < b →

@@ -53,13 +53,6 @@ section Scales
 
 variable (δK : ℝ) (R : ℕ)
 
-noncomputable def Dh (h : ℕ) : ℝ := δK / 2 ^ h
-
-noncomputable def Zsc : ℝ := ∑ h ∈ range R, 1 / Dh δK h
-
-noncomputable def prD (h : ℕ) : ℝ := 1 / (Zsc δK R * Dh δK h)
-noncomputable def Dbar : ℝ := R / Zsc δK R
-
 variable {δK R}
 
 theorem Dh_pos (hδK : 0 < δK) (h : ℕ) : 0 < Dh δK h := div_pos hδK (by positivity)

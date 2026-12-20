@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import HalvingDefinitions
 
 @[expose] public section
 
@@ -10,19 +10,11 @@ open MeasureTheory
 open scoped ENNReal
 namespace Halving.Process
 
-abbrev Tail (n : ℕ) := Fin n → Fin 2 → ℝ
-
-def tailLaw (n : ℕ) : Measure (Tail n) :=
-  Measure.pi fun _ => Measure.pi fun _ => volume.restrict (Set.Ico (0 : ℝ) 1)
-
 theorem tailLaw_univ (n : ℕ) : tailLaw n Set.univ = 1 := by
   let μ := (volume : Measure ℝ).restrict (Set.Ico (0 : ℝ) 1)
   have : IsProbabilityMeasure μ := ⟨by simp [μ, Real.volume_Ico]⟩
   change (Measure.pi (fun _ : Fin n => Measure.pi (fun _ : Fin 2 => μ))) Set.univ = 1
   exact measure_univ
-
-def tailMean {n : ℕ} (f : Tail n → ℝ) : ℝ :=
-  (∫⁻ t, ENNReal.ofReal (f t) ∂tailLaw n).toReal
 
 theorem tailMean_bounds {n : ℕ} {a b : ℝ} (hb : 0 ≤ b) (f : Tail n → ℝ)
     (h : ∀ t, a ≤ f t ∧ f t ≤ b) : a ≤ tailMean f ∧ tailMean f ≤ b := by

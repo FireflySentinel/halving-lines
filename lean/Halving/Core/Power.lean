@@ -12,7 +12,6 @@ namespace TSys
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ}
 
-def Inside {l : ℕ} (I : SIntervals n l) (t₀ t₁ : Fin n) : Prop := ∀ j, t₀ ≤ I.t₀ j ∧ I.t₁ j ≤ t₁
 omit [DecidableEq ι] in
 theorem act_nonneg (T : TSys ι n) (hv : T.Valid) (t₀ t₁ : Fin n) : 0 ≤ T.act t₀ t₁ :=
   Finset.sum_nonneg fun i _ => hv.hμ i

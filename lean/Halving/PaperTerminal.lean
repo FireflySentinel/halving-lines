@@ -8,7 +8,7 @@ namespace Halving
 
 open Filter Topology SlopeTree Forks
 
-theorem Proof.paper_cor4_3 (hd : dExp < 1) (M : ℕ → TreeModel)
+theorem paper_cor4_3 (hd : dExp < 1) (M : ℕ → TreeModel)
     (hm : ∀ᶠ m : ℕ in atTop, (M m).F.m = m)
     (hN : ∀ᶠ m : ℕ in atTop, (M m).N = m ^ 10)
     (hw : ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop,
@@ -40,8 +40,8 @@ theorem Proof.paper_cor4_3 (hd : dExp < 1) (M : ℕ → TreeModel)
     have h := (M m).cor4_3_bound hbnd
       (hG _ (M m).F (M m).hm (M m).θ (M m).hθ (M m).gen (M m).hx (M m).hσ)
       ((M m).log_inv_b_le hw') ((M m).log_card_le hNm' hFm2) hL'
-    simpa only [(M m).E_J, (M m).E_infoP, TreeModel.stoppingEntropy,
-      TreeModel.stoppingConditionalEntropy] using h
+    simpa only [(M m).E_J, (M m).E_infoP, TreeModel.stoppingEntropy_eq,
+      TreeModel.stoppingConditionalEntropy_eq] using h
   refine ⟨tendsto_order.2 ⟨?_, ?_⟩, fun ε hε => (hbounds ε hε).mono (fun _ h => h.2.2)⟩
   · intro a ha
     filter_upwards [hbounds 1 one_pos, hm, eventually_ge_atTop (2 : ℕ)] with m h hFm hm2

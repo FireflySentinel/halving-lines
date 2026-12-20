@@ -167,7 +167,7 @@ private theorem vertices_card_le_transpositionSlopes {n : ℕ} {a b : Fin n → 
     · have := levelBelow_lt_of_same_abscissa hx.symm h hr
       omega
 
-theorem Proof.kLevel_upper (ε : ℝ) (hε : 0 < ε) :
+theorem kLevel_upper (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ a b : Fin n → ℝ,
       Function.Injective a →
       (∀ s i j r, i ≠ j → i ≠ r → j ≠ r →

@@ -1,6 +1,5 @@
 module
 
-public import Halving.Process.TreeInput
 public import Halving.Prop3_8.Hyp
 
 @[expose] public section
@@ -20,26 +19,12 @@ theorem mem_filter_any {α : Type*} {p : α → Prop} (inst : DecidablePred p) {
     a ∈ @Finset.filter α p inst s ↔ a ∈ s ∧ p a :=
   @Finset.mem_filter α p inst s a
 
-theorem cF_eq_iff_key (n : ℕ) (g f : M.Φ) :
-    cF M σ n f = cF M σ n g ↔ M.T.key (dpt M σ n g) f = M.T.key (dpt M σ n g) g := by
-  constructor
-  · intro h
-    have h1 : dpt M σ n f = dpt M σ n g := congrArg Prod.fst h
-    have h2 := congrArg Prod.snd h
-    dsimp only [cF] at h2
-    rw [h1] at h2
-    exact h2
-  · intro h
-    have hd := dpt_congr h (le_refl (dpt M σ n g))
-    unfold cF
-    rw [hd, h]
-
 theorem good_at_dpt {l : ℕ} {g : M.Φ}
     (hS : (pth M σ g).Sel σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam (dpt M σ (l + 1) g)) :
-    M.T.GoodAt M.pt σ.lam0 σ.α σ.γ σ.r0 (dpt M σ (l + 1) g) g := hS.2.1
+    M.flagTree.GoodAt M.pt σ.lam0 σ.α σ.γ σ.r0 (dpt M σ (l + 1) g) g := hS.2.1
 
 theorem u_bounds (d : ℕ) (k : ℤ) (r : ℕ) (f : M.Φ) {kF : ℤ}
-    (hF : M.T.key (d + 1 + r) f = kF) :
+    (hF : M.flagTree.key (d + 1 + r) f = kF) :
     (kF : ℝ) / 2 ^ (r + 1) - k ≤ (M.F.flagSlope f.1 - scA M (d, k)) / wcA (d, k) ∧
       (M.F.flagSlope f.1 - scA M (d, k)) / wcA (d, k) < ((kF : ℝ) + 1) / 2 ^ (r + 1) - k := by
   have e : (M.F.flagSlope f.1 - M.θ) / cw (d + 1 + r) =
@@ -58,8 +43,8 @@ theorem u_bounds (d : ℕ) (k : ℤ) (r : ℕ) (f : M.Φ) {kF : ℤ}
   · rw [lt_sub_iff_add_lt, lt_div_iff₀ hP]; linarith
 
 theorem mass_bound {l : ℕ} {g : M.Φ} {a : ℝ} (U : Set ℝ) (t : Finset M.Φ)
-    (hm : a * M.T.cmP M.pt (dpt M σ (l + 1) g) g ≤ M.T.mass t)
-    (ht : ∀ f ∈ t, f ∈ M.T.cellP M.pt (dpt M σ (l + 1) g) g ∧
+    (hm : a * M.flagTree.cmP M.pt (dpt M σ (l + 1) g) g ≤ M.flagTree.mass t)
+    (ht : ∀ f ∈ t, f ∈ M.flagTree.cellP M.pt (dpt M σ (l + 1) g) g ∧
       (M.F.flagSlope f.1 - scA M (cF M σ (l + 1) g)) / wcA (cF M σ (l + 1) g) ∈ U)
     (s1 s2 : Finset M.Φ)
     (h1 : ∀ f, f ∈ s1 ↔
@@ -67,16 +52,16 @@ theorem mass_bound {l : ℕ} {g : M.Φ} {a : ℝ} (U : Set ℝ) (t : Finset M.Φ
     (h2 : ∀ f, (M.pt f = M.pt g ∧ cellA M σ (l + 1) (M.F.flagSlope f.1) = cF M σ (l + 1) g ∧
       (M.F.flagSlope f.1 - scA M (cF M σ (l + 1) g)) / wcA (cF M σ (l + 1) g) ∈ U) → f ∈ s2) :
     a * ∑ f ∈ s1, (treeInput M σ).μ f ≤ ∑ f ∈ s2, (treeInput M σ).μ f := by
-  have hcell : ∀ f, f ∈ M.T.cellP M.pt (dpt M σ (l + 1) g) g ↔
+  have hcell : ∀ f, f ∈ M.flagTree.cellP M.pt (dpt M σ (l + 1) g) g ↔
       (M.pt f = M.pt g ∧ cellA M σ (l + 1) (M.F.flagSlope f.1) = cF M σ (l + 1) g) := by
     intro f
-    rw [M.T.mem_cellP M.pt, cellA_flag, cF_eq_iff_key]
-  have e1 : ∑ f ∈ s1, (treeInput M σ).μ f = M.T.cmP M.pt (dpt M σ (l + 1) g) g := by
+    rw [M.flagTree.mem_cellP M.pt, cellA_flag, cF_eq_iff_key]
+  have e1 : ∑ f ∈ s1, (treeInput M σ).μ f = M.flagTree.cmP M.pt (dpt M σ (l + 1) g) g := by
     unfold FlagTree.cmP FlagTree.mass
     refine Finset.sum_congr ?_ (fun f _ => rfl)
     ext f
     rw [h1 f, hcell f]
-  have e2 : ∑ f ∈ s2, (treeInput M σ).μ f = ∑ f ∈ s2, M.T.μ f := rfl
+  have e2 : ∑ f ∈ s2, (treeInput M σ).μ f = ∑ f ∈ s2, M.flagTree.μ f := rfl
   rw [e1, e2]
   refine hm.trans ?_
   unfold FlagTree.mass
@@ -86,7 +71,7 @@ theorem mass_bound {l : ℕ} {g : M.Φ} {a : ℝ} (U : Set ℝ) (t : Finset M.Φ
     obtain ⟨hp, hcl⟩ := (hcell f).1 hc
     exact h2 f ⟨hp, hcl, hu⟩
   · intro f _ _
-    exact (M.T.μ_pos f).le
+    exact (M.flagTree.μ_pos f).le
 
 theorem hGood_holds : Prop3_8.HGood := by
   intro lam0 α γ r0 hl0 hl1 hα hγ
@@ -98,11 +83,10 @@ theorem hGood_holds : Prop3_8.HGood := by
   have hgood := good_at_dpt hS
   rw [e2, e3, e4] at hgood
   obtain ⟨-, kL, kR, hkL, hkR, hmL, hmR, hgap⟩ := hgood
-  obtain ⟨k, hk⟩ : ∃ k, M.T.key (dpt M σ (l + 1) g) g = k := ⟨_, rfl⟩
+  obtain ⟨k, hk⟩ : ∃ k, M.flagTree.key (dpt M σ (l + 1) g) g = k := ⟨_, rfl⟩
   rw [hk] at hkL hkR
   have hc : cF M σ (l + 1) g = (dpt M σ (l + 1) g, k) := by
-    unfold cF
-    rw [hk]
+    exact congrArg (Prod.mk (dpt M σ (l + 1) g)) hk
 
   have hP : (0 : ℝ) < 2 ^ r0 := by positivity
   have hP2 : (2 : ℝ) ^ (r0 + 1) = 2 * 2 ^ r0 := by rw [pow_succ]; ring
@@ -119,7 +103,7 @@ theorem hGood_holds : Prop3_8.HGood := by
       U = Set.Icc ((kL : ℝ) / 2 ^ (r0 + 1) - k) (((kL : ℝ) + 1) / 2 ^ (r0 + 1) - k) := ⟨_, rfl⟩
   obtain ⟨U2, hU2⟩ : ∃ U : Set ℝ,
       U = Set.Icc ((kR : ℝ) / 2 ^ (r0 + 1) - k) (((kR : ℝ) + 1) / 2 ^ (r0 + 1) - k) := ⟨_, rfl⟩
-  have hcm : 0 ≤ M.T.cmP M.pt (dpt M σ (l + 1) g) g := (M.T.cmP_pos M.pt _ g).le
+  have hcm : 0 ≤ M.flagTree.cmP M.pt (dpt M σ (l + 1) g) g := (M.flagTree.cmP_pos M.pt _ g).le
   refine ⟨U1, U2, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hU1]
     rintro u ⟨hu1, hu2⟩

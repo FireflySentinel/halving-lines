@@ -1,10 +1,6 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Algebra.Order.Chebyshev
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Algebra.Order.Group.Indicator
+public import HalvingDefinitions
 
 @[expose] public section
 
@@ -13,8 +9,6 @@ namespace Halving.Covariance
 open Finset
 
 variable {Ω : Type*} [Fintype Ω]
-
-noncomputable def mass (μ : Ω → ℝ) (E : Set Ω) : ℝ := ∑ ω, E.indicator μ ω
 
 noncomputable def avg (μ : Ω → ℝ) (E : Set Ω) (Φ : Ω → ℝ) : ℝ :=
   (∑ ω, E.indicator μ ω * Φ ω) / mass μ E

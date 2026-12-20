@@ -72,18 +72,18 @@ theorem dpt_hist (hI : π.toInput = TreeInput.treeInput M σ) {l : ℕ} {g₀ f 
 theorem dcell_sN_A (hI : π.toInput = TreeInput.treeInput M σ) {l : ℕ} {g₀ f : M.Φ}
     (e : π.hist l f = π.hist l g₀) (i : ℕ) :
     Covariance.dcell i (sN π l f f) =
-      M.T.key (TreeInput.dpt M σ l g₀ + i) f - 2 ^ i * (TreeInput.cF M σ l g₀).2 := by
+      M.flagTree.key (TreeInput.dpt M σ l g₀ + i) f - 2 ^ i * (TreeInput.cF M σ l g₀).2 := by
   rw [sN_hist e, dcell_sN_key (TreeInput.link_A π hI) l g₀ f i, c0_A hI l g₀]
   rfl
 
 theorem dcell_sN_eq_iff (hI : π.toInput = TreeInput.treeInput M σ) {l : ℕ} {g₀ f f' : M.Φ}
     (e : π.hist l f = π.hist l g₀) (e' : π.hist l f' = π.hist l g₀) (i : ℕ) :
     Covariance.dcell i (sN π l f f) = Covariance.dcell i (sN π l f' f') ↔
-      M.T.key (TreeInput.dpt M σ l g₀ + i) f = M.T.key (TreeInput.dpt M σ l g₀ + i) f' := by
+      M.flagTree.key (TreeInput.dpt M σ l g₀ + i) f = M.flagTree.key (TreeInput.dpt M σ l g₀ + i) f' := by
   rw [dcell_sN_A hI e, dcell_sN_A hI e']
   exact sub_left_inj
 
-theorem lt_dpt_iff {l D : ℕ} {f f' : M.Φ} (h : M.T.key D f = M.T.key D f') :
+theorem lt_dpt_iff {l D : ℕ} {f f' : M.Φ} (h : M.flagTree.key D f = M.flagTree.key D f') :
     D < TreeInput.dpt M σ l f ↔ D < TreeInput.dpt M σ l f' := by
   constructor
   · intro h1
@@ -96,9 +96,9 @@ theorem lt_dpt_iff {l D : ℕ} {f f' : M.Φ} (h : M.T.key D f = M.T.key D f') :
     omega
 
 theorem Hy_A (hI : π.toInput = TreeInput.treeInput M σ) (hA : 1 ≤ π.A) (hoK : σ.o < σ.K) :
-    ∀ l g, (sdOf π l M.T Prod.fst σ.lam0).Hy (π.hist l g) σ.K := by
+    ∀ l g, (sdOf π l M.flagTree Prod.fst σ.lam0).Hy (π.hist l g) σ.K := by
   intro l g
-  have hstop : ∀ f f' : (sdOf π l M.T Prod.fst σ.lam0).Om (π.hist l g), ∀ i,
+  have hstop : ∀ f f' : (sdOf π l M.flagTree Prod.fst σ.lam0).Om (π.hist l g), ∀ i,
       Covariance.dcell i (sN π l f.1 f.1) = Covariance.dcell i (sN π l f'.1 f'.1) →
         (i < nE π l f.1 Prod.fst ↔ i < nE π l f'.1 Prod.fst) := by
     intro f f' i hc
@@ -115,27 +115,27 @@ theorem Hy_A (hI : π.toInput = TreeInput.treeInput M σ) (hA : 1 ≤ π.A) (hoK
       have := h1.2 (by omega)
       omega
 
-  have hmaj' : ∀ (f : (sdOf π l M.T Prod.fst σ.lam0).Om (π.hist l g)) (i : ℕ),
-      (sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g) i (Covariance.dcell i (sN π l f.1 f.1)) →
-        i < nE π l f.1 Prod.fst ∧ σ.lam0 ≤ M.T.sb (TreeInput.dpt M σ l g + i) f.1 := by
+  have hmaj' : ∀ (f : (sdOf π l M.flagTree Prod.fst σ.lam0).Om (π.hist l g)) (i : ℕ),
+      (sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g) i (Covariance.dcell i (sN π l f.1 f.1)) →
+        i < nE π l f.1 Prod.fst ∧ σ.lam0 ≤ M.flagTree.sb (TreeInput.dpt M σ l g + i) f.1 := by
     intro f i hmj
     have e : π.hist l f.1 = π.hist l g := f.2
-    have hmj' : ∃ f' : (sdOf π l M.T Prod.fst σ.lam0).Om (π.hist l g),
+    have hmj' : ∃ f' : (sdOf π l M.flagTree Prod.fst σ.lam0).Om (π.hist l g),
         Covariance.dcell i (sN π l f'.1 f'.1) = Covariance.dcell i (sN π l f.1 f.1) ∧
-          (i < nE π l f'.1 Prod.fst ∧ σ.lam0 ≤ M.T.sb (d0 π l f'.1 Prod.fst + i) f'.1) := hmj
+          (i < nE π l f'.1 Prod.fst ∧ σ.lam0 ≤ M.flagTree.sb (d0 π l f'.1 Prod.fst + i) f'.1) := hmj
     obtain ⟨f', hc, hn, hsb⟩ := hmj'
     have e' : π.hist l f'.1 = π.hist l g := f'.2
     refine ⟨(hstop f' f i hc).1 hn, ?_⟩
     have hk := (dcell_sN_eq_iff hI e' e i).1 hc
     rw [d0_A hI, dpt_hist hI e'] at hsb
-    exact le_of_le_of_eq hsb (M.T.sb_congr hk)
-  refine Hy_of (TreeInput.hyp_A π hI hA) l M.T Prod.fst σ.lam0 σ.K g
+    exact le_of_le_of_eq hsb (M.flagTree.sb_congr hk)
+  refine Hy_of (TreeInput.hyp_A π hI hA) l M.flagTree Prod.fst σ.lam0 σ.K g
     (fun f i hmj => (hmaj' f i hmj).1) ?_
   intro f
   have e : π.hist l f.1 = π.hist l g := f.2
   have hD : TreeInput.dpt M σ l f.1 = TreeInput.dpt M σ l g := dpt_hist hI e
   have hpos : ∀ i, i < nE π l f.1 Prod.fst →
-      (sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g) i (Covariance.dcell i (sN π l f.1 f.1)) →
+      (sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g) i (Covariance.dcell i (sN π l f.1 f.1)) →
         TreeInput.dpt M σ l g + i < TreeInput.dpt M σ (l + 1) f.1 ∧
           (TreeInput.pth M σ f.1).maj (TreeInput.dpt M σ l g + i) := by
     intro i hi hmj

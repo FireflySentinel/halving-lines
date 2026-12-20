@@ -1,6 +1,5 @@
 module
 
-public import Halving.Sweep
 public import Halving.Flags.Generic
 public import Halving.Flags.Perturb
 public import Halving.Flags.Num

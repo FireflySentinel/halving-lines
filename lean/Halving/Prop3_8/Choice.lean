@@ -3,7 +3,6 @@ module
 public import Halving.Prop3_8.ChoiceInst
 public import Halving.Prop3_8.Invariance
 public import Halving.Flags.Lemma5_2Eq5_2
-public import Halving.SlopeTree.Geom
 
 @[expose] public section
 
@@ -89,7 +88,7 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
     hφ.tendsto_atTop.eventually
       ((Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually_ge_atTop L0)
   have hJev : ∀ η : ℝ, 0 < η → ∀ᶠ m in atTop,
-      (F.models m).T.E (fun f => ∑ i ∈ range ((F.models m).stop f), (F.models m).T.J i f) ≤
+      (F.models m).flagTree.E (fun f => ∑ i ∈ range ((F.models m).stop f), (F.models m).flagTree.J i f) ≤
         (F.models m).Θ + η * (F.models m).L2 := by
     intro η hη
     obtain ⟨δJ, hδJ, L0J, hbndJ⟩ := Forks.cor4_3_geom (1 / dExp) hp CA CI CL hCL hη
@@ -414,9 +413,9 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
   have hWQ : 0 < Q.WStar := (hEach ⟨0, by omega⟩).1
   have hSelected : F.g0 * Q.Ncal ≤ Q.Nsel := by
     change F.g0 * ((F.models m).L2 / K) ≤
-      (∑ o : Fin K, (F.models m).T.E ((F.models m).nsel F.lam0 F.α F.γ F.r0 K B F.g F.Λ0 o)) / K
+      (∑ o : Fin K, (F.models m).flagTree.E ((F.models m).nsel F.lam0 F.α F.γ F.r0 K B F.g F.Λ0 o)) / K
     rw [Fin.sum_univ_eq_sum_range (fun o =>
-      (F.models m).T.E ((F.models m).nsel F.lam0 F.α F.γ F.r0 K B F.g F.Λ0 o))]
+      (F.models m).flagTree.E ((F.models m).nsel F.lam0 F.α F.γ F.r0 K B F.g F.Λ0 o))]
     exact hselm.2.1
   have hLower : (1 - dExp) * F.g0 / 2 * Q.WStar ≤ Q.H := by
     have hSum : (∑ o : Fin K, ((1 - dExp) * (Rectangles.Dbar (δ * K) R * (Q.subdivisions o).Nsel) -

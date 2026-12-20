@@ -1,7 +1,6 @@
 module
 
 public import Halving.Prop7_1
-public import Halving.PaperIncidence.Defs
 
 @[expose] public section
 
@@ -34,7 +33,7 @@ private theorem goodPositions_eq {α γ : ℝ} {r₀ : ℕ} (hr : 1 ≤ r₀) (f
 end PaperIncidence
 
 open PaperIncidence in
-theorem Proof.paper_incidence {α γ g κx A Λ ε₁ : ℝ} {r₀ : ℕ}
+theorem paper_incidence {α γ g κx A Λ ε₁ : ℝ} {r₀ : ℕ}
     (hα0 : 0 < α) (hα1 : α ≤ 1 / 2) (hγ0 : 0 < γ) (hγ1 : γ < 1) (hr₀ : 1 ≤ r₀)
     (hg0 : 0 < g) (hg1 : g < 1) (hκ0 : 0 < κx) (hκ1 : κx < 1)
     (hA : 1 ≤ A) (hΛ : 1 ≤ Λ) (hε : 0 < ε₁) :

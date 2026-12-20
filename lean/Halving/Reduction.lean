@@ -1,7 +1,7 @@
 module
 
 public import Halving.Defs
-public import Halving.Sweep
+public import HalvingDefinitions
 
 @[expose] public section
 

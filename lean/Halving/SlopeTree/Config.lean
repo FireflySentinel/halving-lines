@@ -1,7 +1,7 @@
 module
 
 public import Halving.SlopeTree.FlagTree
-public import Halving.Flags
+public import Halving.Flags.Basic
 
 @[expose] public section
 
@@ -14,12 +14,6 @@ open scoped Classical
 section Setup
 
 variable {N : ℕ} (F : FlagSetup N)
-
-abbrev Fl := {f : ℕ × Fin N // f ∈ F.flags}
-
-def ptF (f : Fl F) : Fin N := f.1.2
-
-def RootOK (θ : ℝ) : Prop := θ ≤ 0 ∧ 1 < θ + 2 ∧ ∀ j ≤ F.T, θ ≤ F.σ j ∧ F.σ j < θ + 2
 
 theorem flag_itv_lt (f : Fl F) : f.1.1 < F.m := (F.mem_flags.1 f.2).1
 

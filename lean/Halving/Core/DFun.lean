@@ -8,12 +8,6 @@ namespace Halving
 
 open Finset
 
-def DValues (m : ℕ) : Set ℝ :=
-  {a | 0 ≤ a ∧ ∃ (N : ℕ) (C : Sweep (Fin N)) (k : ℕ) (I : Intervals C m), 0 < N ∧
-      ∀ t, a * N ≤ ((C.marked k (I.u t)) \ (C.marked k (I.v t))).card}
-
-noncomputable def Dfun (m : ℕ) : ℝ := sSup (DValues m)
-
 namespace DFunAux
 
 section Basic

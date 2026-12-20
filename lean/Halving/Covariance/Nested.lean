@@ -14,8 +14,6 @@ variable {Ω : Type*}
 
 noncomputable def Wfun (s x y : Ω → ℝ) (j : ℕ) (ω : Ω) : ℝ := y ω - s ω * (x ω - dleft j (x ω))
 
-noncomputable def Zfun (s x y : Ω → ℝ) (i : ℕ) (ω : Ω) : ℝ := y ω - dleft i (s ω) * x ω
-
 def cellEv (g : Ω → ℝ) (n : ℕ) (f : Ω) : Set Ω := {ω | dcell n (g ω) = dcell n (g f)}
 
 def gridEv (V : Ω → ℝ) (θ ℓ : ℝ) (f : Ω) : Set Ω := {ω | gcell θ ℓ (V ω) = gcell θ ℓ (V f)}

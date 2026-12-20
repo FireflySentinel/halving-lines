@@ -60,7 +60,7 @@ theorem exists_threshold {ι : Type*} [Fintype ι] (C : Sweep ι) (k : ℕ) (s :
 theorem card_transpositionSlopes_le (ε : ℝ) (hε : 0 < ε) :
     ∃ K : ℝ, 0 < K ∧ ∀ {N : ℕ} (C : Sweep (Fin N)) {a r : ℕ}, a + 1 ≤ N →
       (a + 1 ≤ r ∨ N - (a + 1) ≤ r) → ((transpositionSlopes C a).card : ℝ) ≤ K * N * (r : ℝ) ^ ε := by
-  have hq : 1 / dExp < 1 + ε := by rw [Proof.dExp_eq_one]; linarith
+  have hq : 1 / dExp < 1 + ε := by rw [dExp_eq_one]; linarith
   obtain ⟨Cq, hCq, hsh⟩ := lemma2_2_shallow hq
   refine ⟨Cq * 2 ^ ε, by positivity, ?_⟩
   intro N C a r haN hr
@@ -264,7 +264,7 @@ theorem card_transpositionSlopes_le (ε : ℝ) (hε : 0 < ε) :
 end KSets
 
 open KSets in
-theorem Proof.kSets_upper (ε : ℝ) (hε : 0 < ε) :
+theorem kSets_upper (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ S : Finset Pt, NoThreeCollinear S → ∀ k : ℕ, 1 ≤ k → 2 * k ≤ S.card →
       ((kSets S k).card : ℝ) ≤ C * S.card * (k : ℝ) ^ ε := by
   obtain ⟨K, hK, hb⟩ := card_transpositionSlopes_le ε hε

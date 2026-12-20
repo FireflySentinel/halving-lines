@@ -1,5 +1,6 @@
 module
 
+public import Halving.Flags.Lemma5_2
 public import Halving.Process
 
 @[expose] public section

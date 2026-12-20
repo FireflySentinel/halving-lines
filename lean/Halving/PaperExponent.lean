@@ -200,7 +200,7 @@ theorem PaperAValues_eq_AValues {m : ℕ} (hm : 1 ≤ m) : PaperAValues m = AVal
     refine ⟨ha.le, N, D, k, J, S, hD, hk, hkN, hS, hends, fun t => (hI t).trans ?_⟩
     exact_mod_cast hJ t
 
-theorem Proof.PaperA_eq_A {m : ℕ} (hm : 1 ≤ m) : PaperA m = A m := by
+theorem PaperA_eq_A {m : ℕ} (hm : 1 ≤ m) : PaperA m = A m := by
   unfold PaperA A
   rw [PaperAValues_eq_AValues hm]
 
@@ -235,23 +235,23 @@ theorem PaperPsiValues_eq_DValues {m : ℕ} (hm : 1 ≤ m) :
     rw [(hmarked t).1, (hmarked t).2]
     exact hI t
 
-theorem Proof.PaperPsi_eq_Dfun {m : ℕ} (hm : 1 ≤ m) : PaperPsi m = Dfun m := by
+theorem PaperPsi_eq_Dfun {m : ℕ} (hm : 1 ≤ m) : PaperPsi m = Dfun m := by
   unfold PaperPsi Dfun
   rw [PaperPsiValues_eq_DValues hm]
 
-theorem Proof.paperExponent_eq_dExp : paperExponent = dExp := by
+theorem paperExponent_eq_dExp : paperExponent = dExp := by
   unfold paperExponent dExp
   congr 1
   ext x
   constructor <;> rintro ⟨l, hl, rfl⟩ <;>
-    exact ⟨l, hl, by dsimp; rw [Proof.PaperA_eq_A (by have : 2 ≤ l := hl; omega : 1 ≤ l)]⟩
+    exact ⟨l, hl, by dsimp; rw [PaperA_eq_A (by have : 2 ≤ l := hl; omega : 1 ≤ l)]⟩
 
 section Limits
 
 open Filter Topology
 
 theorem paperExponent_mem_Icc : paperExponent ∈ Set.Icc (1 / 2) 1 := by
-  rw [Proof.paperExponent_eq_dExp]
+  rw [paperExponent_eq_dExp]
   exact ⟨half_le_dExp, dExp_le_one⟩
 
 private theorem eventually_log_A_gt {a : ℝ} (ha : a < dExp) :
@@ -278,20 +278,20 @@ private theorem eventually_log_A_gt {a : ℝ} (ha : a < dExp) :
 
 theorem PaperA_log_exponent :
     Tendsto (fun m : ℕ => -Real.log (PaperA m) / Real.log m) atTop (𝓝 paperExponent) := by
-  rw [Proof.paperExponent_eq_dExp]
+  rw [paperExponent_eq_dExp]
   refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
   · filter_upwards [eventually_ge_atTop (2 : ℕ), eventually_log_A_gt ha] with m hm h
-    rwa [Proof.PaperA_eq_A (by omega : 1 ≤ m)]
+    rwa [PaperA_eq_A (by omega : 1 ≤ m)]
   · filter_upwards [eventually_ge_atTop (2 : ℕ)] with m hm
-    rw [Proof.PaperA_eq_A (by omega : 1 ≤ m)]
+    rw [PaperA_eq_A (by omega : 1 ≤ m)]
     exact (le_csSup dSet_bddAbove ⟨m, hm, rfl⟩).trans_lt hb
 
 theorem PaperPsi_log_exponent :
     Tendsto (fun m : ℕ => -Real.log (PaperPsi m) / Real.log m) atTop (𝓝 paperExponent) := by
-  rw [Proof.paperExponent_eq_dExp]
+  rw [paperExponent_eq_dExp]
   refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
   · filter_upwards [eventually_ge_atTop (2 : ℕ), eventually_log_A_gt ha] with m hm h
-    rw [Proof.PaperPsi_eq_Dfun (by omega : 1 ≤ m)]
+    rw [PaperPsi_eq_Dfun (by omega : 1 ≤ m)]
     have hlower := Dfun_lower (m := m) (by omega)
     have hDpos : 0 < Dfun m := lt_of_lt_of_le (by positivity) hlower
     have hlog := Real.log_le_log hDpos (Dfun_le_A (by omega : 1 ≤ m))
@@ -304,7 +304,7 @@ theorem PaperPsi_log_exponent :
       Tendsto.div_atTop tendsto_const_nhds hlog
     have he := (tendsto_order.1 hconst).2 (b - dExp) (sub_pos.2 hb)
     filter_upwards [eventually_ge_atTop (2 : ℕ), he] with m hm hmb
-    rw [Proof.PaperPsi_eq_Dfun (by omega : 1 ≤ m)]
+    rw [PaperPsi_eq_Dfun (by omega : 1 ≤ m)]
     have hm0 : (0 : ℝ) < m := by positivity
     have hlogm : 0 < Real.log m := Real.log_pos (by exact_mod_cast (show 1 < m by omega))
     have h := Real.log_le_log (show 0 < ((2 * m : ℕ) : ℝ) ^ (-dExp) / 8 by positivity)
@@ -387,7 +387,7 @@ theorem paper_sweep_power_sum {q : ℝ} (hq : 1 / paperExponent < q) :
       ∀ {i j : Fin n} (J : SIntervals n l), TSys.Inside J i j →
       ∑ t, ((C.sampleActivity (univ.image s) k (s (J.t₀ t)) (s (J.t₁ t)) : ℝ) / N) ^ q ≤
         Cq * ((C.sampleActivity (univ.image s) k (s i) (s j) : ℝ) / N) ^ q := by
-  rw [Proof.paperExponent_eq_dExp] at hq
+  rw [paperExponent_eq_dExp] at hq
   obtain ⟨Cq, hCq, hsum⟩ := sum_act_rpow_le hq
   refine ⟨Cq, hCq, ?_⟩
   intro N n l C hgen k hk hkN s hs hgs i j J hJ
@@ -395,7 +395,7 @@ theorem paper_sweep_power_sum {q : ℝ} (hq : 1 / paperExponent < q) :
   have h := hsum T hV hRat hRank J hJ
   simpa only [hAct] using h
 
-theorem Proof.paper_lemma2_2 {q : ℝ} (hq : 1 / paperExponent < q) :
+theorem paper_lemma2_2 {q : ℝ} (hq : 1 / paperExponent < q) :
     ∃ Cq : ℝ, 0 < Cq ∧
       ∀ {N n l : ℕ} (C : Sweep (Fin N)), C.PaperGeneric →
       ∀ k : ℕ, 1 ≤ k → k < N →
@@ -405,7 +405,7 @@ theorem Proof.paper_lemma2_2 {q : ℝ} (hq : 1 / paperExponent < q) :
       ∑ t, ((C.sampleActivity (univ.image s) k (s (J.t₀ t)) (s (J.t₁ t)) : ℝ) / N) ^ q ≤
         Cq * ((C.sampleActivity (univ.image s) k (s i) (s j) : ℝ) / N) *
           max (((C.marked k (s i) \ C.marked k (s j)).card : ℝ) / N) bbar ^ (q - 1) := by
-  rw [Proof.paperExponent_eq_dExp] at hq
+  rw [paperExponent_eq_dExp] at hq
   obtain ⟨Cq, hCq, hsum⟩ := lemma2_2_shallow hq
   refine ⟨Cq, hCq, ?_⟩
   intro N n l C hgen k hk hkN s hs hgs i j J hij hJ bbar hb
@@ -414,7 +414,7 @@ theorem Proof.paper_lemma2_2 {q : ℝ} (hq : 1 / paperExponent < q) :
   simpa only [hAct, hDist] using h
 
 open Filter Topology in
-theorem Proof.paper_lemma2_1 :
+theorem paper_lemma2_1 :
     ∃ d ∈ Set.Icc (1 / 2 : ℝ) 1,
       Tendsto (fun m : ℕ => -Real.log (PaperA m) / Real.log m) atTop (𝓝 d) ∧
       Tendsto (fun m : ℕ => -Real.log (PaperPsi m) / Real.log m) atTop (𝓝 d) ∧
@@ -429,7 +429,7 @@ theorem Proof.paper_lemma2_1 :
   ⟨paperExponent, paperExponent_mem_Icc, PaperA_log_exponent, PaperPsi_log_exponent,
     fun _ hq => paper_sweep_power_sum hq⟩
 
-theorem Proof.paperExponent_eq_one : paperExponent = 1 :=
-  Proof.paperExponent_eq_dExp.trans Proof.dExp_eq_one
+theorem paperExponent_eq_one : paperExponent = 1 :=
+  paperExponent_eq_dExp.trans dExp_eq_one
 
 end Halving

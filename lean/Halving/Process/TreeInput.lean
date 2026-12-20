@@ -1,7 +1,6 @@
 module
 
 public import Halving.SlopeTree
-public import Halving.Process
 public import Halving.Process.LocalMass
 
 @[expose] public section
@@ -42,19 +41,6 @@ theorem cidx_coarse (θ x y : ℝ) {d d' : ℕ} (hdd : d ≤ d') (h : cidx θ d'
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hdd
   exact cidx_coarse_add θ x y d k h
 
-structure SegPar where
-  lam0 : ℝ
-  α : ℝ
-  γ : ℝ
-  r0 : ℕ
-  K : ℕ
-  B : ℕ
-  g1 : ℝ
-  Lam : ℝ
-  o : ℕ
-
-def bM (o K : ℕ) (l : ℕ) : ℕ := if l = 0 then 0 else o + 2 + (l - 1) * K
-
 theorem bM_zero (o K : ℕ) : bM o K 0 = 0 := by simp [bM]
 
 theorem bM_succ (o K l : ℕ) : bM o K (l + 1) = o + 2 + l * K := by simp [bM]
@@ -73,14 +59,8 @@ theorem bM_le_of_le (o K : ℕ) {l l' : ℕ} (h : l ≤ l') : bM o K l ≤ bM o 
 
 variable (M : TreeModel) (σ : SegPar)
 
-abbrev pth (g : M.Φ) : PathData := M.path σ.lam0 σ.α σ.γ σ.r0 g
-
-def bpred (l : ℕ) (g : M.Φ) (i : ℕ) : Prop :=
-  M.stop g ≤ i ∨ bM σ.o σ.K l ≤ (pth M σ g).mc (i + 1)
-
 theorem bpred_ex (l : ℕ) (g : M.Φ) : ∃ i, bpred M σ l g i := ⟨M.stop g, Or.inl le_rfl⟩
 
-def dpt (l : ℕ) (g : M.Φ) : ℕ := Nat.find (bpred_ex M σ l g)
 variable {M σ}
 
 theorem dpt_spec (l : ℕ) (g : M.Φ) : bpred M σ l g (dpt M σ l g) := Nat.find_spec (bpred_ex M σ l g)
@@ -116,12 +96,12 @@ theorem dpt_mono' {l l' : ℕ} (h : l ≤ l') (g : M.Φ) : dpt M σ l g ≤ dpt 
   | refl => exact le_rfl
   | step _ ih => exact ih.trans (dpt_mono (σ := σ) _ g)
 
-theorem dpt_congr {l D : ℕ} {g g' : M.Φ} (h : M.T.key D g' = M.T.key D g)
+theorem dpt_congr {l D : ℕ} {g g' : M.Φ} (h : M.flagTree.key D g' = M.flagTree.key D g)
     (hd : dpt M σ l g ≤ D) : dpt M σ l g' = dpt M σ l g := by
-  have hk : ∀ i ≤ D, M.T.key i g' = M.T.key i g := fun i hi => M.T.key_eq_of_le hi h
+  have hk : ∀ i ≤ D, M.flagTree.key i g' = M.flagTree.key i g := fun i hi => M.flagTree.key_eq_of_le hi h
   have hτ : ∀ i ≤ D, (i < M.stop g' ↔ i < M.stop g) := fun i hi => M.isStop i g g' (hk i hi)
   have hU : ∀ i ≤ D, (pth M σ g).mc (i + 1) = (pth M σ g').mc (i + 1) := fun i hi =>
-    (M.T.mc_congr M.stop σ.lam0 (M.good σ.lam0 σ.α σ.γ σ.r0) h (by omega)).symm
+    (M.flagTree.mc_congr M.stop σ.lam0 (M.good σ.lam0 σ.α σ.γ σ.r0) h (by omega)).symm
   apply le_antisymm
   · apply dpt_le
     rcases dpt_spec (σ := σ) l g with h1 | h1
@@ -187,7 +167,6 @@ theorem dpt_maj {l : ℕ} {g : M.Φ} (hl : 1 ≤ bM σ.o σ.K l) (hlt : dpt M σ
 
 variable (M σ)
 
-def cF (l : ℕ) (g : M.Φ) : ℕ × ℤ := (dpt M σ l g, M.T.key (dpt M σ l g) g)
 theorem key_zero (g : M.Φ) : M.T.key 0 g = 0 := cidx_zero (M.C.rootS g).1 (M.C.rootS g).2
 
 variable {M σ}
@@ -201,34 +180,37 @@ theorem cF_zero_of_succ {l : ℕ} {g : M.Φ} (h : cF M σ (l + 1) g = (0, 0)) :
   have h0 : dpt M σ l g = 0 := by have := dpt_mono (σ := σ) l g; omega
   simp only [cF, h0, key_zero]
 
+theorem cF_eq_iff_key (n : ℕ) (g f : M.Φ) :
+    cF M σ n f = cF M σ n g ↔ M.flagTree.key (dpt M σ n g) f = M.flagTree.key (dpt M σ n g) g := by
+  constructor
+  · intro h
+    have h1 : dpt M σ n f = dpt M σ n g := congrArg Prod.fst h
+    have h2 := congrArg Prod.snd h
+    dsimp only [cF] at h2
+    rw [h1] at h2
+    exact h2
+  · intro h
+    have hd := dpt_congr h (le_refl (dpt M σ n g))
+    unfold cF
+    rw [hd]
+    exact congrArg (Prod.mk (dpt M σ n g)) h
+
 theorem cF_congr {l : ℕ} {g g' : M.Φ} (h : cF M σ (l + 1) g' = cF M σ (l + 1) g) :
     cF M σ l g' = cF M σ l g := by
   have h1 : dpt M σ (l + 1) g' = dpt M σ (l + 1) g := congrArg Prod.fst h
-  have h2 : M.T.key (dpt M σ (l + 1) g) g' = M.T.key (dpt M σ (l + 1) g) g := by
+  have h2 : M.flagTree.key (dpt M σ (l + 1) g) g' = M.flagTree.key (dpt M σ (l + 1) g) g := by
     have := congrArg Prod.snd h
     dsimp only [cF] at this
     rw [h1] at this
     exact this
   have hd := dpt_congr h2 (dpt_mono (σ := σ) l g)
   simp only [cF]
-  rw [hd, M.T.key_eq_of_le (dpt_mono (σ := σ) l g) h2]
+  rw [hd]
+  exact congrArg (Prod.mk (dpt M σ l g)) (M.flagTree.key_eq_of_le (dpt_mono (σ := σ) l g) h2)
 
 variable (M σ)
 
-def cellA (l : ℕ) (s : ℝ) : ℕ × ℤ :=
-  if h : ∃ g : M.Φ, M.F.flagSlope g.1 = s then cF M σ l h.choose else (0, 0)
-
-def parentA (l : ℕ) (c : ℕ × ℤ) : ℕ × ℤ :=
-  if h : ∃ g : M.Φ, cF M σ (l + 1) g = c then cF M σ l h.choose else (0, 0)
-
-def scA (c : ℕ × ℤ) : ℝ := M.θ + 2 * (c.2 : ℝ) / 2 ^ c.1
-def wcA (c : ℕ × ℤ) : ℝ := 2 / 2 ^ c.1
-
 def IcA (c : ℕ × ℤ) : Set ℝ := Set.Ico (scA M c) (scA M c + wcA c)
-
-def selA (k : ℕ) (p : Fin M.N) (c : ℕ × ℤ) : Bool :=
-  decide (2 ≤ k ∧ ∃ g : M.Φ, M.pt g = p ∧ cF M σ k g = c ∧
-    (pth M σ g).Sel σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam (dpt M σ k g))
 
 variable {M σ}
 
@@ -273,11 +255,12 @@ theorem cF_eq_of_mem {l : ℕ} {g g' : M.Φ} (hd : dpt M σ l g ≤ dpt M σ l g
     (hs : s ∈ IcA M (cF M σ l g)) (hs' : s ∈ IcA M (cF M σ l g')) : cF M σ l g' = cF M σ l g := by
   rw [mem_IcA_iff] at hs hs'
   dsimp only [cF] at hs hs'
-  have h1 : M.T.key (dpt M σ l g) g' = M.T.key (dpt M σ l g) g :=
+  have h1 : M.flagTree.key (dpt M σ l g) g' = M.flagTree.key (dpt M σ l g) g :=
     (cidx_coarse M.θ s (M.F.flagSlope g'.1) hd hs').symm.trans hs
   have h2 := dpt_congr h1 (le_refl (dpt M σ l g))
   simp only [cF]
-  rw [h2, h1]
+  rw [h2]
+  exact congrArg (Prod.mk (dpt M σ l g)) h1
 
 theorem cell_disj_A (l : ℕ) (g g' : M.Φ)
     (h : cellA M σ l (M.F.flagSlope g.1) ≠ cellA M σ l (M.F.flagSlope g'.1)) :
@@ -306,14 +289,14 @@ theorem selA_iff (l : ℕ) (g : M.Φ) :
   · rintro ⟨hl, g', hP, hc, hS⟩
     refine ⟨by omega, ?_⟩
     have hd : dpt M σ (l + 1) g' = dpt M σ (l + 1) g := congrArg Prod.fst hc
-    have hk : M.T.key (dpt M σ (l + 1) g') g = M.T.key (dpt M σ (l + 1) g') g' := by
+    have hk : M.flagTree.key (dpt M σ (l + 1) g') g = M.flagTree.key (dpt M σ (l + 1) g') g' := by
       have := congrArg Prod.snd hc
       dsimp only [cF] at this
       rw [hd] at this ⊢
       exact this.symm
-    have hmem : g ∈ M.T.cellP M.pt (dpt M σ (l + 1) g') g' := (M.T.mem_cellP M.pt).2 ⟨hP.symm, hk⟩
-    have key := M.T.sel_congr M.pt M.stop M.isStop σ.lam0 (M.good σ.lam0 σ.α σ.γ σ.r0)
-      (fun i ω ω' h => M.T.goodAt_congr M.pt σ.lam0 σ.α σ.γ σ.r0 h) hmem σ.K σ.B σ.g1
+    have hmem : g ∈ M.flagTree.cellP M.pt (dpt M σ (l + 1) g') g' := (M.flagTree.mem_cellP M.pt).2 ⟨hP.symm, hk⟩
+    have key := M.flagTree.sel_congr M.pt M.stop M.isStop σ.lam0 (M.good σ.lam0 σ.α σ.γ σ.r0)
+      (fun i ω ω' h => M.flagTree.goodAt_congr M.pt σ.lam0 σ.α σ.γ σ.r0 h) hmem σ.K σ.B σ.g1
       (nuOf σ.α σ.g1) σ.Lam
     rw [← hd]
     exact key.2 hS
@@ -509,16 +492,16 @@ theorem sum_sel_ge (hI : π.toInput = treeInput M σ) (hK : 0 < σ.K) (n : ℕ) 
 
 theorem Nsel_ge (hI : π.toInput = treeInput M σ) (hK : 0 < σ.K) (n : ℕ)
     (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) :
-    M.T.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o) ≤
+    M.flagTree.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o) ≤
       ∑ g, π.μ g * ∑ l ∈ range n, (if π.selected l g then (1 : ℝ) else 0) := by
-  have hμ : ∀ g, π.μ g = M.T.μ g := by
+  have hμ : ∀ g, π.μ g = M.flagTree.μ g := by
     intro g
     rw [show π.μ = (treeInput M σ).μ from congrArg Input.μ hI]
     rfl
   unfold FlagTree.E
   refine sum_le_sum fun g _ => ?_
   rw [hμ g]
-  exact mul_le_mul_of_nonneg_left (sum_sel_ge π hI hK n g (hn g)) (M.T.μ_pos g).le
+  exact mul_le_mul_of_nonneg_left (sum_sel_ge π hI hK n g (hn g)) (M.flagTree.μ_pos g).le
 
 end Count
 
@@ -526,14 +509,14 @@ section Ang
 
 variable (π : Proc M.N M.Φ (ℕ × ℤ))
 
-theorem mu_A (hI : π.toInput = treeInput M σ) (g : M.Φ) : π.μ g = M.T.μ g := by
+theorem mu_A (hI : π.toInput = treeInput M σ) (g : M.Φ) : π.μ g = M.flagTree.μ g := by
   rw [show π.μ = (treeInput M σ).μ from congrArg Input.μ hI]
   rfl
 
-theorem stop_congr {g g' : M.Φ} (h : M.T.key (M.stop g) g' = M.T.key (M.stop g) g) :
+theorem stop_congr {g g' : M.Φ} (h : M.flagTree.key (M.stop g) g' = M.flagTree.key (M.stop g) g) :
     M.stop g' = M.stop g := by
   have hτ : ∀ i ≤ M.stop g, (i < M.stop g' ↔ i < M.stop g) :=
-    fun i hi => M.isStop i g g' (M.T.key_eq_of_le hi h)
+    fun i hi => M.isStop i g g' (M.flagTree.key_eq_of_le hi h)
   apply le_antisymm
   · by_contra h1
     exact lt_irrefl _ ((hτ _ le_rfl).1 (not_le.1 h1))
@@ -542,11 +525,12 @@ theorem stop_congr {g g' : M.Φ} (h : M.T.key (M.stop g) g' = M.T.key (M.stop g)
     exact lt_irrefl _ ((hτ _ h2.le).2 h2)
 
 theorem cF_end {n : ℕ} {g : M.Φ} (hn : (pth M σ g).nM < bM σ.o σ.K n) :
-    cF M σ n g = (M.stop g, M.T.key (M.stop g) g) := by
-  simp only [cF, dpt_eq_stop hn]
+    cF M σ n g = (M.stop g, M.flagTree.key (M.stop g) g) := by
+  rw [cF, dpt_eq_stop hn]
+  rfl
 
 theorem cF_end_eq_iff {n : ℕ} (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) (g g' : M.Φ) :
-    cF M σ n g' = cF M σ n g ↔ M.T.key (M.stop g) g' = M.T.key (M.stop g) g := by
+    cF M σ n g' = cF M σ n g ↔ M.flagTree.key (M.stop g) g' = M.flagTree.key (M.stop g) g := by
   rw [cF_end (hn g), cF_end (hn g')]
   constructor
   · intro h
@@ -559,46 +543,46 @@ theorem cF_end_eq_iff {n : ℕ} (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) (
     rw [stop_congr h, h]
 
 theorem aSum_A (hI : π.toInput = treeInput M σ) {n : ℕ} (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n)
-    (g : M.Φ) : π.model.aSum n g = ∑ i ∈ range (M.stop g), M.T.J i g := by
+    (g : M.Φ) : π.model.aSum n g = ∑ i ∈ range (M.stop g), M.flagTree.J i g := by
   have hμ := mu_A π hI
   have hc := cell_A π hI
-  have hpos : 0 < π.model.μ g := by rw [π.model_μ, hμ]; exact M.T.μ_pos g
+  have hpos : 0 < π.model.μ g := by rw [π.model_μ, hμ]; exact M.flagTree.μ_pos g
   rw [Rectangles.SegModel.aSum_eq _ n hpos]
-  have ham : π.model.angF.am n g = M.T.cm (M.stop g) g := by
+  have ham : π.model.angF.am n g = M.flagTree.cm (M.stop g) g := by
     unfold Rectangles.Filt.am Rectangles.atomMass Rectangles.massOf
     unfold FlagTree.cm FlagTree.cmP FlagTree.mass FlagTree.cellP
     refine Finset.sum_congr ?_ (fun g' _ => hμ g')
     ext g'
     simp only [mem_filter, mem_univ, true_and, FlagTree.triv]
-    show π.cell n (π.S g') = π.cell n (π.S g) ↔ M.T.key (M.stop g) g' = M.T.key (M.stop g) g
+    show π.cell n (π.S g') = π.cell n (π.S g) ↔ M.flagTree.key (M.stop g) g' = M.flagTree.key (M.stop g) g
     rw [hc, hc]
     exact cF_end_eq_iff hn g g'
   rw [ham]
-  have h1 := M.T.sum_infoP FlagTree.triv (M.stop g) g
-  rw [show M.T.cmP FlagTree.triv 0 g = 1 from M.T.cm_zero g, Real.logb_one, zero_sub] at h1
+  have h1 := M.flagTree.sum_infoP FlagTree.triv (M.stop g) g
+  rw [show M.flagTree.cmP FlagTree.triv 0 g = 1 from M.flagTree.cm_zero g, Real.logb_one, zero_sub] at h1
   exact h1.symm
 
 theorem Theta_le_aSum_A (hI : π.toInput = treeInput M σ) {n : ℕ}
     (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) (g : M.Φ) : M.Θ ≤ π.model.aSum n g := by
   rw [aSum_A π hI hn g]
-  have h1 := M.T.sum_infoP FlagTree.triv (M.stop g) g
-  rw [show M.T.cmP FlagTree.triv 0 g = 1 from M.T.cm_zero g, Real.logb_one, zero_sub] at h1
-  have hcm : M.T.cm (M.stop g) g ≤ (2 : ℝ) ^ (-M.Θ) := by
+  have h1 := M.flagTree.sum_infoP FlagTree.triv (M.stop g) g
+  rw [show M.flagTree.cmP FlagTree.triv 0 g = 1 from M.flagTree.cm_zero g, Real.logb_one, zero_sub] at h1
+  have hcm : M.flagTree.cm (M.stop g) g ≤ (2 : ℝ) ^ (-M.Θ) := by
     rw [← M.thr_eq]
-    have e : M.T.cm (M.stop g) g =
+    have e : M.flagTree.cm (M.stop g) g =
         ((M.C.realTree.node (M.stop g) g).card : ℝ) / Fintype.card M.Φ :=
       cmP_triv_eq M.C (M.stop g) g
-    rw [e, div_le_iff₀ M.card_pos]
+    rw [e, div_le_iff₀ M.card_pos, M.stop_eq]
     exact M.C.stopD_spec M.hτ g
-  have hpos := M.T.cmP_pos FlagTree.triv (M.stop g) g
+  have hpos := M.flagTree.cmP_pos FlagTree.triv (M.stop g) g
   have h2 := Real.logb_le_logb_of_le one_lt_two hpos hcm
   rw [Real.logb_rpow two_pos (by norm_num)] at h2
-  show M.Θ ≤ ∑ i ∈ range (M.stop g), M.T.infoP FlagTree.triv i g
+  show M.Θ ≤ ∑ i ∈ range (M.stop g), M.flagTree.infoP FlagTree.triv i g
   rw [h1]
   linarith
 
 theorem EaSum_A (hI : π.toInput = treeInput M σ) {n : ℕ} (hn : ∀ g, (pth M σ g).nM < bM σ.o σ.K n) :
-    ∑ g, π.μ g * π.model.aSum n g = M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) := by
+    ∑ g, π.μ g * π.model.aSum n g = M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.J i f) := by
   unfold FlagTree.E
   refine Finset.sum_congr rfl fun g _ => ?_
   rw [aSum_A π hI hn g, mu_A π hI g]

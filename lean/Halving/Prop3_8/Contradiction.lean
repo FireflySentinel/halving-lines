@@ -58,7 +58,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
       (∀ f ∈ E, f ∈ M.F.flags → M.F.flagSlope f ∈ I ∧ f.2 ∈ U) → 0 < M.F.prob E →
       -Real.logb 2 (M.F.r I U) ≤ dExp * (-Real.logb 2 (M.F.prob E)) +
         (1 - dExp) * max (-Real.logb 2 (M.F.prob E) - M.L2) 0 + ε52 * M.L2)
-    (hJE : M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) ≤ M.Θ + η * M.L2)
+    (hJE : M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.J i f) ≤ M.Θ + η * M.L2)
     {g0 : ℝ}
     (hnM : ∀ g, (pth M σ g).nM < bM σ.o σ.K n)
     {Cs : ℝ} (hCs : 0 ≤ Cs) (hnCs : (n : ℝ) ≤ Cs * (M.L2 / σ.K))
@@ -124,7 +124,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     let Q : HorizontalSubdivision := ⟨M, σ, Pa, n, NeZero.ne n, by linarith only [hA]⟩
     0 < Q.WStar ∧
       (1 - dExp) * (Rectangles.Dbar Pa.δK Pa.nR * Q.Nsel) -
-        (1 - dExp) * g0 / 2 * Q.WStar ≤ Q.conditionalH ∧ Q.conditionalH ≤ ζ * Q.WStar := by
+        (1 - dExp) * g0 / 2 * Q.WStar ≤ Q.processMean ∧ Q.processMean ≤ ζ * Q.WStar := by
 
   have hd12 : 1 / 2 ≤ dExp := half_le_dExp
   have hd0 : 0 < dExp := lt_of_lt_of_le (by norm_num) hd12
@@ -205,7 +205,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
       _ = Cs * W := by rw [hW]; ring
   have hNselAvg : avg w (fun ω => Nsel (fam M σ Pa n ω) n) ≤ n :=
     avg_le_const hw hw1 fun ω => Nsel_le n _
-  let Sel := M.T.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o)
+  let Sel := M.flagTree.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o)
   have hsel : D * Sel ≤ avg w (fun ω => Dsel (fam M σ Pa n ω) n) := by
     rw [hDselEq]
     exact mul_le_mul_of_nonneg_left

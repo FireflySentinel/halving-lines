@@ -1,6 +1,6 @@
 module
 
-public import Halving.Sweep
+public import HalvingDefinitions
 
 @[expose] public section
 
@@ -43,11 +43,6 @@ noncomputable def act (t₀ t₁ : Fin n) : ℝ := T.mass (univ.filter (T.Active
 noncomputable def dist (t₀ t₁ : Fin n) : ℝ := T.mass (T.markedSet t₀ \ T.markedSet t₁)
 
 end TSys
-structure SIntervals (n l : ℕ) where
-  t₀ : Fin l → Fin n
-  t₁ : Fin l → Fin n
-  le : ∀ j, t₀ j ≤ t₁ j
-  disj : ∀ j j', j < j' → t₁ j ≤ t₀ j'
 
 namespace TSys
 

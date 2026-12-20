@@ -1,6 +1,7 @@
 module
 
-public import Halving.PaperSegments.Defs
+public import Halving.Flags.Lemma3_2
+public import Halving.Process.TreeInput
 public import Halving.SlopeTree.Geom
 
 @[expose] public section
@@ -13,34 +14,34 @@ open scoped Classical
 noncomputable section
 
 theorem selectedSegmentEnds_congr (M : TreeModel) (σ : SegPar) {f f' : M.Φ} {p : ℕ}
-    (hp : M.pt f' = M.pt f) (hc : M.T.key p f' = M.T.key p f) :
+    (hp : M.pt f' = M.pt f) (hc : M.flagTree.key p f' = M.flagTree.key p f) :
     p ∈ selectedSegmentEnds M σ f' ↔ p ∈ selectedSegmentEnds M σ f := by
-  have hmem : f' ∈ M.T.cellP M.pt p f := (M.T.mem_cellP M.pt).2 ⟨hp, hc⟩
-  have hS := M.T.sel_congr M.pt M.stop M.isStop σ.lam0 (M.good σ.lam0 σ.α σ.γ σ.r0)
-    (fun i w w' h => M.T.goodAt_congr M.pt σ.lam0 σ.α σ.γ σ.r0 h) hmem
+  have hmem : f' ∈ M.flagTree.cellP M.pt p f := (M.flagTree.mem_cellP M.pt).2 ⟨hp, hc⟩
+  have hS := M.flagTree.sel_congr M.pt M.stop M.isStop σ.lam0 (M.good σ.lam0 σ.α σ.γ σ.r0)
+    (fun i w w' h => M.flagTree.goodAt_congr M.pt σ.lam0 σ.α σ.γ σ.r0 h) hmem
     σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam
-  have hmc := M.T.mc_congr M.stop σ.lam0 (M.good σ.lam0 σ.α σ.γ σ.r0) hc (i := p) (Nat.le_succ p)
+  have hmc := M.flagTree.mc_congr M.stop σ.lam0 (M.good σ.lam0 σ.α σ.γ σ.r0) hc (i := p) (Nat.le_succ p)
   have hs := M.isStop p f f' hc
   unfold selectedSegmentEnds
   simp only [mem_filter, mem_range]
   exact and_congr hs (and_congr hS (by rw [show (pth M σ f').mc p = (pth M σ f).mc p from hmc]))
 
 theorem segmentInformation_eq_sum (M : TreeModel) (f : M.Φ) {a p : ℕ} (hap : a ≤ p) :
-    segmentInformation M f a p = ∑ i ∈ Ico a p, M.T.J i f := by
-  unfold segmentInformation
-  rw [Real.logb_div (M.T.cmP_pos FlagTree.triv p f).ne' (M.T.cmP_pos FlagTree.triv a f).ne']
-  have ha := M.T.sum_infoP FlagTree.triv a f
-  have hp := M.T.sum_infoP FlagTree.triv p f
-  have hsum := Finset.sum_range_add_sum_Ico (fun i => M.T.J i f) hap
-  change (∑ i ∈ range a, M.T.J i f) = _ at ha
-  change (∑ i ∈ range p, M.T.J i f) = _ at hp
+    segmentInformation M f a p = ∑ i ∈ Ico a p, M.flagTree.J i f := by
+  change -Real.logb 2 (M.flagTree.cmP FlagTree.triv p f / M.flagTree.cmP FlagTree.triv a f) = _
+  rw [Real.logb_div (M.flagTree.cmP_pos FlagTree.triv p f).ne' (M.flagTree.cmP_pos FlagTree.triv a f).ne']
+  have ha := M.flagTree.sum_infoP FlagTree.triv a f
+  have hp := M.flagTree.sum_infoP FlagTree.triv p f
+  have hsum := Finset.sum_range_add_sum_Ico (fun i => M.flagTree.J i f) hap
+  change (∑ i ∈ range a, M.flagTree.J i f) = _ at ha
+  change (∑ i ∈ range p, M.flagTree.J i f) = _ at hp
   linarith
 
 theorem selectedSegmentEnds_properties (M : TreeModel) (σ : SegPar) (hK : 0 < σ.K)
     (f : M.Φ) (p : ℕ) (hp : p ∈ selectedSegmentEnds M σ f) :
     ∃ l : ℕ, 1 ≤ l ∧ dpt M σ (l + 1) f = p ∧ dpt M σ l f < p ∧
       p < M.stop f ∧
-      ((Ico (dpt M σ l f) p).filter fun i => σ.lam0 ≤ M.T.sb i f).card = σ.K ∧
+      ((Ico (dpt M σ l f) p).filter fun i => σ.lam0 ≤ M.flagTree.sb i f).card = σ.K ∧
       paperGoodPosition M σ p f ∧
       σ.g1 * σ.K ≤ (((Ico (dpt M σ l f) p).filter fun i =>
         paperGoodPosition M σ i f).card : ℝ) ∧
@@ -107,7 +108,7 @@ theorem selectedSegmentEnds_properties (M : TreeModel) (σ : SegPar) (hK : 0 < �
     rfl
   have hnonneg : 0 ≤ segmentInformation M f a p := by
     rw [segmentInformation_eq_sum M f hap]
-    exact sum_nonneg fun i _ => M.T.infoP_nonneg FlagTree.triv i f
+    exact sum_nonneg fun i _ => M.flagTree.infoP_nonneg FlagTree.triv i f
   refine ⟨l, hl, hend, halt, hpn, hcard, hgp, ?_, hnonneg, ?_, ?_⟩
   · change σ.g1 * σ.K ≤ (((D.itv σ.K p).filter D.good).card : ℝ) at hgood
     rw [hitv] at hgood
@@ -121,7 +122,7 @@ theorem selectedSegmentEnds_properties (M : TreeModel) (σ : SegPar) (hK : 0 < �
     rw [hsum, PathData.uncov, hitv] at hb
     exact hb
 
-theorem Proof.paper_windows :
+theorem paper_windows :
     ∃ (Nf : ℕ → ℕ) (F : ∀ m, FlagSetup (Nf m)),
       (∀ᶠ m : ℕ in atTop, (F m).m = m ∧ Nf m = m ^ 10 ∧
         PairGeneric (F m).x (F m).y ∧ (∀ i, 0 < (F m).x i ∧ (F m).x i < 1) ∧
@@ -131,9 +132,9 @@ theorem Proof.paper_windows :
   Flags.lemma3_2_exact dExp dExp_le_one hlow_dExp hup_dExp
 
 theorem selection_of_count (M : TreeModel) {lam0 α γ g0 g Λ : ℝ} {r K B : ℕ}
-    (hK : 0 < K) (hcount : g0 * M.L2 ≤ ∑ o ∈ range K, M.T.E (M.nsel lam0 α γ r K B g Λ o)) :
+    (hK : 0 < K) (hcount : g0 * M.L2 ≤ ∑ o ∈ range K, M.flagTree.E (M.nsel lam0 α γ r K B g Λ o)) :
     0 < K ∧
-    (g0 * (M.L2 / K) ≤ (∑ o ∈ range K, M.T.E (fun f =>
+    (g0 * (M.L2 / K) ≤ (∑ o ∈ range K, M.flagTree.E (fun f =>
       ((selectedSegmentEnds M ⟨lam0, α, γ, r, K, B, g, Λ, o⟩ f).card : ℝ))) / K) ∧
     ∀ o < K, SegmentSelectionProperties M ⟨lam0, α, γ, r, K, B, g, Λ, o⟩ := by
   refine ⟨hK, ?_, fun o _ => ⟨fun f f' p hp hc =>
@@ -142,7 +143,7 @@ theorem selection_of_count (M : TreeModel) {lam0 α γ g0 g Λ : ℝ} {r K B : �
   apply div_le_div_of_nonneg_right _ (by positivity)
   exact hcount
 
-theorem Proof.paper_segments (hd : dExp < 1)
+theorem paper_segments (hd : dExp < 1)
     (Nf : ℕ → ℕ) (F : ∀ m, FlagSetup (Nf m))
     (hF : ∀ᶠ m : ℕ in atTop, (F m).m = m ∧ Nf m = m ^ 10 ∧
       PairGeneric (F m).x (F m).y ∧ (∀ i, 0 < (F m).x i ∧ (F m).x i < 1) ∧
@@ -179,7 +180,7 @@ theorem Proof.paper_segments (hd : dExp < 1)
   obtain ⟨m0, hm0⟩ := hK K hK'
   refine ⟨m0, fun m hm => ?_⟩
   obtain ⟨hKpos, hsum⟩ := hm0 m hm
-  simpa only [Nat.add_sub_cancel] using selection_of_count _ hKpos hsum
+  exact selection_of_count _ hKpos hsum
 
 end
 

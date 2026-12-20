@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import HalvingDefinitions
 
 @[expose] public section
 
@@ -72,34 +72,9 @@ theorem card_few_good_le (G : Finset ℕ) (K N : ℕ) (hK : 0 < K) (g : ℝ) (hg
         linarith
     _ = (g * K + 1) * ((N : ℝ) / K + 1) := by ring
 
-def nuOf (α g : ℝ) : ℝ := -logb 2 (1 - α) * g / 8
-
-structure PathData where
-  n : ℕ
-  J : ℕ → ℝ
-  maj : ℕ → Prop
-  good : ℕ → Prop
-
 namespace PathData
 
 variable (D : PathData)
-
-def mc (p : ℕ) : ℕ := ((range p).filter D.maj).card
-def nM : ℕ := D.mc D.n
-def itv (K p : ℕ) : Finset ℕ := (range p).filter fun i => D.mc p < D.mc (i + 1) + K
-
-def itvInfo (K p : ℕ) : ℝ := ∑ i ∈ D.itv K p, D.J i
-def uncov (K B p : ℕ) (F : Finset ℕ) : Finset ℕ :=
-  (D.itv K p).filter fun i => D.good i ∧ ∀ t ∈ F, ¬ (t ≤ i ∧ i < t + B)
-def Cover (K B : ℕ) (ν Λ : ℝ) (p : ℕ) : Prop :=
-  ∀ F : Finset ℕ, (∀ t ∈ F, ∀ i ∈ Ico t (t + B), i ∈ D.itv K p) →
-    (∀ t ∈ F, ∀ t' ∈ F, t < t' → t + B ≤ t') →
-    D.itvInfo K p ≤ F.card * ((B : ℝ) + 4 * logb 2 B) + ν * K + Λ * (D.uncov K B p F).card
-
-def Sel (K B : ℕ) (g ν Λ : ℝ) (p : ℕ) : Prop :=
-  p < D.n ∧ D.good p ∧ K + 1 ≤ D.mc p ∧
-    g * K ≤ (((D.itv K p).filter D.good).card : ℝ) ∧ D.itvInfo K p ≤ Λ * K ∧
-    D.Cover K B ν Λ p
 
 def nsel (K B : ℕ) (g ν Λ : ℝ) (o : ℕ) : ℕ :=
   ((range D.n).filter fun p => D.Sel K B g ν Λ p ∧ (D.mc p - 1) % K = o).card

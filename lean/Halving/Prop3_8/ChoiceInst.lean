@@ -169,7 +169,7 @@ theorem horizontal_bounds_step
       (∀ f ∈ E, f ∈ MM.F.flags → MM.F.flagSlope f ∈ I ∧ f.2 ∈ U) → 0 < MM.F.prob E →
       -Real.logb 2 (MM.F.r I U) ≤ dExp * (-Real.logb 2 (MM.F.prob E)) +
         (1 - dExp) * max (-Real.logb 2 (MM.F.prob E) - MM.L2) 0 + ε52 * MM.L2)
-    (hJm : MM.T.E (fun f => ∑ i ∈ range (MM.stop f), MM.T.J i f) ≤ MM.Θ + η * MM.L2)
+    (hJm : MM.flagTree.E (fun f => ∑ i ∈ range (MM.stop f), MM.flagTree.J i f) ≤ MM.Θ + η * MM.L2)
     {o : ℕ}
     (ho : o < K) :
     ∃ Q : HorizontalSubdivision,
@@ -239,8 +239,9 @@ theorem horizontal_bounds_step
       n, NeZero.ne n, by linarith⟩
   have hW : 0 < Q.WStar := (hBounds 0).1
   refine ⟨Q, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hnM, hW, ?_⟩
+  rw [Q.H_eq_process]
   exact tailMean_bounds (mul_pos hζ0 hW).le
-    (fun t : Tail Q.length => (Q.withTail t).conditionalH) (fun t => (hBounds t).2)
+    (fun t : Tail Q.length => (Q.withTail t).processMean) (fun t => (hBounds t).2)
 
 end Prop3_8
 end Halving

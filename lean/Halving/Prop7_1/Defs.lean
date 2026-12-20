@@ -1,9 +1,6 @@
 module
 
 public import Halving.Covariance
-public import Halving.MutualInfo.Info
-public import Halving.MutualInfo.Numeric
-public import Halving.MutualInfo.Tree
 public import Halving.MutualInfo.Weights
 public import Halving.MutualInfo.Lemma7_3
 public import Halving.Likelihood
@@ -26,10 +23,6 @@ section Data
 
 variable (σ : Ω → ℝ) (P : Ω → ρ) (x y S : Ω → ℝ) (n : Ω → ℕ) (balanced : ℕ → ℤ → Prop)
 
-def scell (i : ℕ) (f : Ω) : ℤ := Covariance.dcell i (S f)
-
-def xcell (j : ℕ) (f : Ω) : ℤ := Covariance.dcell j (x f)
-
 structure Hyp (K : ℕ) : Prop where
   nonneg : ∀ f, 0 ≤ σ f
   total : ∑ f, σ f = 1
@@ -51,26 +44,13 @@ def good (α γ : ℝ) (r0 : ℕ) (i : ℕ) (f : Ω) : Prop :=
 def Gset (α γ : ℝ) (r0 : ℕ) (f : Ω) : Finset ℕ :=
   (range (n f)).filter (fun i => good σ P S balanced α γ r0 i f)
 
-def Zv (i : ℕ) : Ω → ℝ := Covariance.Zfun S x y i
-
 def Wv (j : ℕ) : Ω → ℝ := Covariance.Wfun S x y j
-
-def Rset (A : ℝ) (j : ℕ) (f : Ω) : Set Ω :=
-  {f' | scell S (n f) f' = scell S (n f) f ∧ xcell x j f' = xcell x j f ∧
-    |Zv x y S (n f) f' - Zv x y S (n f) f| ≤ A / 2 ^ (n f + j)}
-
-def Admissible (Λ : ℝ) (K j : ℕ) (f : Ω) : Prop :=
-  (2 : ℝ) ^ (-(Λ * K)) ≤ Covariance.mass σ {f' | xcell x (j + 1) f' = 2 * xcell x j f} ∧
-  (2 : ℝ) ^ (-(Λ * K)) ≤ Covariance.mass σ {f' | xcell x (j + 1) f' = 2 * xcell x j f + 1}
 
 def Cover (α γ : ℝ) (r0 B : ℕ) (ν Λ : ℝ) (K : ℕ) (f : Ω) (a : ℝ) : Prop :=
   ∀ E : Finset ℕ, (∀ p ∈ E, p + B ≤ n f) → (∀ p ∈ E, ∀ p' ∈ E, p < p' → p + B ≤ p') →
     a ≤ E.card * ((B : ℝ) + 4 * Real.logb 2 B) + ν * K +
       Λ * (((Gset σ P S n balanced α γ r0 f).filter (fun i => ∀ p ∈ E, ¬ (p ≤ i ∧ i < p + B))).card)
 
-def cstar (α : ℝ) : ℝ := -Real.logb 2 (1 - α)
-
-def nu (α g : ℝ) : ℝ := cstar α * g / 8
 end Data
 
 section Labels

@@ -11,21 +11,6 @@ open Finset
 
 variable {N : ℕ}
 
-noncomputable def csl (x y : Fin N → ℝ) (i j : Fin N) : ℝ := (y j - y i) / (x j - x i)
-
-def PairGeneric (x y : Fin N → ℝ) : Prop :=
-  ∀ a b a' b', a ≠ b → a' ≠ b' → ¬((a = a' ∧ b = b') ∨ (a = b' ∧ b = a')) →
-    csl x y a b ≠ csl x y a' b'
-
-def StepSys.FullSweep (F : StepSys N) : Prop :=
-  (∃ k : ℕ, 1 ≤ k ∧ k < N ∧ ∀ j ≤ F.T,
-    GenAt F.x F.y (F.σ j) ∧ F.M j = topSet F.x F.y k (F.σ j)) ∧
-  (∀ a b, a ≠ b → ∃ j < F.T, csl F.x F.y a b ∈ Set.Ioo (F.σ j) (F.σ (j + 1))) ∧
-  ∀ j < F.T, ∀ a b a' b', a ≠ b → a' ≠ b' →
-    csl F.x F.y a b ∈ Set.Ioo (F.σ j) (F.σ (j + 1)) →
-    csl F.x F.y a' b' ∈ Set.Ioo (F.σ j) (F.σ (j + 1)) →
-      (a = a' ∧ b = b') ∨ (a = b' ∧ b = a')
-
 theorem eq_csl_of_vl_eq {x y : Fin N → ℝ} {a b : Fin N} (hab : x a ≠ x b) {s : ℝ}
     (h : vl x y a s = vl x y b s) : s = csl x y a b := by
   unfold vl at h; unfold csl

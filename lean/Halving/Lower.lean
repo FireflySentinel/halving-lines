@@ -159,7 +159,7 @@ theorem paraSet_halvingLines_card (m : ℕ) : m ≤ (halvingLines (paraSet (m + 
         rw [Finset.card_image_of_injOn hinj, Finset.card_range]
     _ ≤ _ := Finset.card_le_card hsub
 
-theorem Proof.h_lower (n : ℕ) (hn : Even n) : n / 2 ≤ h n := by
+theorem h_lower (n : ℕ) (hn : Even n) : n / 2 ≤ h n := by
   obtain ⟨m, rfl⟩ := hn
   have hm : (m + m) / 2 = m := by omega
   rw [hm]

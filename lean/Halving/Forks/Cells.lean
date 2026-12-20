@@ -1,5 +1,6 @@
 module
 
+public import HalvingDefinitions
 public import Halving.Forks.Steps
 
 @[expose] public section
@@ -8,12 +9,9 @@ namespace Halving.Forks
 
 open Finset Real
 
-noncomputable def cw (n : ℕ) : ℝ := 2 / 2 ^ n
-
 theorem cw_pos (n : ℕ) : 0 < cw n := by unfold cw; positivity
 
 theorem cw_succ (n : ℕ) : cw (n + 1) = cw n / 2 := by unfold cw; rw [pow_succ]; ring
-noncomputable def cidx (θ : ℝ) (n : ℕ) (x : ℝ) : ℤ := ⌊(x - θ) / cw n⌋
 
 theorem floor_two_mul_div (t : ℝ) : ⌊2 * t⌋ / 2 = ⌊t⌋ := by
   have h1 : (2 * ⌊t⌋ : ℤ) ≤ ⌊2 * t⌋ := by

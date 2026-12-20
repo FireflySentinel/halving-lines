@@ -100,11 +100,11 @@ theorem end_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M
 
 theorem hist_eq_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l D : ℕ}
     {g g' : M.Φ} (hD : dpt M σ l g ≤ D) (hP : π.P g' = π.P g)
-    (hk : M.T.key D g' = M.T.key D g) : π.hist l g' = π.hist l g := by
-  have hk0 : M.T.key (dpt M σ l g) g' = M.T.key (dpt M σ l g) g := M.T.key_eq_of_le hD hk
+    (hk : M.flagTree.key D g' = M.flagTree.key D g) : π.hist l g' = π.hist l g := by
+  have hk0 : M.flagTree.key (dpt M σ l g) g' = M.flagTree.key (dpt M σ l g) g := M.flagTree.key_eq_of_le hD hk
   have hd : dpt M σ l g' = dpt M σ l g := dpt_congr hk hD
   have hc : cF M σ l g' = cF M σ l g := by
-    show (dpt M σ l g', M.T.key (dpt M σ l g') g') = (dpt M σ l g, M.T.key (dpt M σ l g) g)
+    show (dpt M σ l g', M.flagTree.key (dpt M σ l g') g') = (dpt M σ l g, M.flagTree.key (dpt M σ l g) g)
     rw [hd, hk0]
   have hcell : π.cell l (π.S g') = π.cell l (π.S g) := by
     rw [cell_A π hI, cell_A π hI, hc]
@@ -114,13 +114,13 @@ theorem hist_eq_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
   · rw [Proc.hist_snd, Proc.hist_snd, hP, hcell]
 theorem dcell_sN_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (l : ℕ)
     (g y : M.Φ) (t : ℕ) :
-    Covariance.dcell t (sN π l g y) = M.T.key (dpt M σ l g + t) y - 2 ^ t * (cF M σ l g).2 := by
+    Covariance.dcell t (sN π l g y) = M.flagTree.key (dpt M σ l g + t) y - 2 ^ t * (cF M σ l g).2 := by
   rw [dcell_sN_link (link_A π hI), d0_A33 π hI, c0_A33 π hI]
 
 theorem scell_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (l : ℕ) (g : M.Φ)
-    (f : (sdOf π l M.T Prod.fst σ.lam0).Om (π.hist l g)) (t : ℕ) :
-    Prop7_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) t f =
-      M.T.key (dpt M σ l g + t) f.1 - 2 ^ t * (cF M σ l g).2 := by
+    (f : (sdOf π l M.flagTree Prod.fst σ.lam0).Om (π.hist l g)) (t : ℕ) :
+    Prop7_1.scell ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) t f =
+      M.flagTree.key (dpt M σ l g + t) f.1 - 2 ^ t * (cF M σ l g).2 := by
   have e : π.hist l f.1 = π.hist l g := f.2
   show Covariance.dcell t (sN π l f.1 f.1) = _
   rw [sN_hist e, dcell_sN_A33 π hI]
@@ -141,7 +141,7 @@ theorem itv_eq_A33 {l : ℕ} (hl : 1 ≤ l) {g : M.Φ} (hlt : dpt M σ (l + 1) g
 
 theorem aSeg_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} (hl : 1 ≤ l)
     {g : M.Φ} (hlt : dpt M σ (l + 1) g < M.stop g) :
-    aSeg π M.T Prod.fst l g = (pth M σ g).itvInfo σ.K (dpt M σ (l + 1) g) := by
+    aSeg π M.flagTree Prod.fst l g = (pth M σ g).itvInfo σ.K (dpt M σ (l + 1) g) := by
   unfold aSeg Segments.PathData.itvInfo
   rw [itv_eq_A33 hl hlt, end_A33 π hI, d0_A33 π hI]
   rfl
@@ -149,56 +149,56 @@ theorem aSeg_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
 theorem good_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} {g : M.Φ}
     {i : ℕ} (hi : i < nE π l g Prod.fst)
     (hgood : M.good σ.lam0 σ.α σ.γ σ.r0 (dpt M σ l g + i) g) :
-    Prop7_1.good ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g))
+    Prop7_1.good ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g))
       σ.α σ.γ σ.r0 i ⟨g, rfl⟩ := by
-  have hg' : M.T.GoodAt M.pt σ.lam0 σ.α σ.γ σ.r0 (dpt M σ l g + i) g := hgood
+  have hg' : M.flagTree.GoodAt M.pt σ.lam0 σ.α σ.γ σ.r0 (dpt M σ l g + i) g := hgood
   obtain ⟨hlam, kL, kR, hkL, hkR, hmL, hmR, hsep⟩ := hg'
   have hP : π.P = M.pt := (fields_A π hI).2.2.1
-  have hμ : ∀ x, π.μ x = M.T.μ x := (link_A π hI).μ_eq
+  have hμ : ∀ x, π.μ x = M.flagTree.μ x := (link_A π hI).μ_eq
   have hpos : 0 < hm π l g := by
-    rw [← hm_sdOf π l M.T Prod.fst σ.lam0 g]
-    exact (sdOf π l M.T Prod.fst σ.lam0).hm_pos π.μ_pos g
-  have hσ0 : ∀ f, 0 ≤ (sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g) f := fun f =>
-    div_nonneg (π.μ_pos f.1).le ((sdOf π l M.T Prod.fst σ.lam0).hm_pos π.μ_pos g).le
-  have hs0 : ∀ t, Prop7_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) t ⟨g, rfl⟩ =
-      M.T.key (dpt M σ l g + t) g - 2 ^ t * (cF M σ l g).2 := fun t =>
+    rw [← hm_sdOf π l M.flagTree Prod.fst σ.lam0 g]
+    exact (sdOf π l M.flagTree Prod.fst σ.lam0).hm_pos π.μ_pos g
+  have hσ0 : ∀ f, 0 ≤ (sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g) f := fun f =>
+    div_nonneg (π.μ_pos f.1).le ((sdOf π l M.flagTree Prod.fst σ.lam0).hm_pos π.μ_pos g).le
+  have hs0 : ∀ t, Prop7_1.scell ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) t ⟨g, rfl⟩ =
+      M.flagTree.key (dpt M σ l g + t) g - 2 ^ t * (cF M σ l g).2 := fun t =>
     scell_A33 π hI l g ⟨g, rfl⟩ t
-  have hA : ∀ f' : (sdOf π l M.T Prod.fst σ.lam0).Om (π.hist l g),
-      ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g) f' = (sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g) ⟨g, rfl⟩ ↔ M.pt f'.1 = M.pt g) := by
+  have hA : ∀ f' : (sdOf π l M.flagTree Prod.fst σ.lam0).Om (π.hist l g),
+      ((sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g) f' = (sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g) ⟨g, rfl⟩ ↔ M.pt f'.1 = M.pt g) := by
     intro f'
     show π.P f'.1 = π.P g ↔ _
     rw [hP]
 
-  have hcellH : ∀ x ∈ M.T.cellP M.pt (dpt M σ l g + i) g, π.hist l x = π.hist l g := by
+  have hcellH : ∀ x ∈ M.flagTree.cellP M.pt (dpt M σ l g + i) g, π.hist l x = π.hist l g := by
     intro x hx
     rw [Segments.FlagTree.mem_cellP] at hx
     exact hist_eq_A33 π hI (Nat.le_add_right _ _) (by rw [hP]; exact hx.1) hx.2
-  have hcoarse : {f' : (sdOf π l M.T Prod.fst σ.lam0).Om (π.hist l g) | (sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g) f' = (sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g) ⟨g, rfl⟩ ∧
-      Prop7_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) i f' = Prop7_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) i ⟨g, rfl⟩} =
-      {f' | f'.1 ∈ M.T.cellP M.pt (dpt M σ l g + i) g} := by
+  have hcoarse : {f' : (sdOf π l M.flagTree Prod.fst σ.lam0).Om (π.hist l g) | (sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g) f' = (sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g) ⟨g, rfl⟩ ∧
+      Prop7_1.scell ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) i f' = Prop7_1.scell ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) i ⟨g, rfl⟩} =
+      {f' | f'.1 ∈ M.flagTree.cellP M.pt (dpt M σ l g + i) g} := by
     ext f'
     simp only [Set.mem_ofPred_eq, Segments.FlagTree.mem_cellP]
     rw [scell_A33 π hI l g f' i, hs0 i, sub_left_inj, hA f']
-  have hmc : Covariance.mass ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) {f' | f'.1 ∈ M.T.cellP M.pt (dpt M σ l g + i) g} =
-      M.T.cmP M.pt (dpt M σ l g + i) g / hm π l g := by
-    rw [mass_atom_A33 π l M.T Prod.fst σ.lam0 g _ hcellH]
+  have hmc : Covariance.mass ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g)) {f' | f'.1 ∈ M.flagTree.cellP M.pt (dpt M σ l g + i) g} =
+      M.flagTree.cmP M.pt (dpt M σ l g + i) g / hm π l g := by
+    rw [mass_atom_A33 π l M.flagTree Prod.fst σ.lam0 g _ hcellH]
     congr 1
     exact sum_congr rfl fun x _ => hμ x
-  have hfine_eq : ∀ k : ℤ, Covariance.mass ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g))
-      {f' | f'.1 ∈ (M.T.cellP M.pt (dpt M σ l g + i) g).filter
-        (fun ω' => M.T.key (dpt M σ l g + i + 1 + σ.r0) ω' = k)} =
-      M.T.mass ((M.T.cellP M.pt (dpt M σ l g + i) g).filter
-        (fun ω' => M.T.key (dpt M σ l g + i + 1 + σ.r0) ω' = k)) / hm π l g := by
+  have hfine_eq : ∀ k : ℤ, Covariance.mass ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g))
+      {f' | f'.1 ∈ (M.flagTree.cellP M.pt (dpt M σ l g + i) g).filter
+        (fun ω' => M.flagTree.key (dpt M σ l g + i + 1 + σ.r0) ω' = k)} =
+      M.flagTree.mass ((M.flagTree.cellP M.pt (dpt M σ l g + i) g).filter
+        (fun ω' => M.flagTree.key (dpt M σ l g + i + 1 + σ.r0) ω' = k)) / hm π l g := by
     intro k
-    rw [mass_atom_A33 π l M.T Prod.fst σ.lam0 g _ (fun x hx => hcellH x (mem_filter.1 hx).1)]
+    rw [mass_atom_A33 π l M.flagTree Prod.fst σ.lam0 g _ (fun x hx => hcellH x (mem_filter.1 hx).1)]
     congr 1
     exact sum_congr rfl fun x _ => hμ x
-  have hfine : ∀ k : ℤ, Covariance.mass ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g))
-      {f' | f'.1 ∈ (M.T.cellP M.pt (dpt M σ l g + i) g).filter
-        (fun ω' => M.T.key (dpt M σ l g + i + 1 + σ.r0) ω' = k)} ≤
-      Covariance.mass ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g))
-        {f' | (sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g) f' = (sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g) ⟨g, rfl⟩ ∧
-          Prop7_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) (i + 1 + σ.r0) f' =
+  have hfine : ∀ k : ℤ, Covariance.mass ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g))
+      {f' | f'.1 ∈ (M.flagTree.cellP M.pt (dpt M σ l g + i) g).filter
+        (fun ω' => M.flagTree.key (dpt M σ l g + i + 1 + σ.r0) ω' = k)} ≤
+      Covariance.mass ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g))
+        {f' | (sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g) f' = (sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g) ⟨g, rfl⟩ ∧
+          Prop7_1.scell ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) (i + 1 + σ.r0) f' =
             k - 2 ^ (i + 1 + σ.r0) * (cF M σ l g).2} := by
     intro k
     refine Covariance.mass_mono hσ0 ?_
@@ -207,10 +207,10 @@ theorem good_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
     rw [hA f', scell_A33 π hI l g f' (i + 1 + σ.r0),
       show dpt M σ l g + (i + 1 + σ.r0) = dpt M σ l g + i + 1 + σ.r0 by omega, hf'.2]
     exact ⟨hf'.1.1, rfl⟩
-  have hmaj : (sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g) i (Prop7_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) i ⟨g, rfl⟩) := by
+  have hmaj : (sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g) i (Prop7_1.scell ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) i ⟨g, rfl⟩) := by
     unfold SD.balanced
     refine ⟨⟨g, rfl⟩, rfl, ?_⟩
-    show i < nE π l g Prod.fst ∧ σ.lam0 ≤ M.T.sb (d0 π l g Prod.fst + i) g
+    show i < nE π l g Prod.fst ∧ σ.lam0 ≤ M.flagTree.sb (d0 π l g Prod.fst + i) g
     rw [d0_A33 π hI]
     exact ⟨hi, hlam⟩
   unfold Prop7_1.good
@@ -240,9 +240,9 @@ theorem good_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
 theorem mem_Gset_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ}
     {g : M.Φ} {p : ℕ} (hp : p ∈ Ico (dpt M σ l g) (dpt M σ (l + 1) g))
     (hgood : (pth M σ g).good p) :
-    p - dpt M σ l g ∈ (Prop7_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩) := by
+    p - dpt M σ l g ∈ (Prop7_1.Gset ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩) := by
   obtain ⟨hd1, hd2⟩ := mem_Ico.1 hp
   have hi : p - dpt M σ l g < nE π l g Prod.fst := by
     rw [nE_A33 π hI]
@@ -255,14 +255,14 @@ theorem mem_Gset_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeIn
 
 theorem prop3_3_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) {l : ℕ} {g : M.Φ}
     (hsel : π.selected l g) (hΛ : 0 ≤ σ.Lam) :
-    σ.g1 * σ.K ≤ ((Prop7_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩).card : ℝ) ∧
-      0 ≤ aSeg π M.T Prod.fst l g ∧ aSeg π M.T Prod.fst l g ≤ σ.Lam * σ.K ∧
-      Prop7_1.Cover ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g))
-        σ.α σ.γ σ.r0 σ.B (Prop7_1.nu σ.α σ.g1) σ.Lam σ.K ⟨g, rfl⟩ (aSeg π M.T Prod.fst l g) := by
+    σ.g1 * σ.K ≤ ((Prop7_1.Gset ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩).card : ℝ) ∧
+      0 ≤ aSeg π M.flagTree Prod.fst l g ∧ aSeg π M.flagTree Prod.fst l g ≤ σ.Lam * σ.K ∧
+      Prop7_1.Cover ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g))
+        σ.α σ.γ σ.r0 σ.B (Prop7_1.nu σ.α σ.g1) σ.Lam σ.K ⟨g, rfl⟩ (aSeg π M.flagTree Prod.fst l g) := by
   obtain ⟨hl, hlt0, -, -, hg, ha, hc⟩ := (sel_iff_A π hI l g).1 hsel
   have hlt : dpt M σ (l + 1) g < M.stop g := hlt0
   have hitv := itv_eq_A33 hl hlt
@@ -278,7 +278,7 @@ theorem prop3_3_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
       have he1 : p - dpt M σ l g = p' - dpt M σ l g := he0
       omega
   · unfold aSeg
-    exact sum_nonneg fun p _ => M.T.infoP_nonneg _ p g
+    exact sum_nonneg fun p _ => M.flagTree.infoP_nonneg _ p g
   · rw [haS]
     exact ha
   · unfold Prop7_1.Cover
@@ -329,14 +329,14 @@ theorem prop3_3_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInp
 
 theorem h33_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) (hΛ : 0 ≤ σ.Lam) :
     ∀ l g, π.selected l g →
-      σ.g1 * σ.K ≤ ((Prop7_1.Gset ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩).card : ℝ) ∧
-      0 ≤ aSeg π M.T Prod.fst l g ∧ aSeg π M.T Prod.fst l g ≤ σ.Lam * σ.K ∧
-      Prop7_1.Cover ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).Pf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
-        ((sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g))
-        σ.α σ.γ σ.r0 σ.B (Prop7_1.nu σ.α σ.g1) σ.Lam σ.K ⟨g, rfl⟩ (aSeg π M.T Prod.fst l g) :=
+      σ.g1 * σ.K ≤ ((Prop7_1.Gset ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g)) σ.α σ.γ σ.r0 ⟨g, rfl⟩).card : ℝ) ∧
+      0 ≤ aSeg π M.flagTree Prod.fst l g ∧ aSeg π M.flagTree Prod.fst l g ≤ σ.Lam * σ.K ∧
+      Prop7_1.Cover ((sdOf π l M.flagTree Prod.fst σ.lam0).σ (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).Pf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.flagTree Prod.fst σ.lam0).nf (π.hist l g))
+        ((sdOf π l M.flagTree Prod.fst σ.lam0).balanced (π.hist l g))
+        σ.α σ.γ σ.r0 σ.B (Prop7_1.nu σ.α σ.g1) σ.Lam σ.K ⟨g, rfl⟩ (aSeg π M.flagTree Prod.fst l g) :=
   fun _ _ hs => prop3_3_A33 π hI hs hΛ
 
 end A

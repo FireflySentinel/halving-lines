@@ -643,9 +643,6 @@ theorem categories_le (C D : ℝ) (b0 : ℕ) (hC : 1 ≤ C) (hD : 0 ≤ D) (hb0 
   rw [hR, pow_succ]
   nlinarith
 
-noncomputable def dyadicCell (s ox oy wx wy : ℝ) (j : ℕ) (p : ℝ × ℝ) : ℤ × ℤ :=
-  (⌊(2 : ℝ) ^ j * (p.1 - ox) / wx⌋, ⌊(2 : ℝ) ^ j * ((p.2 - s * p.1) - oy) / wy⌋)
-
 theorem floor_half (u : ℝ) (j : ℕ) : ⌊(2 : ℝ) ^ j * u⌋ = ⌊(2 : ℝ) ^ (j + 1) * u⌋ / 2 := by
   rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, ← Int.floor_div_natCast]
   congr 1

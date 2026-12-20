@@ -45,36 +45,36 @@ theorem prop3_7_A (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC1 :
     (hδν : Pa.δK ≤ Prop7_1.nu σp.α gg * KN) (hΛ₀Λ : Λ₀ ≤ Λ)
     (hΛ : Λ₀ * KN + Prop7_1.nu σp.α gg * KN + (Pa.Cc + 1) * Pa.δK ≤ Λ * KN)
     (hP : P71Concl σp.α σp.γ gg (κs i) Pa.A Λ ε σp.r0 B CB KN) (hCB : 0 ≤ CB)
-    (hHy : ∀ ω l g, (sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).Hy
+    (hHy : ∀ ω l g, (sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).Hy
       ((choiceFam (treeInput M σp) Pa L ω).hist l g) KN)
     (h45 : ∀ ω l g, (choiceFam (treeInput M σp) Pa L ω).selected l g →
       gg * KN ≤ ((Prop7_1.Gset
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).σ
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).σ
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).Pf
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).Pf
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).Sf
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).Sf
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).nf
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).nf
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).balanced
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).balanced
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
         σp.α σp.γ σp.r0 ⟨g, rfl⟩).card : ℝ) ∧
-      0 ≤ aSeg (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst l g ∧
-      aSeg (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst l g ≤ Λ₀ * KN ∧
+      0 ≤ aSeg (choiceFam (treeInput M σp) Pa L ω) M.flagTree Prod.fst l g ∧
+      aSeg (choiceFam (treeInput M σp) Pa L ω) M.flagTree Prod.fst l g ≤ Λ₀ * KN ∧
       Prop7_1.Cover
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).σ
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).σ
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).Pf
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).Pf
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).Sf
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).Sf
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).nf
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).nf
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
-        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).balanced
+        ((sdOf (choiceFam (treeInput M σp) Pa L ω) l M.flagTree Prod.fst σp.lam0).balanced
           ((choiceFam (treeInput M σp) Pa L ω).hist l g))
         σp.α σp.γ σp.r0 B (Prop7_1.nu σp.α gg) Λ₀ KN ⟨g, rfl⟩
-        (aSeg (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst l g))
+        (aSeg (choiceFam (treeInput M σp) Pa L ω) M.flagTree Prod.fst l g))
     {q Cq Cv C8 d Lc E52 a0 epsC43 ellMax s x : ℝ}
     (H : Packing.HypEq5_7 (choiceFam (treeInput M σp) Pa L) Pa q Cq Cv C8 n d Lc E52 a0 epsC43
       ellMax s x)
@@ -95,7 +95,7 @@ theorem prop3_7_A (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC1 :
     Packing.avg (wθ L Pa.δK) (fun ω =>
       Packing.Hsum (hyp_A (choiceFam (treeInput M σp) Pa L ω) rfl hA) n) ≤ ζ * W := by
   have hH : ∀ ω, (choiceFam (treeInput M σp) Pa L ω).Hyp := fun ω => hyp_A (choiceFam (treeInput M σp) Pa L ω) rfl hA
-  have hL : ∀ ω, Link (choiceFam (treeInput M σp) Pa L ω) M.T M.θ Prod.fst Prod.snd := fun ω =>
+  have hL : ∀ ω, Link (choiceFam (treeInput M σp) Pa L ω) M.flagTree M.θ Prod.fst Prod.snd := fun ω =>
     link_A (choiceFam (treeInput M σp) Pa L ω) rfl
   have hν : 0 < Prop7_1.nu σp.α gg := nu_pos hα0 hα1 hgg
   have hK : (0 : ℝ) < KN := by exact_mod_cast hKN
@@ -103,18 +103,18 @@ theorem prop3_7_A (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC1 :
     (Rectangles.Zsc_pos hδ hR).le) hN.le
   have hEv := Ev_le (pθ := wθ L Pa.δK) (π := choiceFam (treeInput M σp) Pa L) (wθ_nonneg hδ hR) (sum_wθ hδ hR)
     H Rd hRd C7 W hC7 hW0 hDsel hrest
-  have hP71 : ∀ ω, Prop71At (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst (Prop7_1.nu σp.α gg) Λ (κs i)
-      (KN : ℝ) (Eset37 hP M.T Prod.fst σp.lam0) (Xset37 hP M.T Prod.fst σp.lam0) := by
+  have hP71 : ∀ ω, Prop71At (choiceFam (treeInput M σp) Pa L ω) M.flagTree Prod.fst (Prop7_1.nu σp.α gg) Λ (κs i)
+      (KN : ℝ) (Eset37 hP M.flagTree Prod.fst σp.lam0) (Xset37 hP M.flagTree Prod.fst σp.lam0) := by
     intro ω
     refine prop71At_of (hH ω) (hL ω) hP σp.lam0 (hHy ω) fun l g hs => ?_
     obtain ⟨a1, a2, a3, a4⟩ := h45 ω l g hs
     refine ⟨a1, a2, le_trans a3 ?_, Cover_mono hΛ₀Λ a4⟩
     exact mul_le_mul_of_nonneg_right hΛ₀Λ hK.le
   exact prop3_7_choiceFam (treeInput M σp) Pa κs Jt L hH hδ hR hC1 hn hJJ hJt hJ i hκ0 hκ1 hL hν hK hδν
-    (fun ω l g hs => (h45 ω l g hs).2.2.1) hΛ (Eset37_ss hP M.T Prod.fst σp.lam0)
-    (Xset37_ss hP M.T Prod.fst σp.lam0)
-    (fun ω l _ => Eset37_mass hP (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst σp.lam0 l (hHy ω l))
-    (fun ω l _ => Xset37_mass hP (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst σp.lam0 l (hHy ω l))
+    (fun ω l g hs => (h45 ω l g hs).2.2.1) hΛ (Eset37_ss hP M.flagTree Prod.fst σp.lam0)
+    (Xset37_ss hP M.flagTree Prod.fst σp.lam0)
+    (fun ω l _ => Eset37_mass hP (choiceFam (treeInput M σp) Pa L ω) M.flagTree Prod.fst σp.lam0 l (hHy ω l))
+    (fun ω l _ => Xset37_mass hP (choiceFam (treeInput M σp) Pa L ω) M.flagTree Prod.fst σp.lam0 l (hHy ω l))
     hP71 hW hN hnC hEv hCB h1 h2 h3 h4 h5 h6
 
 end Final

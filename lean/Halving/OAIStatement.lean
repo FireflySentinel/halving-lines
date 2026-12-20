@@ -308,7 +308,7 @@ theorem inv_mem_AValues_switchCount {n : ℕ} {P : Fin n → Point} (hP : Generi
   rw [one_div_mul_cancel hn]
   exact_mod_cast hpos
 
-theorem Proof.switch_near_linear (δ : ℝ) (hδ : 0 < δ) :
+theorem switch_near_linear (δ : ℝ) (hδ : 0 < δ) :
     ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n → ∀ P : Fin n → Point, Generic P →
       ∀ k : ℕ, k ≤ n → (switchCount P k : ℝ) ≤ C * (n : ℝ) ^ (1 + δ) := by
 
@@ -346,10 +346,10 @@ theorem Proof.switch_near_linear (δ : ℝ) (hδ : 0 < δ) :
       _ ≤ (C * n) ^ (1 + δ) := Real.rpow_le_rpow hQ0.le h2 (by positivity)
       _ = C ^ (1 + δ) * (n : ℝ) ^ (1 + δ) := Real.mul_rpow hC.le hn0.le
 
-theorem Proof.halving_near_linear (δ : ℝ) (hδ : 0 < δ) :
+theorem halving_near_linear (δ : ℝ) (hδ : 0 < δ) :
     ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n : ℕ, Even n → n₀ ≤ n → ∀ P : Fin n → Point,
       GeneralPosition P → (halvingCount P : ℝ) ≤ C * (n : ℝ) ^ (1 + δ) := by
-  obtain ⟨C, hC⟩ := Proof.switch_near_linear δ hδ
+  obtain ⟨C, hC⟩ := switch_near_linear δ hδ
   refine ⟨C, 1, fun n hn hn1 P hP => ?_⟩
   obtain ⟨Q, hQ, hPQ⟩ := Perturbation.generic_same_halvingCount hP
   obtain ⟨m, hm⟩ := hn

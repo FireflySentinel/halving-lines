@@ -1,11 +1,8 @@
 module
 
-public import Halving.Core.DFun
-public import Halving.Core.DExp
-public import Halving.Core.Power
 public import Halving.Core.Lemma2_2
 public import Halving.Core.Lemma4_1
-public import Halving.Flags
+public import Halving.Flags.Intervals
 
 @[expose] public section
 

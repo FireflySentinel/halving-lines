@@ -12,6 +12,9 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "1f414401f69059aa7eead47b53ee40bd38455eeb"
 
 [[lean_lib]]
+name = "HalvingDefinitions"
+
+[[lean_lib]]
 name = "Halving"
 globs = ["Halving", "Halving.+"]
 

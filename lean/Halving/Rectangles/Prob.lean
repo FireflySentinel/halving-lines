@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import HalvingDefinitions
 
 @[expose] public section
 
@@ -12,9 +12,6 @@ open Finset
 section Atoms
 
 variable {Ω : Type*} [Fintype Ω] {K K' : Type*} [DecidableEq K] [DecidableEq K']
-
-noncomputable def massOf (μ : Ω → ℝ) (f : Ω → K) (a : K) : ℝ :=
-  ∑ ω ∈ univ.filter (fun ω => f ω = a), μ ω
 
 noncomputable def atomMass (μ : Ω → ℝ) (f : Ω → K) (ω : Ω) : ℝ := massOf μ f (f ω)
 

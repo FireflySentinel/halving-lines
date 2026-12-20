@@ -17,7 +17,7 @@ open Finset Process SlopeTree Segments
 variable {M : TreeModel} {σ : SegPar}
 
 theorem link_A (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M σ) :
-    HorizInfo.Link π M.T M.θ Prod.fst Prod.snd := by
+    HorizInfo.Link π M.flagTree M.θ Prod.fst Prod.snd := by
   rcases π with ⟨I0, Pa, θ⟩
   obtain rfl : I0 = treeInput M σ := hI
   exact

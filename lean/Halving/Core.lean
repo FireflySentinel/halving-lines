@@ -1,11 +1,5 @@
 module
 
-public import Halving.Sweep
-public import Halving.Core.DFun
-public import Halving.Core.DExp
-public import Halving.Core.Power
-public import Halving.Core.Lemma2_2
-public import Halving.Core.Lemma4_1
 public import Halving.PaperSegments
 public import Halving.PaperHorizontal
 
@@ -15,13 +9,13 @@ open Filter
 
 namespace Halving
 
-theorem Proof.dExp_eq_one : dExp = 1 := by
+theorem dExp_eq_one : dExp = 1 := by
   by_contra hne
   have hd : dExp < 1 := lt_of_le_of_ne dExp_le_one hne
-  obtain ⟨Nf, Fw, hFev, hFb⟩ := Proof.paper_windows
+  obtain ⟨Nf, Fw, hFev, hFb⟩ := paper_windows
   obtain ⟨lam0, α, γ, g0, g, Λ, r, hlam0, hlam01, hα0, hα1, hγ0, hγ1, hr2,
     hg0, hg, hg1, hΛ, φ, θ, hφMono, hφ, B0, hB⟩ :=
-    Proof.paper_segments hd Nf Fw
+    paper_segments hd Nf Fw
       (hFev.mono fun m h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩) hFb
   let M : ℕ → SlopeTree.TreeModel := fun m =>
     ⟨Nf (φ m), Fw (φ m), (hφ m).2.2.1, θ m, (hφ m).2.2.2.1,
@@ -42,7 +36,7 @@ theorem Proof.dExp_eq_one : dExp = 1 := by
   have hp : 0 < (1 - dExp) * F.g0 := mul_pos (by linarith) hF.1
   have hζ0 : 0 < ζ := by dsimp [ζ]; linarith
   have hζ : ζ < (1 - dExp) * F.g0 / 10 := by dsimp [ζ]; linarith
-  obtain ⟨C₀, -, hC⟩ := Proof.paper_horizontal_estimates hd F hF ζ hζ0 hζ
+  obtain ⟨C₀, -, hC⟩ := paper_horizontal_estimates hd F hF ζ hζ0 hζ
   obtain ⟨A₀, hA₀, hA⟩ := hC C₀ le_rfl
   obtain ⟨κ₀, hκ₀, -, hκ⟩ := hA A₀ le_rfl
   obtain ⟨B₀, hB₀⟩ := hκ κ₀ hκ₀ le_rfl
@@ -56,6 +50,6 @@ theorem Proof.dExp_eq_one : dExp = 1 := by
   exact (not_lt_of_ge (hLow.trans hUp)) hlt
 
 theorem core : ∀ ε : ℝ, 0 < ε → ∃ l : ℕ, 2 ≤ l ∧ A l ≤ (l : ℝ) ^ (-(1 - ε)) :=
-  core_of_dExp_eq_one Proof.dExp_eq_one
+  core_of_dExp_eq_one dExp_eq_one
 
 end Halving

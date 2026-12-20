@@ -1,9 +1,6 @@
 module
 
-public import Halving.Flags
 public import Halving.Chains.Lemma5_3
-public import Halving.Rectangles.Prob
-public import Halving.Rectangles.PathInfo
 public import Halving.Rectangles.Lemma5_4
 public import Halving.Rectangles.Grid
 public import Halving.Rectangles.Rules
@@ -19,33 +16,10 @@ namespace Process
 
 open Finset
 
-inductive Lab (N : ℕ) where
-  | none : Lab N
-  | leaf (j : ℕ) (V : ℤ × ℤ) : Lab N
-  | heavy (ctr : Fin N) (farX farY : Bool) : Lab N
-  | single : Lab N
-
-structure SegRec (N : ℕ) where
-  v : ℤ
-  sel : Bool
-  lab : Lab N
-  U : Finset (Fin N)
-  X : ℝ × ℝ
-
-instance (N : ℕ) : DecidableEq (SegRec N) := Classical.decEq _
-
-def hcell {N : ℕ} (rs : List (SegRec N)) : ℝ × ℝ :=
-  match rs.getLast? with
-  | some r => r.X
-  | none => (0, 1)
 @[simp] theorem hcell_nil {N : ℕ} : hcell ([] : List (SegRec N)) = (0, 1) := rfl
 @[simp] theorem hcell_concat {N : ℕ} (rs : List (SegRec N)) (r : SegRec N) :
     hcell (rs ++ [r]) = r.X := by
   simp [hcell]
-
-def Usp {N : ℕ} : List (SegRec N) → Finset (Fin N)
-  | [] => univ
-  | r :: rs => r.U ∩ Usp rs
 
 @[simp] theorem Usp_nil {N : ℕ} : Usp ([] : List (SegRec N)) = univ := rfl
 
@@ -54,12 +28,6 @@ theorem Usp_concat {N : ℕ} (rs : List (SegRec N)) (r : SegRec N) :
   induction rs with
   | nil => simp [Usp]
   | cons a rs ih => simp only [List.cons_append, Usp, ih, inter_assoc]
-
-def hx0 {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := (hcell h.2).1
-def hρ {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := (hcell h.2).2
-def rootW {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := 2 * hρ h
-
-def frac (J : ℕ) (a : Fin (2 ^ J)) (t : ℝ) : ℝ := ((a : ℕ) + Int.fract t) / 2 ^ J
 
 theorem frac_nonneg (J : ℕ) (a : Fin (2 ^ J)) (t : ℝ) : 0 ≤ frac J a t :=
   div_nonneg (add_nonneg (Nat.cast_nonneg _) (Int.fract_nonneg t)) (by positivity)
@@ -118,16 +86,6 @@ structure Input (N : ℕ) (Φ : Type) [Fintype Φ] (C : Type) where
   wc : C → ℝ
   sel : ℕ → Fin N → C → Bool
   r : Set ℝ → Finset (Fin N) → ℝ
-
-structure Params where
-  A : ℝ
-  Cc : ℝ
-  b0 : ℕ
-  δK : ℝ
-  nR : ℕ
-  J : ℕ
-  κ : ℝ
-  tail : ℕ → Fin 2 → ℝ
 
 structure Proc (N : ℕ) (Φ : Type) [Fintype Φ] (C : Type) extends Input N Φ C, Params where
   θ : ℕ → C × List (SegRec N) → Fin (2 ^ J) × Fin (2 ^ J) × Fin nR

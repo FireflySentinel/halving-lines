@@ -23,16 +23,16 @@ private theorem shift_eq_zero {n J : ℕ} (hJ : J = 0) (a : Fin n → Choices.Sh
   · have hlt := (a l).2.isLt
     omega
 
-private theorem conditionalH_eq_sum_zeroJ (Q : HorizontalSubdivision) (hJ : Q.params.J = 0) :
+private theorem processMean_eq_sum_zeroJ (Q : HorizontalSubdivision) (hJ : Q.params.J = 0) :
     letI : NeZero Q.length := ⟨Q.length_ne⟩
-    Q.conditionalH =
+    Q.processMean =
       ∑ d : Fin Q.length → Fin Q.params.nR,
         (∏ l : Fin Q.length, Rectangles.prD Q.params.δK Q.params.nR (d l)) *
           Packing.Hsum (hyp_A (fam Q.M Q.seg Q.params Q.length
             (d, fun _ => (⟨0, Nat.two_pow_pos Q.params.J⟩, ⟨0, Nat.two_pow_pos Q.params.J⟩)))
             rfl Q.A_ge_one) Q.length := by
   have : NeZero Q.length := ⟨Q.length_ne⟩
-  unfold HorizontalSubdivision.conditionalH Packing.avg Choices.wθ
+  unfold HorizontalSubdivision.processMean Packing.avg Choices.wθ
   rw [Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun d _ => ?_
   set a0 : Fin Q.length → Choices.Shift Q.params.J :=
@@ -76,11 +76,11 @@ theorem H_eq_zeroJ (Q : HorizontalSubdivision)
     measurable_Hsum Q.M Q.seg { Q.params with J := 0 } Q.length Q.A_ge_one hb0 (d, a0)
   have hF0 : ∀ d t, 0 ≤ F d t := fun d t => Packing.Hsum_nonneg _ Q.length
   have hQ_eq : ∀ t : Tail Q.length,
-      (Q.withTail t).conditionalH =
+      (Q.withTail t).processMean =
         ∑ d : Fin Q.length → Fin Q.params.nR,
           pD d * ∑ a : Fin Q.length → Choices.Shift Q.params.J, pU a * G d a t := by
     intro t
-    unfold HorizontalSubdivision.conditionalH HorizontalSubdivision.withTail Packing.avg Choices.wθ
+    unfold HorizontalSubdivision.processMean HorizontalSubdivision.withTail Packing.avg Choices.wθ
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun d _ => ?_
     rw [Finset.mul_sum]
@@ -88,16 +88,16 @@ theorem H_eq_zeroJ (Q : HorizontalSubdivision)
     dsimp only [pD, pU, G]
     ring
   have hQ₀_eq : ∀ t : Tail Q.length,
-      (Q₀.withTail t).conditionalH =
+      (Q₀.withTail t).processMean =
         ∑ d : Fin Q.length → Fin Q.params.nR, pD d * F d t := by
     intro t
-    exact conditionalH_eq_sum_zeroJ (Q₀.withTail t) rfl
-  change tailMean (fun t : Tail Q.length => (Q.withTail t).conditionalH) =
-    tailMean (fun t : Tail Q.length => (Q₀.withTail t).conditionalH)
+    exact processMean_eq_sum_zeroJ (Q₀.withTail t) rfl
+  change Q.H = Q₀.H
+  rw [Q.H_eq_process, Q₀.H_eq_process]
   unfold tailMean
   congr 1
   have hL : ∀ t : Tail Q.length,
-      ENNReal.ofReal ((Q.withTail t).conditionalH) =
+      ENNReal.ofReal ((Q.withTail t).processMean) =
         ∑ d : Fin Q.length → Fin Q.params.nR,
           ENNReal.ofReal (pD d) * ENNReal.ofReal (∑ a : Fin Q.length → Choices.Shift Q.params.J, pU a * G d a t) := by
     intro t
@@ -107,7 +107,7 @@ theorem H_eq_zeroJ (Q : HorizontalSubdivision)
     · intro d _
       exact mul_nonneg (hpD d) (Finset.sum_nonneg fun a _ => mul_nonneg (hpU a) (hG0 d a t))
   have hR_pt : ∀ t : Tail Q.length,
-      ENNReal.ofReal ((Q₀.withTail t).conditionalH) =
+      ENNReal.ofReal ((Q₀.withTail t).processMean) =
         ∑ d : Fin Q.length → Fin Q.params.nR,
           ENNReal.ofReal (pD d) * ENNReal.ofReal (F d t) := by
     intro t
@@ -160,10 +160,10 @@ theorem H_eq_length_le (Q₁ Q₂ : HorizontalSubdivision)
   let Q₁ : HorizontalSubdivision := ⟨M₁, seg₁, Pa₁, n₁, hn₁_ne, hA₁⟩
   let Q₂ : HorizontalSubdivision := ⟨M₁, seg₁, Pa₁, n₂, hn₂_ne, hA₂⟩
   change Q₂.H = Q₁.H
-  have hpt : ∀ t : Tail n₂, (Q₂.withTail t).conditionalH = (Q₁.withTail (tailProj hle t)).conditionalH := by
+  have hpt : ∀ t : Tail n₂, (Q₂.withTail t).processMean = (Q₁.withTail (tailProj hle t)).processMean := by
     intro t
-    rw [conditionalH_eq_sum_zeroJ (Q₂.withTail t) hJ,
-      conditionalH_eq_sum_zeroJ (Q₁.withTail (tailProj hle t)) hJ]
+    rw [processMean_eq_sum_zeroJ (Q₂.withTail t) hJ,
+      processMean_eq_sum_zeroJ (Q₁.withTail (tailProj hle t)) hJ]
     have hstep : ∀ d : Fin n₂ → Fin Pa₁.nR,
         Packing.Hsum (hyp_A (fam M₁ seg₁ { Pa₁ with tail := fun l => if h : l < n₂ then t ⟨l, h⟩ else 0 } n₂
           (d, fun _ => (⟨0, Nat.two_pow_pos Pa₁.J⟩, ⟨0, Nat.two_pow_pos Pa₁.J⟩))) rfl hA₂) n₂ =
@@ -177,17 +177,17 @@ theorem H_eq_length_le (Q₁ Q₂ : HorizontalSubdivision)
     exact sum_prD_marginal hle hδ hR fun d₁ =>
       Packing.Hsum (hyp_A (fam M₁ seg₁ { Pa₁ with tail := fun l => if h : l < n₁ then tailProj hle t ⟨l, h⟩ else 0 } n₁
         (d₁, fun _ => (⟨0, Nat.two_pow_pos Pa₁.J⟩, ⟨0, Nat.two_pow_pos Pa₁.J⟩))) rfl hA₁) n₁
-  have hQ₁m : Measurable fun t₁ : Tail n₁ => (Q₁.withTail t₁).conditionalH := by
-    unfold HorizontalSubdivision.conditionalH HorizontalSubdivision.withTail Packing.avg
+  have hQ₁m : Measurable fun t₁ : Tail n₁ => (Q₁.withTail t₁).processMean := by
+    unfold HorizontalSubdivision.processMean HorizontalSubdivision.withTail Packing.avg
     dsimp only [Q₁]
     exact Finset.measurable_sum Finset.univ fun ω _ =>
       measurable_const.mul (measurable_Hsum M₁ seg₁ Pa₁ n₁ hA₁ hb0 ω)
-  have hQ₁0 : ∀ t₁ : Tail n₁, 0 ≤ (Q₁.withTail t₁).conditionalH := fun t₁ => by
-    unfold HorizontalSubdivision.conditionalH
+  have hQ₁0 : ∀ t₁ : Tail n₁, 0 ≤ (Q₁.withTail t₁).processMean := fun t₁ => by
+    unfold HorizontalSubdivision.processMean
     exact Packing.avg_nonneg (Choices.wθ_nonneg hδ hR) fun ω => Packing.Hsum_nonneg _ n₁
-  unfold HorizontalSubdivision.H
+  rw [Q₂.H_eq_process, Q₁.H_eq_process]
   simp_rw [hpt]
-  exact tailMean_comp_proj hle (fun t₁ : Tail n₁ => (Q₁.withTail t₁).conditionalH) hQ₁m hQ₁0
+  exact tailMean_comp_proj hle (fun t₁ : Tail n₁ => (Q₁.withTail t₁).processMean) hQ₁m hQ₁0
 
 theorem H_eq_canonical (Q : HorizontalSubdivision)
     (hb0 : 1 ≤ Q.params.b0) (hδ : 0 < Q.params.δK) (hR : 1 ≤ Q.params.nR) (hK : 1 ≤ Q.seg.K)

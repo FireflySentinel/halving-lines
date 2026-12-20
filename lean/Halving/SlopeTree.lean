@@ -23,33 +23,15 @@ theorem eq3_2DiscHyp_holds : Eq3_2DiscHyp :=
   fun σ hσm hσ1 _ _ hκ0 hκ1 ω₀ z hzD _ _ hJ hz =>
     eq3_2_untrunc_disc σ hσm hσ1 hκ0 hκ1 ω₀ z hzD hJ hz
 
-structure TreeModel where
-  N : ℕ
-  F : FlagSetup N
-  hm : 0 < F.m
-  θ : ℝ
-  hθ : RootOK F θ
-  gen : PairGeneric F.x F.y
-  hx : ∀ i, 0 < F.x i ∧ F.x i < 1
-  hσ : ∀ j ≤ F.T, 0 < F.σ j ∧ F.σ j < 1
-
 namespace TreeModel
 
 variable (M : TreeModel)
 
-abbrev Φ : Type := Fl M.F
-
 noncomputable def C : FlagConfig M.Φ := cfg M.F M.hm M.θ M.hθ
 
-noncomputable def T : FlagTree M.Φ := tree M.C
-
-def pt : M.Φ → Fin M.N := ptF M.F
-
-noncomputable def L2 : ℝ := Real.logb 2 M.F.m
+noncomputable def flagTree : FlagTree M.Φ := tree M.C
 
 noncomputable def Θ : ℝ := (1 + dExp) / 2 * M.L2
-
-noncomputable def thr : ℝ := Real.exp (-((1 + dExp) / 2 * Real.log M.F.m))
 
 theorem card_Φ : Fintype.card M.Φ = M.F.m * M.F.c := card_Fl M.F
 
@@ -93,33 +75,55 @@ theorem hτ : 1 ≤ M.thr * Fintype.card M.Φ := by
       apply mul_le_mul_of_nonneg_left _ hthr0
       nlinarith
 
-noncomputable def stoppingEntropy : ℝ :=
-  M.C.SE M.hτ / (Fintype.card M.Φ * Real.log 2)
+theorem stop_eq : M.stop = M.C.stopD M.hτ := by
+  funext f
+  change sInf {i | ((M.C.realTree.node i f).card : ℝ) ≤ M.thr * Fintype.card M.Φ} =
+    Nat.find (M.C.stop_exists M.hτ f)
+  exact le_antisymm (Nat.sInf_le (Nat.find_spec (M.C.stop_exists M.hτ f)))
+    (Nat.find_min' _ (Nat.sInf_mem (M.C.stop_exists M.hτ f)))
 
-noncomputable def stoppingConditionalEntropy : ℝ :=
-  M.C.SEP M.hτ M.pt / (Fintype.card M.Φ * Real.log 2)
+theorem stoppingCell_eq : M.stoppingCell = M.C.term M.hτ := by
+  funext f
+  rw [stoppingCell, M.stop_eq]
+  rfl
 
-noncomputable def stop : M.Φ → ℕ := M.C.stopD M.hτ
+theorem stoppingEntropy_eq : M.stoppingEntropy =
+    M.C.SE M.hτ / (Fintype.card M.Φ * Real.log 2) := by
+  unfold stoppingEntropy
+  rw [M.stoppingCell_eq]
+  rfl
 
-theorem isStop : M.T.IsStop M.stop := SlopeTree.isStop M.C M.hτ
+theorem stoppingConditionalEntropy_eq : M.stoppingConditionalEntropy =
+    M.C.SEP M.hτ M.pt / (Fintype.card M.Φ * Real.log 2) := by
+  unfold stoppingConditionalEntropy
+  rw [M.stoppingCell_eq]
+  rfl
 
-theorem hthr (f : M.Φ) (i : ℕ) (h : i < M.stop f) : (2 : ℝ) ^ (-M.Θ) < M.T.cm i f := by
+theorem isStop : M.flagTree.IsStop M.stop := by
+  rw [M.stop_eq]
+  exact SlopeTree.isStop M.C M.hτ
+
+theorem hthr (f : M.Φ) (i : ℕ) (h : i < M.stop f) : (2 : ℝ) ^ (-M.Θ) < M.flagTree.cm i f := by
+  rw [M.stop_eq] at h
   rw [← M.thr_eq]; exact lt_cmP_of_lt_stopD M.C M.hτ h
 
-theorem key_floor (i : ℕ) (f : M.Φ) : M.T.key i f = ⌊xn M.C f * 2 ^ i⌋ := tree_key_floor M.C i f
+theorem key_floor (i : ℕ) (f : M.Φ) : M.flagTree.key i f = ⌊xn M.C f * 2 ^ i⌋ := tree_key_floor M.C i f
 
 theorem E_rare (l : ℝ) :
-    M.T.E (fun f => ∑ i ∈ range (M.stop f), if M.T.sb i f < l then M.T.J i f else 0) =
-      M.C.RR l M.thr / (Fintype.card M.Φ * Real.log 2) :=
-  SlopeTree.E_rare M.C M.hτ l
+    M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), if M.flagTree.sb i f < l then M.flagTree.J i f else 0) =
+      M.C.RR l M.thr / (Fintype.card M.Φ * Real.log 2) := by
+  rw [M.stop_eq]
+  exact SlopeTree.E_rare M.C M.hτ l
 
-theorem E_J : M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) =
-    M.C.SE M.hτ / (Fintype.card M.Φ * Real.log 2) :=
-  SlopeTree.E_J_eq M.C M.hτ
+theorem E_J : M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.J i f) =
+    M.C.SE M.hτ / (Fintype.card M.Φ * Real.log 2) := by
+  rw [M.stop_eq]
+  exact SlopeTree.E_J_eq M.C M.hτ
 
-theorem E_infoP : M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.infoP M.pt i f) =
-    M.C.SEP M.hτ M.pt / (Fintype.card M.Φ * Real.log 2) :=
-  SlopeTree.E_infoP_eq M.C M.hτ M.pt
+theorem E_infoP : M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.infoP M.pt i f) =
+    M.C.SEP M.hτ M.pt / (Fintype.card M.Φ * Real.log 2) := by
+  rw [M.stop_eq]
+  exact SlopeTree.E_infoP_eq M.C M.hτ M.pt
 
 theorem b_pos : 0 < M.F.b := by
   unfold FlagSetup.b
@@ -149,11 +153,6 @@ theorem log_inv_b_le {δ : ℝ} (hb : (M.F.m : ℝ) ^ (-(dExp + δ)) ≤ M.F.b) 
   rw [one_div, Real.log_inv]
   show _ ≤ (dExp + δ) * Real.log M.F.m
   linarith
-
-def good (lam0 α γ : ℝ) (r : ℕ) (i : ℕ) (f : M.Φ) : Prop := M.T.GoodAt M.pt lam0 α γ r i f
-
-noncomputable def path (lam0 α γ : ℝ) (r : ℕ) (f : M.Φ) : PathData :=
-  M.T.pathOf M.stop lam0 (M.good lam0 α γ r) f
 
 noncomputable def nsel (lam0 α γ : ℝ) (r K B : ℕ) (g Λ : ℝ) (o : ℕ) (f : M.Φ) : ℝ :=
   ((M.path lam0 α γ r f).nsel K B g (nuOf α g) Λ o : ℝ)
@@ -187,7 +186,7 @@ theorem rare_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {l l' δ L0 
     (hll : l' ≤ l)
     (hb : Real.log (1 / M.F.b) ≤ (dExp + δ) * Real.log M.C.m)
     (hN : Real.log (Fintype.card M.Φ) ≤ 12 * Real.log M.C.m) (hL0 : L0 ≤ Real.log M.C.m) :
-    M.T.E (fun f => ∑ i ∈ range (M.stop f), if M.T.sb i f < l' then M.T.J i f else 0) ≤
+    M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), if M.flagTree.sb i f < l' then M.flagTree.J i f else 0) ≤
       η * M.L2 := by
   obtain ⟨G, hW, hI⟩ := hgeo
   have h := h6 M.C M.F.b G M.b_pos hW hI hb hN hL0
@@ -215,10 +214,10 @@ theorem cor4_3_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {δ L0 η 
       M.C.Lemma4_1Itv G.act M.F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI)
     (hb : Real.log (1 / M.F.b) ≤ (dExp + δ) * Real.log M.C.m)
     (hN : Real.log (Fintype.card M.Φ) ≤ 12 * Real.log M.C.m) (hL0 : L0 ≤ Real.log M.C.m) :
-    M.Θ ≤ M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) ∧
-      M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) ≤ M.Θ + η * M.L2 ∧
+    M.Θ ≤ M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.J i f) ∧
+      M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.J i f) ≤ M.Θ + η * M.L2 ∧
       ((1 + dExp) / 2 - dExp - η) * M.L2 ≤
-        M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.infoP M.pt i f) := by
+        M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.infoP M.pt i f) := by
   obtain ⟨G, hW, hI⟩ := hgeo
   have hNp : 0 < M.N := M.F.c_pos.trans_le (c_le_N M.F M.hm)
   have h := h17 M.C M.F.b G M.N M.pt M.b_pos hW hI hNp (ptF_inj M.F M.hm M.θ M.hθ) rfl hb hN hL0
@@ -243,72 +242,72 @@ theorem cor4_3_bound {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ} {δ L0 η 
 
 theorem good_count {lam0 α1 κ ε16 c4_3 η : ℝ} {r : ℕ} (hlam0 : 0 < lam0) (hlam0' : lam0 < 1)
     (hα1 : 0 < α1) (hα1' : α1 ≤ 1 / 2) (hκr : 1 ≤ κ * 2 ^ r)
-    (h16 : M.T.E (fun f => ∑ i ∈ range (M.stop f),
-      if M.T.sb i f < lam0 then M.T.J i f else 0) ≤ ε16)
-    (h17 : c4_3 ≤ M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.infoP M.pt i f))
-    (h18 : M.T.E (fun f => ∑ i ∈ range (M.stop f),
-      if M.T.Near (xn M.C) κ i f then M.T.infoP M.pt i f else 0) ≤ η) :
+    (h16 : M.flagTree.E (fun f => ∑ i ∈ range (M.stop f),
+      if M.flagTree.sb i f < lam0 then M.flagTree.J i f else 0) ≤ ε16)
+    (h17 : c4_3 ≤ M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.infoP M.pt i f))
+    (h18 : M.flagTree.E (fun f => ∑ i ∈ range (M.stop f),
+      if M.flagTree.Near (xn M.C) κ i f then M.flagTree.infoP M.pt i f else 0) ≤ η) :
     c4_3 - ε16 - binEntropy α1 / Real.log 2 * (M.Θ / (-Real.logb 2 (1 - lam0)) + 1)
         - 2 / (α1 * (-Real.logb 2 (1 - α1))) * η ≤
-      M.T.E (fun f => ∑ i ∈ range (M.stop f),
+      M.flagTree.E (fun f => ∑ i ∈ range (M.stop f),
         if M.good lam0 (α1 / 2 ^ (r + 1)) κ r i f then 1 else 0) :=
-  M.T.good_positions M.pt (xn M.C) (fun i f => M.key_floor i f) M.stop M.isStop M.Θ M.Θ_nonneg
+  M.flagTree.good_positions M.pt (xn M.C) (fun i f => M.key_floor i f) M.stop M.isStop M.Θ M.Θ_nonneg
     (fun f i h => M.hthr f i h) lam0 α1 κ ε16 c4_3 η r hlam0 hlam0' hα1 hα1' hκr h16 h17 h18
 
 theorem segments {lam0 α γ : ℝ} {r K B Q : ℕ} {g Λ ε1 H G0 : ℝ}
     (hlam0 : 0 < lam0) (hlam01 : lam0 < 1) (hK : 0 < K) (hB : 1 ≤ B) (hg : 0 ≤ g)
     (hν : 0 < nuOf α g) (hΛ : 0 < Λ) (hQB : (Q : ℝ) ≤ 2 * Real.logb 2 B)
     (hQν : (Q : ℝ) ≤ nuOf α g * K / 2) (hQΛ : (Q : ℝ) ≤ Λ)
-    (hT : M.T.E (fun f => ∑ i ∈ range (M.stop f),
+    (hT : M.flagTree.E (fun f => ∑ i ∈ range (M.stop f),
       if (M.path lam0 α γ r f).HasNext i ∧ (Q : ℝ) < (M.path lam0 α γ r f).Tn i ∧
-        (M.path lam0 α γ r f).Tn i ≤ Λ * K then M.T.J i f else 0) ≤ ε1)
-    (hH : M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) ≤ H)
-    (hG : G0 ≤ M.T.E (fun f => ∑ i ∈ range (M.stop f),
+        (M.path lam0 α γ r f).Tn i ≤ Λ * K then M.flagTree.J i f else 0) ≤ ε1)
+    (hH : M.flagTree.E (fun f => ∑ i ∈ range (M.stop f), M.flagTree.J i f) ≤ H)
+    (hG : G0 ≤ M.flagTree.E (fun f => ∑ i ∈ range (M.stop f),
       if M.good lam0 α γ r i f then 1 else 0)) :
     G0 - (K + 1) - (g * K + 1) * ((M.Θ / (-Real.logb 2 (1 - lam0)) + 1) / K + 1)
         - H / Λ - 2 * (ε1 + 2 / (B : ℝ) ^ 2 * (M.Θ / (-Real.logb 2 (1 - lam0)) + 1)) / nuOf α g ≤
-      ∑ o ∈ range K, M.T.E (M.nsel lam0 α γ r K B g Λ o) := by
-  exact M.T.segments_main M.stop M.isStop M.Θ M.Θ_nonneg (fun f i h => M.hthr f i h)
+      ∑ o ∈ range K, M.flagTree.E (M.nsel lam0 α γ r K B g Λ o) := by
+  exact M.flagTree.segments_main M.stop M.isStop M.Θ M.Θ_nonneg (fun f i h => M.hthr f i h)
     lam0 hlam0 hlam01 (M.good lam0 α γ r) (fun i f h => h.1) K B Q g (nuOf α g) Λ ε1 H G0 hK hB hg
     hν hΛ hQB hQν hQΛ hT hH hG
 
 theorem nM_le {lam0 α γ : ℝ} {r : ℕ} (hlam0 : 0 < lam0) (hlam01 : lam0 < 1) (f : M.Φ) :
     ((M.path lam0 α γ r f).nM : ℝ) ≤ M.Θ / (-Real.logb 2 (1 - lam0)) + 1 :=
-  M.T.nM_le M.stop M.Θ M.Θ_nonneg (fun f i h => M.hthr f i h) lam0 hlam0 hlam01
+  M.flagTree.nM_le M.stop M.Θ M.Θ_nonneg (fun f i h => M.hthr f i h) lam0 hlam0 hlam01
     (M.good lam0 α γ r) f
 
 theorem sum_J_le_log (f : M.Φ) :
-    ∑ i ∈ range (M.stop f), M.T.J i f ≤ Real.logb 2 (Fintype.card M.Φ) := by
-  have h1 := M.T.sum_infoP FlagTree.triv (M.stop f) f
-  rw [show M.T.cmP FlagTree.triv 0 f = 1 from M.T.cm_zero f, Real.logb_one, zero_sub] at h1
-  show ∑ i ∈ range (M.stop f), M.T.infoP FlagTree.triv i f ≤ _
+    ∑ i ∈ range (M.stop f), M.flagTree.J i f ≤ Real.logb 2 (Fintype.card M.Φ) := by
+  have h1 := M.flagTree.sum_infoP FlagTree.triv (M.stop f) f
+  rw [show M.flagTree.cmP FlagTree.triv 0 f = 1 from M.flagTree.cm_zero f, Real.logb_one, zero_sub] at h1
+  show ∑ i ∈ range (M.stop f), M.flagTree.infoP FlagTree.triv i f ≤ _
   rw [h1]
   have hpos := M.card_pos
-  have hμ : M.T.μ f = 1 / (Fintype.card M.Φ : ℝ) := rfl
-  have hle : 1 / (Fintype.card M.Φ : ℝ) ≤ M.T.cmP FlagTree.triv (M.stop f) f := by
+  have hμ : M.flagTree.μ f = 1 / (Fintype.card M.Φ : ℝ) := rfl
+  have hle : 1 / (Fintype.card M.Φ : ℝ) ≤ M.flagTree.cmP FlagTree.triv (M.stop f) f := by
     rw [← hμ]
-    exact single_le_sum (f := M.T.μ) (fun g _ => (M.T.μ_pos g).le)
-      (M.T.self_mem_cellP FlagTree.triv (M.stop f) f)
+    exact single_le_sum (f := M.flagTree.μ) (fun g _ => (M.flagTree.μ_pos g).le)
+      (M.flagTree.self_mem_cellP FlagTree.triv (M.stop f) f)
   have h2 := Real.logb_le_logb_of_le one_lt_two (by positivity) hle
   rw [one_div, Real.logb_inv] at h2
   linarith
 
 noncomputable def infoAt (lam0 α γ : ℝ) (r t : ℕ) : ℝ :=
-  M.T.E (fun f => ∑ i ∈ range (M.stop f),
-    if (M.path lam0 α γ r f).HasNext i ∧ ⌈(M.path lam0 α γ r f).Tn i⌉₊ = t then M.T.J i f else 0)
+  M.flagTree.E (fun f => ∑ i ∈ range (M.stop f),
+    if (M.path lam0 α γ r f).HasNext i ∧ ⌈(M.path lam0 α γ r f).Tn i⌉₊ = t then M.flagTree.J i f else 0)
 
 theorem infoAt_nonneg {lam0 α γ : ℝ} {r : ℕ} (t : ℕ) : 0 ≤ M.infoAt lam0 α γ r t :=
-  M.T.E_nonneg fun f => sum_nonneg fun i _ => by
+  M.flagTree.E_nonneg fun f => sum_nonneg fun i _ => by
     split_ifs
-    · exact M.T.infoP_nonneg FlagTree.triv i f
+    · exact M.flagTree.infoP_nonneg FlagTree.triv i f
     · exact le_rfl
 
 theorem sum_infoAt_eq {lam0 α γ : ℝ} {r : ℕ} (s : Finset ℕ) :
-    ∑ t ∈ s, M.infoAt lam0 α γ r t = M.T.E (fun f => ∑ i ∈ range (M.stop f),
+    ∑ t ∈ s, M.infoAt lam0 α γ r t = M.flagTree.E (fun f => ∑ i ∈ range (M.stop f),
       if (M.path lam0 α γ r f).HasNext i ∧ ⌈(M.path lam0 α γ r f).Tn i⌉₊ ∈ s
-        then M.T.J i f else 0) := by
+        then M.flagTree.J i f else 0) := by
   unfold infoAt
-  rw [← M.T.E_sum]
+  rw [← M.flagTree.E_sum]
   congr 1
   funext f
   rw [sum_comm]
@@ -326,26 +325,26 @@ theorem sum_infoAt_le {lam0 α γ : ℝ} {r : ℕ} (hN : M.N ≤ 2 * M.F.m ^ 10)
     unfold Real.logb
     rw [div_le_iff₀ (Real.log_pos one_lt_two)]
     linarith
-  calc _ ≤ M.T.E (fun _ => 12 * M.L2) := M.T.E_mono fun f => by
+  calc _ ≤ M.flagTree.E (fun _ => 12 * M.L2) := M.flagTree.E_mono fun f => by
         refine le_trans (sum_le_sum fun i _ => ?_) ((M.sum_J_le_log f).trans h1)
         split_ifs
         · exact le_rfl
-        · exact M.T.infoP_nonneg FlagTree.triv i f
-    _ = _ := M.T.E_const _
+        · exact M.flagTree.infoP_nonneg FlagTree.triv i f
+    _ = _ := M.flagTree.E_const _
 
 theorem tail_le {lam0 α γ : ℝ} {r : ℕ} (Q K' : ℕ) {x : ℝ} (hx : x ≤ K') :
-    M.T.E (fun f => ∑ i ∈ range (M.stop f),
+    M.flagTree.E (fun f => ∑ i ∈ range (M.stop f),
       if (M.path lam0 α γ r f).HasNext i ∧ (Q : ℝ) < (M.path lam0 α γ r f).Tn i ∧
-        (M.path lam0 α γ r f).Tn i ≤ x then M.T.J i f else 0) ≤
+        (M.path lam0 α γ r f).Tn i ≤ x then M.flagTree.J i f else 0) ≤
       ∑ t ∈ Ioc Q K', M.infoAt lam0 α γ r t := by
   rw [sum_infoAt_eq]
-  refine M.T.E_mono fun f => sum_le_sum fun i _ => ?_
+  refine M.flagTree.E_mono fun f => sum_le_sum fun i _ => ?_
   by_cases h : (M.path lam0 α γ r f).HasNext i ∧ (Q : ℝ) < (M.path lam0 α γ r f).Tn i ∧
       (M.path lam0 α γ r f).Tn i ≤ x
   · rw [ite_eq_left h, ite_eq_left ⟨h.1, mem_Ioc.2 ⟨Nat.lt_ceil.2 h.2.1, Nat.ceil_le.2 (h.2.2.trans hx)⟩⟩]
   · rw [ite_eq_right h]
     split_ifs
-    · exact M.T.infoP_nonneg FlagTree.triv i f
+    · exact M.flagTree.infoP_nonneg FlagTree.triv i f
     · exact le_rfl
 
 end TreeModel
@@ -402,7 +401,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
           ∃ B0 : ℕ, ∀ B : ℕ, B0 ≤ B → ∃ K0 : ℕ, ∀ K : ℕ, K0 ≤ K →
             ∃ m0 : ℕ, ∀ m : ℕ, m0 ≤ m → 0 < K ∧
               g0 * (M m).L2 ≤
-                ∑ o ∈ range K, (M m).T.E ((M m).nsel lam0 α γ r0 K B g1 Λ o) := by
+                ∑ o ∈ range K, (M m).flagTree.E ((M m).nsel lam0 α γ r0 K B g1 Λ o) := by
   have hdh := half_le_dExp
   have hd0 : 0 < dExp := (by norm_num : (0 : ℝ) < 1 / 2).trans_le hdh
   have hp : 1 < 1 / dExp := by rwa [lt_div_iff₀ hd0, one_mul]
@@ -478,10 +477,12 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   have hgeo : ∀ k, ∃ G : ActData (M0 k).C (1 / dExp) CA (M0 k).F.b,
       (M0 k).C.Lemma4_1Itv G.act (M0 k).F.b CL ∧ FlagConfig.Lemma4_1Int G.act CI :=
     fun k => hG _ (M0 k).F (M0 k).hm (M0 k).θ (M0 k).hθ (M0 k).gen (M0 k).hx (M0 k).hσ
-  have h18M : ∀ k, (M0 k).T.E (fun f => ∑ i ∈ range ((M0 k).stop f),
-      if (M0 k).T.Near (xn (M0 k).C) κ i f then (M0 k).T.infoP (M0 k).pt i f else 0) ≤
+  have h18M : ∀ k, (M0 k).flagTree.E (fun f => ∑ i ∈ range ((M0 k).stop f),
+      if (M0 k).flagTree.Near (xn (M0 k).C) κ i f then (M0 k).flagTree.infoP (M0 k).pt i f else 0) ≤
       2 + 36 * κ * (1 + Real.logb 2 (1 / κ)) * (M0 k).L2 :=
-    fun k => hθb k (M0 k).hτ
+    fun k => by
+      rw [(M0 k).stop_eq]
+      exact hθb k (M0 k).hτ
 
   have hbev : ∀ δ > 0, ∀ᶠ k in atTop,
       Real.log (1 / (M0 k).F.b) ≤ (dExp + δ) * Real.log (M0 k).C.m := by
@@ -508,12 +509,12 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
     filter_upwards [hlogev (c * Real.log 2)] with k hk
     rw [(M0 k).log_m_eq] at hk
     exact le_of_mul_le_mul_right hk hlog2
-  have h16ev : ∀ᶠ k in atTop, (M0 k).T.E (fun f => ∑ i ∈ range ((M0 k).stop f),
-      if (M0 k).T.sb i f < lam0 then (M0 k).T.J i f else 0) ≤ β / 8 * (M0 k).L2 := by
+  have h16ev : ∀ᶠ k in atTop, (M0 k).flagTree.E (fun f => ∑ i ∈ range ((M0 k).stop f),
+      if (M0 k).flagTree.sb i f < lam0 then (M0 k).flagTree.J i f else 0) ≤ β / 8 * (M0 k).L2 := by
     filter_upwards [hbev δ1 hδ1, hlogev L01] with k hb hL
     exact (M0 k).rare_bound h6a (hgeo k) hlam0l1 hb ((M0 k).log_card_le (hMN k) (hM2 k)) hL
   have h17ev : ∀ᶠ k in atTop, ((1 + dExp) / 2 - dExp - β / 8) * (M0 k).L2 ≤
-      (M0 k).T.E (fun f => ∑ i ∈ range ((M0 k).stop f), (M0 k).T.infoP (M0 k).pt i f) := by
+      (M0 k).flagTree.E (fun f => ∑ i ∈ range ((M0 k).stop f), (M0 k).flagTree.infoP (M0 k).pt i f) := by
     filter_upwards [hbev δ2 hδ2, hlogev L02] with k hb hL
     exact ((M0 k).cor4_3_bound h17a (hgeo k) hb ((M0 k).log_card_le (hMN k) (hM2 k)) hL).2.2
 
@@ -579,7 +580,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
     linarith only [h1]
   obtain ⟨m0z, hm0z⟩ := hQ ⌈Λ * K⌉₊
   obtain ⟨C2, hC2⟩ : ∃ x : ℝ, x = K + g1 + g1 * K + 4 + 4 / ν + 4 / (α1 * c1) := ⟨_, rfl⟩
-  have hHev : ∀ᶠ k in atTop, (M0 k).T.E (fun f => ∑ i ∈ range ((M0 k).stop f), (M0 k).T.J i f) ≤
+  have hHev : ∀ᶠ k in atTop, (M0 k).flagTree.E (fun f => ∑ i ∈ range ((M0 k).stop f), (M0 k).flagTree.J i f) ≤
       2 * (M0 k).L2 := by
     filter_upwards [hbev δ2 hδ2, hlogev L02] with k hb hL
     have h := ((M0 k).cor4_3_bound h17a (hgeo k) hb ((M0 k).log_card_le (hMN k) (hM2 k)) hL).2.1

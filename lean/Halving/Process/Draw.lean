@@ -10,22 +10,13 @@ namespace Halving.Choices
 
 open Finset
 
-abbrev Shift (J : ℕ) := Fin (2 ^ J) × Fin (2 ^ J)
-
-abbrev Draw (L R J : ℕ) := (Fin L → Fin R) × (Fin L → Shift J)
-
 def origin (L J : ℕ) {R : ℕ} (hR : 1 ≤ R) : Draw L R J :=
   (fun _ => ⟨0, hR⟩, fun _ => (⟨0, Nat.two_pow_pos _⟩, ⟨0, Nat.two_pow_pos _⟩))
-
-def uniform {J : ℕ} (_ : Shift J) : ℝ := (((2 : ℝ) ^ J) ^ 2)⁻¹
 
 theorem sum_uniform (J : ℕ) : ∑ a : Shift J, uniform a = 1 := by
   simp only [uniform, sum_const, card_univ, Shift, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul]
   push_cast
   rw [← sq, mul_inv_cancel₀ (by positivity)]
-
-def wθ (L : ℕ) (δK : ℝ) {R J : ℕ} (ω : Draw L R J) : ℝ :=
-  (∏ j, Rectangles.prD δK R (ω.1 j)) * ∏ j, uniform (ω.2 j)
 
 theorem sum_prD_fin {δK : ℝ} {R : ℕ} (hδ : 0 < δK) (hR : 1 ≤ R) :
     ∑ d : Fin R, Rectangles.prD δK R d = 1 := by

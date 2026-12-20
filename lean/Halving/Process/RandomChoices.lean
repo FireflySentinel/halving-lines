@@ -282,9 +282,6 @@ end Family
 
 section Scales
 
-def scl (L : ℕ) [NeZero L] {X : Type} (ω : Fin L → X) (l : ℕ) : X :=
-  ω ⟨l % L, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne L))⟩
-
 theorem scl_of_lt {L : ℕ} [NeZero L] {X : Type} (ω : Fin L → X) {l : ℕ} (hl : l < L) :
     scl L ω l = ω ⟨l, hl⟩ := by
   unfold scl
@@ -406,7 +403,6 @@ section Construction
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 variable (I : Input N Φ C) (Pa : Params) {m : ℕ} (κs : Fin m → ℝ) (Jt L : ℕ) [NeZero L]
 
-
 def choiceFam (I : Input N Φ C) (Pa : Params) (L : ℕ)
     [NeZero L] (ω : Draw L Pa.nR Pa.J) : Proc N Φ C :=
   mk I Pa (fun l _ => ((scl L ω.2 l).1, (scl L ω.2 l).2, scl L ω.1 l))
@@ -446,7 +442,6 @@ theorem RecF_update_shift (ω : Draw L Pa.nR Pa.J) {l : ℕ} (hl : l < L) (a : S
   dsimp only
   rw [scl_update L (k := ⟨l, hl⟩) hj]
 
-
 theorem hDbar (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (l : ℕ) (g : Φ) :
     Packing.avg (wθ L Pa.δK) (fun ω => (choiceFam I Pa L ω).Dsc l g) = Rectangles.Dbar Pa.δK Pa.nR := by
   let k : Fin L := ⟨l % L, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne L))⟩
@@ -462,7 +457,6 @@ def bnd (π : Proc N Φ C) (κ : ℝ) (Jt l : ℕ) (g : Φ) : ℝ :=
 theorem bnd_nonneg (π : Proc N Φ C) (κ : ℝ) (Jt l : ℕ) (g : Φ) (hδ : 0 < π.δK)
     (hC : 0 ≤ π.Cc) : 0 ≤ bnd π κ Jt l g :=
   Bterm_nonneg π _ _ (by unfold Proc.Dsc Proc.scale; exact (Rectangles.Dh_pos hδ _).le) hC _ _ _ _ _ _ _
-
 
 def termAt (I : Input N Φ C) (Pa : Params) (th : ThFun N C Pa)
     (prev : Fin N → C → List (SegRec N)) (Jt l : ℕ) (κ D : ℝ) (g : Φ) (a : Shift Pa.J) : ℝ :=
@@ -516,7 +510,6 @@ theorem ite_selected_choiceFam (ω : Draw L Pa.nR Pa.J) (l : ℕ) (g : Φ) (a b 
   by_cases hs : I.sel (l + 1) (I.P g) (I.cell (l + 1) (I.S g)) = true
   · rw [ite_eq_left hs, ite_eq_left (show (choiceFam I Pa L ω).selected l g from hs)]
   · rw [ite_eq_right hs, ite_eq_right (show ¬ (choiceFam I Pa L ω).selected l g from hs)]
-
 
 theorem bnd_seg_le (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt : Jt ≤ Pa.J)
     (i : Fin m) (hκ0 : 0 < κs i) (hκ1 : κs i ≤ 1 / 2) {l : ℕ} (hl : l < L) :

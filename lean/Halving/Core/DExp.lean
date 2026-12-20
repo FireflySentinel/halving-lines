@@ -9,9 +9,6 @@ namespace Halving
 
 open Finset
 
-noncomputable def dExp : ℝ :=
-  sSup ((fun l : ℕ => -Real.log (A l) / Real.log l) '' {l | 2 ≤ l})
-
 theorem A_pos {l : ℕ} (hl : 1 ≤ l) : 0 < A l :=
   lt_of_lt_of_le (by positivity) (one_div_le_A hl)
 

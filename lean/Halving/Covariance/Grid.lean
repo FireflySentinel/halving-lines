@@ -1,17 +1,12 @@
 module
 
 public import Halving.Covariance.Finite
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 @[expose] public section
 
 namespace Halving.Covariance
 
 open Finset MeasureTheory
-
-noncomputable def dcell (n : ℕ) (t : ℝ) : ℤ := ⌊(2 : ℝ) ^ n * t⌋
-
-noncomputable def dleft (n : ℕ) (t : ℝ) : ℝ := (dcell n t : ℝ) / 2 ^ n
 
 noncomputable def gcell (θ ℓ v : ℝ) : ℤ := ⌊(v - θ) / ℓ⌋
 

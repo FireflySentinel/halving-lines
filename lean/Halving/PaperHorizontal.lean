@@ -1,6 +1,8 @@
 module
 
-public import Halving.Prop3_8
+public import Halving.Prop3_8.Choice
+public import Halving.Prop3_8.Segments
+public import Halving.Prop3_8.Family
 public import Halving.Process.TreeInputGood
 
 @[expose] public section
@@ -13,7 +15,7 @@ namespace Halving
 
 open Prop3_8
 
-theorem Proof.paper_horizontal_estimates (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.valid)
+theorem paper_horizontal_estimates (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.valid)
     (ζ : ℝ) (hζ0 : 0 < ζ) (hζ : ζ < (1 - dExp) * F.g0 / 10) :
     ∃ C₀ : ℝ, 4 < C₀ ∧ ∀ C : ℝ, C₀ ≤ C →
     ∃ A₀ : ℝ, ∃ hA₀ : 1 ≤ A₀, ∀ A : ℝ, ∀ hA : A₀ ≤ A,
@@ -33,7 +35,7 @@ theorem Proof.paper_horizontal_estimates (hd : dExp < 1) (F : HorizontalSlopeFam
   obtain ⟨κx₀, hκx₀, -, hκx⟩ := hC C hC'
   exact hκx κx₀ hκx₀ le_rfl
 
-theorem Proof.paper_prop3_6 (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.valid)
+theorem paper_prop3_6 (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.valid)
     (ζ : ℝ) (hζ0 : 0 < ζ) (hζ : ζ < (1 - dExp) * F.g0 / 10) :
     ∃ C₀ : ℝ, 4 < C₀ ∧ ∀ C : ℝ, C₀ ≤ C →
     ∃ A₀ : ℝ, ∃ hA₀ : 1 ≤ A₀, ∀ A : ℝ, ∀ hA : A₀ ≤ A,
@@ -47,7 +49,7 @@ theorem Proof.paper_prop3_6 (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.
     ∀ᶠ m in atTop,
       let Q := paperSubdivision F C A (hA₀.trans hA) κ B δ R K m
       0 < Q.WStar ∧ (1 - dExp) * F.g0 / 2 * Q.WStar ≤ Q.H := by
-  obtain ⟨C₀, hC₀, hC⟩ := Proof.paper_horizontal_estimates hd F hF ζ hζ0 hζ
+  obtain ⟨C₀, hC₀, hC⟩ := paper_horizontal_estimates hd F hF ζ hζ0 hζ
   refine ⟨C₀, hC₀, fun C hC' => ?_⟩
   obtain ⟨A₀, hA₀, hA⟩ := hC C hC'
   refine ⟨A₀, hA₀, fun A hA' => ?_⟩
@@ -69,7 +71,7 @@ theorem Proof.paper_prop3_6 (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.
   obtain ⟨hw, hl, -⟩ := hm
   exact ⟨hw, hl⟩
 
-theorem Proof.paper_prop3_7 (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.valid)
+theorem paper_prop3_7 (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.valid)
     (ζ : ℝ) (hζ0 : 0 < ζ) (hζ : ζ < (1 - dExp) * F.g0 / 10) :
     ∃ C₀ : ℝ, 4 < C₀ ∧ ∀ C : ℝ, C₀ ≤ C →
     ∃ A₀ : ℝ, ∃ hA₀ : 1 ≤ A₀, ∀ A : ℝ, ∀ hA : A₀ ≤ A,
@@ -83,7 +85,7 @@ theorem Proof.paper_prop3_7 (hd : dExp < 1) (F : HorizontalSlopeFamily) (hF : F.
     ∀ᶠ m in atTop,
       let Q := paperSubdivision F C A (hA₀.trans hA) κ B δ R K m
       0 < Q.WStar ∧ Q.H ≤ ζ * Q.WStar := by
-  obtain ⟨C₀, hC₀, hC⟩ := Proof.paper_horizontal_estimates hd F hF ζ hζ0 hζ
+  obtain ⟨C₀, hC₀, hC⟩ := paper_horizontal_estimates hd F hF ζ hζ0 hζ
   refine ⟨C₀, hC₀, fun C hC' => ?_⟩
   obtain ⟨A₀, hA₀, hA⟩ := hC C hC'
   refine ⟨A₀, hA₀, fun A hA' => ?_⟩
