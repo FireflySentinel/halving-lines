@@ -4,9 +4,6 @@ public import Halving.Prop7_1.Defs
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -165,7 +162,7 @@ theorem gcell_eq_of_close {θ δ v v' A : ℝ} {B i j : ℕ}
 
 end MoreCells
 
-variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
+variable {Ω ρ : Type} [Fintype Ω]
 variable {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ} {balanced : ℕ → ℤ → Prop} {K : ℕ}
 
 theorem Sn_eq_iff (hH : Hyp σ P x y S n balanced K) (t : ℕ) (f f' : Ω) :
@@ -318,7 +315,8 @@ theorem good_cands (hH : Hyp σ P x y S n balanced K) {α γ : ℝ} {r0 t : ℕ}
       le_div_iff₀ hden]
     exact hmR
 
-theorem pair_close' (hH : Hyp σ P x y S n balanced K) {A : ℝ} (hA : 0 ≤ A) {f f' : Ω} {j i : ℕ}
+omit [Fintype Ω] in
+theorem pair_close' {A : ℝ} (hA : 0 ≤ A) {f f' : Ω} {j i : ℕ}
     (hR : f' ∈ Rset x y S n A j f) (hi : i ≤ n f) :
     Covariance.dcell i (S f') = Covariance.dcell i (S f) ∧ Covariance.dcell j (x f') = Covariance.dcell j (x f) ∧
     |Zv x y S i f - Zv x y S i f'| ≤ (A + 3) / (2 ^ i * 2 ^ j) ∧

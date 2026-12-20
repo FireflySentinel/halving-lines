@@ -6,9 +6,6 @@ public import Halving.Prop3_7.Prop3_3
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -30,7 +27,7 @@ theorem prop3_7_final (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (h
     {Λ ε CB : ℝ} (hoK : σp.o < σp.K) (hα0 : 0 < σp.α) (hα1 : σp.α < 1) (hg0 : 0 < σp.g1)
     (hLam : 0 ≤ σp.Lam) (hδν : Pa.δK ≤ Prop7_1.nu σp.α σp.g1 * σp.K) (hΛ₀Λ : σp.Lam ≤ Λ)
     (hΛ : σp.Lam * σp.K + Prop7_1.nu σp.α σp.g1 * σp.K + (Pa.Cc + 1) * Pa.δK ≤ Λ * σp.K)
-    (hP : P71Concl σp.α σp.γ σp.g1 (κs i) Pa.A Λ ε σp.r0 σp.B CB σp.K) (hε : 0 ≤ ε) (hCB : 0 ≤ CB)
+    (hP : P71Concl σp.α σp.γ σp.g1 (κs i) Pa.A Λ ε σp.r0 σp.B CB σp.K) (hCB : 0 ≤ CB)
     {q Cq Cv C8 d Lc E52 a0 epsC43 ellMax s x : ℝ}
     (H : Packing.HypEq5_7 (choiceFam (treeInput M σp) Pa L) Pa q Cq Cv C8 n d Lc E52 a0 epsC43
       ellMax s x)
@@ -51,7 +48,7 @@ theorem prop3_7_final (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (h
     Packing.avg (wθ L Pa.δK) (fun ω =>
       Packing.Hsum (hyp_A (choiceFam (treeInput M σp) Pa L ω) rfl hA) n) ≤ ζ * W :=
   prop3_7_A M σp Pa κs Jt L hA hδ hR hC1 hn hJJ hJt hJ i hκ0 hκ1 (by omega) hα0 hα1 hg0 hδν hΛ₀Λ hΛ
-    hP hε hCB (fun ω l g => Hy_A (π := choiceFam (treeInput M σp) Pa L ω) rfl hA hoK l g)
+    hP hCB (fun ω l g => Hy_A (π := choiceFam (treeInput M σp) Pa L ω) rfl hA hoK l g)
     (fun ω l g hs => h33_A33 (choiceFam (treeInput M σp) Pa L ω) rfl hLam l g hs)
     H Rd hRd hC7 hDsel hrest hW hN hnC h1 h2 h3 h4 h5 h6
 

@@ -11,9 +11,6 @@ public import Halving.Prop7_1.Covering
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -22,8 +19,6 @@ namespace Halving
 namespace Prop7_1
 
 open Finset
-
-variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
 
 namespace Main
 
@@ -96,8 +91,8 @@ end Main
 
 set_option maxHeartbeats 4000000 in
 open Main Asm in
-theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : α ≤ 1 / 2) (hγ0 : 0 < γ)
-    (hγ1 : γ < 1) (hr0 : 1 ≤ r0) (hg0 : 0 < g) (hg1 : g < 1) (hκ0 : 0 < κx) (hκ1 : κx < 1)
+theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : α ≤ 1 / 2)
+    (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) (hg : g ∈ Set.Ioo (0 : ℝ) 1) (hκ : κx ∈ Set.Ioo (0 : ℝ) 1)
     (hA : 1 ≤ A) (hΛ : 1 ≤ Λ) (hε : 0 < ε) :
     ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∃ CB : ℝ, ∃ K₀ : ℕ, ∀ K : ℕ, K₀ ≤ K →
     ∀ {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ] (σ : Ω → ℝ) (P : Ω → ρ) (x y S : Ω → ℝ)
@@ -111,7 +106,8 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
         κx / 2 ^ j ≤ |x f - x f'| → j ∉ X f → j ∉ X f' →
           a + 4 * nu α g * K ≤ -Real.logb 2 (Covariance.mass σ (Rset x y S n A j f)) := by
   classical
-
+  obtain ⟨hg0, hg1⟩ := hg
+  have hκ0 := hκ.1
   have hcs : 0 < cstar α := by
     unfold cstar
     have := Real.logb_neg (b := 2) (by norm_num) (by linarith : (0 : ℝ) < 1 - α)
@@ -140,7 +136,7 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
   set c := 2 * m with hc_def
   have hc2 : c / 2 = m := by omega
 
-  obtain ⟨C12, hC12, B8, hB8⟩ := exists_Eq7_13Concl c ε₀ γ (κx / 2) hε₀0 hγ0 (by positivity)
+  obtain ⟨C12, -, B8, hB8⟩ := exists_Eq7_13Concl c ε₀ γ (κx / 2) hε₀0 hγ.1 (by positivity)
   set L := Real.logb 2 C12 with hL
   obtain ⟨B1, hB1⟩ := num_half L
   obtain ⟨B2, hB2⟩ := num_log (2 * (Λ + 4 * ν) * (|L| + cs + Λ + 1)) ν hν0
@@ -444,7 +440,7 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
         apply hiS
         rw [hSg, Finset.mem_filter]
         refine ⟨hiG, ?_⟩
-        exact eq7_14_of_good hHyp hα0 (by linarith only [hα1]) hγ0 hκ0 hκ1.le hε₀0 hω0 hC12 hcB
+        exact eq7_14_of_good hHyp hα0 (by linarith only [hα1]) hcB
           hB1n (by linarith only [hA]) (hL8 Ω) hB4' hr hf hf' hjJ.le hR hsepx (θW ζ) (θZ ζ) hiG h1 h2 h3 h4 h5 h6
       exact (Nat.cast_le.2 (Finset.card_le_card hsub)).trans hζ1
     have hcov' : ∀ E : Finset ℕ, (∀ p ∈ E, p + B ≤ n f) →
@@ -467,13 +463,13 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
             mul_le_mul_of_nonneg_left h2 h1
         _ = 2 * (Λ + 4 * ν) * (|L| + cs + Λ + 1) * (1 + 14 * Real.logb 2 B) := by ring
         _ ≤ ν * B := hB2'
-    have hfin := cover_arith G Sg (Finset.filter_subset _ _) (n f) B hGn F
+    have hfin := cover_arith G Sg (n f) B hGn F
       (fun i i' hii' _ => fij_mono hσ x y S (θW ζ j) c j hf hii')
       (fij_nonneg hσ hHyp.total x y S (θW ζ j) c j 0 f) hcs.le (by linarith only [hΛ]) hν0.le
       hK0.le
       (fun s hs => (Finset.mem_filter.1 hs).2) hbad hG hcov' haΛ hνg (le_of_eq hηΛ) hB1'
       hB2'' hB1n
-    exact hfin.trans (fij_le_R hσ x y S n hHyp.x_mem hHyp.S_mem (by linarith only [hA]) (θW ζ j)
+    exact hfin.trans (fij_le_R hσ x y S n (by linarith only [hA]) (θW ζ j)
       c j hf hζ2)
 
 end Prop7_1

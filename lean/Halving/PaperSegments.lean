@@ -121,7 +121,7 @@ theorem selectedSegmentEnds_properties (M : TreeModel) (σ : SegPar) (hK : 0 < �
     rw [hsum, PathData.uncov, hitv] at hb
     exact hb
 
-theorem paper_windows :
+theorem Proof.paper_windows :
     ∃ (Nf : ℕ → ℕ) (F : ∀ m, FlagSetup (Nf m)),
       (∀ᶠ m : ℕ in atTop, (F m).m = m ∧ Nf m = m ^ 10 ∧
         PairGeneric (F m).x (F m).y ∧ (∀ i, 0 < (F m).x i ∧ (F m).x i < 1) ∧
@@ -142,7 +142,7 @@ theorem selection_of_count (M : TreeModel) {lam0 α γ g0 g Λ : ℝ} {r K B : �
   apply div_le_div_of_nonneg_right _ (by positivity)
   exact hcount
 
-theorem paper_segments (hd : dExp < 1)
+theorem Proof.paper_segments (hd : dExp < 1)
     (Nf : ℕ → ℕ) (F : ∀ m, FlagSetup (Nf m))
     (hF : ∀ᶠ m : ℕ in atTop, (F m).m = m ∧ Nf m = m ^ 10 ∧
       PairGeneric (F m).x (F m).y ∧ (∀ i, 0 < (F m).x i ∧ (F m).x i < 1) ∧

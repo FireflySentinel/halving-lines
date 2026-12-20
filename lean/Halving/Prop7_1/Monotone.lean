@@ -4,9 +4,6 @@ public import Halving.Prop7_1.Defs
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -16,7 +13,7 @@ namespace Prop7_1
 
 open Finset
 
-variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
+variable {Ω : Type} [Fintype Ω]
 
 namespace Mono
 
@@ -81,7 +78,7 @@ theorem fij_nonneg {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (hσ1 : ∑ f, σ
   linarith
 
 theorem fij_le_R {σ : Ω → ℝ} (hσ : ∀ f, 0 ≤ σ f) (x y S : Ω → ℝ) (n : Ω → ℕ)
-    (hx : ∀ f, 0 ≤ x f ∧ x f < 1) (hS : ∀ f, 0 ≤ S f ∧ S f < 1) {A : ℝ} (hA : 0 ≤ A)
+    {A : ℝ} (hA : 0 ≤ A)
     (θWj : ℝ) (c j : ℕ) {f : Ω} (hf : σ f ≠ 0)
     (hint : Covariance.Interior θWj (2 ^ ((c : ℤ) - n f - j)) ((A + 2) / 2 ^ c) (Wv x y S j f)) :
     fij x y S σ θWj c j (n f) f ≤ -Real.logb 2 (Covariance.mass σ (Rset x y S n A j f)) := by

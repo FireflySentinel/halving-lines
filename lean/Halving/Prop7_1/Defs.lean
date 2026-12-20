@@ -11,9 +11,6 @@ public import Halving.Prop7_1.CoverAbstract
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -23,7 +20,7 @@ namespace Prop7_1
 
 open Finset
 
-variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
+variable {Ω ρ : Type} [Fintype Ω]
 
 section Data
 

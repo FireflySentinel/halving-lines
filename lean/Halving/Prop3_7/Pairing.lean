@@ -5,9 +5,6 @@ public import Halving.Prop3_7.LabelExclusion
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical

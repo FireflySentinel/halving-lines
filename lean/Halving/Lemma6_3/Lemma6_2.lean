@@ -5,9 +5,6 @@ public import Halving.Lemma6_3.Defs
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical

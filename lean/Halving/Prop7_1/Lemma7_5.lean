@@ -4,9 +4,6 @@ public import Halving.Prop7_1.Defs
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -16,7 +13,7 @@ namespace Prop7_1
 
 open Finset
 
-variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
+variable {Ω ρ : Type} [Fintype Ω]
 
 namespace L75
 
@@ -77,6 +74,7 @@ theorem scell_of_Sn {i : ℕ} {f f' : Ω} (h : Sn S i f = Sn S i f') :
   unfold scell
   rw [dcell_eq_Sn hH, dcell_eq_Sn hH, h]
 
+omit [Fintype Ω] in
 theorem lV_nest (θZ : ℕ → ℝ) (B i j : ℕ) {f f' : Ω}
     (h : lV x y S θZ B i (j + 1) f = lV x y S θZ B i (j + 1) f') :
     lV x y S θZ B i j f = lV x y S θZ B i j f' := by
@@ -88,6 +86,7 @@ theorem lV_nest (θZ : ℕ → ℝ) (B i j : ℕ) {f f' : Ω}
   rw [e] at h3
   exact gc_nest h3
 
+omit [Fintype Ω] in
 theorem lR_nest (θZ : ℕ → ℝ) (B c k i j : ℕ) {f f' : Ω}
     (h : lR x y S θZ B c k i (j + 1) f = lR x y S θZ B c k i (j + 1) f') :
     lR x y S θZ B c k i j f = lR x y S θZ B c k i j f' := by
@@ -145,9 +144,11 @@ theorem card_balanced (I : ℕ) (f : Ω) :
 def sP (S : Ω → ℝ) (B : ℕ) (p : ℕ × ℕ) (f : Ω) : ℕ :=
   if p.2 ≤ p.1 + B then Sn S p.2 f else 0
 
+omit [Fintype Ω] in
 theorem sP_eq {B k i : ℕ} (h : i ≤ k + B) : sP S B (k, i) = Sn S i := by
   funext f; simp only [sP, ite_eq_left h]
 
+omit [Fintype Ω] in
 theorem sP_vals (B : ℕ) (p : ℕ × ℕ) (f : Ω) :
     ∃ Tv : Finset ℕ, Tv.card ≤ 2 ^ B ∧ ∀ f', Sn S p.1 f' = Sn S p.1 f →
       sP S B p f' ∈ Tv := by

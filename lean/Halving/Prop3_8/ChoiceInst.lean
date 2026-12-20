@@ -4,9 +4,6 @@ public import Halving.Prop3_8.ChoiceCases
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -21,7 +18,6 @@ theorem horizontal_bounds_step
     (hnextS : NextSegStmt)
     (hrposS : RposStmt)
     (hnearS : NearStmt)
-    (hevS : EvStmt)
     (hdepth : DepthStmt)
     (hd0 : 0 < dExp)
     (hβ0 : 0 < 1 - dExp)
@@ -58,7 +54,6 @@ theorem horizontal_bounds_step
     (hη1b : η1 ≤ 1 / 4)
     (hτ : τ = η1 / 9)
     (hζ0 : 0 < ζ)
-    (hη10 : 0 < η1)
     (hτ0 : 0 < τ)
     {Cv' : ℝ}
     (hCv' : Cv' = (1 + 2 / (1 - dExp)) * (1 + 2 * Cs) * (Cc + 1))
@@ -90,7 +85,6 @@ theorem horizontal_bounds_step
     (hκx1 : κx ≤ 1 / 2)
     {ε71 CB : ℝ}
     (hε71 : ε71 = ζ / (6 * Cc * (1 + Cs)))
-    (hε710 : 0 < ε71)
     (hCB : 0 ≤ CB)
     {D0 : ℝ}
     (hD0 : ∀ {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] (π : Proc N Φ C) (hH : π.Hyp)
@@ -215,19 +209,19 @@ theorem horizontal_bounds_step
     rw [hEB]
     exact add_nonneg (add_nonneg (div_nonneg (abs_nonneg _) hq0.le) (abs_nonneg _)) (abs_nonneg _)
   subst hct hν_def hCv' hLc hEB hQ1
-  have hBounds (t : Tail n) := horizontal_bounds_inst hd hnextS hrposS hnearS hevS MM ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩
+  have hBounds (t : Tail n) := horizontal_bounds_inst hd hnextS hrposS hnearS MM ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩
     ⟨A, Cc, b0, δ * K, R, ND + Jx, κ, fun l => if h : l < n then t ⟨l, h⟩ else 0⟩ κx ND n hm2 hNup hL0
-    (hpt0_of MM hm2 hNlow hbm1 (δK := δ * K) (by linarith only [hLδ])) hε520.le hη0.le h52m hJm hg0
+    (hpt0_of MM hm2 hNlow hbm1 (δK := δ * K) (by linarith only [hLδ])) hε520.le hη0.le h52m hJm (g0 := g0)
     hnM hCs0.le hnCs' hA4 hb0 hb1 hC7 hδ0 rfl hR1 (show ND ≤ ND + Jx by omega) hκ0 hκ1 hκx0 hκx1
     (fun ω hH l g => hND _ _ rfl rfl hb1 hH l g) hq1 hCq hCv hC8 (fun ω hH => hRd MM _ _ rfl hH) hC12
     (fun ω => hpaths MM _ _ rfl) hc2 hc3 hc5 hαE (fun ω hH => hL62 MM _ _ rfl hH)
     (fun ω hH => hD0 (C := ℕ × ℤ) _ hH αE rfl rfl rfl (hGP MM _ rfl rfl rfl rfl)
       (Dsc_ge _ hδK0 kK12))
     (Λ := Λ) (ε71 := ε71) (CB := CB) ho hα (by linarith only [hα12]) hg1 (zero_le_one.trans hΛ₀1)
-    (mul_le_mul_of_nonneg_right hδν hKr.le) (c_hΛ0 hΛ hν hCc0) (c_hΛ hΛ hδ1 hCc0 hKr) hP hε710.le
+    (mul_le_mul_of_nonneg_right hδν hKr.le) (c_hΛ0 hΛ hν hCc0) (c_hΛ hΛ hδ1 hCc0 hKr) hP
     hCB (s := s) (x := (1 - dExp) * MM.L2 / 32) (τ := τ) (η1 := η1) (η2 := η1) (ζ := ζ)
-    (by positivity) hτ0.le hη10.le (c_hc1 hs4 F1 F2 hβL hβL0)
-    (c_hc2 hd hn0 hs0 hCc0 hδK0 hL0' hϑ0 hq1q hϑ1 hε52a F1 F2 F3' hs3 hd0.le) hCbig
+    (by positivity) (c_hc1 hs4 F1 F2 hβL hβL0)
+    (c_hc2 hd hn0 hs0 hCc0 hδK0 hL0' hϑ0 hq1q hϑ1 hε52a F1 F2 F3' hs3) hCbig
     (c_hthr hc2 hCc0 hct0 hKr hδb) (mul_pos hct0 hKr)
     (c_hq' hd hL0' hϑ0 hWeq hq1q hη2 hϑ2) (c_he1 hd0 hβ0 hL0 hWeq hε52b hη3 hs2)
     (c_he2 hnCs' hKr hL0' hWeq kK3) (c_heB hEB0 hnCs' hKr hL0' hWeq kK4)
@@ -236,7 +230,7 @@ theorem horizontal_bounds_step
     (c_he4b hn0 hnCs' hKr hL0' hWeq hc3 hCc0 hδ0 hαE hct0 hτ0 hρD0 hLc3 kK7 hc'' kK8)
     (c_he4c hκ0 hκ1 hc3 hC7 hCs0 hτ0 hkκ hJxκ hθκ)
     (c_he4d hc3 hCc0 hKr hαE hct0 hCv'0 hδc) (c_he5 hn0 hnCs' hKr hL0' hWeq kK9)
-    (c_hτη hτ) (c_hsmall hβ0 hL0 hKr hn0 hnCs' hCs0 hδ0 hg0 hρD0 hη0 hWeq hs1 hη4 hη1a)
+    (c_hτη hτ) (c_hsmall hβ0 hL0 hKr hnCs' hCs0 hδ0 hg0 hρD0 hη0 hWeq hs1 hη4 hη1a)
     (c_hu1 hκx0 hκx1 hCc0 hCs0 hζ0 hkx hJxx hθx) (c_hu2 hCc0 hCs0 hkν kK10)
     (c_hu3 hCc0 hCv'0 hν hKr hDb hρDδ hδd) (c_hu4 hCc0 hCs0 hζ0 hε71) hu5
     (c_hu6 hρD0 hKr hζ0 hDb kK11) (c_hη13 hτ hη1b)

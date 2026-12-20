@@ -4,13 +4,11 @@ public import Halving.Likelihood.Separation
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace Halving.Likelihood
 
 open Finset
 
-variable {Ω : Type*} [Fintype Ω]
+variable {Ω : Type*}
 
 section Restrict
 
@@ -19,6 +17,8 @@ noncomputable def restr (μ : Ω → ℝ) (E : Ω → Prop) : Ω → ℝ := fun 
 theorem restr_nonneg {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (E : Ω → Prop) (ω : Ω) :
     0 ≤ restr μ E ω :=
   mul_nonneg (hμ ω) (ind_nonneg E ω)
+
+variable [Fintype Ω]
 
 theorem mass_restr (μ : Ω → ℝ) (E F : Ω → Prop) :
     mass (restr μ E) F = mass μ (fun x => E x ∧ F x) := by
@@ -161,6 +161,8 @@ theorem mass_ratioExc_restrict_le {γ δ κ : Type*} {μ : Ω → ℝ} (hμ : �
 end Restrict
 
 section Counting
+
+variable [Fintype Ω]
 
 open Classical in
 theorem sum_mass_le_count {ι : Type*} (I : Finset ι) {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω)

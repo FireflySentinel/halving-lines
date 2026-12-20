@@ -8,8 +8,6 @@ public import Halving.Likelihood.Count
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace Halving.Likelihood
 
 open Finset

@@ -5,9 +5,6 @@ public import Halving.Prop3_8.Hyp
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -60,7 +57,7 @@ theorem u_bounds (d : ℕ) (k : ℤ) (r : ℕ) (f : M.Φ) {kF : ℤ}
   · rw [sub_le_iff_le_add, div_le_iff₀ hP]; linarith
   · rw [lt_sub_iff_add_lt, lt_div_iff₀ hP]; linarith
 
-theorem mass_bound {l : ℕ} {g : M.Φ} {a : ℝ} (ha : 0 ≤ a) (U : Set ℝ) (t : Finset M.Φ)
+theorem mass_bound {l : ℕ} {g : M.Φ} {a : ℝ} (U : Set ℝ) (t : Finset M.Φ)
     (hm : a * M.T.cmP M.pt (dpt M σ (l + 1) g) g ≤ M.T.mass t)
     (ht : ∀ f ∈ t, f ∈ M.T.cellP M.pt (dpt M σ (l + 1) g) g ∧
       (M.F.flagSlope f.1 - scA M (cF M σ (l + 1) g)) / wcA (cF M σ (l + 1) g) ∈ U)
@@ -122,7 +119,6 @@ theorem hGood_holds : Prop3_8.HGood := by
       U = Set.Icc ((kL : ℝ) / 2 ^ (r0 + 1) - k) (((kL : ℝ) + 1) / 2 ^ (r0 + 1) - k) := ⟨_, rfl⟩
   obtain ⟨U2, hU2⟩ : ∃ U : Set ℝ,
       U = Set.Icc ((kR : ℝ) / 2 ^ (r0 + 1) - k) (((kR : ℝ) + 1) / 2 ^ (r0 + 1) - k) := ⟨_, rfl⟩
-  have hmin : 0 ≤ min α 1 := (lt_min hα one_pos).le
   have hcm : 0 ≤ M.T.cmP M.pt (dpt M σ (l + 1) g) g := (M.T.cmP_pos M.pt _ g).le
   refine ⟨U1, U2, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hU1]
@@ -147,7 +143,7 @@ theorem hGood_holds : Prop3_8.HGood := by
         ((kR : ℝ) / 2 ^ (r0 + 1) - k) - (((kL : ℝ) + 1) / 2 ^ (r0 + 1) - k) := by ring
     rw [abs_sub_comm]
     exact le_trans (by linarith) (le_abs_self _)
-  · refine mass_bound hmin U1 _ ((mul_le_mul_of_nonneg_right (min_le_left α 1) hcm).trans hmL)
+  · refine mass_bound U1 _ ((mul_le_mul_of_nonneg_right (min_le_left α 1) hcm).trans hmL)
       ?_ _ _ ?_ ?_
     · intro f hf
       rw [mem_filter_any] at hf
@@ -162,7 +158,7 @@ theorem hGood_holds : Prop3_8.HGood := by
     · intro f hf
       rw [mem_filter_any]
       exact ⟨Finset.mem_univ f, hf⟩
-  · refine mass_bound hmin U2 _ ((mul_le_mul_of_nonneg_right (min_le_left α 1) hcm).trans hmR)
+  · refine mass_bound U2 _ ((mul_le_mul_of_nonneg_right (min_le_left α 1) hcm).trans hmR)
       ?_ _ _ ?_ ?_
     · intro f hf
       rw [mem_filter_any] at hf

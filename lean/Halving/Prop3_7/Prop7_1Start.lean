@@ -5,9 +5,6 @@ public import Halving.Prop7_1
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -36,11 +33,11 @@ def P71Concl (α γ gg κx A Λ ε : ℝ) (r0 B : ℕ) (CB : ℝ) (K : ℕ) : Pr
     ∃ (E : Set Ω) (X : Ω → Finset ℕ), P71Body α γ gg κx A Λ ε r0 B CB K σ P x y S n balanced E X
 
 theorem exists_P71Concl {α γ gg κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : α ≤ 1 / 2)
-    (hγ0 : 0 < γ) (hγ1 : γ < 1) (hr0 : 1 ≤ r0) (hg0 : 0 < gg) (hg1 : gg < 1) (hκ0 : 0 < κx)
+    (hγ0 : 0 < γ) (hγ1 : γ < 1) (hg0 : 0 < gg) (hg1 : gg < 1) (hκ0 : 0 < κx)
     (hκ1 : κx < 1) (hA : 1 ≤ A) (hΛ : 1 ≤ Λ) (hε : 0 < ε) :
     ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∃ CB : ℝ, ∃ K₀ : ℕ, ∀ K : ℕ, K₀ ≤ K →
       P71Concl α γ gg κx A Λ ε r0 B CB K := by
-  obtain ⟨B₀, h⟩ := Prop7_1.prop7_1 hα0 hα1 hγ0 hγ1 hr0 hg0 hg1 hκ0 hκ1 hA hΛ hε
+  obtain ⟨B₀, h⟩ := Prop7_1.prop7_1 (r0 := r0) hα0 hα1 ⟨hγ0, hγ1⟩ ⟨hg0, hg1⟩ ⟨hκ0, hκ1⟩ hA hΛ hε
   refine ⟨B₀, fun B hB => ?_⟩
   obtain ⟨CB, K₀, hK⟩ := h B hB
   refine ⟨CB, K₀, fun K hK' => ?_⟩
@@ -155,18 +152,18 @@ theorem sum_σ (hμ : ∀ g, 0 < d.μ g) (g₀ : Φ) :
   exact (Finset.sum_subtype (univ.filter (fun g => d.hist g = d.hist g₀)) (fun g => by simp)
     d.μ).symm
 
-theorem sum_hm (hμ : ∀ g, 0 < d.μ g) : ∑ h ∈ univ.image d.hist, d.hm h = ∑ g, d.μ g := by
+theorem sum_hm : ∑ h ∈ univ.image d.hist, d.hm h = ∑ g, d.μ g := by
   unfold hm
   exact sum_fiberwise_of_maps_to (fun g _ => mem_image_of_mem d.hist (mem_univ g)) d.μ
 
 theorem sum_Eg_le (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0 < d.μ g)
-    (hy : ∀ g, d.Hy (d.hist g) K) (hε : 0 ≤ ε) :
+    (hy : ∀ g, d.Hy (d.hist g) K) :
     ∑ g, d.μ g * (if d.Eg hP g then (1 : ℝ) else 0) ≤ ε * ∑ g, d.μ g := by
   have e := d.sum_by_hist hμ (fun h f => if f ∈ (d.EX hP h).1 then (1 : ℝ) else 0)
   have e0 : ∑ g, d.μ g * (if d.Eg hP g then (1 : ℝ) else 0) =
       ∑ g, d.μ g * (fun h (f : d.Om h) => if f ∈ (d.EX hP h).1 then (1 : ℝ) else 0)
         (d.hist g) ⟨g, rfl⟩ := rfl
-  rw [e0, e, ← sum_hm d hμ, mul_sum]
+  rw [e0, e, ← sum_hm d, mul_sum]
   refine sum_le_sum fun h hh => ?_
   obtain ⟨g₀, -, rfl⟩ := mem_image.1 hh
   have hs := (d.EX_spec hP (d.hist g₀) (hy g₀)).1
@@ -180,12 +177,12 @@ theorem sum_Eg_le (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0
   · rw [ite_eq_right hf, Set.indicator_of_notMem hf, mul_zero]
 
 theorem sum_Xg_le (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0 < d.μ g)
-    (hy : ∀ g, d.Hy (d.hist g) K) (hCB : 0 ≤ CB) :
+    (hy : ∀ g, d.Hy (d.hist g) K) :
     ∑ g, d.μ g * ((d.Xg hP g).card : ℝ) ≤ CB * ∑ g, d.μ g := by
   have e := d.sum_by_hist hμ (fun h f => (((d.EX hP h).2 f).card : ℝ))
   have e0 : ∑ g, d.μ g * ((d.Xg hP g).card : ℝ) =
       ∑ g, d.μ g * (fun h (f : d.Om h) => (((d.EX hP h).2 f).card : ℝ)) (d.hist g) ⟨g, rfl⟩ := rfl
-  rw [e0, e, ← sum_hm d hμ, mul_sum]
+  rw [e0, e, ← sum_hm d, mul_sum]
   refine sum_le_sum fun h hh => ?_
   obtain ⟨g₀, -, rfl⟩ := mem_image.1 hh
   have hs := (d.EX_spec hP (d.hist g₀) (hy g₀)).2.1
@@ -262,18 +259,18 @@ theorem Xset37_ss (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (T : Segments.F
 
 theorem Eset37_mass (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (π : Proc N Φ C)
     (T : Segments.FlagTree Φ) (dep : C → ℕ) (lam0 : ℝ) (l : ℕ)
-    (hy : ∀ g, (sdOf π l T dep lam0).Hy (π.hist l g) K) (hε : 0 ≤ ε) :
+    (hy : ∀ g, (sdOf π l T dep lam0).Hy (π.hist l g) K) :
     ∑ g, π.μ g * (if Eset37 hP T dep lam0 π l g then (1 : ℝ) else 0) ≤ ε := by
-  have := (sdOf π l T dep lam0).sum_Eg_le hP π.μ_pos hy hε
+  have := (sdOf π l T dep lam0).sum_Eg_le hP π.μ_pos hy
   have e : ∑ g, (sdOf π l T dep lam0).μ g = 1 := π.μ_sum
   rw [e, mul_one] at this
   exact this
 
 theorem Xset37_mass (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (π : Proc N Φ C)
     (T : Segments.FlagTree Φ) (dep : C → ℕ) (lam0 : ℝ) (l : ℕ)
-    (hy : ∀ g, (sdOf π l T dep lam0).Hy (π.hist l g) K) (hCB : 0 ≤ CB) :
+    (hy : ∀ g, (sdOf π l T dep lam0).Hy (π.hist l g) K) :
     ∑ g, π.μ g * ((Xset37 hP T dep lam0 π l g).card : ℝ) ≤ CB := by
-  have := (sdOf π l T dep lam0).sum_Xg_le hP π.μ_pos hy hCB
+  have := (sdOf π l T dep lam0).sum_Xg_le hP π.μ_pos hy
   have e : ∑ g, (sdOf π l T dep lam0).μ g = 1 := π.μ_sum
   rw [e, mul_one] at this
   exact this

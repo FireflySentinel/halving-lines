@@ -4,28 +4,16 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace Halving.Likelihood
 
 open Finset
 
 section Basic
 
-variable {Ω : Type*} [Fintype Ω]
+variable {Ω : Type*}
 
 open Classical in
 noncomputable def ind (E : Ω → Prop) (ω : Ω) : ℝ := if E ω then 1 else 0
-
-def ex (μ : Ω → ℝ) (f : Ω → ℝ) : ℝ := ∑ ω, μ ω * f ω
-
-noncomputable def mass (μ : Ω → ℝ) (E : Ω → Prop) : ℝ := ex μ (ind E)
-
-noncomputable def amass {β : Type*} (μ : Ω → ℝ) (g : Ω → β) (ω : Ω) : ℝ :=
-  mass μ (fun y => g y = g ω)
-
-noncomputable def cavg {β : Type*} (μ : Ω → ℝ) (g : Ω → β) (f : Ω → ℝ) (ω : Ω) : ℝ :=
-  ex μ (fun x => ind (fun y => g y = g ω) x * f x) / amass μ g ω
 
 def Meas {β γ : Type*} (g : Ω → β) (F : Ω → γ) : Prop := ∀ ω ω', g ω = g ω' → F ω = F ω'
 
@@ -48,6 +36,47 @@ theorem ind_mono {E E' : Ω → Prop} (h : ∀ ω, E ω → E' ω) (ω : Ω) : i
 theorem ind_and (E E' : Ω → Prop) (ω : Ω) :
     ind (fun x => E x ∧ E' x) ω = ind E ω * ind E' ω := by
   by_cases h : E ω <;> by_cases h' : E' ω <;> simp [ind, h, h']
+
+section MeasurablePredicates
+
+variable {β : Type*}
+
+theorem Meas.trans {γ δ : Type*} {G : Ω → γ} {g : Ω → β} {F : Ω → δ}
+    (h1 : Meas G g) (h2 : Meas g F) : Meas G F :=
+  fun ω ω' e => h2 ω ω' (h1 ω ω' e)
+
+theorem Meas.refl (g : Ω → β) : Meas g g := fun _ _ e => e
+
+theorem meas_ind {G : Ω → β} {E : Ω → Prop} (h : Meas G E) : Meas G (ind E) := by
+  intro ω ω' e
+  by_cases hE : E ω
+  · rw [ind_pos hE, ind_pos (Eq.mp (h ω ω' e) hE)]
+  · rw [ind_neg hE, ind_neg (fun h' => hE (Eq.mpr (h ω ω' e) h'))]
+
+theorem meas_prop_of {γ : Type*} {G : Ω → β} {F : Ω → γ} (h : Meas G F) (Q : γ → Prop) :
+    Meas G (fun ω => Q (F ω)) := by
+  intro ω ω' e
+  simp only [h ω ω' e]
+
+theorem meas_nest {γ : Type*} {g : ℕ → Ω → γ} (hnest : ∀ j, Meas (g (j+1)) (g j))
+    {j j' : ℕ} (h : j ≤ j') : Meas (g j') (g j) := by
+  induction h with
+  | refl => exact Meas.refl _
+  | step _ ih => exact fun ω ω' e => ih ω ω' (hnest _ ω ω' e)
+
+end MeasurablePredicates
+
+variable [Fintype Ω]
+
+def ex (μ : Ω → ℝ) (f : Ω → ℝ) : ℝ := ∑ ω, μ ω * f ω
+
+noncomputable def mass (μ : Ω → ℝ) (E : Ω → Prop) : ℝ := ex μ (ind E)
+
+noncomputable def amass {β : Type*} (μ : Ω → ℝ) (g : Ω → β) (ω : Ω) : ℝ :=
+  mass μ (fun y => g y = g ω)
+
+noncomputable def cavg {β : Type*} (μ : Ω → ℝ) (g : Ω → β) (f : Ω → ℝ) (ω : Ω) : ℝ :=
+  ex μ (fun x => ind (fun y => g y = g ω) x * f x) / amass μ g ω
 
 theorem ex_add (μ f g : Ω → ℝ) : ex μ (fun ω => f ω + g ω) = ex μ f + ex μ g := by
   simp [ex, mul_add, Finset.sum_add_distrib]
@@ -100,32 +129,9 @@ theorem cavg_congr (μ : Ω → ℝ) (g : Ω → β) (f : Ω → ℝ) {ω ω' : 
     cavg μ g f ω = cavg μ g f ω' := by
   unfold cavg amass; rw [h]
 
-theorem Meas.trans {γ δ : Type*} {G : Ω → γ} {g : Ω → β} {F : Ω → δ}
-    (h1 : Meas G g) (h2 : Meas g F) : Meas G F :=
-  fun ω ω' e => h2 ω ω' (h1 ω ω' e)
-
-theorem Meas.refl (g : Ω → β) : Meas g g := fun _ _ e => e
-
 theorem meas_cavg {γ : Type*} {G : Ω → γ} {g : Ω → β} (h : Meas G g) (μ f : Ω → ℝ) :
     Meas G (cavg μ g f) :=
   fun ω ω' e => cavg_congr μ g f (h ω ω' e)
-
-theorem meas_ind {G : Ω → β} {E : Ω → Prop} (h : Meas G E) : Meas G (ind E) := by
-  intro ω ω' e
-  by_cases hE : E ω
-  · rw [ind_pos hE, ind_pos (Eq.mp (h ω ω' e) hE)]
-  · rw [ind_neg hE, ind_neg (fun h' => hE (Eq.mpr (h ω ω' e) h'))]
-
-theorem meas_prop_of {γ : Type*} {G : Ω → β} {F : Ω → γ} (h : Meas G F) (Q : γ → Prop) :
-    Meas G (fun ω => Q (F ω)) := by
-  intro ω ω' e
-  simp only [h ω ω' e]
-
-theorem meas_nest {γ : Type*} {g : ℕ → Ω → γ} (hnest : ∀ j, Meas (g (j+1)) (g j))
-    {j j' : ℕ} (h : j ≤ j') : Meas (g j') (g j) := by
-  induction h with
-  | refl => exact Meas.refl _
-  | step _ ih => exact fun ω ω' e => ih ω ω' (hnest _ ω ω' e)
 
 theorem le_amass {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) (g : Ω → β) (ω : Ω) : μ ω ≤ amass μ g ω :=
   le_mass hμ (E := fun y => g y = g ω) rfl
@@ -226,7 +232,7 @@ end Basic
 
 section Crossing
 
-variable {Ω : Type*} [Fintype Ω]
+variable {Ω : Type*}
 
 def First (P : ℕ → Ω → Prop) (j : ℕ) (ω : Ω) : Prop := P j ω ∧ ∀ j' < j, ¬ P j' ω
 open Classical in
@@ -255,12 +261,6 @@ theorem sum_ind_first (P : ℕ → Ω → Prop) (N : ℕ) (ω : Ω) :
     intro hf
     exact h ⟨j, Nat.lt_succ_iff.mp (Finset.mem_range.mp hj), hf.1⟩
 
-theorem sum_mass_first (μ : Ω → ℝ) (P : ℕ → Ω → Prop) (N : ℕ) :
-    ∑ j ∈ range (N+1), mass μ (First P j) = mass μ (fun ω => ∃ j ≤ N, P j ω) := by
-  unfold mass
-  rw [← ex_sum]
-  exact ex_congr fun ω => sum_ind_first P N ω
-
 theorem meas_first {γ : Type*} {G : Ω → γ} {P : ℕ → Ω → Prop} {j : ℕ}
     (h : ∀ j' ≤ j, Meas G (P j')) : Meas G (First P j) := by
   intro ω ω' e
@@ -271,6 +271,14 @@ theorem meas_first {γ : Type*} {G : Ω → γ} {P : ℕ → Ω → Prop} {j : �
     exact ⟨Eq.mp (hP j le_rfl) h1, fun j' hj' hp => h2 j' hj' (Eq.mpr (hP j' hj'.le) hp)⟩
   · rintro ⟨h1, h2⟩
     exact ⟨Eq.mpr (hP j le_rfl) h1, fun j' hj' hp => h2 j' hj' (Eq.mp (hP j' hj'.le) hp)⟩
+
+variable [Fintype Ω]
+
+theorem sum_mass_first (μ : Ω → ℝ) (P : ℕ → Ω → Prop) (N : ℕ) :
+    ∑ j ∈ range (N+1), mass μ (First P j) = mass μ (fun ω => ∃ j ≤ N, P j ω) := by
+  unfold mass
+  rw [← ex_sum]
+  exact ex_congr fun ω => sum_ind_first P N ω
 
 theorem mass_low_le {μ : Ω → ℝ} (hμ : ∀ ω, 0 ≤ μ ω) {f : Ω → ℝ} (hf : ∀ ω, 0 ≤ f ω)
     {γ δ : Type*} (g : ℕ → Ω → γ) (hnest : ∀ j, Meas (g (j+1)) (g j))

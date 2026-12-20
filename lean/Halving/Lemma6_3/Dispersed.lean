@@ -4,9 +4,6 @@ public import Halving.Lemma6_3.Defs
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -81,7 +78,7 @@ theorem axis_sep {o W κ u u' : ℝ} (hW : 0 < W) (j : ℕ) (a : ℤ)
         linarith
       · rw [ite_eq_right (not_lt.2 h1), ite_eq_right h2] at hne; exact hne rfl
 
-variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
+variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type}
 
 theorem cellAt_far (π : Proc N Φ C) {l : ℕ} {h : C × List (SegRec N)} {c : C} {v : ℤ} {j : ℕ}
     {p p0 : Fin N} (hW : 0 < rootW h) (hHt : 0 < π.rootH h c)
@@ -129,6 +126,8 @@ theorem Yof_eq (π : Proc N Φ C) (c : C) (p0 : Fin N) {w : ℝ} (hw : w ≠ 0) 
       ((π.x (π.P f) - π.x p0) / w) - (π.sy c (π.P f) - π.sy c p0) / (π.wc c * w)) := by
   unfold Yof Proc.sy
   field_simp; ring
+
+variable [DecidableEq C]
 
 theorem mem_class (π : Proc N Φ C) (l : ℕ) (g g' : Φ) :
     g' ∈ hAt π.model (l + 1) g ↔ π.hist (l + 1) g' = π.hist (l + 1) g :=

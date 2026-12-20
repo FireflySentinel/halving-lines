@@ -1,12 +1,8 @@
 module
 
 public import Halving.Prop3_8.Hyp
-public import Halving.Prop3_7.VerticalInfo
 
 @[expose] public section
-
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 noncomputable section
 
@@ -355,7 +351,7 @@ theorem bMid_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (g : �
   · rw [ite_eq_left hc]
     have hnear : Boundary.NearBdry π.κ (gshift π l (π.hist l g)) j
         (zN π l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)) :=
-      nearBdry_of_farB π l (π.hist l g) (π.cOf l g) (π.vOf l g) j (π.P g) (π.rootW_pos hg)
+      nearBdry_of_nearMid π l (π.hist l g) (π.cOf l g) (π.vOf l g) j (π.P g) (π.rootW_pos hg)
         (π.rootH_pos hg) hc.2
     have hgs : gshift π l (π.hist l g) =
         nshift (π.J + 1) (svec ((π.θ l (π.hist l g)).1, (π.θ l (π.hist l g)).2.1)) := rfl
@@ -412,10 +408,6 @@ theorem near_holds : NearStmt := by
   linarith
 
 end Near
-
-theorem ev_holds : EvStmt := by
-  intro N Φ _ C _ π l g
-  exact Prop3_7.vInfo_eq_vl π l g
 
 end Prop3_8
 end Halving

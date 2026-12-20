@@ -4,9 +4,6 @@ public import Halving.Prop7_1.Defs
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -16,7 +13,7 @@ namespace Prop7_1
 
 open Finset
 
-variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
+variable {Ω : Type}
 
 namespace L73
 
@@ -165,7 +162,7 @@ theorem sum3_rot {α β γ : Type*} (s : Finset α) (t : Finset β) (u : Finset 
 end L73
 
 open L73 in
-theorem lemma7_3 {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ} {balanced : ℕ → ℤ → Prop}
+theorem lemma7_3 {ρ : Type} [Fintype Ω] {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ} {balanced : ℕ → ℤ → Prop}
     {K : ℕ} (hH : Hyp σ P x y S n balanced K) {Λ : ℝ} (hΛ : 0 ≤ Λ) (θW θZ : ℕ → ℝ)
     (B r Imax Jmax : ℕ) :
     ∑ f, σ f * ∑ i ∈ range Imax, ∑ j ∈ range Jmax,

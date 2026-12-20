@@ -5,9 +5,6 @@ public import Halving.Packing
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -86,6 +83,7 @@ def Sm {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (L 
     (F : Θ → ℕ → Φ → ℕ → ℝ) : ℝ :=
   ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range L, ∑ j ∈ range J, F θ l g j
 
+omit [DecidableEq C] in
 theorem Sm_add5 {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (L J : ℕ)
     (a b c d e : Θ → ℕ → Φ → ℕ → ℝ) :
     Sm pθ π L J (fun θ l g j => a θ l g j + b θ l g j + c θ l g j + d θ l g j + e θ l g j) =
@@ -93,6 +91,7 @@ theorem Sm_add5 {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N 
   unfold Sm
   simp only [sum_add_distrib, mul_add]
 
+omit [DecidableEq C] in
 theorem Sm_mono {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} (hp : ∀ θ, 0 ≤ pθ θ) (π : Θ → Proc N Φ C)
     (L J : ℕ) {F G : Θ → ℕ → Φ → ℕ → ℝ} (h : ∀ θ l g j, F θ l g j ≤ G θ l g j) :
     Sm pθ π L J F ≤ Sm pθ π L J G := by
@@ -145,10 +144,10 @@ theorem Hbad_indep_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
     (hCc : ∀ θ, (π θ).Cc = Cc) (hδK : ∀ θ, (π θ).δK = δK) (hnR : ∀ θ, (π θ).nR = nR)
     (hC1 : 1 ≤ Cc) (hδ : 0 < δK) (Bd : Proc N Φ C → ℕ → Φ → Prop)
     (hinv : ∀ l (π₁ π₂ : Proc N Φ C), SameShift l π₁ π₂ → Bd π₁ l = Bd π₂ l) :
-    Hbad pθ π hH L J (fun θ l g j => Bd (π θ) l g) ≤
+    Hbad pθ π hH L J (fun θ l g _ => Bd (π θ) l g) ≤
       Cc * Rectangles.Dbar δK nR * ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range L,
         (if Bd (π θ) l g ∧ (π θ).selected l g then (1 : ℝ) else 0) := by
-  have h1 : Hbad pθ π hH L J (fun θ l g j => Bd (π θ) l g) ≤
+  have h1 : Hbad pθ π hH L J (fun θ l g _ => Bd (π θ) l g) ≤
       ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range L,
         (if Bd (π θ) l g ∧ (π θ).selected l g then (π θ).Cc * (π θ).Dsc l g else 0) := by
     unfold Hbad
@@ -197,7 +196,7 @@ theorem Hbad_indep_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
     · simp only [ite_eq_left hb]
       rw [← mul_sum, ← mul_sum, LabelExcl.sum_prD_Dh (by rw [hδK θ]; exact hδ), hδK θ, hnR θ, hCc θ]
     · simp only [ite_eq_right hb, mul_zero, sum_const_zero]
-  calc Hbad pθ π hH L J (fun θ l g j => Bd (π θ) l g)
+  calc Hbad pθ π hH L J (fun θ l g _ => Bd (π θ) l g)
       ≤ ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range L,
           (if Bd (π θ) l g ∧ (π θ).selected l g then (π θ).Cc * (π θ).Dsc l g else 0) := h1
     _ = ∑ g, ∑ l ∈ range L, ∑ θ, pθ θ * ((π θ).μ g *
@@ -368,6 +367,7 @@ theorem Hbad_rest_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Pr
         unfold ENsel
         simp only [sum_add_distrib, mul_add]
 
+omit [DecidableEq C] in
 theorem avg_seg_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C} {L : ℕ}
     (hp : ∀ θ, 0 ≤ pθ θ) (hp1 : ∑ θ, pθ θ = 1) (F : Θ → ℕ → Φ → ℝ) {c : ℝ}
     (hF : ∀ θ, ∀ l < L, ∑ g, (π θ).μ g * F θ l g ≤ c) :
@@ -382,6 +382,7 @@ theorem avg_seg_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc
         sum_le_sum fun θ _ => mul_le_mul_of_nonneg_left (h θ) (hp θ)
     _ = L * c := by rw [← sum_mul, hp1, one_mul]
 
+omit [DecidableEq C] in
 theorem ENsel_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C} {L : ℕ}
     (hp : ∀ θ, 0 ≤ pθ θ) (hp1 : ∑ θ, pθ θ = 1) : ENsel pθ π L ≤ L := by
   have := avg_seg_le (π := π) (L := L) hp hp1 (fun θ l g => if (π θ).selected l g then (1 : ℝ) else 0)
@@ -417,7 +418,7 @@ theorem prop3_7_bound {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
   have hp1 := hAvg.total
   have hνK : 0 < ν * K := mul_pos hν hK
   have hsplit := Hsum_le_split (hH := hH) hp n J (fun θ l g j => NearMid (π θ) κx l g j)
-    (fun θ l g j => BeBig (π θ) T dep ν K l g) (fun θ l g j => Eset (π θ) l g)
+    (fun θ l g _ => BeBig (π θ) T dep ν K l g) (fun θ l g _ => Eset (π θ) l g)
     (fun θ l g j => j ∈ Xset (π θ) l g)
     (fun θ l g j => Rest (π θ) T dep ν κx K Eset Xset l g j)
     (fun θ l g j h1 h2 h3 h4 => by unfold Rest; exact ⟨h1, h2, h3, h4⟩)
@@ -482,7 +483,7 @@ theorem prop3_7 {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N 
     unfold ENsel
     exact sum_nonneg fun θ _ => mul_nonneg (hp θ) (sum_nonneg fun g _ => mul_nonneg
       ((π θ).μ_pos g).le (sum_nonneg fun l _ => by split_ifs <;> norm_num))
-  have hED : EDsel pθ π n = D * ENsel pθ π n := EDsel_eq hAvg hδK hnR hδ hR
+  have hED : EDsel pθ π n = D * ENsel pθ π n := EDsel_eq hAvg hδK hnR hδ
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hCs : 0 ≤ Cs := by
     by_contra h; push Not at h; nlinarith

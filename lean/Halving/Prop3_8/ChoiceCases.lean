@@ -4,9 +4,6 @@ public import Halving.Prop3_8.ChoiceNum
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 namespace Halving
@@ -53,7 +50,7 @@ theorem c_hc2 {d L s n Cc δ K q ϑ ε52 Cq Cv C8 : ℝ} {b0 : ℕ} (hd : d < 1)
     (F1 : n * (Cc * (δ * K)) ≤ (1 - d) ^ 2 / 48 * L)
     (F2 : 2 * ((b0 : ℝ) + 1) * n ≤ (1 - d) ^ 2 / 48 * L)
     (F3' : n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) ≤ (1 - d) ^ 2 / 48 * L)
-    (hs3 : 3 * s ≤ (1 - d) ^ 2 / 48 * L) (hd0 : 0 ≤ d) :
+    (hs3 : 3 * s ≤ (1 - d) ^ 2 / 48 * L) :
     (d - 1 / q) * L + d * (n * (Cc * (δ * K) + 2 * ((b0 : ℝ) + 1)) + s)
       + ε52 * L + (n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) + (1 + 1 / q) * s)
       ≤ (1 - d) * ((1 - (1 + d) / 2) * L / 4) := by
@@ -262,7 +259,7 @@ theorem c_he5 {L K n Cs τ ρD Db Cv : ℝ} (hn0 : 0 ≤ n) (hn : n ≤ Cs * (L 
   linarith only [h1, h2, mul_comm n (|Real.logb 2 Cv|)]
 
 theorem c_hsmall {d L K n Cs δ s η η1 g0 ρD Db : ℝ} (hβ0 : 0 < 1 - d) (hL0 : 0 < L)
-    (hK : 0 < K) (hn0 : 0 ≤ n) (hn : n ≤ Cs * (L / K)) (hCs0 : 0 < Cs) (hδ0 : 0 < δ)
+    (hK : 0 < K) (hn : n ≤ Cs * (L / K)) (hCs0 : 0 < Cs) (hδ0 : 0 < δ)
     (hg0 : 0 < g0) (hρD0 : 0 < ρD) (hη0 : 0 < η) (hWeq : Db * (L / K) = ρD * L)
     (hs1 : (2 : ℝ) ^ (-s) ≤ g0 * ρD / (48 * (1 + Cs) * δ))
     (hη4 : η ≤ g0 * ρD * (1 - d) / (384 * (1 + Cs) * δ))

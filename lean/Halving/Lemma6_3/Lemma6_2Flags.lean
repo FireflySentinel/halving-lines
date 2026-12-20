@@ -7,9 +7,6 @@ public import Halving.LowerBound.Leaves
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical

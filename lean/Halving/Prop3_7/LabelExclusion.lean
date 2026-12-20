@@ -4,9 +4,6 @@ public import Halving.Prop3_7.Averages
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -263,6 +260,7 @@ def Ecl (g : Φ) : ℝ := ∑ g' ∈ univ.filter (fun g' => π.cOf l g' = π.cOf
 def S0 (g : Φ) : ℝ :=
   ∑ g' ∈ univ.filter (fun g' => π.cell l (π.S g') = π.cell l (π.S g)), π.μ g'
 
+omit [DecidableEq C] in
 theorem pos_of_mem (p : Φ → Prop) [DecidablePred p] {g : Φ} (hg : p g) : 0 < ∑ g' ∈ univ.filter p, π.μ g' :=
   lt_of_lt_of_le (π.μ_pos g)
     (single_le_sum (fun g' _ => (π.μ_pos g').le) (mem_filter.2 ⟨mem_univ g, hg⟩))
@@ -283,6 +281,7 @@ theorem S0_pos (g : Φ) : 0 < S0 π l g := by
 theorem hm_pos' (g : Φ) : 0 < hm π l g := by
   unfold hm; exact pos_of_mem π (fun g' => π.hist l g' = π.hist l g) rfl
 
+omit [DecidableEq C] in
 theorem fiber_le_one (p : Φ → Prop) [DecidablePred p] (M : Φ → ℝ)
     (hM : ∀ g, p g → M g = ∑ g' ∈ univ.filter p, π.μ g') :
     ∑ g, (if p g then π.μ g / M g else 0) ≤ 1 := by
@@ -419,7 +418,7 @@ section Count2
 
 variable (π : Proc N Φ C) (l : ℕ)
 
-theorem sum_ratio_T_le (hH : π.Hyp) :
+theorem sum_ratio_T_le :
     ∑ g, π.μ g * (Ecl π l g * hm π l g / (S0 π l g * M2 π l g)) ≤ 1 := by
   have hS0 : ∀ g g'' : Φ, π.cOf l g = π.cOf l g'' → S0 π l g = S0 π l g'' := by
     intro g g'' h
@@ -510,7 +509,7 @@ theorem sum_ratio_T_le (hH : π.Hyp) :
           _ = π.μ g'' * 1 := by rw [div_self hS.ne']
     _ = 1 := by simp only [mul_one]; exact π.μ_sum
 
-theorem sum_CT_le (hH : π.Hyp) {q : ℝ} (hq : 0 ≤ q) :
+theorem sum_CT_le {q : ℝ} (hq : 0 ≤ q) :
     ∑ g, π.μ g * (if M2 π l g / hm π l g < q * (Ecl π l g / S0 π l g) then (1 : ℝ) else 0) ≤
       q := by
   calc _ ≤ ∑ g, q * (π.μ g * (Ecl π l g * hm π l g / (S0 π l g * M2 π l g))) := by
@@ -532,7 +531,7 @@ theorem sum_CT_le (hH : π.Hyp) {q : ℝ} (hq : 0 ≤ q) :
             (div_nonneg (mul_nonneg hE.le hhm.le) (mul_nonneg hS.le hM2.le)))
     _ = q * ∑ g, π.μ g * (Ecl π l g * hm π l g / (S0 π l g * M2 π l g)) := by
         rw [Finset.mul_sum]
-    _ ≤ q * 1 := mul_le_mul_of_nonneg_left (sum_ratio_T_le π l hH) hq
+    _ ≤ q * 1 := mul_le_mul_of_nonneg_left (sum_ratio_T_le π l) hq
     _ = q := mul_one q
 
 theorem sum_ratio_S_le : ∑ g, π.μ g * (M3 π l g / M4 π l g) ≤ 2 := by
@@ -650,7 +649,7 @@ theorem mass_beBig_le (hH : π.Hyp) (hL : Link π T θs dep ky) {ε₁ K : ℝ} 
           nlinarith [mul_le_mul_of_nonneg_left hv' hμ.le]
         linarith
     · rw [ite_eq_right hB, mul_zero]; linarith
-  have hT := sum_CT_le π l hH hq
+  have hT := sum_CT_le π l hq
   have hS := sum_CS_le π l hq
   calc _ ≤ ∑ g, (π.μ g * (if M2 π l g / hm π l g < (2 : ℝ) ^ (-(ε₁ * K / 3)) *
           (Ecl π l g / S0 π l g) then (1 : ℝ) else 0) +
@@ -669,6 +668,7 @@ end LabelExcl
 variable {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N Φ C} {hH : ∀ θ, (π θ).Hyp}
 
 namespace LabelExcl
+omit [DecidableEq C] in
 theorem rearr (L : ℕ) (F : Θ → Φ → ℕ → ℝ) :
     ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range L, F θ g l =
       ∑ g, ∑ l ∈ range L, ∑ θ, pθ θ * ((π θ).μ g * F θ g l) := by
@@ -679,7 +679,7 @@ theorem rearr (L : ℕ) (F : Θ → Φ → ℕ → ℝ) :
 
 end LabelExcl
 theorem EDsel_eq {Lmax : ℕ} (hAvg : Avg pθ π Lmax) {δK : ℝ} {nR : ℕ}
-    (hδK : ∀ θ, (π θ).δK = δK) (hnR : ∀ θ, (π θ).nR = nR) (hδ : 0 < δK) (hR : 1 ≤ nR) :
+    (hδK : ∀ θ, (π θ).δK = δK) (hnR : ∀ θ, (π θ).nR = nR) (hδ : 0 < δK) :
     EDsel pθ π Lmax = Rectangles.Dbar δK nR * ENsel pθ π Lmax := by
   have key : ∀ g, ∀ l ∈ range Lmax,
       ∑ θ, pθ θ * ((π θ).μ g * (if (π θ).selected l g then (π θ).Dsc l g else 0)) =
@@ -720,7 +720,7 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
     {dep : C → ℕ} {ky : C → ℤ} (hL : ∀ θ, Link (π θ) T θs dep ky) {Cc δK : ℝ} {nR : ℕ}
     (hCc : ∀ θ, (π θ).Cc = Cc) (hδK : ∀ θ, (π θ).δK = δK) (hnR : ∀ θ, (π θ).nR = nR)
     (hC1 : 1 ≤ Cc) (hδ : 0 < δK) (hR : 1 ≤ nR) {ε₁ K : ℝ} (hε₁ : 0 < ε₁) (hK : 0 < K) :
-    Hbad pθ π hH Lmax Jmax (fun θ l g j => BeBig (π θ) T dep ε₁ K l g) ≤
+    Hbad pθ π hH Lmax Jmax (fun θ l g _ => BeBig (π θ) T dep ε₁ K l g) ≤
       Cc * Rectangles.Dbar δK nR *
         (Lmax * (3 * (2 : ℝ) ^ (-(ε₁ * K / 3))) + 3 * Ev pθ π Lmax / (ε₁ * K)) := by
   have hεK : 0 < ε₁ * K := mul_pos hε₁ hK
@@ -728,7 +728,7 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
     div_nonneg (Nat.cast_nonneg _) (Rectangles.Zsc_pos hδ hR).le
   have hCD : 0 ≤ Cc * Rectangles.Dbar δK nR := mul_nonneg (by linarith) hDbar
 
-  have h1 : Hbad pθ π hH Lmax Jmax (fun θ l g j => BeBig (π θ) T dep ε₁ K l g) ≤
+  have h1 : Hbad pθ π hH Lmax Jmax (fun θ l g _ => BeBig (π θ) T dep ε₁ K l g) ≤
       ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax,
         (if BeBig (π θ) T dep ε₁ K l g ∧ (π θ).selected l g then (π θ).Cc * (π θ).Dsc l g
           else 0) := by
@@ -785,7 +785,7 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
             ← Finset.mul_sum, Finset.sum_comm]
           simp only [Finset.mul_sum]
-  calc Hbad pθ π hH Lmax Jmax (fun θ l g j => BeBig (π θ) T dep ε₁ K l g)
+  calc Hbad pθ π hH Lmax Jmax (fun θ l g _ => BeBig (π θ) T dep ε₁ K l g)
       ≤ ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax,
           (if BeBig (π θ) T dep ε₁ K l g ∧ (π θ).selected l g then (π θ).Cc * (π θ).Dsc l g
             else 0) := h1

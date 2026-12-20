@@ -5,8 +5,6 @@ public import Halving.SlopeTree
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 open Classical
@@ -16,7 +14,7 @@ namespace Packing
 
 open Finset Process SlopeTree Flags
 
-variable {C : Type} [DecidableEq C]
+variable {C : Type}
 
 theorem pt_mass_le (M : TreeModel) (π : Proc M.N M.Φ C)
     (hμ : π.μ = fun _ => 1 / (Fintype.card M.Φ : ℝ)) (hP : π.P = M.pt) (p : Fin M.N) :
@@ -43,7 +41,7 @@ theorem pt_mass_le (M : TreeModel) (π : Proc M.N M.Φ C)
   rw [mul_one_div, div_le_div_iff₀ (by positivity) hcpos]
   nlinarith
 
-theorem ell_le_tree (M : TreeModel) (π : Proc M.N M.Φ C)
+theorem ell_le_tree [DecidableEq C] (M : TreeModel) (π : Proc M.N M.Φ C)
     (hμ : π.μ = fun _ => 1 / (Fintype.card M.Φ : ℝ)) (n : ℕ) (g : M.Φ) :
     π.model.ell n g ≤ Real.logb 2 ((M.F.m : ℝ) * M.F.c) := by
   have h := ell_le (π := π) n g

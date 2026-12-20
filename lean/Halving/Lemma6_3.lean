@@ -8,9 +8,6 @@ public import Halving.Lemma6_3.OtherLeaves
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -270,7 +267,7 @@ theorem eq6_3_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
   rw [e4]
   linarith
 
-def bumpR {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
+def bumpR {Ω : Type*} [Fintype Ω] {K A : Type*}
     {M : SegModel Ω K A} {q Cq Cv C8 : ℝ} (R : M.RData q Cq Cv C8) :
     M.RData q (max Cq 1) Cv C8 :=
   { R with
@@ -278,12 +275,12 @@ def bumpR {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A
       (R.ang_eq5_1 l ω S hS hinj).trans
         (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg (R.pos _ _).le _)) }
 
-theorem bumpR_rr {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
+theorem bumpR_rr {Ω : Type*} [Fintype Ω] {K A : Type*}
     {M : SegModel Ω K A} {q Cq Cv C8 : ℝ} (R : M.RData q Cq Cv C8) : (bumpR R).rr = R.rr := rfl
 
 variable {Θ : Type} [Fintype Θ] {w : Θ → ℝ}
 
-theorem h_eq6_3_family (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
+theorem h_eq6_3_family (hw : ∀ θ, 0 ≤ w θ)
     {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {q Cq Cv C8 d L E52 a0 epsC43 ellMax s x : ℝ}
     (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
@@ -338,7 +335,7 @@ theorem err_eq6_3_mono {q Cq c3 c5 α ctK Cc δK : ℝ} {n : ℕ} {eNear eSmall 
   have h4 : 0 ≤ c3 / 2 * Cc := by positivity
   nlinarith
 
-theorem h_eq6_3_family' (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
+theorem h_eq6_3_family' (hw : ∀ θ, 0 ≤ w θ)
     {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {q Cq Cv C8 d L E52 a0 epsC43 ellMax s x : ℝ}
     (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr)
@@ -358,7 +355,7 @@ theorem h_eq6_3_family' (hw : ∀ θ, 0 ≤ w θ) (hw1 : ∑ θ, w θ = 1)
         - avg w (fun θ => err_eq6_3 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
             (Ev (π θ) n + Ez (π θ) n + n / Real.log 2))
       ≤ avg w (fun θ => Ang (π θ) n) := by
-  have h := h_eq6_3_family hw hw1 H R hR c2 c3 c5 α ctK hc5 hc3 hα hc2 hctK hthr hL62 hDisp hnext
+  have h := h_eq6_3_family hw H R hR c2 c3 c5 α ctK hc5 hc3 hα hc2 hctK hthr hL62 hDisp hnext
     eNear eSmall hNear hSmall
   have hle : avg w (fun θ => err_eq6_3 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ) (eSmall θ)
       (Xpos (π θ) n)) ≤ avg w (fun θ => err_eq6_3 q (max Cq 1) c3 c5 α ctK Pa.Cc Pa.δK n (eNear θ)

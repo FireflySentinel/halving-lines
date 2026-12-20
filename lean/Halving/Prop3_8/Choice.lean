@@ -7,9 +7,6 @@ public import Halving.SlopeTree.Geom
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical Filter
@@ -40,15 +37,17 @@ theorem canonical_subdivision_eq (Q : HorizontalSubdivision)
 
 theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
     (hdepth : DepthStmt) (hnextS : NextSegStmt) (hrposS : RposStmt) (hpathsS : PathsStmt)
-    (hl62S : L62Stmt) (hnearS : NearStmt) (hevS : EvStmt)
+    (hl62S : L62Stmt) (hnearS : NearStmt)
     (F : HorizontalSlopeFamily) (hF : F.valid)
     (ζ : ℝ) (hζ0 : 0 < ζ) (hζ : ζ < (1 - dExp) * F.g0 / 10) :
     ∃ C₀ : ℝ, 4 < C₀ ∧ ∀ C : ℝ, C₀ ≤ C →
+    ∃ κx₀ : ℝ, 0 < κx₀ ∧ κx₀ < 1 / 2 ∧ ∀ κx : ℝ, 0 < κx → κx ≤ κx₀ →
     ∃ A₀ : ℝ, ∃ hA₀ : 1 ≤ A₀, ∀ A : ℝ, ∀ hA : A₀ ≤ A,
     ∃ κ₀ : ℝ, 0 < κ₀ ∧ κ₀ < 1 / 2 ∧ ∀ κ : ℝ, 0 < κ → κ ≤ κ₀ →
     ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B →
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
     ∃ R₀ : ℕ, 1 ≤ R₀ ∧ ∀ R : ℕ, R₀ ≤ R →
+    ∃ q₀ : ℝ, 1 / dExp < q₀ ∧ ∀ q : ℝ, 1 / dExp < q → q ≤ q₀ →
     ∃ K₀ : ℕ, 1 ≤ K₀ ∧ ∀ K : ℕ, K₀ ≤ K →
     1 ≤ Rectangles.Dh (δ * K) (R - 1) ∧
     ∀ᶠ m in atTop,
@@ -62,7 +61,7 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
   have hp : 1 < 1 / dExp := by rw [lt_div_iff₀ hd0]; linarith only [hd]
   have hp1 : (1 : ℝ) ≤ 1 / dExp := hp.le
 
-  obtain ⟨hg0, hφ, hlam0, hlam01, hα, hα12, hγ, hγ1, hr0, hg1, hg11, hΛ₀1,
+  obtain ⟨hg0, hφ, hlam0, hlam01, hα, hα12, hγ, hγ1, -, hg1, hg11, hΛ₀1,
     hSize, hbev, hSelEv⟩ := hF
   obtain ⟨B0A, hselB⟩ := eventually_atTop.1 hSelEv
 
@@ -131,8 +130,9 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
   obtain ⟨αE, γE, hαE, hαE1, hγE, hGP⟩ := hgood F.lam0 F.α F.γ F.r0 hlam0 hlam01 hα hγ
   obtain ⟨c3, hc3, hl62q⟩ := hl62α αE hαE hαE1
   obtain ⟨C12, hC12, hpaths⟩ := hpathsS
-  set! η1 := min ((1 - dExp) * F.g0 / 12) (1 / 4) with hη1
-  have hη1a : η1 ≤ (1 - dExp) * F.g0 / 12 := min_le_left _ _
+  set! η1 := min (ζ / 2) (1 / 4) with hη1
+  have hη1a : η1 ≤ (1 - dExp) * F.g0 / 12 :=
+    (min_le_left _ _).trans (by linarith only [hζ, hζ0])
   have hη1b : η1 ≤ 1 / 4 := min_le_right _ _
   set! τ := η1 / 9 with hτ
   have hη10 : 0 < η1 := by positivity
@@ -164,9 +164,10 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
   have hθx0 : 0 < θx := by positivity
   set! ε71 := ζ / (6 * C * (1 + Cs)) with hε71
   have hε710 : 0 < ε71 := by positivity
-  obtain ⟨κx, hκx0, hκxlt, hκx_spec⟩ := exists_kappa_small hθx0
-  have hκx1 : κx ≤ 1 / 2 := hκxlt.le
-  have hkx : 576 * κx * (1 + Real.logb 2 (1 / κx)) ≤ θx := hκx_spec κx hκx0 le_rfl
+  obtain ⟨κx₀, hκx₀0, hκx₀lt, hκx_spec⟩ := exists_kappa_small hθx0
+  refine ⟨κx₀, hκx₀0, hκx₀lt, fun κx hκx0 hκx => ?_⟩
+  have hκx1 : κx ≤ 1 / 2 := hκx.trans hκx₀lt.le
+  have hkx : 576 * κx * (1 + Real.logb 2 (1 / κx)) ≤ θx := hκx_spec κx hκx0 hκx
 
   obtain ⟨A₀, hA₀4, hA₀_spec⟩ := exists_A_large hθA0
   have hA₀ : 1 ≤ A₀ := by linarith only [hA₀4]
@@ -185,8 +186,8 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
   have hJxA : 32 / (2 : ℝ) ^ Jx ≤ θA := hJx.trans (min_le_left _ _)
   have hJxκ : 32 / (2 : ℝ) ^ Jx ≤ θκ := hJx.trans ((min_le_right _ _).trans (min_le_left _ _))
   have hJxx : 32 / (2 : ℝ) ^ Jx ≤ θx := hJx.trans ((min_le_right _ _).trans (min_le_right _ _))
-  obtain ⟨B071, hB71⟩ := Prop3_7.exists_P71Concl (κx := κx) (A := A) (Λ := Λ) (ε := ε71)
-    hα hα12 hγ hγ1 hr0 hg1 hg11 hκx0 (by linarith only [hκx1]) (hA₀.trans hA) hΛ1 hε710
+  obtain ⟨B071, hB71⟩ := Prop3_7.exists_P71Concl (r0 := F.r0) (κx := κx) (A := A) (Λ := Λ) (ε := ε71)
+    hα hα12 hγ hγ1 hg1 hg11 hκx0 (by linarith only [hκx1]) (hA₀.trans hA) hΛ1 hε710
   obtain ⟨D0, hD0⟩ := Lemma6_3.hypDisp_of_scale (A := A) (κ := κ) (γ := γE) (Cc := C)
     hγE hκ0 (by linarith only [hC7])
 
@@ -249,26 +250,28 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
     have h3 := mul_le_mul_of_nonneg_left this hδ0.le
     linarith only [h3]
 
-  set! ϑ := min ((1 - dExp) ^ 2 / 48) (min (η1 * ρD / 2) (1 / 8)) with hϑ
-  have hϑ0 : 0 < ϑ := by positivity
-  have hϑ1 : ϑ ≤ (1 - dExp) ^ 2 / 48 := min_le_left _ _
-  have hϑ2 : ϑ ≤ η1 * ρD / 2 := (min_le_right _ _).trans (min_le_left _ _)
-  have hϑ3 : ϑ ≤ 1 / 8 := (min_le_right _ _).trans (min_le_right _ _)
-  have hdϑ : 0 < dExp - ϑ := by linarith only [hϑ3, hd12]
-  set! q := 1 / (dExp - ϑ) with hq_def
-  have hq1q : 1 / q = dExp - ϑ := by rw [hq_def, one_div_one_div]
-  have hq1 : 1 / dExp < q := by
-    rw [hq_def]; exact one_div_lt_one_div_of_lt hdϑ (by linarith only [hϑ0])
-  have hq2 : q ≤ 1 / dExp + 1 := by
-    rw [hq_def, div_le_iff₀ hdϑ]
-    have e : (1 / dExp + 1) * (dExp - ϑ) = 1 + dExp - ϑ - ϑ / dExp := by field_simp; ring
-    rw [e]
-    have : ϑ / dExp ≤ 2 * ϑ := by
-      rw [div_le_iff₀ hd0]
-      have h4 := mul_nonneg hϑ0.le (show 0 ≤ 2 * dExp - 1 by linarith only [hd12])
-      linarith only [h4]
-    linarith only [this, hϑ3, hd12]
+  let ϑ₀ := min ((1 - dExp) ^ 2 / 48) (min (η1 * ρD / 2) (1 / 8))
+  have hϑ₀ : 0 < ϑ₀ := by unfold ϑ₀; positivity
+  have hϑ₀8 : ϑ₀ ≤ 1 / 8 := (min_le_right _ _).trans (min_le_right _ _)
+  have hdϑ₀ : 0 < dExp - ϑ₀ := by linarith only [hϑ₀8, hd12]
+  let q₀ := min (1 / (dExp - ϑ₀)) (1 / dExp + 1)
+  have hq₀ : 1 / dExp < q₀ := lt_min
+    (one_div_lt_one_div_of_lt hdϑ₀ (sub_lt_self _ hϑ₀)) (lt_add_one _)
+  refine ⟨q₀, hq₀, fun q hq1 hqq => ?_⟩
   have hq0 : 0 < q := lt_trans (by positivity) hq1
+  have hq2 : q ≤ 1 / dExp + 1 := hqq.trans (min_le_right _ _)
+  let ϑ := dExp - 1 / q
+  have hϑ0 : 0 < ϑ := by
+    have h := one_div_lt_one_div_of_lt (by positivity) hq1
+    rw [one_div_one_div] at h
+    exact sub_pos.mpr h
+  have hϑ : ϑ ≤ ϑ₀ := by
+    have h := one_div_le_one_div_of_le hq0 (hqq.trans (min_le_left _ _))
+    rw [one_div_one_div] at h
+    exact sub_le_comm.mp h
+  have hϑ1 : ϑ ≤ (1 - dExp) ^ 2 / 48 := hϑ.trans (min_le_left _ _)
+  have hϑ2 : ϑ ≤ η1 * ρD / 2 := hϑ.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hq1q : 1 / q = dExp - ϑ := (sub_sub_cancel _ _).symm
   obtain ⟨Cq, Cv, C8, hCq, hCv, hC8, hRd⟩ := exists_rdata_A hp1 prop_eq2_1_dExp hq1
   obtain ⟨c5, hc5, hL62⟩ := hl62q q hq1 hq2
 
@@ -381,10 +384,10 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
       (Q.subdivisions o).H ≤ ζ * Q.WStar := by
     intro o
     obtain ⟨Q_o, hQM, hQseg, hQA, hQCc, hQδK, hQR, hQκ, hQb, hnM, hW, hLower, hUpper⟩ :=
-      horizontal_bounds_step hd hnextS hrposS hnearS hevS hdepth hd0 hβ0 hβ2 hlam0 hlam01 hα hα12
+      horizontal_bounds_step hd hnextS hrposS hnearS hdepth hd0 hβ0 hβ2 hlam0 hlam01 hα hα12
         hg0 hg1 hΛ₀1 hct hct0 hCs hCs0 hc2 hc3 hαE hC12 hGP hpaths hC7 hCc0 hCbig hη1a hη1b hτ
-        hζ0 hη10 hτ0 hCv' hCv'0 hν_def hν hΛ hθA hθκ hθx hkA hkκ hkx hJxA hJxκ hJxx hA4 hb0 hb1
-        hκ0 hκ1 hκx0 hκx1 hε71 hε710 hCB hD0 hδ0 hδ1 hδν hδb hδc hδd hCsCcδ hR1 hu5 hρD0 hρDδ
+        hζ0 hτ0 hCv' hCv'0 hν_def hν hΛ hθA hθκ hθx hkA hkκ hkx hJxA hJxκ hJxx hA4 hb0 hb1
+        hκ0 hκ1 hκx0 hκx1 hε71 hCB hD0 hδ0 hδ1 hδν hδb hδc hδd hCsCcδ hR1 hu5 hρD0 hρDδ
         hϑ0 hϑ1 hϑ2 hq1q hq1 hCq hCv hC8 hRd hc5 hL62 hs0 hs1 hs2 hLc hEB hQ1 hQ10 hc'' hkν hKr
         kK1 kK2 kK3 kK4 kK5 kK6 kK7 kK8 kK9 kK10 kK11 kK12 hP hδK0 hDb hε520 hε52a hε52b hη0
         hη2 hη3 hη4 (F.models m) hL1 hLK hLs1 hLs2 hLc3 hLδ hm2 hNup hNlow hbm1 h52m hJm o.isLt

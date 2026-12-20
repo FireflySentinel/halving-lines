@@ -11,9 +11,6 @@ public import Halving.Prop3_7.RandomChoices
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -64,10 +61,6 @@ def NearStmt : Prop :=
             (Choices.choiceFam I Pa L ω).Dsc l g else 0)) ≤
         (m * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1)) *
           Packing.avg (Choices.wθ L Pa.δK) (fun ω => Packing.Dsel (Choices.choiceFam I Pa L ω) n)
-
-def EvStmt : Prop :=
-  ∀ {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C] (π : Proc N Φ C) (l : ℕ) (g : Φ),
-    HorizInfo.vInfo π l g = π.model.vl l g
 
 end Prop3_8
 end Halving

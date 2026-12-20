@@ -7,9 +7,6 @@ public import Halving.Prop3_7.Statement
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -51,7 +48,7 @@ theorem avg_le_const {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw : ∀ θ, 0 �
 
 set_option maxHeartbeats 4000000 in
 theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : RposStmt)
-    (hnearS : NearStmt) (hevS : EvStmt)
+    (hnearS : NearStmt)
     (M : TreeModel) (σ : SegPar) (Pa : Params) (κx : ℝ) (Jt n : ℕ) [NeZero n]
 
     (hm2 : 2 ≤ M.F.m) (hNup : M.N ≤ 2 * M.F.m ^ 10) (hL2 : 0 < M.L2)
@@ -63,7 +60,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
       -Real.logb 2 (M.F.r I U) ≤ dExp * (-Real.logb 2 (M.F.prob E)) +
         (1 - dExp) * max (-Real.logb 2 (M.F.prob E) - M.L2) 0 + ε52 * M.L2)
     (hJE : M.T.E (fun f => ∑ i ∈ range (M.stop f), M.T.J i f) ≤ M.Θ + η * M.L2)
-    {g0 : ℝ} (hg0 : 0 < g0)
+    {g0 : ℝ}
     (hnM : ∀ g, (pth M σ g).nM < bM σ.o σ.K n)
     {Cs : ℝ} (hCs : 0 ≤ Cs) (hnCs : (n : ℝ) ≤ Cs * (M.L2 / σ.K))
 
@@ -86,9 +83,9 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     {Λ ε71 CB : ℝ} (hoK : σ.o < σ.K) (hα0 : 0 < σ.α) (hα1 : σ.α < 1) (hg10 : 0 < σ.g1)
     (hLam : 0 ≤ σ.Lam) (hδν : Pa.δK ≤ Prop7_1.nu σ.α σ.g1 * σ.K) (hΛ₀Λ : σ.Lam ≤ Λ)
     (hΛ : σ.Lam * σ.K + Prop7_1.nu σ.α σ.g1 * σ.K + (Pa.Cc + 1) * Pa.δK ≤ Λ * σ.K)
-    (hP : Prop3_7.P71Concl σ.α σ.γ σ.g1 κx Pa.A Λ ε71 σ.r0 σ.B CB σ.K) (hε71 : 0 ≤ ε71)
+    (hP : Prop3_7.P71Concl σ.α σ.γ σ.g1 κx Pa.A Λ ε71 σ.r0 σ.B CB σ.K)
     (hCB : 0 ≤ CB)
-    {s x τ η1 η2 ζ : ℝ} (hx0 : 0 < x) (hτ : 0 ≤ τ) (hη1 : 0 ≤ η1)
+    {s x τ η1 η2 ζ : ℝ} (hx0 : 0 < x)
     (hc1 : x + 2 * s + n * (Pa.Cc * Pa.δK + 2 * ((Pa.b0 : ℝ) + 1)) ≤ (1 - (1 + dExp) / 2) * M.L2 / 4)
     (hc2 : (dExp - 1 / q) * M.L2 + dExp * (n * (Pa.Cc * Pa.δK + 2 * ((Pa.b0 : ℝ) + 1)) + s)
       + ε52 * M.L2 + (n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) + (1 + 1 / q) * s)
@@ -249,7 +246,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     ∑ l ∈ range n, (if Proc.Over (H.hH ω) l g ∧
       ¬ Lemma6_3.farLab ((fam M σ Pa n ω).recOf l g).lab then
         (fam M σ Pa n ω).Dsc l g else 0) with heNear
-  have hEq6_3' := Lemma6_3.h_eq6_3_family' hw hw1 H Rd hRr c2 c3 c5 αE ctK hc5 hc3.le hαE hc2p.le hct
+  have hEq6_3' := Lemma6_3.h_eq6_3_family' hw H Rd hRr c2 c3 c5 αE ctK hc5 hc3.le hαE hc2p.le hct
     hthr (fun ω => hL62 ω (hH ω)) (fun ω => hDisp ω (H.hH ω)) hnext eNear (fun _ => 4 * n)
     (fun ω => le_rfl) (fun ω => Lemma6_3.small_classes_le (H.hH ω) hδK0.le n)
 
@@ -345,7 +342,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     linarith
   have hup := Prop3_7.prop3_7_final M σ Pa (ks Pa κx) Jt n (show 1 ≤ Pa.A by linarith) hδK0 hR
     (show 1 ≤ Pa.Cc by linarith) (n := n) (J := Jt) le_rfl le_rfl hJt
-    (fun ω l g => hdep ω _ l g) 2 hκx0 hκx1 hoK hα0 hα1 hg10 hLam hδν hΛ₀Λ hΛ hP hε71 hCB H Rd hRr hCs
+    (fun ω l g => hdep ω _ l g) 2 hκx0 hκx1 hoK hα0 hα1 hg10 hLam hδν hΛ₀Λ hΛ hP hCB H Rd hRr hCs
     hDselCs hrest (W := W) (Ncal := M.L2 / σ.K) rfl (by positivity) hnCs
     (by rw [ks_two]; push_cast; exact hu1) hu2 hu3 hu4 hu5 hu6
 

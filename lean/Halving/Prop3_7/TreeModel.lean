@@ -6,9 +6,6 @@ public import Halving.Process.TreeInputLink
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -47,7 +44,7 @@ theorem prop3_7_A (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC1 :
     {gg Λ₀ Λ ε CB : ℝ} {B KN : ℕ} (hKN : 0 < KN) (hα0 : 0 < σp.α) (hα1 : σp.α < 1) (hgg : 0 < gg)
     (hδν : Pa.δK ≤ Prop7_1.nu σp.α gg * KN) (hΛ₀Λ : Λ₀ ≤ Λ)
     (hΛ : Λ₀ * KN + Prop7_1.nu σp.α gg * KN + (Pa.Cc + 1) * Pa.δK ≤ Λ * KN)
-    (hP : P71Concl σp.α σp.γ gg (κs i) Pa.A Λ ε σp.r0 B CB KN) (hε : 0 ≤ ε) (hCB : 0 ≤ CB)
+    (hP : P71Concl σp.α σp.γ gg (κs i) Pa.A Λ ε σp.r0 B CB KN) (hCB : 0 ≤ CB)
     (hHy : ∀ ω l g, (sdOf (choiceFam (treeInput M σp) Pa L ω) l M.T Prod.fst σp.lam0).Hy
       ((choiceFam (treeInput M σp) Pa L ω).hist l g) KN)
     (h45 : ∀ ω l g, (choiceFam (treeInput M σp) Pa L ω).selected l g →
@@ -116,8 +113,8 @@ theorem prop3_7_A (hA : 1 ≤ Pa.A) (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC1 :
   exact prop3_7_choiceFam (treeInput M σp) Pa κs Jt L hH hδ hR hC1 hn hJJ hJt hJ i hκ0 hκ1 hL hν hK hδν
     (fun ω l g hs => (h45 ω l g hs).2.2.1) hΛ (Eset37_ss hP M.T Prod.fst σp.lam0)
     (Xset37_ss hP M.T Prod.fst σp.lam0)
-    (fun ω l _ => Eset37_mass hP (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst σp.lam0 l (hHy ω l) hε)
-    (fun ω l _ => Xset37_mass hP (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst σp.lam0 l (hHy ω l) hCB)
+    (fun ω l _ => Eset37_mass hP (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst σp.lam0 l (hHy ω l))
+    (fun ω l _ => Xset37_mass hP (choiceFam (treeInput M σp) Pa L ω) M.T Prod.fst σp.lam0 l (hHy ω l))
     hP71 hW hN hnC hEv hCB h1 h2 h3 h4 h5 h6
 
 end Final

@@ -4,8 +4,6 @@ public import Halving.Rectangles.Prob
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace Halving
 namespace Rectangles
 

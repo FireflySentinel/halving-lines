@@ -4,9 +4,6 @@ public import Halving.Prop7_1.IncrementAux
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -16,7 +13,7 @@ namespace Prop7_1
 
 open Finset
 
-variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
+variable {Ω ρ : Type} [Fintype Ω]
 
 theorem exists_Eq7_13Concl (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (hγ : 0 < γ) (hκ₀ : 0 < κ₀) :
     ∃ C12 : ℝ, 0 < C12 ∧ ∃ B₀ : ℕ, ∀ B : ℕ, B₀ ≤ B → ∀ ω : ℝ, 0 < ω →
@@ -31,8 +28,7 @@ theorem exists_Eq7_13Concl (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀)
 theorem eq7_14_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ}
     {balanced : ℕ → ℤ → Prop} {K : ℕ} (hH : Hyp σ P x y S n balanced K)
     {α γ χ ω ε₀ κx C12 A : ℝ} {B c r r0 Nj : ℕ}
-    (hα0 : 0 < α) (hα1 : α < 1) (hγ : 0 < γ) (hκx : 0 < κx) (hκx1 : κx ≤ 1) (hε₀ : 0 < ε₀)
-    (hω : 0 < ω) (hC12 : 0 < C12) (hcB : c ≤ B) (hB : 1 ≤ B) (hA : 0 ≤ A)
+    (hα0 : 0 < α) (hα1 : α < 1) (hcB : c ≤ B) (hB : 1 ≤ B) (hA : 0 ≤ A)
     (h8 : Eq7_13Concl Ω c ε₀ γ (κx / 2) ω χ C12 B r)
     (hpair : A + 4 < ε₀ * 2 ^ B) (hr : 4 / 2 ^ r ≤ κx / 2)
     {f f' : Ω} (hf : σ f ≠ 0) (hf' : σ f' ≠ 0) {j : ℕ} (hj : j ≤ Nj)
@@ -54,7 +50,7 @@ theorem eq7_14_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
   simp only [not_or, not_not] at hint
   obtain ⟨hIH, hIT, hIZk, hIW⟩ := hint
 
-  obtain ⟨hsi, hxj, hZc, hWc⟩ := Inc.pair_close' hH hA hR hin.le
+  obtain ⟨hsi, hxj, hZc, hWc⟩ := Inc.pair_close' hA hR hin.le
   have hHg' : Covariance.gcell (θW j) (2 ^ ((B : ℤ) - i - j)) (Wv x y S j f') =
       Covariance.gcell (θW j) (2 ^ ((B : ℤ) - i - j)) (Wv x y S j f) :=
     Inc.gcell_eq_of_close hIH hWc hpair

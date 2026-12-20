@@ -10,9 +10,6 @@ public import Halving.Rectangles.Rules
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -148,17 +145,21 @@ def vIdx (ρ : ℝ) (c : C) (p : Fin N) : ℤ := ⌊π.sy c p / π.sh ρ c⌋
 def strip (ρ : ℝ) (c : C) (v : ℤ) : Finset (Fin N) :=
   univ.filter fun p => π.sy c p ∈ Set.Ico ((v : ℝ) * π.sh ρ c) (((v : ℝ) + 1) * π.sh ρ c)
 
+omit [DecidableEq C] in
 theorem mem_strip {ρ : ℝ} {c : C} {v : ℤ} {p : Fin N} :
     p ∈ π.strip ρ c v ↔ (v : ℝ) * π.sh ρ c ≤ π.sy c p ∧ π.sy c p < ((v : ℝ) + 1) * π.sh ρ c := by
   simp [strip]
 
+omit [DecidableEq C] in
 theorem vIdx_eq_iff {ρ : ℝ} {c : C} (hH : 0 < π.sh ρ c) (p : Fin N) (v : ℤ) :
     π.vIdx ρ c p = v ↔ p ∈ π.strip ρ c v := by
   rw [mem_strip, vIdx, Int.floor_eq_iff, le_div_iff₀ hH, div_lt_iff₀ hH]
 
+omit [DecidableEq C] in
 theorem mem_strip_self {ρ : ℝ} {c : C} (hH : 0 < π.sh ρ c) (p : Fin N) :
     p ∈ π.strip ρ c (π.vIdx ρ c p) := (π.vIdx_eq_iff hH p _).1 rfl
 
+omit [DecidableEq C] in
 theorem inter_strip_eq (U : Finset (Fin N)) (ρ : ℝ) (c : C) (v : ℤ) :
     U ∩ π.strip ρ c v = U.filter fun P => π.y P - π.sc c * π.x P ∈
       Set.Ico (0 + (v : ℝ) * (π.A * π.wc c * ρ)) (0 + ((v : ℝ) + 1) * (π.A * π.wc c * ρ)) := by
@@ -185,6 +186,7 @@ def VY (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (k : ℕ) (b : ℤ
   Set.Ico (π.rootY l h c v + (b : ℝ) * (π.rootH h c / 2 ^ k))
     (π.rootY l h c v + ((b : ℝ) + 1) * (π.rootH h c / 2 ^ k))
 
+omit [DecidableEq C] in
 theorem cellAt_eq_iff {l : ℕ} {h : C × List (SegRec N)} {c : C} {v : ℤ} (hW : 0 < rootW h)
     (hH : 0 < π.rootH h c) (k : ℕ) (p : Fin N) (V : ℤ × ℤ) :
     π.cellAt l h c v k p = V ↔
@@ -201,6 +203,7 @@ def atomW (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (Seg
 def locSet (h : C × List (SegRec N)) (c : C) (v : ℤ) : Finset (Fin N) :=
   (Usp h.2 ∩ π.strip (hρ h) c v).filter fun p => hx0 h ≤ π.x p ∧ π.x p < hx0 h + hρ h
 
+omit [DecidableEq C] in
 theorem mem_locSet {h : C × List (SegRec N)} {c : C} {v : ℤ} {p : Fin N} :
     p ∈ π.locSet h c v ↔
       p ∈ Usp h.2 ∧ p ∈ π.strip (hρ h) c v ∧ hx0 h ≤ π.x p ∧ π.x p < hx0 h + hρ h := by
@@ -247,14 +250,17 @@ theorem σloc_sum (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × L
 def Good (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) : Prop :=
   p ∈ π.locSet h c v ∧ 0 < hρ h ∧ 0 < π.sh (hρ h) c
 
+omit [DecidableEq C] in
 theorem rootW_pos {h : C × List (SegRec N)} {c : C} {v : ℤ} {p : Fin N} (hg : π.Good h c v p) :
     0 < rootW h := by
   unfold rootW; linarith [hg.2.1]
 
+omit [DecidableEq C] in
 theorem rootH_pos {h : C × List (SegRec N)} {c : C} {v : ℤ} {p : Fin N} (hg : π.Good h c v p) :
     0 < π.rootH h c := by
   unfold rootH; linarith [hg.2.2]
 
+omit [DecidableEq C] in
 theorem hroot (l : ℕ) {h : C × List (SegRec N)} {c : C} {v : ℤ} {p : Fin N}
     (hg : π.Good h c v p) (q : {q // q ∈ π.locSet h c v}) :
     0 ≤ π.x q.1 - π.rootX l h ∧ π.x q.1 - π.rootX l h < rootW h ∧
@@ -362,6 +368,7 @@ theorem stepRec_v (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × L
     (p : Fin N) (c : C) : (π.stepRec l prev h p c).v = π.vIdx (hρ h) c p := by
   unfold stepRec selRec
   split_ifs <;> rfl
+omit [DecidableEq C] in
 theorem filter_univ_eq (s : Finset (Fin N)) (c : C) (X Y : Set ℝ) (hX : X = Set.univ)
     (hY : Y = Set.univ) :
     s = s.filter (fun p' => π.x p' ∈ X ∧ π.y p' - π.sc c * π.x p' ∈ Y) := by
@@ -468,6 +475,7 @@ structure Hyp : Prop where
 
 variable {π}
 
+omit [DecidableEq C] in
 theorem sh_pos (hH : π.Hyp) {ρ : ℝ} (hρ0 : 0 < ρ) (c : C) : 0 < π.sh ρ c := by
   unfold sh
   exact mul_pos (mul_pos (by linarith [hH.A_ge]) (hH.wc_pos c)) hρ0

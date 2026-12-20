@@ -5,9 +5,6 @@ public import Halving.LowerBound
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -17,9 +14,9 @@ namespace Packing
 
 open Finset Process
 
-variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
+variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type}
 
-section Fixed
+section Expectation
 
 variable (π : Proc N Φ C)
 
@@ -42,6 +39,14 @@ theorem Ex_smul (a : ℝ) (f : Φ → ℝ) : Ex π (fun g => a * f g) = a * Ex �
 
 theorem Ex_nonneg {f : Φ → ℝ} (h : ∀ g, 0 ≤ f g) : 0 ≤ Ex π f :=
   sum_nonneg fun g _ => mul_nonneg (π.μ_pos g).le (h g)
+
+end Expectation
+
+variable [DecidableEq C]
+
+section Fixed
+
+variable (π : Proc N Φ C)
 
 def Et (n : ℕ) : ℝ := Ex π (π.model.t n)
 def Ev (n : ℕ) : ℝ := Ex π (π.model.v n)
@@ -885,6 +890,7 @@ theorem Nsing_le (hH : π.Hyp) (hδ : 0 < π.δK) (n : ℕ) (a0 L : ℝ)
         rw [sum_filter]
         exact sum_congr rfl fun g _ => by rw [mul_ite, mul_one, mul_zero]
 
+omit [DecidableEq C] in
 theorem Nsel_le (n : ℕ) (π : Proc N Φ C) : Nsel π n ≤ n := by
   calc Nsel π n ≤ Ex π (fun _ => (n : ℝ)) := Ex_mono π fun g => by
         calc ∑ l ∈ range n, (if π.selected l g then (1 : ℝ) else 0) ≤ ∑ l ∈ range n, (1 : ℝ) :=
@@ -975,6 +981,7 @@ structure HypEq5_7 (π : Θ → Proc N Φ C) (Pa : Params) (q Cq Cv C8 : ℝ) (n
       + (n * (Real.logb 2 Cq / q + Real.logb 2 Cv + Real.logb 2 C8) + (1 + 1 / q) * s)
       ≤ (1 - d) * ((1 - a0) * L / 4)
 
+omit [DecidableEq C] [Fintype Θ] in
 theorem HypEq5_7.Zc_eq {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} (hPa : ∀ θ, (π θ).toParams = Pa)
     (θ : Θ) : Zc (π θ) n = n * (Pa.Cc * Pa.δK + 2 * ((Pa.b0 : ℝ) + 1)) := by
   unfold Zc
@@ -982,6 +989,7 @@ theorem HypEq5_7.Zc_eq {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} (hPa : 
     show (π θ).δK = Pa.δK from congrArg Params.δK (hPa θ),
     show (π θ).b0 = Pa.b0 from congrArg Params.b0 (hPa θ)]
 
+omit [Fintype Θ] in
 theorem HypEq5_7.path_end {π : Θ → Proc N Φ C} {Pa : Params} {n : ℕ} {d L E52 a0 epsC43 ellMax s x : ℝ}
     (H : HypEq5_7 π Pa q Cq Cv C8 n d L E52 a0 epsC43 ellMax s x)
     (R : ∀ θ, (π θ).model.RData q Cq Cv C8) (hR : ∀ θ, (R θ).rr = (π θ).rr) (θ : Θ) :

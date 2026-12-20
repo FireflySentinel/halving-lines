@@ -8,7 +8,7 @@ namespace Halving
 
 open Filter Topology SlopeTree Forks
 
-theorem paper_cor4_3 (hd : dExp < 1) (M : ℕ → TreeModel)
+theorem Proof.paper_cor4_3 (hd : dExp < 1) (M : ℕ → TreeModel)
     (hm : ∀ᶠ m : ℕ in atTop, (M m).F.m = m)
     (hN : ∀ᶠ m : ℕ in atTop, (M m).N = m ^ 10)
     (hw : ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop,

@@ -13,7 +13,7 @@ namespace Halving
 
 open Filter Topology
 
-theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → (h n : ℝ) ≤ (n : ℝ) ^ (1 + δ) := by
+theorem Proof.h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → (h n : ℝ) ≤ (n : ℝ) ^ (1 + δ) := by
   set ε : ℝ := δ / (2 + δ) with hε
   have hε0 : 0 < ε := by positivity
   have hε1 : ε < 1 := by
@@ -94,12 +94,12 @@ theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ �
   calc (h n : ℝ) ≤ ((⌊(n : ℝ) ^ (1 + δ)⌋₊ : ℕ) : ℝ) := by exact_mod_cast hM
     _ ≤ (n : ℝ) ^ (1 + δ) := Nat.floor_le (by positivity)
 
-theorem h_exponent :
+theorem Proof.h_exponent :
     Tendsto (fun k : ℕ => Real.log (h (2 * k)) / Real.log (2 * k)) atTop (𝓝 1) := by
 
   have hlow : ∀ k : ℕ, k ≤ h (2 * k) := by
     intro k
-    have := h_lower (2 * k) (even_two_mul k)
+    have := Proof.h_lower (2 * k) (even_two_mul k)
     simpa using this
 
   have hg : Tendsto (fun k : ℕ => Real.log k / Real.log (2 * k)) atTop (𝓝 1) := by
@@ -134,7 +134,7 @@ theorem h_exponent :
     apply div_le_div_of_nonneg_right _ hpos.le
     apply Real.log_le_log hk0
     exact_mod_cast hlow k
-  · obtain ⟨N₀, hN₀⟩ := h_upper ((b - 1) / 2) (by linarith)
+  · obtain ⟨N₀, hN₀⟩ := Proof.h_upper ((b - 1) / 2) (by linarith)
     filter_upwards [eventually_ge_atTop (N₀ + 1)] with k hk
     have hk1 : 1 ≤ k := by omega
     have hk0 : (0 : ℝ) < k := by exact_mod_cast hk1
@@ -153,10 +153,10 @@ theorem h_exponent :
     rw [div_lt_iff₀ hpos]
     nlinarith
 
-theorem h_littleO (ε : ℝ) (hε : 0 < ε) :
+theorem Proof.h_littleO (ε : ℝ) (hε : 0 < ε) :
     (fun n : ℕ => (h n : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ) ^ (1 + ε)) := by
   have hp : 0 < ε / 2 := by positivity
-  obtain ⟨N, hN⟩ := h_upper _ hp
+  obtain ⟨N, hN⟩ := Proof.h_upper _ hp
   refine Asymptotics.isLittleO_iff.2 fun c hc => ?_
   have ht := (tendsto_rpow_neg_atTop hp).comp tendsto_natCast_atTop_atTop
   filter_upwards [ht.eventually (gt_mem_nhds hc), eventually_ge_atTop N,

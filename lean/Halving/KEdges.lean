@@ -248,7 +248,7 @@ theorem kEdges_upper_all (ε : ℝ) (hε : 0 < ε) :
     exact_mod_cast hle
   linarith
 
-theorem kEdges_upper (ε : ℝ) (hε : 0 < ε) :
+theorem Proof.kEdges_upper (ε : ℝ) (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ S : Finset Pt, NoThreeCollinear S → ∀ k : ℕ, 2 * (k + 1) ≤ S.card →
       ((kEdges S k).card : ℝ) ≤ C * S.card * ((k + 1 : ℕ) : ℝ) ^ ε := by
   obtain ⟨C, hC, h⟩ := kEdges_upper_all ε hε

@@ -6,9 +6,6 @@ public import Halving.Packing
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -313,6 +310,7 @@ def zN (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p : Fin N) : Fin 
 def gshift (l : ℕ) (h : C × List (SegRec N)) : Fin 2 → ℝ :=
   nshift (π.J + 1) (svec ((π.θ l h).1, (π.θ l h).2.1))
 
+omit [DecidableEq C] in
 theorem cellAt_eq (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (j : ℕ) (p : Fin N)
     (hW : 0 < rootW h) (hH : 0 < π.rootH h c) :
     π.cellAt l h c v j p = (Boundary.cellIdx (gshift π l h) j (zN π l h c v p) 0,
@@ -385,7 +383,7 @@ theorem Bterm_nonneg (prev : Fin N → C → List (SegRec N)) (κ : ℝ) {D : �
     (hC : 0 ≤ π.Cc) (Jt l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (a : Fin (2 ^ π.J) × Fin (2 ^ π.J)) (p : Fin N) : 0 ≤ Bterm π prev κ D Jt l h c v a p :=
   sum_nonneg fun j _ => countedTrunc_nonneg (σN_mono π _ _ _ _ _) (σN_nonneg π _ _ _ _ _) hC hD
-    _ _ _
+    _ _ j
 
 theorem sum_Bterm_le (prev : Fin N → C → List (SegRec N)) {κ D : ℝ} (hκ0 : 0 < κ) (hκ1 : κ ≤ 1 / 2)
     (hD : 0 ≤ D) {Jt : ℕ} (hJt : Jt ≤ π.J) (hC : 0 ≤ π.Cc) (l : ℕ) (h : C × List (SegRec N))
@@ -413,6 +411,7 @@ def choiceFam (I : Input N Φ C) (Pa : Params) (L : ℕ)
     [NeZero L] (ω : Draw L Pa.nR Pa.J) : Proc N Φ C :=
   mk I Pa (fun l _ => ((scl L ω.2 l).1, (scl L ω.2 l).2, scl L ω.1 l))
 
+omit [DecidableEq C] in
 theorem scale_choiceFam (ω : Draw L Pa.nR Pa.J) (l : ℕ) (h : C × List (SegRec N)) :
     ((choiceFam I Pa L ω).θ l h).2.2 = scl L ω.1 l := rfl
 
@@ -510,6 +509,7 @@ theorem bnd_point (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt 
     rw [Dsc_choiceFam]; exact (Rectangles.Dh_pos hδ _).le
   exact sum_Bterm_le (choiceFam I Pa L ω) _ hκ0 hκ1 hD hJt hC _ _ _ _ _
 
+omit [DecidableEq C] in
 theorem ite_selected_choiceFam (ω : Draw L Pa.nR Pa.J) (l : ℕ) (g : Φ) (a b : ℝ) :
     (if (choiceFam I Pa L ω).selected l g then a else b) =
       (if I.sel (l + 1) (I.P g) (I.cell (l + 1) (I.S g)) = true then a else b) := by
@@ -613,6 +613,7 @@ theorem nearBdry_of_mid {k : ℕ} {κ : ℝ} (ω z : Fin k → ℝ) (j : ℕ) (c
     rw [this]
     linarith
 
+omit [DecidableEq C] in
 theorem zN_sub_gshift_x (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (p : Fin N) (hW : 0 < rootW h) :
     zN π l h c v p 0 - gshift π l h 0 = (π.x p - π.rootX l h) / rootW h := by
@@ -622,6 +623,7 @@ theorem zN_sub_gshift_x (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) 
   field_simp
   ring
 
+omit [DecidableEq C] in
 theorem zN_sub_gshift_y (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (p : Fin N) (hH : 0 < π.rootH h c) :
     zN π l h c v p 1 - gshift π l h 1 = (π.sy c p - π.rootY l h c v) / π.rootH h c := by
@@ -632,6 +634,7 @@ theorem zN_sub_gshift_y (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) 
   field_simp
   ring
 
+omit [DecidableEq C] in
 theorem nearBdry_of_xmid (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (p : Fin N) (hW : 0 < rootW h) (j : ℕ) {κ : ℝ}
     (hx : |(π.x p - π.rootX l h) / rootW h -
@@ -645,6 +648,7 @@ theorem nearBdry_of_xmid (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N))
   rw [e]
   exact hx
 
+omit [DecidableEq C] in
 theorem nearBdry_of_xcell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (j : ℕ) (p : Fin N) (hW : 0 < rootW h) (hH : 0 < π.rootH h c) {κ : ℝ}
     (hx : |π.x p - (π.rootX l h + (((π.cellAt l h c v j p).1 : ℝ) + 1 / 2) * (rootW h / 2 ^ j))| ≤
@@ -664,6 +668,7 @@ theorem nearBdry_of_xcell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)
   rw [show κ * (rootW h / 2 ^ j) = rootW h * (κ / 2 ^ j) by ring] at hx
   exact le_of_mul_le_mul_left hx hW
 
+omit [DecidableEq C] in
 theorem nearBdry_of_ycell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (j : ℕ) (p : Fin N) (hW : 0 < rootW h) (hH : 0 < π.rootH h c) {κ : ℝ}
     (hy : |π.sy c p - (π.rootY l h c v + (((π.cellAt l h c v j p).2 : ℝ) + 1 / 2) *
@@ -683,7 +688,8 @@ theorem nearBdry_of_ycell (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)
   rw [show κ * (π.rootH h c / 2 ^ j) = π.rootH h c * (κ / 2 ^ j) by ring] at hy
   exact le_of_mul_le_mul_left hy hH
 
-theorem nearBdry_of_farB (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
+omit [DecidableEq C] in
+theorem nearBdry_of_nearMid (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ)
     (j : ℕ) (p : Fin N) (hW : 0 < rootW h) (hH : 0 < π.rootH h c)
     (hf : π.farX l h c v j p = false ∨ π.farY l h c v j p = false) :
     Boundary.NearBdry π.κ (gshift π l h) j (zN π l h c v p) := by

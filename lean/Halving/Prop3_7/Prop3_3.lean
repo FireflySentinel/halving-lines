@@ -5,9 +5,6 @@ public import Halving.Process.TreeInputLink
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -340,7 +337,7 @@ theorem h33_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput M
         ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) ((sdOf π l M.T Prod.fst σ.lam0).nf (π.hist l g))
         ((sdOf π l M.T Prod.fst σ.lam0).balanced (π.hist l g))
         σ.α σ.γ σ.r0 σ.B (Prop7_1.nu σ.α σ.g1) σ.Lam σ.K ⟨g, rfl⟩ (aSeg π M.T Prod.fst l g) :=
-  fun l g hs => prop3_3_A33 π hI hs hΛ
+  fun _ _ hs => prop3_3_A33 π hI hs hΛ
 
 end A
 

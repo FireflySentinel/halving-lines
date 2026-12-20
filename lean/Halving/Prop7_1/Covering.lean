@@ -4,9 +4,6 @@ public import Halving.Prop7_1.Defs
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -16,11 +13,9 @@ namespace Prop7_1
 
 open Finset
 
-variable {Ω ρ : Type} [Fintype Ω] [DecidableEq ρ]
-
 namespace Asm
 
-theorem cover_arith (G Sg : Finset ℕ) (hSg : Sg ⊆ G) (nn B : ℕ) (hGn : ∀ i ∈ G, i < nn)
+theorem cover_arith (G Sg : Finset ℕ) (nn B : ℕ) (hGn : ∀ i ∈ G, i < nn)
     (F : ℕ → ℝ) (hF : ∀ i i', i ≤ i' → i' ≤ nn → F i ≤ F i') (hF0 : 0 ≤ F 0)
     {C14 cs K ν Λ g η a : ℝ} (hcs : 0 ≤ cs) (hΛ : 0 ≤ Λ) (hν : 0 ≤ ν) (hK : 0 ≤ K)
     (hSat : ∀ s ∈ Sg, Sat_eq7_14 F (fun i => i ∈ G) B C14 cs s)

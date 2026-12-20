@@ -22,8 +22,6 @@ noncomputable def adjDistSum (T : TSys ι n) : ℝ :=
 end TSys
 namespace Lemma4_1Proof
 
-set_option linter.unusedSectionVars false
-
 section PartA
 
 lemma two_zpow_pos (j : ℤ) : (0:ℝ) < (2:ℝ) ^ j := zpow_pos (by norm_num) j
@@ -572,7 +570,7 @@ section tree
 
 open Classical
 
-variable {ι : Type*} [Fintype ι]
+variable {ι : Type*}
 
 def Btw (a b u : ℝ) : Prop := min a b ≤ u ∧ u < max a b
 
@@ -681,7 +679,7 @@ lemma rank_inj {u u' : ℝ} (hu : u ∈ Cuts H p) (hu' : u' ∈ Cuts H p)
   · exact absurd h (ne_of_lt (rank_lt_of_bef H p hu h1))
   · exact absurd h (ne_of_gt (rank_lt_of_bef H p hu' h1))
 
-lemma gap_anti_rank {u u' : ℝ} (_hu : u ∈ Cuts H p) (hu' : u' ∈ Cuts H p)
+lemma gap_anti_rank {u u' : ℝ} (hu' : u' ∈ Cuts H p)
     (h : rank H p u ≤ rank H p u') : gap H p u' ≤ gap H p u := by
   by_cases he : u = u'
   · rw [he]
@@ -805,7 +803,7 @@ lemma sep_cut {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hpq : p P < p Q) :
     have hle : ∀ u' ∈ D, gap H p u' ≤ gap H p u := by
       intro u' hu'
       rw [mem_filter] at hu'
-      exact gap_anti_rank H p hu.1 hu'.1 (hmin' u' hu'.1 (btw_iff.2 (Or.inl hu'.2)))
+      exact gap_anti_rank H p hu'.1 (hmin' u' hu'.1 (btw_iff.2 (Or.inl hu'.2)))
     have hDc : (D.card : ℝ) ≤ H.card := by
       have : D.card ≤ H.card := (card_filter_le _ _).trans ((card_filter_le _ _).trans card_image_le)
       exact_mod_cast this
@@ -836,7 +834,7 @@ lemma levT_mono {k k' : ℕ} (hk : ∃ u ∈ Cuts H p, rank H p u = k)
   obtain ⟨u, hu, rfl⟩ := hk
   obtain ⟨u', hu', rfl⟩ := hk'
   rw [levT_eq H p hu, levT_eq H p hu']
-  have := Int.log_mono_right (b := 2) (gap_pos H p hu') (gap_anti_rank H p hu hu' h)
+  have := Int.log_mono_right (b := 2) (gap_pos H p hu') (gap_anti_rank H p hu' h)
   omega
 
 def SepAt (P Q : ι) (r : ℕ) : Prop :=
@@ -878,6 +876,7 @@ lemma gm_anti (hμ : ∀ i, 0 ≤ μ i) (R : ι) {k k' : ℕ} (h : k ≤ k') :
     gm μ H p R k' ≤ gm μ H p R k :=
   sum_le_sum_of_subset_of_nonneg (clu_anti H p R h) (fun i _ _ => hμ i)
 
+variable [Fintype ι] in
 lemma gm_le (hμ : ∀ i, 0 ≤ μ i) (R : ι) (k : ℕ) : gm μ H p R k ≤ ∑ i, μ i :=
   sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun i _ _ => hμ i)
 
@@ -933,6 +932,7 @@ lemma sigT_congr {P Q : ι} {k : ℕ} (τ : ℝ) (h0 : clu H p P k = clu H p Q k
     (sigT μ H p τ P k ↔ sigT μ H p τ Q k) ∧ (digT μ H p τ P k ↔ digT μ H p τ Q k) := by
   unfold sigT digT gm; rw [h0, h1]; exact ⟨Iff.rfl, Iff.rfl⟩
 
+variable [Fintype ι] in
 lemma card_digT_le (hμ : ∀ i, 0 ≤ μ i) {τ θ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) (K : ℕ)
     (hK : τ ^ K * (∑ i, μ i) < θ) {R : ι} (hR : R ∈ H) (hθR : θ ≤ μ R) (J : Finset ℕ)
     (hJ : ∀ k ∈ J, digT μ H p τ R k) : J.card ≤ K := by
@@ -948,6 +948,7 @@ lemma card_digT_le (hμ : ∀ i, 0 ≤ μ i) {τ θ : ℝ} (hτ0 : 0 ≤ τ) (h�
       exact ⟨hθR.trans (le_gm μ H p hμ hR k), (hJ k hk).le⟩)
   rwa [card_image_of_injective _ (fun a b h => by simpa using h)] at h
 
+variable [Fintype ι] in
 lemma card_sigT_le (hμ : ∀ i, 0 ≤ μ i) {τ θ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) (hθ : 0 < θ)
     (hθW : θ ≤ ∑ i, μ i) {R : ι} (hR : R ∈ H) (hθR : θ ≤ μ R) (J : Finset ℕ)
     (hJ : ∀ k ∈ J, sigT μ H p τ R k) :
@@ -1025,15 +1026,18 @@ noncomputable def sstar (P Q : ι) : ℝ := (T.y Q - T.y P) / (T.x Q - T.x P)
 
 variable {T}
 
+omit [DecidableEq ι] in
 lemma mem_KN {t : ℕ} (ht : t < n) (P : ι) :
     P ∈ (KN T) t ↔ (aN T) t < (sN T) t * T.x P - T.y P := by
   simp [KN, aN, sN, ht, TSys.markedSet, TSys.Mk]
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma sN_lt (hv : T.Valid) {t t' : ℕ} (htt : t < t') (ht' : t' < n) : (sN T) t < (sN T) t' := by
   have ht : t < n := lt_trans htt ht'
   simp only [sN, dite_eq_left ht, dite_eq_left ht']
   exact hv.hs (Fin.mk_lt_mk.2 htt)
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma sN_le (hv : T.Valid) {t t' : ℕ} (htt : t ≤ t') (ht' : t' < n) : (sN T) t ≤ (sN T) t' := by
   rcases htt.lt_or_eq with h | h
   · exact (sN_lt hv h ht').le
@@ -1058,6 +1062,7 @@ lemma edge_geom (hv : T.Valid) {t : ℕ} (ht : t + 1 < n) {P Q : ι} (hP : P ∈
   · unfold sstar; rw [lt_div_iff₀ hdx]; linarith
   · unfold sstar; rw [div_lt_iff₀ hdx]; linarith
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma mass_nonneg (hv : T.Valid) (U : Finset ι) : 0 ≤ T.mass U :=
   sum_nonneg (fun i _ => hv.hμ i)
 
@@ -1078,6 +1083,7 @@ lemma em_nonneg (hv : T.Valid) (t : ℕ) (P Q : ι) : 0 ≤ (em T) t P Q := by
   · exact div_nonneg (mul_nonneg (hv.hμ P) (hv.hμ Q)) (DN_nonneg hv t)
   · exact le_rfl
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma le_mass_of_mem (hv : T.Valid) {U : Finset ι} {P : ι} (h : P ∈ U) : T.μ P ≤ T.mass U :=
   single_le_sum (fun i _ => hv.hμ i) h
 
@@ -1258,7 +1264,7 @@ lemma part_le (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) (R : 
           simp [hL, hG]
         · by_cases hG : R ∈ GN T t <;> simp [hL, hG, hμ]
 
-lemma sum_zero_of_meets (_hv : T.Valid) {t : ℕ} (Y : ι → ι → Prop) [∀ P Q, Decidable (Y P Q)]
+lemma sum_zero_of_meets {t : ℕ} (Y : ι → ι → Prop) [∀ P Q, Decidable (Y P Q)]
     (Z : Prop)
     (h : ∀ P Q, P ∈ LN T t → Q ∈ GN T t → Y P Q → Z) (hZ : ¬ Z) :
     ∑ P, ∑ Q, em T t P Q * (if Y P Q then 1 else 0) = 0 := by
@@ -1318,7 +1324,7 @@ section Forks
 
 open Classical
 
-variable {ι : Type*} [Fintype ι]
+variable {ι : Type*}
 
 variable (μ : ι → ℝ) (H : Finset ι) (b c : ι → ℝ) (τ : ℝ) (N : ℕ)
 
@@ -1340,6 +1346,7 @@ noncomputable def GR (R : ι) (v : ℝ) : ℝ :=
 lemma abs_GR_le (R : ι) (v : ℝ) : |GR μ H b c τ N R v| ≤ 1/3 :=
   abs_Gv_le _ _ _ (abs_lsgT_le H b R) (abs_lsgT_le H c R) v
 
+variable [Fintype ι] in
 lemma card_lset_le (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) (θ : ℝ) (K : ℕ)
     (hK : τ ^ K * (∑ i, μ i) < θ) (hθH : ∀ R ∈ H, θ ≤ μ R) (R : ι) :
     (lset μ H b c τ N R).card ≤ 2 * K := by
@@ -1705,6 +1712,7 @@ section core
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ}
 
+omit [DecidableEq ι] in
 lemma triple_lin (g0 g1 g2 g3 : ℕ → ι → ι → ℝ) (c : ℝ) (s : Finset ℕ) :
     ∑ t ∈ s, ∑ P, ∑ Q, (c * g0 t P Q - (g1 t P Q + g2 t P Q + g3 t P Q)) =
       c * (∑ t ∈ s, ∑ P, ∑ Q, g0 t P Q) - (∑ t ∈ s, ∑ P, ∑ Q, g1 t P Q +
@@ -2240,8 +2248,9 @@ open Classical
 
 section perturb
 
-variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ}
+variable {ι : Type} {n : ℕ}
 
+variable [Fintype ι] in
 lemma exists_perturb (T : TSys ι n) (x₀ : ℝ) (u : Fin n → ℝ) (hu : ∀ t, u t ≠ 0) :
     ∃ x₁, (∀ R, T.x R ≠ x₁) ∧ ∀ t, |T.s t * (x₁ - x₀)| ≤ |u t| / 2 := by
   set η₀ := (∑ t, (2 * (|T.s t| + 1)) / |u t| + 1)⁻¹ with hη₀
@@ -2399,6 +2408,7 @@ section case2
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} {T : TSys ι n}
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma sN_monoOn (hv : T.Valid) (g : ℝ → ℝ) (hg : Monotone g ∨ Antitone g) :
     MonoOn n (fun t => g (sN T t)) := by
   rcases hg with hm | hm
@@ -2411,23 +2421,28 @@ noncomputable def c2 (T : TSys ι n) (x₁ y₀ : ℝ) (R : ι) : ℝ := (T.y R 
 noncomputable def uN2 (T : TSys ι n) (x₁ y₀ : ℝ) (t : ℕ) : ℝ := aN T t - sN T t * x₁ + y₀
 def cr (T : TSys ι n) (x₁ : ℝ) (P Q : ι) : Prop := T.x P - x₁ < 0 ∧ 0 < T.x Q - x₁
 
+omit [DecidableEq ι] in
 lemma mem_KN2 (x₁ y₀ : ℝ) {t : ℕ} (ht : t < n) (P : ι) :
     P ∈ KN T t ↔ uN2 T x₁ y₀ t < v2 T x₁ y₀ P (sN T t) := by
   rw [mem_KN ht]; unfold uN2 v2; constructor <;> intro h <;> linarith
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma v2_mono (x₁ y₀ : ℝ) (R : ι) (h : 0 < T.x R - x₁) : StrictMono (v2 T x₁ y₀ R) := by
   intro a b hab; unfold v2; nlinarith
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma v2_anti (x₁ y₀ : ℝ) (R : ι) (h : T.x R - x₁ < 0) : StrictAnti (v2 T x₁ y₀ R) := by
   intro a b hab; unfold v2; nlinarith
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma v2_monoOr (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) (R : ι) :
     Monotone (v2 T x₁ y₀ R) ∨ Antitone (v2 T x₁ y₀ R) := by
   rcases lt_or_gt_of_ne (sub_ne_zero.2 (hX R)) with h | h
   · exact Or.inr (v2_anti x₁ y₀ R h).antitone
   · exact Or.inl (v2_mono x₁ y₀ R h).monotone
 
-lemma v2_between (_hv : T.Valid) (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) (R : ι) {t : ℕ}
+omit [Fintype ι] [DecidableEq ι] in
+lemma v2_between (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) (R : ι) {t : ℕ}
     {s : ℝ} (h1 : sN T t < s) (h2 : s < sN T (t+1)) :
     sbetween (v2 T x₁ y₀ R (sN T t)) (v2 T x₁ y₀ R (sN T (t+1))) (v2 T x₁ y₀ R s) := by
   rcases lt_or_gt_of_ne (sub_ne_zero.2 (hX R)) with h | h
@@ -2453,6 +2468,7 @@ lemma hbc2 (hv : T.Valid) (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) {t : �
   field_simp
   ring
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma cand_iff2 (x₁ : ℝ) (hX : ∀ R, T.x R ≠ x₁) {P Q : ι} (hx : T.x P < T.x Q) :
     b2 T x₁ P < b2 T x₁ Q ↔ ¬ cr T x₁ P Q := by
   have hXP : T.x P - x₁ ≠ 0 := sub_ne_zero.2 (hX P)
@@ -2557,7 +2573,7 @@ lemma zero_total (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀ R
         · have hz : ¬ v2 T x₁ y₀ P (sstar T P Q) = 0 := by
             intro hz
             obtain ⟨_, h1, h2⟩ := edge_geom hv ht1 hPQ.1 hPQ.2
-            have hb := v2_between hv x₁ y₀ hX P h1 h2
+            have hb := v2_between x₁ y₀ hX P h1 h2
             apply hm
             refine ⟨?_, 0, rfl, by rw [hz] at hb; exact hb⟩
             intro h0
@@ -2642,10 +2658,10 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
     intro t ht hno
     rw [mem_range] at ht
     have ht1 : t + 1 < n := by omega
-    apply sum_zero_of_meets hv _ _ _ hno
+    apply sum_zero_of_meets _ _ _ hno
     intro P Q hP hQ hY
     obtain ⟨_, h1, h2⟩ := edge_geom hv ht1 hP hQ
-    refine ⟨v2 T x₁ y₀ R (sstar T P Q), ?_, v2_between hv x₁ y₀ hX R h1 h2⟩
+    refine ⟨v2 T x₁ y₀ R (sstar T P Q), ?_, v2_between x₁ y₀ hX R h1 h2⟩
     rcases hY.1 with h | h
     · rw [← h]; exact hY.2.2
     · rw [← h, ← hvv2 hv x₁ y₀ ht1 hP hQ]; exact hY.2.2
@@ -3228,7 +3244,7 @@ section PartK
 
 open Classical
 
-lemma final_numeric {ξ : ℝ} (hξ : 0 < ξ) {K : ℕ} (_hK : 0 < K) (hKξ : ((K:ℝ))⁻¹ ≤ ξ / 8)
+lemma final_numeric {ξ : ℝ} (hξ : 0 < ξ) {K : ℕ} (hKξ : ((K:ℝ))⁻¹ ≤ ξ / 8)
     {n : ℕ} (hn : 1 ≤ n) :
     (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 * (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) ≤
       (1 + 24 / ξ) ^ 2 * (13 + 16 / ξ) * (n:ℝ) ^ ξ := by
@@ -3341,7 +3357,7 @@ theorem lemma4_1_height {ξ : ℝ} (hξ : 0 < ξ) (b₁ : ℕ) :
       have hF0 : 0 ≤ F := by
         have : 0 ≤ Real.log (n:ℝ) := Real.log_nonneg hn1
         positivity
-      have hnum : F ≤ Cn * (n:ℝ) ^ ξ := final_numeric hξ (by omega) hKξ hnpos
+      have hnum : F ≤ Cn * (n:ℝ) ^ ξ := final_numeric hξ hKξ hnpos
       have hbound : (withMass T μ').adjDistSum ≤ A * F * (withMass T μ').mass univ := by
         calc (withMass T μ').adjDistSum
             ≤ A * (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 *

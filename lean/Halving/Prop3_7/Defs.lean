@@ -18,9 +18,6 @@ public import Halving.Prop7_1.CoverAbstract
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -101,9 +98,6 @@ variable (π)
 
 def NearMid (κx : ℝ) (l : ℕ) (g : Φ) (j : ℕ) : Prop :=
   |xN π l g g - (Covariance.dleft j (xN π l g g) + 1 / 2 ^ (j + 1))| < κx / 2 ^ j
-variable {π}
-
-variable (π)
 
 def sigEl (l : ℕ) (g : Φ) : ℝ :=
   ∑ g' ∈ univ.filter (fun g' => π.hist l g' = π.hist l g ∧ π.cOf l g' = π.cOf l g ∧

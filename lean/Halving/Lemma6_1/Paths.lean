@@ -5,8 +5,6 @@ public import Halving.Rectangles.Grid
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 namespace Halving
@@ -16,7 +14,7 @@ open Finset
 
 section Bits
 
-variable {X : Type*} [Fintype X]
+variable {X : Type*}
 
 def bits (cell : ℕ → X → ℤ × ℤ) (x : X) (j : ℕ) : Bool × Bool :=
   (decide ((cell (j + 1) x).1 % 2 = 1), decide ((cell (j + 1) x).2 % 2 = 1))
@@ -81,7 +79,7 @@ theorem sibling (cell : ℕ → X → ℤ × ℤ) (h0 : ∀ x y, cell 0 x = cell
   have := hb.2
   cases hd : decide ((cell (j + 1) x).2 % 2 = 1) <;> rw [hd] at this <;> simp at this
 
-variable [DecidableEq X]
+variable [Fintype X] [DecidableEq X]
 
 theorem cyl_eq (T : Rectangles.Tree X (ℤ × ℤ)) (hh : Halves T.cell) (k : ℕ) (x : X) :
     LowerBound.cyl (bits T.cell) T.σ (LowerBound.pre (bits T.cell) x k) = T.mass k x := by

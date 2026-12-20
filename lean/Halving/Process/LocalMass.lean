@@ -4,8 +4,6 @@ public import Halving.Process
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 open Classical

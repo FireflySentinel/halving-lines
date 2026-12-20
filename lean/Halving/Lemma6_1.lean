@@ -6,9 +6,6 @@ public import Halving.Lemma6_1.Paths
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -152,6 +149,7 @@ def Ysel (π : Proc N Φ C) (hH : π.Hyp) (C12 : ℝ) (nd l : ℕ) (g : Φ) : �
         - Real.logb 2 (π.rr (3 * l + 2) g / π.rr (3 * l + 2 + 1) g)
     else 0) - (Bflag π hH nd l g + (2 + 2 * Real.logb 2 C12))
 
+omit [DecidableEq C] in
 theorem cellAt_le (π : Proc N Φ C) {l : ℕ} {h : C × List (SegRec N)} {c : C} {v : ℤ} {j k : ℕ}
     (hjk : j ≤ k) {p p' : Fin N} (e : π.cellAt l h c v k p = π.cellAt l h c v k p') :
     π.cellAt l h c v j p = π.cellAt l h c v j p' := by
@@ -268,7 +266,7 @@ theorem tr_Dsc {g : Φ} (hg : g ∈ π.atom l g₀) : π.Dsc l g = π.Dsc l g₀
 theorem tr_mass {g : Φ} (hg : g ∈ π.atom l g₀) (j : ℕ) :
     (Proc.treeOf hH l g).mass j (Proc.ptOf hH l g) =
       (Proc.treeOf hH l g₀).mass j ⟨π.P g, Proc.atom_sub_loc hH l g₀ g hg⟩ :=
-  tree_transport π hH l g₀ hg (fun s T q => T.mass j q)
+  tree_transport π hH l g₀ hg (fun _ T q => T.mass j q)
 theorem tr_leafDepth {g : Φ} (hg : g ∈ π.atom l g₀) :
     Proc.leafDepth hH l g = tau π hH l g₀ ⟨π.P g, Proc.atom_sub_loc hH l g₀ g hg⟩ := by
   unfold Proc.leafDepth
@@ -631,6 +629,7 @@ theorem seg_ineq (π : Proc N Φ C) (hH : π.Hyp) (hpos : π.Rpos) {C12 : ℝ} (
   rw [Ex_sub, Ex_sub, Ex_sub, Ex_sub, Ex_smul] at h0
   linarith
 
+omit [DecidableEq C] in
 theorem Ex_sum (π : Proc N Φ C) (s : Finset ℕ) (f : ℕ → Φ → ℝ) :
     Ex π (fun g => ∑ l ∈ s, f l g) = ∑ l ∈ s, Ex π (f l) := by
   unfold Ex

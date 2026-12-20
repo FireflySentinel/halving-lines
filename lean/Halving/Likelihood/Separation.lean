@@ -4,8 +4,6 @@ public import Halving.Likelihood.Ratio
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace Halving.Likelihood
 
 open Finset

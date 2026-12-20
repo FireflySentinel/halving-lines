@@ -4,8 +4,6 @@ public import Halving.Rectangles.Prob
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace Halving
 namespace Rectangles
 
@@ -56,7 +54,7 @@ structure SegModel (Ω : Type*) [Fintype Ω] (K A : Type*) extends Filt Ω K whe
     obs (3 * l + 1) ω = obs (3 * l + 1) ω'
 namespace SegModel
 
-variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
+variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K]
 variable (M : SegModel Ω K A)
 
 def angF : Filt Ω A where
@@ -74,13 +72,19 @@ noncomputable def t (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.tl l ω
 noncomputable def v (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.vl l ω
 noncomputable def z (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.zl l ω
 noncomputable def ell (n : ℕ) (ω : Ω) : ℝ := -Real.logb 2 (M.toFilt.am (3 * n) ω)
-noncomputable def al (l : ℕ) (ω : Ω) : ℝ := M.angF.info l ω
-noncomputable def aSum (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.al l ω
 
 theorem ell_eq (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) : M.ell n ω = M.t n ω + M.v n ω + M.z n ω := by
   unfold ell t v z tl vl zl
   rw [← M.toFilt.sum_info (3 * n) hω, sum_range_three_mul, sum_add_distrib, sum_add_distrib]
 
+section
+
+variable [DecidableEq A]
+
+noncomputable def al (l : ℕ) (ω : Ω) : ℝ := M.angF.info l ω
+noncomputable def aSum (n : ℕ) (ω : Ω) : ℝ := ∑ l ∈ range n, M.al l ω
+
+omit [DecidableEq K] in
 theorem aSum_eq (n : ℕ) {ω : Ω} (hω : 0 < M.μ ω) :
     M.aSum n ω = -Real.logb 2 (M.angF.am n ω) := M.angF.sum_info n hω
 
@@ -169,6 +173,8 @@ theorem eq5_10_pos (n : ℕ) (hμ : ∀ ω, 0 < M.μ ω) :
     _ = ∑ ω, M.μ ω * (M.v n ω + M.z n ω) + n / Real.log 2 := by
         rw [sum_const, card_range, nsmul_eq_mul]; ring
 
+end
+
 noncomputable def segWeights (j : ℕ) (wl : ℕ → Ω → ℝ) (hw0 : ∀ l ω, 0 ≤ wl l ω)
     (hwm : ∀ l ω ω', M.obs (3 * l + j + 1) ω = M.obs (3 * l + j + 1) ω' → wl l ω = wl l ω')
     (hwn : ∀ l ω, M.toFilt.nodeSum (3 * l + j) (wl l) ω ≤ 1) : M.toFilt.Weights :=
@@ -231,6 +237,11 @@ theorem seg_expect (j : ℕ) (hj : j < 3) (wl : ℕ → Ω → ℝ) (hw0 : ∀ l
     (fun k ω => M.segWeights_pos j wl hw0 hwm hwn (fun l ω _ => hpos l ω) k ω (hμ ω)) (3 * n)
   rwa [sum_congr rfl (fun ω _ => by rw [M.sum_logb_segWeights j hj wl hw0 hwm hwn n (hμ ω)])] at h
 
+section
+
+variable [DecidableEq A]
+
+omit [DecidableEq K] in
 theorem angCond_meas (l : ℕ) (ω ω' : Ω)
     (h : M.obs (3 * l + 0 + 1) ω = M.obs (3 * l + 0 + 1) ω') :
     M.angF.cond l ω = M.angF.cond l ω' :=
@@ -264,6 +275,8 @@ theorem lemma5_4_t_expect (hμ : ∀ ω, 0 < M.μ ω) (n : ℕ) :
   simp only [this, mul_sub, sum_sub_distrib] at h
   linarith
 
+end
+
 structure RData (q Cq Cv C8 : ℝ) where
   rr : ℕ → Ω → ℝ
   meas : ∀ k ω ω', M.obs k ω = M.obs k ω' → rr k ω = rr k ω'
@@ -287,18 +300,22 @@ noncomputable def wV (l : ℕ) (ω : Ω) : ℝ := R.rr (3 * l + 1 + 1) ω / (Cv 
 
 variable (hCq : 0 < Cq) (hCv : 0 < Cv)
 include hCq in
+omit [DecidableEq K] in
 theorem wA_pos (l : ℕ) (ω : Ω) : 0 < R.wA l ω :=
   div_pos (Real.rpow_pos_of_pos (R.pos _ ω) q)
     (mul_pos hCq (Real.rpow_pos_of_pos (R.pos _ ω) q))
 include hCv in
+omit [DecidableEq K] in
 theorem wV_pos (l : ℕ) (ω : Ω) : 0 < R.wV l ω :=
   div_pos (R.pos _ ω) (mul_pos hCv (R.pos _ ω))
 
+omit [DecidableEq K] in
 theorem wA_meas (l : ℕ) (ω ω' : Ω) (h : M.obs (3 * l + 0 + 1) ω = M.obs (3 * l + 0 + 1) ω') :
     R.wA l ω = R.wA l ω' := by
   unfold wA
   rw [R.meas _ ω ω' h, R.meas _ ω ω' (M.obs_succ _ ω ω' h)]
 
+omit [DecidableEq K] in
 theorem wV_meas (l : ℕ) (ω ω' : Ω) (h : M.obs (3 * l + 1 + 1) ω = M.obs (3 * l + 1 + 1) ω') :
     R.wV l ω = R.wV l ω' := by
   unfold wV

@@ -25,7 +25,7 @@ jobs:
       - name: Fetch the Mathlib cache
         run: lake exe cache get
       - name: Build
-        run: lake build
+        run: lake build --wfail
       - name: Check axioms of all comparator targets
         run: |
           python3 - <<'PY'

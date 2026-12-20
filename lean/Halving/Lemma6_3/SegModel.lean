@@ -9,9 +9,6 @@ public import Halving.LowerBound
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -21,7 +18,7 @@ namespace Lemma6_3
 
 open Finset Rectangles LowerBound
 
-variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
+variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K]
 variable (M : SegModel Ω K A)
 
 def hAt (l : ℕ) (ω : Ω) : Finset Ω := univ.filter fun ω' => M.obs (3 * l) ω' = M.obs (3 * l) ω
@@ -53,6 +50,7 @@ theorem jAt_eq_iff {l : ℕ} {ω ω' : Ω} :
     ext x
     rw [mem_jAt, mem_jAt, h]
 
+omit [DecidableEq K] in
 theorem obs_of_jAt {l : ℕ} {ω ω' : Ω} (h : M.obs (3 * l + 1) ω' = M.obs (3 * l + 1) ω) :
     M.obs (3 * l) ω' = M.obs (3 * l) ω :=
   M.obs_succ (3 * l) ω' ω h
@@ -127,7 +125,7 @@ variable {q Cq Cv C8 : ℝ} (R : M.RData q Cq Cv C8)
 
 def rI (l : ℕ) (h : Finset Ω) : ℝ := if hn : h.Nonempty then R.rr (3 * l) hn.choose else 1
 
-def rJ (l : ℕ) (h : Finset Ω) (j : Finset Ω) : ℝ :=
+def rJ (l : ℕ) (_ : Finset Ω) (j : Finset Ω) : ℝ :=
   if hn : j.Nonempty then R.rr (3 * l + 1) hn.choose else 1
 
 theorem rI_hAt (l : ℕ) (ω : Ω) : rI R l (hAt M l ω) = R.rr (3 * l) ω := by
@@ -142,11 +140,13 @@ theorem rJ_jAt (l : ℕ) (h : Finset Ω) (ω : Ω) : rJ R l h (jAt M l ω) = R.r
   rw [dite_eq_left hn]
   exact R.meas _ _ _ ((mem_jAt M).1 hn.choose_spec)
 
+omit [DecidableEq K] in
 theorem rI_pos (l : ℕ) (h : Finset Ω) : 0 < rI R l h := by
   unfold rI; split_ifs
   · exact R.pos _ _
   · exact one_pos
 
+omit [DecidableEq K] in
 theorem rJ_pos (l : ℕ) (h j : Finset Ω) : 0 < rJ R l h j := by
   unfold rJ; split_ifs
   · exact R.pos _ _
@@ -163,7 +163,7 @@ theorem AngCost_eq (n : ℕ) :
   refine sum_congr rfl fun ω _ => ?_
   rw [sum_congr rfl fun l _ => cst_hAt R l ω]
 
-theorem h_eq5_1_of_rdata (hq : 0 < q) (l : ℕ) (h : Finset Ω) (hpos : 0 < PH M.μ (hAt M) l h) :
+theorem h_eq5_1_of_rdata (l : ℕ) (h : Finset Ω) (hpos : 0 < PH M.μ (hAt M) l h) :
     0 < rI R l h ∧ (∀ j, 0 ≤ rJ R l h j) ∧
       (∀ j, 0 < cpr M.μ (hAt M) (jAt M) l h j → 0 < rJ R l h j) ∧
       ∑ j with 0 < cpr M.μ (hAt M) (jAt M) l h j, rJ R l h j ^ q ≤ Cq * rI R l h ^ q := by
@@ -231,6 +231,8 @@ theorem h_eq5_1_of_rdata (hq : 0 < q) (l : ℕ) (h : Finset Ω) (hpos : 0 < PH M
   have h51 := R.ang_eq5_1 l ω0 Rs hRobs hRinj
   rw [rI_hAt]
   linarith
+
+variable [DecidableEq A]
 
 theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax ctK : ℝ)
     (hc5 : 0 ≤ c5) (hc3 : 0 ≤ c3) (hα : 0 < α) (hc2 : 0 ≤ c2) (hC : 0 ≤ C) (hDm0 : 0 ≤ Dmax)
@@ -305,7 +307,7 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
   have h10 : ∀ l < Lm, ∀ h, 0 < PH M.μ F l h → 0 < rI R l h ∧ (∀ j, 0 ≤ rJ R l h j) ∧
       (∀ j, 0 < cpr M.μ F J l h j → 0 < rJ R l h j) ∧
       ∑ j with 0 < cpr M.μ F J l h j, rJ R l h j ^ q ≤ Cq * rI R l h ^ q :=
-    fun l _ h hpos => h_eq5_1_of_rdata R hq l h hpos
+    fun l _ h hpos => h_eq5_1_of_rdata R l h hpos
   have hcondP : ∀ l ω, condP M.μ F l (F l ω) =
       fun ω' => if ω' ∈ hAt M l ω then M.μ ω' / M.toFilt.am (3 * l) ω else 0 := by
     intro l ω

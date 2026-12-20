@@ -5,8 +5,6 @@ public import Halving.Prop3_7.Averages
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 noncomputable section
 
 open Classical

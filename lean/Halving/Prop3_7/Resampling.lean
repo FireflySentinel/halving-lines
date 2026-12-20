@@ -5,9 +5,6 @@ public import Halving.Prop3_7.SegmentEnd
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-
 noncomputable section
 
 open Classical
@@ -48,7 +45,7 @@ theorem ccell_parent (j : ℕ) (t : ℝ) : ccell (j + 1) t / 2 = ccell j t := by
   · rfl
 
 theorem dyadic_Xn (π : Proc N Φ C) (l : ℕ) (g : Φ) : MutualInfo.DyadicCells (Xn π l g) :=
-  ⟨fun ω => ccell_zero _, fun k ω => ccell_parent k _⟩
+  ⟨fun _ => ccell_zero _, fun k _ => ccell_parent k _⟩
 
 theorem ccell_eq {t : ℝ} (ht : 0 ≤ t ∧ t < 1) (j : ℕ) : ccell j t = (Covariance.dcell j t).toNat := by
   unfold ccell; rw [ite_eq_left ht]
@@ -73,6 +70,7 @@ theorem RecF_updS : ∀ m, m ≤ l → (updS π l s).RecF m = π.RecF m
     rw [Proc.RecF_succ, Proc.RecF_succ, RecF_updS m (by omega), stepRec_updS π l s (by omega)]
     rfl
 
+omit [DecidableEq C] in
 theorem θ_updS (h : C × List (SegRec N)) :
     (updS π l s).θ l h = ((π.θ l h).1, (π.θ l h).2.1, s) := by
   simp [updS]
@@ -90,7 +88,11 @@ theorem sameShift_mk {l : ℕ} {π₁ π₂ : Proc N Φ C} (h : SameShift l π�
       π₁ = ⟨I, P, θ₁⟩ ∧ π₂ = ⟨I, P, θ₂⟩ ∧
       (⟨I, P, θ₁⟩ : Proc N Φ C).RecF l = (⟨I, P, θ₂⟩ : Proc N Φ C).RecF l ∧
       ∀ h, (θ₁ l h).1 = (θ₂ l h).1 ∧ (θ₁ l h).2.1 = (θ₂ l h).2.1 := by
-  obtain ⟨hI, hP, hR, hx, hy⟩ := h
+  have hI := h.input
+  have hP := h.params
+  have hR := h.recs
+  have hx := h.shx
+  have hy := h.shy
   rcases π₁ with ⟨I₁, P₁, θ₁⟩
   rcases π₂ with ⟨I₂, P₂, θ₂⟩
   dsimp only at hI hP hx hy
@@ -188,6 +190,7 @@ theorem hist_of_mem {l : ℕ} {g g' : Φ} (h : g' ∈ π.atom l g) : π.hist l g
 theorem sel_of_mem {l : ℕ} {g g' : Φ} (h : g' ∈ π.atom l g) : π.selected l g' :=
   (mem_atom'.1 h).2
 
+omit [Fintype Φ] in
 theorem sum_sub_fiber {L : Finset (Fin N)} {A : Finset Φ} (P : Φ → Fin N)
     (hA : ∀ g ∈ A, P g ∈ L) (R : Fin N → Prop) (f : Φ → ℝ) :
     ∑ q ∈ (univ : Finset {q // q ∈ L}).filter (fun q => R q.1),

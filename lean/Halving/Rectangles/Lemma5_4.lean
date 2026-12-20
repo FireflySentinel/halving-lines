@@ -4,8 +4,6 @@ public import Halving.Rectangles.PathInfo
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace Halving
 namespace Rectangles
 
@@ -19,7 +17,7 @@ theorem sum_cz_le (n : ℕ) (C δK b0 : ℝ) (hC : 0 ≤ C) (Dl : ℕ → ℝ) (
 
 namespace SegModel
 
-variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
+variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K]
 variable (M : SegModel Ω K A)
 
 theorem lemma5_4_z_tail (cz : ℕ → Ω → ℝ)
@@ -107,7 +105,7 @@ theorem path_end_ptw {d dq t v z L rfI E1 E2 Δ : ℝ} (hd : d < 1) (hL : 0 < L)
 
 namespace SegModel
 
-variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K] [DecidableEq A]
+variable {Ω : Type*} [Fintype Ω] {K A : Type*} [DecidableEq K]
 variable {M : SegModel Ω K A}
 
 open Classical in
@@ -126,7 +124,7 @@ theorem am_eq_of_atom {X Y : Type*} (P : Ω → X) (S : Ω → Y) (k : ℕ) (cel
   simp only [mem_filter, mem_univ, true_and]
   exact hatom ω ω'
 
-variable {q Cq Cv C8 : ℝ}
+variable [DecidableEq A] {q Cq Cv C8 : ℝ}
 
 open Classical in
 theorem path_end (hμ : ∀ ω, 0 < M.μ ω) (R : M.RData q Cq Cv C8)

@@ -6,8 +6,6 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 @[expose] public section
 
-set_option linter.unusedSectionVars false
-
 namespace Halving.Likelihood
 
 open Finset
@@ -90,6 +88,7 @@ section LayerCake
 
 open MeasureTheory
 
+omit [Fintype Ω] in
 theorem antitone_ind_lt (f : Ω → ℝ) (ω : Ω) :
     Antitone (fun t : ℝ => ind (fun x => t < f x) ω) := by
   intro a b hab
@@ -100,6 +99,7 @@ theorem antitone_ind_lt (f : Ω → ℝ) (ω : Ω) :
   · rw [ind_neg (E := fun x => b < f x) hb]
     exact ind_nonneg _ _
 
+omit [Fintype Ω] in
 theorem integral_ind_lt (f : Ω → ℝ) (ω : Ω) (h0 : 0 ≤ f ω) (h1 : f ω ≤ 1) :
     ∫ t in (0:ℝ)..1, ind (fun x => t < f x) ω = f ω := by
   have hII : ∀ a b : ℝ,
