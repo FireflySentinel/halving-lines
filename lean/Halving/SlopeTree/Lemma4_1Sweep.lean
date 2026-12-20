@@ -27,7 +27,7 @@ theorem CL_lemma4_1_spec {ξ : ℝ} (h : 0 < ξ) (b : ℕ) {ι : Type} [Fintype 
     (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (s₀ : ℝ)
     (hB : DyadicMult (fun t => T.s t - s₀) b) :
     T.adjDistSum ≤ CL_lemma4_1 ξ b * (n : ℝ) ^ ξ * T.mass univ := by
-  have e : CL_lemma4_1 ξ b = Classical.choose (lemma4_1_sparse h b) := dif_pos h
+  have e : CL_lemma4_1 ξ b = Classical.choose (lemma4_1_sparse h b) := dite_eq_left h
   rw [e]
   exact (Classical.choose_spec (lemma4_1_sparse h b)).2 T hv hr s₀ 0 0 (Or.inl hB)
 
@@ -154,7 +154,7 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
   have hidx : ∀ k ∈ K, e (idx k) = a k := by
     intro k hk
     have h : ∃ t, e t = a k := hrange _ (ha k hk)
-    simp only [idx, dif_pos h]
+    simp only [idx, dite_eq_left h]
     exact h.choose_spec
   have hsucc : ∀ k ∈ K, ∃ h : (idx k).val + 1 < E.card, e ⟨(idx k).val + 1, h⟩ = b k := by
     intro k hk
@@ -191,7 +191,7 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
       g (idx k) := by
     intro k hk
     obtain ⟨h2, hb'⟩ := hsucc k hk
-    simp only [hg, dif_pos h2]
+    simp only [hg, dite_eq_left h2]
     unfold TSys.dist
     rw [hT, rkSys_markedSet, rkSys_markedSet, rkSys_mass]
     simp only [hsl, hb', hidx k hk]

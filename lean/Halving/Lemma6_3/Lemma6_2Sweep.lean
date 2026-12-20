@@ -117,11 +117,11 @@ theorem exists_insOK (x0 y0 : ℝ) (α : ℕ) : ∃ δ, 0 < δ ∧ InsOK S x0 y0
         linarith
     obtain ⟨δ, ⟨⟨hδ, hall⟩, hlo⟩, happ⟩ := (((hpos.and hall).and hlo).and happ).exists
     refine ⟨δ, hδ, ⟨fun _ => ?_, fun _ => ?_, fun _ i => ?_, fun _ i => ?_, fun _ hz => ?_⟩⟩
-    · simp only [insS, if_pos hx]; exact hlo
-    · simp only [insS, if_pos hx]; linarith [hm.2]
-    · simp only [insS, insT, if_pos hx]; rw [← sub_pos]; exact (hall i).1
-    · simp only [insS, insT, if_pos hx]; exact sub_ne_zero.1 (hall i).2
-    · simp only [insS, insT, if_pos hx]
+    · simp only [insS, ite_eq_left hx]; exact hlo
+    · simp only [insS, ite_eq_left hx]; linarith [hm.2]
+    · simp only [insS, insT, ite_eq_left hx]; rw [← sub_pos]; exact (hall i).1
+    · simp only [insS, insT, ite_eq_left hx]; exact sub_ne_zero.1 (hall i).2
+    · simp only [insS, insT, ite_eq_left hx]
       have e : aV S α - δ * xm S α - (S.exSlope α - δ) * x0 + y0 - zV S x0 y0 α =
           δ * (x0 - xm S α) := by
         unfold zV; ring
@@ -147,10 +147,10 @@ theorem exists_insOK (x0 y0 : ℝ) (α : ℕ) : ∃ δ, 0 < δ ∧ InsOK S x0 y0
       linarith
     obtain ⟨δ, ⟨hδ, hall⟩, hhi⟩ := ((hpos.and hall).and hhi).exists
     refine ⟨δ, hδ, ⟨fun _ => ?_, fun _ => ?_, fun _ i => ?_, fun _ i => ?_, fun h => absurd h hx⟩⟩
-    · simp only [insS, if_neg hx]; linarith
-    · simp only [insS, if_neg hx]; exact hhi
-    · simp only [insS, insT, if_neg hx]; rw [← sub_pos]; exact (hall i).1
-    · simp only [insS, insT, if_neg hx]; exact sub_ne_zero.1 (hall i).2
+    · simp only [insS, ite_eq_right hx]; linarith
+    · simp only [insS, ite_eq_right hx]; exact hhi
+    · simp only [insS, insT, ite_eq_right hx]; rw [← sub_pos]; exact (hall i).1
+    · simp only [insS, insT, ite_eq_right hx]; exact sub_ne_zero.1 (hall i).2
 
 def δs (x0 y0 : ℝ) (α : ℕ) : ℝ := Classical.choose (exists_insOK S x0 y0 α)
 
@@ -164,18 +164,18 @@ def rθ (x0 y0 : ℝ) (k : ℕ) : ℝ :=
   if k % 2 = 0 then S.θ (k / 2) else insT S (k / 2) (δs S x0 y0 (k / 2))
 
 theorem rσ_even (x0 y0 : ℝ) (α : ℕ) : rσ S x0 y0 (2 * α) = S.σ α := by
-  unfold rσ; rw [if_pos (by omega), show 2 * α / 2 = α by omega]
+  unfold rσ; rw [ite_eq_left (by omega), show 2 * α / 2 = α by omega]
 
 theorem rσ_odd (x0 y0 : ℝ) (α : ℕ) :
     rσ S x0 y0 (2 * α + 1) = insS S α (δs S x0 y0 α) := by
-  unfold rσ; rw [if_neg (by omega), show (2 * α + 1) / 2 = α by omega]
+  unfold rσ; rw [ite_eq_right (by omega), show (2 * α + 1) / 2 = α by omega]
 
 theorem rθ_even (x0 y0 : ℝ) (α : ℕ) : rθ S x0 y0 (2 * α) = S.θ α := by
-  unfold rθ; rw [if_pos (by omega), show 2 * α / 2 = α by omega]
+  unfold rθ; rw [ite_eq_left (by omega), show 2 * α / 2 = α by omega]
 
 theorem rθ_odd (x0 y0 : ℝ) (α : ℕ) :
     rθ S x0 y0 (2 * α + 1) = insT S α (δs S x0 y0 α) := by
-  unfold rθ; rw [if_neg (by omega), show (2 * α + 1) / 2 = α by omega]
+  unfold rθ; rw [ite_eq_right (by omega), show (2 * α + 1) / 2 = α by omega]
 
 theorem rM (x0 y0 : ℝ) {k : ℕ} (hk : k ≤ 2 * S.T) :
     thrSet S.x S.y (rσ S x0 y0) (rθ S x0 y0) k = S.M (k / 2) := by

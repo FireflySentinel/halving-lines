@@ -246,15 +246,15 @@ theorem exists_auxSpec (U : Finset (Fin N)) {I : Set ℝ} (h : (S.exSteps I).Non
     have h1 := lo_le (h := h) hjE
     have h2 := lt_hi (h := h) hjE
     by_cases hin : S.inn j ∈ U
-    · have hXj : K j ≤ -X j := by simp only [X, hin, if_true, neg_neg]; linarith [hRK j hj]
+    · have hXj : K j ≤ -X j := by simp only [X, hin, ite_true, neg_neg]; linarith [hRK j hj]
       have := cut_before_of S.σ S.θ (S.lo I h) (S.hi I h) j h1 h2.le hmono (hK j hj) (X j) hXj α ha hb
-      simp only [L, hin, if_true, true_iff]
+      simp only [L, hin, ite_true, true_iff]
       rcases le_or_gt α j with hc | hc
       · exact ⟨iff_of_true (this.1 hc) hc, (this.1 hc).ne'⟩
       · exact ⟨iff_of_false (not_lt.mpr (this.2 hc).le) (by omega), (this.2 hc).ne⟩
-    · have hXj : K j ≤ X j := by simp only [X, hin, if_false]; linarith [hRK j hj]
+    · have hXj : K j ≤ X j := by simp only [X, hin, ite_false]; linarith [hRK j hj]
       have := cut_after_of S.σ S.θ (S.lo I h) (S.hi I h) j h1 h2.le hmono (hK j hj) (X j) hXj α ha hb
-      simp only [L, hin, if_false, false_iff]
+      simp only [L, hin, ite_false, false_iff]
       rcases le_or_gt α j with hc | hc
       · exact ⟨iff_of_false (not_lt.mpr (this.1 hc).le) (by omega), (this.1 hc).ne⟩
       · exact ⟨iff_of_true (this.2 hc) (by omega), (this.2 hc).ne'⟩

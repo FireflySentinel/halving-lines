@@ -51,7 +51,7 @@ theorem cover_arith (G Sg : Finset ℕ) (hSg : Sg ⊆ G) (nn B : ℕ) (hGn : ∀
       intro i hi
       by_cases h : ∀ a ∈ E, ¬ (a - B ≤ i ∧ i < a)
       · exact Finset.mem_union_left _ (Finset.mem_filter.2 ⟨hi, h⟩)
-      · push_neg at h
+      · push Not at h
         obtain ⟨a, ha, h1, h2⟩ := h
         exact Finset.mem_union_right _ (Finset.mem_biUnion.2
           ⟨a, ha, Finset.mem_filter.2 ⟨Finset.mem_Ico.2 ⟨h1, h2⟩, hi⟩⟩)
@@ -117,7 +117,7 @@ theorem cover_arith (G Sg : Finset ℕ) (hSg : Sg ⊆ G) (nn B : ℕ) (hGn : ∀
     linarith
   by_cases hbig : (Λ + 4 * ν) * K ≤ F nn
   · linarith
-  push_neg at hbig
+  push Not at hbig
   have hJ0 : (0 : ℝ) ≤ E.card := Nat.cast_nonneg _
   have hT0 : 0 ≤ T := Finset.sum_nonneg (fun _ _ => Nat.cast_nonneg _)
   have hJB : (E.card : ℝ) * B ≤ 2 * ((Λ + 4 * ν) * K) := by

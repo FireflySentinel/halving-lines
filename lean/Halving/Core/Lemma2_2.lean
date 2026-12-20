@@ -23,7 +23,7 @@ lemma affine_conv_le {s0 s1 s2 xi yi xj yj : ℝ} (h01 : s0 ≤ s1) (h12 : s1 �
     (h : s1 * xi - yi ≤ s1 * xj - yj) :
     s0 * xi - yi ≤ s0 * xj - yj ∨ s2 * xi - yi ≤ s2 * xj - yj := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have := affine_conv h01 h12 hc.1 hc.2
   linarith
 
@@ -33,12 +33,15 @@ open Classical
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {n : ℕ} (T : TSys ι n)
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma mass_nonneg (hv : T.Valid) (U : Finset ι) : 0 ≤ T.mass U :=
   sum_nonneg fun i _ => hv.hμ i
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma mass_mono (hv : T.Valid) {U V : Finset ι} (h : U ⊆ V) : T.mass U ≤ T.mass V :=
   sum_le_sum_of_subset_of_nonneg h fun i _ _ => hv.hμ i
 
+omit [Fintype ι] in
 lemma mass_union_le (hv : T.Valid) (U V : Finset ι) : T.mass (U ∪ V) ≤ T.mass U + T.mass V := by
   unfold TSys.mass
   have h1 : ∑ i ∈ U ∪ V, T.μ i + ∑ i ∈ U ∩ V, T.μ i = ∑ i ∈ U, T.μ i + ∑ i ∈ V, T.μ i :=
@@ -46,13 +49,16 @@ lemma mass_union_le (hv : T.Valid) (U V : Finset ι) : T.mass (U ∪ V) ≤ T.ma
   have h0 : 0 ≤ ∑ i ∈ U ∩ V, T.μ i := sum_nonneg fun i _ => hv.hμ i
   linarith
 
+omit [DecidableEq ι] in
 lemma act_nonneg (hv : T.Valid) (a b : Fin n) : 0 ≤ T.act a b := mass_nonneg T hv _
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma activeOn_mono {a b a' b' : Fin n} (ha : a' ≤ a) (hb : b ≤ b') {i : ι}
     (h : T.ActiveOn a b i) : T.ActiveOn a' b' i := by
   obtain ⟨t, t', h1, h2, h3, h4, h5, h6⟩ := h
   exact ⟨t, t', ha.trans h1, h2.trans hb, ha.trans h3, h4.trans hb, h5, h6⟩
 
+omit [DecidableEq ι] in
 lemma act_self (a : Fin n) : T.act a a = 0 := by
   unfold TSys.act TSys.mass
   apply sum_eq_zero
@@ -64,6 +70,7 @@ lemma act_self (a : Fin n) : T.act a a = 0 := by
   subst e1 e2
   exact absurd h5 h6
 
+omit [Fintype ι] in
 lemma mass_sdiff_comm {U V : Finset ι} (h : T.mass U = T.mass V) :
     T.mass (U \ V) = T.mass (V \ U) := by
   unfold TSys.mass at *
@@ -72,17 +79,18 @@ lemma mass_sdiff_comm {U V : Finset ι} (h : T.mass U = T.mass V) :
   rw [inter_comm] at e2
   linarith
 
+omit [Fintype ι] in
 lemma exists_of_mass_lt (hv : T.Valid) {U V : Finset ι} (h : T.mass V < T.mass U) :
     ∃ i ∈ U, i ∉ V := by
   by_contra hne
-  push_neg at hne
+  push Not at hne
   exact absurd (mass_mono T hv (fun i hi => hne i hi)) (not_le.2 h)
 
 lemma mass_gain_le (hv : T.Valid) (hrank : T.FixedRank) {t₀ t t₁ : Fin n} (h0 : t₀ ≤ t)
     (h1 : t ≤ t₁) :
     T.mass (T.markedSet t \ T.markedSet t₀) ≤ T.mass (T.markedSet t₁ \ T.markedSet t₀) := by
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   obtain ⟨P, hP1, hP2⟩ := exists_of_mass_lt T hv hlt
   have hcomm : ∀ t', T.mass (T.markedSet t' \ T.markedSet t₀) =
       T.mass (T.markedSet t₀ \ T.markedSet t') := fun t' => mass_sdiff_comm T (hrank t' t₀)
@@ -111,9 +119,11 @@ lemma loss_le_dist (hv : T.Valid) (hrank : T.FixedRank) {t₀ t t₁ : Fin n} (h
   rw [← mass_sdiff_comm T (hrank t t₀)]
   exact gain_le_dist T hv hrank h0 h1
 
+omit [DecidableEq ι] in
 lemma mem_markedSet_iff (t : Fin n) (i : ι) : i ∈ T.markedSet t ↔ T.Mk t i := by
   simp [TSys.markedSet]
 
+omit [Fintype ι] [DecidableEq ι] in
 lemma mass_le_of_top (hv : T.Valid) {S X : Finset ι} (hXS : X ⊆ S) (v : ι → ℝ) {c : ℝ}
     (hc : 0 ≤ c) (h : ∀ P ∈ X, T.mass (S.filter (fun Q => v P ≤ v Q)) ≤ c) :
     T.mass X ≤ c := by
@@ -258,7 +268,7 @@ lemma act_le_first (hv : T.Valid) (hrank : T.FixedRank) {t₀ a b t₁ : Fin n} 
         simp only [mem_union, mem_sdiff, mem_markedSet_iff]
         have hQ2 : T.s a * T.x Q - T.y Q ≤ T.s a * T.x P - T.y P := by linarith [hQ.2]
         unfold TSys.Mk at hm1 hm2 ⊢
-        push_neg at hm1 hm2 ⊢
+        push Not at hm1 hm2 ⊢
         rcases affine_conv_le (hmono h12) (hmono h21) hQ2 with h | h
         · exact Or.inl ⟨hQ.1, by linarith⟩
         · exact Or.inr ⟨hQ.1, by linarith⟩
@@ -316,7 +326,7 @@ lemma nextCut_spec (c : Fin n) :
 lemma lt_nextCut {c d : Fin n} (hcd : c ≤ d) (hd : d < nextCut φ W t₁ c) (hdt : d ≤ t₁) :
     φ d < φ c + W := by
   by_contra hle
-  push_neg at hle
+  push Not at hle
   unfold nextCut at hd
   split_ifs at hd with h
   · exact absurd hd (not_lt.2 (min'_le _ d (mem_filter.2 ⟨mem_univ _, hcd, hdt, hle⟩)))
@@ -494,7 +504,7 @@ theorem lemma2_2_shallow {q : ℝ} (hq : 1 / dExp < q) :
         fun k h1 h2 => Nat.findGreatest_is_greatest (P := fun k => c k ≤ I.t₀ j) h1 h2⟩
     have hb : c (m + 1) < I.t₁ j := by
       by_contra hb
-      push_neg at hb
+      push Not at hb
       exact hj ((hInn j).2 ⟨m, by omega, hmP, hb⟩)
     have hm1 : m + 1 ≤ N := by
       by_contra hm1

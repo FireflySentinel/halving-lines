@@ -56,14 +56,14 @@ theorem updS_hist (π : Proc N Φ C) (l : ℕ) (s : Fin π.nR) : (updS π l s).h
     l (fun m hm => by
       funext h
       show ((π.θ m h).1, (π.θ m h).2.1, if m = l then s else (π.θ m h).2.2) = π.θ m h
-      rw [if_neg (show ¬ m = l by omega)])
+      rw [ite_eq_right (show ¬ m = l by omega)])
 
 theorem Dsc_updS (π : Proc N Φ C) (l : ℕ) (g : Φ) (s : Fin π.nR) :
     (updS π l s).Dsc l g = Rectangles.Dh π.δK (s : ℕ) := by
   unfold Proc.Dsc Proc.scale
   rw [updS_hist]
   show Rectangles.Dh π.δK ((if l = l then s else (π.θ l (π.hist l g)).2.2 : Fin π.nR) : ℕ) = _
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
 theorem sigEl_updS (π : Proc N Φ C) (l : ℕ) (s : Fin π.nR) (g : Φ) :
     sigEl (updS π l s) l g = sigEl π l g := by
   have e := updS_hist π l s
@@ -124,8 +124,8 @@ theorem segInv_E (l : ℕ) (g : Φ) :
     π₂.μ g * (if π₂.selected l g then π₂.Dsc l g else 0)
   rw [μ_eq_of_same h, Dsc_eq_of_same h]
   by_cases hs : π₁.selected l g
-  · rw [if_pos hs, if_pos ((selected_iff_of_same h g).1 hs)]
-  · rw [if_neg hs, if_neg (fun h' => hs ((selected_iff_of_same h g).2 h'))]
+  · rw [ite_eq_left hs, ite_eq_left ((selected_iff_of_same h g).1 hs)]
+  · rw [ite_eq_right hs, ite_eq_right (fun h' => hs ((selected_iff_of_same h g).2 h'))]
 
 theorem segInv_B (T : Segments.FlagTree Φ) (dep : C → ℕ) (ε₁ K : ℝ) (l : ℕ) (g : Φ) :
     SegInv l (fun π' : Proc N Φ C => π'.μ g *
@@ -141,8 +141,8 @@ theorem segInv_B (T : Segments.FlagTree Φ) (dep : C → ℕ) (ε₁ K : ℝ) (l
     and_congr hB (selected_iff_of_same h g)
   rw [μ_eq_of_same h, Dsc_eq_of_same h, congrArg Params.Cc h.params]
   by_cases hs : BeBig π₁ T dep ε₁ K l g ∧ π₁.selected l g
-  · rw [if_pos hs, if_pos (hb.1 hs)]
-  · rw [if_neg hs, if_neg (fun h' => hs (hb.2 h'))]
+  · rw [ite_eq_left hs, ite_eq_left (hb.1 hs)]
+  · rw [ite_eq_right hs, ite_eq_right (fun h' => hs (hb.2 h'))]
 
 theorem prD_mul_Dh {δK : ℝ} (hδ : 0 < δK) (R h : ℕ) :
     Rectangles.prD δK R h * Rectangles.Dh δK h = 1 / Rectangles.Zsc δK R := by
@@ -160,7 +160,7 @@ theorem sum_hw_le (π : Proc N Φ C) (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 0 
     (g : Φ) (Jmax : ℕ) :
     ∑ j ∈ range Jmax, hw hH l g j ≤ if π.selected l g then π.Cc * π.Dsc l g else 0 := by
   by_cases hr : Proc.Regular hH l g
-  · rw [if_pos hr.1]
+  · rw [ite_eq_left hr.1]
     have hs : π.selected l g := hr.1
     set T := Proc.treeOf hH l g with hT
     set x := Proc.ptOf hH l g with hx
@@ -230,15 +230,15 @@ theorem sum_hw_le (π : Proc N Φ C) (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 0 
           refine sum_congr rfl fun j _ => ?_
           unfold hw
           by_cases hj : j < L
-          · rw [if_pos ⟨hr, hj⟩, if_pos hj]
-          · rw [if_neg (fun h => hj h.2), if_neg hj]
+          · rw [ite_eq_left ⟨hr, hj⟩, ite_eq_left hj]
+          · rw [ite_eq_right (fun h => hj h.2), ite_eq_right hj]
       _ ≤ ∑ j ∈ range L, Proc.uInfo hH l g j := by
           refine sum_le_sum_of_subset_of_nonneg ?_ (fun j _ _ => hu0 j)
           intro j hj
           simp only [mem_filter, mem_range] at hj ⊢
           exact hj.2
       _ ≤ π.Cc * π.Dsc l g := hsum.trans hleaf
-  · have h0 : ∀ j, hw hH l g j = 0 := fun j => by unfold hw; rw [if_neg (fun h => hr h.1)]
+  · have h0 : ∀ j, hw hH l g j = 0 := fun j => by unfold hw; rw [ite_eq_right (fun h => hr h.1)]
     simp only [h0, sum_const_zero]
     split_ifs
     · exact mul_nonneg hC (π.Dsc_nonneg hδ l g)
@@ -297,7 +297,7 @@ theorem sigEl_eq (g : Φ) : sigEl π l g = M4 π l g / hm π l g := by
   refine Finset.sum_congr rfl fun g' hg' => ?_
   rw [mem_filter] at hg'
   unfold HorizInfo.sig
-  rw [if_pos hg'.2.1]
+  rw [ite_eq_left hg'.2.1]
 
 theorem vInfo_eq (g : Φ) : vInfo π l g = -Real.logb 2 (M3 π l g / M2 π l g) := rfl
 
@@ -438,7 +438,7 @@ theorem sum_ratio_T_le (hH : π.Hyp) :
       rw [hg.1, hg.2]; exact and_comm
     · apply le_of_eq
       refine Finset.sum_eq_zero fun g _ => ?_
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨h1, h2⟩
       apply hc
       have e1 : π.cell l (π.S g) = π.cell l (π.S g''') := congrArg Prod.fst h2
@@ -454,16 +454,16 @@ theorem sum_ratio_T_le (hH : π.Hyp) :
           π.μ g''' * (π.μ g / M2 π l g) else 0) := by
       intro g
       by_cases hc : π.cOf l g = π.cOf l g''
-      · rw [if_pos hc]
+      · rw [ite_eq_left hc]
         unfold hm
         rw [Finset.sum_filter, Finset.mul_sum, Finset.sum_div]
         refine Finset.sum_congr rfl fun g''' _ => ?_
         by_cases hh : π.hist l g''' = π.hist l g
-        · rw [if_pos hh, if_pos ⟨hc, hh.symm⟩]; ring
-        · rw [if_neg hh, if_neg (fun h => hh h.2.symm)]; ring
-      · rw [if_neg hc]
+        · rw [ite_eq_left hh, ite_eq_left ⟨hc, hh.symm⟩]; ring
+        · rw [ite_eq_right hh, ite_eq_right (fun h => hh h.2.symm)]; ring
+      · rw [ite_eq_right hc]
         symm
-        exact Finset.sum_eq_zero fun g''' _ => by rw [if_neg (fun h => hc h.1)]
+        exact Finset.sum_eq_zero fun g''' _ => by rw [ite_eq_right (fun h => hc h.1)]
     rw [Finset.sum_congr rfl fun g _ => e1 g, Finset.sum_comm]
     calc ∑ g''', ∑ g, (if π.cOf l g = π.cOf l g'' ∧ π.hist l g = π.hist l g''' then
           π.μ g''' * (π.μ g / M2 π l g) else 0)
@@ -502,8 +502,8 @@ theorem sum_ratio_T_le (hH : π.Hyp) :
               rw [Finset.sum_div, Finset.mul_sum]
               refine Finset.sum_congr rfl fun g _ => ?_
               by_cases hc : π.cOf l g = π.cOf l g''
-              · rw [if_pos hc.symm, if_pos hc, hS0 g g'' hc]; ring
-              · rw [if_neg (fun h => hc h.symm), if_neg hc]; ring
+              · rw [ite_eq_left hc.symm, ite_eq_left hc, hS0 g g'' hc]; ring
+              · rw [ite_eq_right (fun h => hc h.symm), ite_eq_right hc]; ring
           _ ≤ π.μ g'' * (S0 π l g'' / S0 π l g'') :=
               mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (hmid g'') hS.le)
                 (π.μ_pos g'').le
@@ -591,11 +591,11 @@ theorem sum_ratio_S_le : ∑ g, π.μ g * (M3 π l g / M4 π l g) ≤ 2 := by
                   π.vOf l g' = π.vOf l g
               · have hk' := (hK g g').1 hk
                 by_cases hs : π.selected l g
-                · rw [if_pos hk, if_pos ⟨hk', hs⟩, if_neg (fun h => h.2 hs)]; ring
-                · rw [if_pos hk, if_neg (fun h => hs h.2), if_pos ⟨hk', hs⟩]; ring
+                · rw [ite_eq_left hk, ite_eq_left ⟨hk', hs⟩, ite_eq_right (fun h => h.2 hs)]; ring
+                · rw [ite_eq_left hk, ite_eq_right (fun h => hs h.2), ite_eq_left ⟨hk', hs⟩]; ring
               · have hk' : ¬ (π.hist l g = π.hist l g' ∧ π.cOf l g = π.cOf l g' ∧
                     π.vOf l g = π.vOf l g') := fun h => hk ((hK g g').2 h)
-                rw [if_neg hk, if_neg (fun h => hk' h.1), if_neg (fun h => hk' h.1)]; ring
+                rw [ite_eq_right hk, ite_eq_right (fun h => hk' h.1), ite_eq_right (fun h => hk' h.1)]; ring
           _ ≤ π.μ g' * (1 + 1) :=
               mul_le_mul_of_nonneg_left (add_le_add (hfibT g') (hfibF g')) (π.μ_pos g').le
           _ = π.μ g' * 2 := by norm_num
@@ -640,16 +640,16 @@ theorem mass_beBig_le (hH : π.Hyp) (hL : Link π T θs dep ky) {ε₁ K : ℝ} 
         then (1 : ℝ) else 0) :=
       mul_nonneg hμ.le (by split_ifs <;> norm_num)
     by_cases hB : BeBig π T dep ε₁ K l g
-    · rw [if_pos hB, mul_one]
+    · rw [ite_eq_left hB, mul_one]
       rcases beBig_cases π l hH hL g hB with h | h | h
-      · rw [if_pos h, mul_one]; linarith
-      · rw [if_pos h, mul_one]; linarith
+      · rw [ite_eq_left h, mul_one]; linarith
+      · rw [ite_eq_left h, mul_one]; linarith
       · have hv' : 1 ≤ 3 / (ε₁ * K) * vInfo π l g := by
           rw [div_mul_eq_mul_div, le_div_iff₀ hεK]; linarith
         have : π.μ g ≤ 3 / (ε₁ * K) * (π.μ g * vInfo π l g) := by
           nlinarith [mul_le_mul_of_nonneg_left hv' hμ.le]
         linarith
-    · rw [if_neg hB, mul_zero]; linarith
+    · rw [ite_eq_right hB, mul_zero]; linarith
   have hT := sum_CT_le π l hH hq
   have hS := sum_CS_le π l hq
   calc _ ≤ ∑ g, (π.μ g * (if M2 π l g / hm π l g < (2 : ℝ) ^ (-(ε₁ * K / 3)) *
@@ -693,14 +693,14 @@ theorem EDsel_eq {Lmax : ℕ} (hAvg : Avg pθ π Lmax) {δK : ℝ} {nR : ℕ}
       (if (π θ).selected l g then (updS (π θ) l s).Dsc l g else 0)) = _
     simp_rw [LabelExcl.Dsc_updS]
     by_cases hs : (π θ).selected l g
-    · simp only [if_pos hs, mul_one]
+    · simp only [ite_eq_left hs, mul_one]
       have e : ∀ s : Fin (π θ).nR, Rectangles.prD (π θ).δK (π θ).nR (s : ℕ) *
           ((π θ).μ g * Rectangles.Dh (π θ).δK (s : ℕ)) =
           (π θ).μ g * (Rectangles.prD (π θ).δK (π θ).nR (s : ℕ) * Rectangles.Dh (π θ).δK (s : ℕ)) :=
         fun s => by ring
       rw [Finset.sum_congr rfl fun s _ => e s, ← Finset.mul_sum,
         LabelExcl.sum_prD_Dh (by rw [hδK θ]; exact hδ), hδK θ, hnR θ]
-    · simp only [if_neg hs, mul_zero, Finset.sum_const_zero]
+    · simp only [ite_eq_right hs, mul_zero, Finset.sum_const_zero]
   calc EDsel pθ π Lmax
       = ∑ g, ∑ l ∈ range Lmax, ∑ θ, pθ θ *
           ((π θ).μ g * (if (π θ).selected l g then (π θ).Dsc l g else 0)) := LabelExcl.rearr _ _
@@ -737,10 +737,10 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
       mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun l _ => ?_) ((π θ).μ_pos g).le)
       (hAvg.nonneg θ)
     by_cases hB : BeBig (π θ) T dep ε₁ K l g
-    · simp only [hB, if_true, true_and]
+    · simp only [hB, ite_true, true_and]
       exact LabelExcl.sum_hw_le (π θ) (hH θ) (by rw [hδK θ]; exact hδ.le) (by rw [hCc θ]; linarith)
         l g Jmax
-    · simp only [hB, if_false, false_and, Finset.sum_const_zero, le_refl]
+    · simp only [hB, ite_false, false_and, Finset.sum_const_zero, le_refl]
 
   have key : ∀ g, ∀ l ∈ range Lmax,
       ∑ θ, pθ θ * ((π θ).μ g * (if BeBig (π θ) T dep ε₁ K l g ∧ (π θ).selected l g then
@@ -758,7 +758,7 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
         (π θ).Cc * (updS (π θ) l s).Dsc l g else 0)) = _
     simp_rw [LabelExcl.beBig_updS, LabelExcl.Dsc_updS]
     by_cases hb : BeBig (π θ) T dep ε₁ K l g ∧ (π θ).selected l g
-    · simp only [if_pos hb]
+    · simp only [ite_eq_left hb]
       have e : ∀ s : Fin (π θ).nR, Rectangles.prD (π θ).δK (π θ).nR (s : ℕ) *
           ((π θ).μ g * ((π θ).Cc * Rectangles.Dh (π θ).δK (s : ℕ))) =
           (π θ).μ g * (π θ).Cc * (Rectangles.prD (π θ).δK (π θ).nR (s : ℕ) * Rectangles.Dh (π θ).δK (s : ℕ)) :=
@@ -766,7 +766,7 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
       rw [Finset.sum_congr rfl fun s _ => e s, ← Finset.mul_sum,
         LabelExcl.sum_prD_Dh (by rw [hδK θ]; exact hδ), hδK θ, hnR θ, hCc θ]
       ring
-    · simp only [if_neg hb, mul_zero, Finset.sum_const_zero]
+    · simp only [ite_eq_right hb, mul_zero, Finset.sum_const_zero]
 
   have hcount : ∀ θ, ∑ g, (π θ).μ g * ∑ l ∈ range Lmax,
       (if BeBig (π θ) T dep ε₁ K l g then (1 : ℝ) else 0) ≤
@@ -805,8 +805,8 @@ theorem Hbad_beBig_le {Lmax Jmax : ℕ} (hAvg : Avg pθ π Lmax) (T : Segments.F
           mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun l _ => ?_) ((π θ).μ_pos g).le)
           (hAvg.nonneg θ)
         by_cases hB : BeBig (π θ) T dep ε₁ K l g
-        · rw [if_pos hB, mul_one]; split_ifs <;> linarith
-        · rw [if_neg hB, mul_zero, if_neg (fun h => hB h.1)]
+        · rw [ite_eq_left hB, mul_one]; split_ifs <;> linarith
+        · rw [ite_eq_right hB, mul_zero, ite_eq_right (fun h => hB h.1)]
     _ = Cc * Rectangles.Dbar δK nR * ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range Lmax,
           (if BeBig (π θ) T dep ε₁ K l g then (1 : ℝ) else 0) := by
         simp only [Finset.mul_sum]

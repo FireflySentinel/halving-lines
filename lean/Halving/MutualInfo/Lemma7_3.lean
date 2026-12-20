@@ -15,16 +15,19 @@ variable {α β γ δ ε ζ : Type*} [DecidableEq α] [DecidableEq β] [Decidabl
 
 section Basics
 
+omit [Fintype Ω] [DecidableEq α] [DecidableEq β] [DecidableEq γ] in
 theorem Determines.trans {W : Ω → α} {V : Ω → β} {U : Ω → γ} (h₁ : Determines W V)
     (h₂ : Determines V U) : Determines W U :=
   fun ω ω' h => h₂ ω ω' (h₁ ω ω' h)
 
+omit [Fintype Ω] [DecidableEq α] [DecidableEq β] [DecidableEq γ] in
 theorem Determines.prod {W : Ω → α} {V : Ω → β} {U : Ω → γ} (h₁ : Determines W V)
     (h₂ : Determines W U) : Determines W (pr V U) :=
   fun ω ω' h => by
     show (V ω, U ω) = (V ω', U ω')
     rw [h₁ ω ω' h, h₂ ω ω' h]
 
+omit [Fintype Ω] [DecidableEq α] in
 theorem Determines.refl (W : Ω → α) : Determines W W := fun _ _ h => h
 
 theorem cmi_comm (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) : cmi μ A Y Z = cmi μ Y A Z := by
@@ -65,11 +68,13 @@ theorem sum_sub_shift_le (h : ℕ → ℝ) (hanti : ∀ i, h (i + 1) ≤ h i) (h
         Finset.sum_le_sum fun i _ => by linarith [hant (Nat.zero_le i), hnn (N + i)]
     _ = L * h 0 := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
+omit [Fintype Ω] [DecidableEq γ] in
 theorem determines_shift {U : ℕ → Ω → γ} (hU : ∀ i, Determines (U (i + 1)) (U i)) (i : ℕ) :
     ∀ k, Determines (U (i + k)) (U i)
   | 0 => Determines.refl _
   | k + 1 => (hU (i + k)).trans (determines_shift hU i k)
 
+omit [Fintype Ω] [DecidableEq γ] in
 theorem determines_zero {U : ℕ → Ω → γ} (hU : ∀ i, Determines (U (i + 1)) (U i)) (i : ℕ) :
     Determines (U i) (U 0) := by
   have := determines_shift hU 0 i
@@ -100,9 +105,11 @@ def Respects (Z : Ω → α) (P : Ω → Prop) : Prop := ∀ ω ω', Z ω = Z ω
 
 variable {P : Ω → Prop} [DecidablePred P]
 
+omit [Fintype Ω] in
 theorem restrict_nonneg (hμ : ∀ ω, 0 ≤ μ ω) : ∀ ω, 0 ≤ restrict μ P ω := fun ω => by
   unfold restrict; split_ifs <;> simp [hμ ω]
 
+omit [Fintype Ω] [DecidableEq α] [DecidableEq β] [DecidablePred P] in
 theorem Respects.of_determines {Z : Ω → α} {W : Ω → β} (hP : Respects Z P)
     (h : Determines W Z) : Respects W P :=
   fun ω ω' hw => hP ω ω' (h ω ω' hw)

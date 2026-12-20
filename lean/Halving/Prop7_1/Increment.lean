@@ -88,7 +88,7 @@ theorem eq7_14_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
       congr 1; ext y'
       show (lV x y S θZ B i j y' = lV x y S θZ B i j f ∧ cand S r0 i m y') ↔ _
       rw [Inc.lV_iff hH]
-      simp only [Set.mem_inter_iff, Set.mem_setOf_eq]
+      simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
       constructor
       · rintro ⟨⟨hP, hT⟩, hc⟩
         exact ⟨⟨hP, hT⟩, (Inc.cand_iff_mem hH r0 i m hP.1).1 hc⟩
@@ -164,7 +164,7 @@ theorem eq7_14_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
   unfold Sat_eq7_14
   refine ⟨hBi, ?_⟩
   by_cases hex : ∃ k, k ∈ Ico (i - B) i ∧ balanced k (scell S k f)
-  · have hk : kOf S balanced B i f = Nat.find hex := by unfold kOf; rw [dif_pos hex]
+  · have hk : kOf S balanced B i f = Nat.find hex := by unfold kOf; rw [dite_eq_left hex]
     obtain ⟨hkI, hkm⟩ := Nat.find_spec hex
     have hkI' := Finset.mem_Ico.1 hkI
     rw [hk] at hIZk hrat
@@ -229,7 +229,7 @@ theorem eq7_14_of_good {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n
       (by rw [hpv]; exact h39)
     rw [hinter] at h47
     exact h47
-  · have hk : kOf S balanced B i f = i := by unfold kOf; rw [dif_neg hex]
+  · have hk : kOf S balanced B i f = i := by unfold kOf; rw [dite_eq_right hex]
     rw [hk] at hIZk
     have h39 := h8 σ S x y f i j i (θW j) (θZ i) (θZ i) _ _ _ _ _ _ _ _
       hL7 hBi le_rfl (by omega) hIZk hIW

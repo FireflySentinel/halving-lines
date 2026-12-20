@@ -34,13 +34,13 @@ theorem nearMid_le_bnd {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (hC :
       if π.selected l g then Choices.bnd π κx Jt l g else 0 := by
   by_cases hs : π.selected l g
   swap
-  · rw [if_neg hs]
+  · rw [ite_eq_right hs]
     refine le_of_eq (sum_eq_zero fun j _ => ?_)
     unfold HorizInfo.hw
     by_cases h2 : Proc.Regular hH l g ∧ j < Proc.leafDepth hH l g
     · exact absurd h2.1.1 hs
     · simp [h2]
-  rw [if_pos hs]
+  rw [ite_eq_left hs]
   have hD0 : 0 ≤ π.Dsc l g := π.Dsc_nonneg hδ.le l g
   have hct : ∀ j, 0 ≤ Boundary.countedTrunc
       (Choices.σN π (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g)) π.Cc (π.Dsc l g) κx
@@ -58,13 +58,13 @@ theorem nearMid_le_bnd {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (hC :
   refine sum_le_sum fun j _ => ?_
   by_cases hnm : NearMid π κx l g j
   swap
-  · rw [if_neg hnm]; exact hct j
-  rw [if_pos hnm]
+  · rw [ite_eq_right hnm]; exact hct j
+  rw [ite_eq_left hnm]
   unfold HorizInfo.hw
   by_cases hr : Proc.Regular hH l g ∧ j < Proc.leafDepth hH l g
   swap
-  · rw [if_neg hr]; exact hct j
-  rw [if_pos hr]
+  · rw [ite_eq_right hr]; exact hct j
+  rw [ite_eq_left hr]
   have hg := Proc.good_of_flag hH l g
   have hm := Choices.tree_mass_eq π (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) hg
   set T := Proc.treeOf hH l g with hT
@@ -82,7 +82,7 @@ theorem nearMid_le_bnd {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (hC :
   have hmass : (2 : ℝ) ^ (-π.Dsc l g) ≤ T.mass j x := by
     have hns := Rectangles.Tree.not_stops_of_lt (T := T) hr.2
     unfold Rectangles.Tree.Stops at hns
-    push_neg at hns
+    push Not at hns
     exact hns.1.le
   have hnear : Boundary.NearBdry κx (Choices.gshift π l (π.hist l g)) j
       (Choices.zN π l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)) := by
@@ -92,13 +92,13 @@ theorem nearMid_le_bnd {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (hC :
     unfold NearMid xN Covariance.dleft Covariance.dcell at this
     exact this.le
   unfold Boundary.countedTrunc
-  rw [← hgs, ← hmj, if_pos ⟨hmass, hnear⟩]
+  rw [← hgs, ← hmj, ite_eq_left ⟨hmass, hnear⟩]
   unfold Boundary.truncInfo
   rw [← hmj, ← hmj1]
   have hb := Eq3_7.uInfo_bounds hH hr.1 hr.2
   by_cases h0 : T.mass (j + 1) x = 0
-  · rw [if_pos h0]; exact hb.2
-  rw [if_neg h0]
+  · rw [ite_eq_left h0]; exact hb.2
+  rw [ite_eq_right h0]
   refine le_min ?_ hb.2
 
   have hs' := hr.1.1

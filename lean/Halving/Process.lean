@@ -236,10 +236,10 @@ theorem σloc_sum (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × L
     ∑ q, π.σloc prev l h c v q = 1 := by
   unfold σloc
   by_cases hZ : 0 < π.σZ prev l h c v
-  · simp only [if_pos hZ]
+  · simp only [ite_eq_left hZ]
     rw [← sum_div, div_eq_one_iff_eq hZ.ne']
     exact Finset.sum_coe_sort (π.locSet h c v) (π.σraw prev l h c v)
-  · simp only [if_neg hZ]
+  · simp only [ite_eq_right hZ]
     rw [sum_const, card_univ, Fintype.card_coe, nsmul_eq_mul]
     have hc : (0 : ℝ) < (π.locSet h c v).card := by exact_mod_cast card_pos.2 ⟨p₀, hp⟩
     rw [mul_one_div_cancel hc.ne']
@@ -376,7 +376,7 @@ theorem selRec_U (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × Li
         (fun p' => π.x p' ∈ X ∧ π.y p' - π.sc c * π.x p' ∈ Y) := by
   unfold selRec
   by_cases hr : π.Reg prev l h c v p hg
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     refine ⟨π.VX l h (π.lvl prev l h c v p hg + π.b0)
         (π.cellAt l h c v (π.lvl prev l h c v p hg + π.b0) p).1,
       π.VY l h c v (π.lvl prev l h c v p hg + π.b0)
@@ -385,7 +385,7 @@ theorem selRec_U (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × Li
     ext p'
     simp only [mem_inter, Vset, mem_filter, mem_univ, true_and]
     rw [π.cellAt_eq_iff (π.rootW_pos hg) (π.rootH_pos hg)]
-  · rw [if_neg hr]
+  · rw [ite_eq_right hr]
     exact ⟨Set.univ, Set.univ, Set.ordConnected_univ, Set.ordConnected_univ,
       π.filter_univ_eq (π.strip (hρ h) c v) c _ _ rfl rfl⟩
 
@@ -396,13 +396,13 @@ theorem stepRec_U (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × L
         (fun p' => π.x p' ∈ X ∧ π.y p' - π.sc c * π.x p' ∈ Y) := by
   unfold stepRec
   by_cases hs : π.sel (l + 1) p c = true
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     by_cases hg : π.Good h c (π.vIdx (hρ h) c p) p
-    · rw [dif_pos hg]; exact π.selRec_U prev l h c _ p hg
-    · rw [dif_neg hg]
+    · rw [dite_eq_left hg]; exact π.selRec_U prev l h c _ p hg
+    · rw [dite_eq_right hg]
       exact ⟨Set.univ, Set.univ, Set.ordConnected_univ, Set.ordConnected_univ,
         π.filter_univ_eq (π.strip (hρ h) c (π.vIdx (hρ h) c p)) c _ _ rfl rfl⟩
-  · rw [if_neg hs]
+  · rw [ite_eq_right hs]
     exact ⟨Set.univ, Set.univ, Set.ordConnected_univ, Set.ordConnected_univ,
       π.filter_univ_eq (π.strip (hρ h) c (π.vIdx (hρ h) c p)) c _ _ rfl rfl⟩
 
@@ -414,7 +414,7 @@ theorem selRec_X (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × Li
           π.x p' < (π.selRec prev l h c v p hg).X.1 + (π.selRec prev l h c v p hg).X.2) := by
   unfold selRec
   by_cases hr : π.Reg prev l h c v p hg
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     right
     dsimp only
     refine ⟨div_pos (π.rootW_pos hg) (by positivity), fun p' hp' => ?_⟩
@@ -425,7 +425,7 @@ theorem selRec_X (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × Li
     simp only [VX, Set.mem_Ico, add_one_mul] at h2
     simp only [newX]
     constructor <;> linarith [h2.1, h2.2]
-  · rw [if_neg hr]; left; rfl
+  · rw [ite_eq_right hr]; left; rfl
 
 theorem stepRec_X (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × List (SegRec N))
     (p : Fin N) (c : C) :
@@ -435,27 +435,27 @@ theorem stepRec_X (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × L
           π.x p' < (π.stepRec l prev h p c).X.1 + (π.stepRec l prev h p c).X.2) := by
   unfold stepRec
   by_cases hs : π.sel (l + 1) p c = true
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     by_cases hg : π.Good h c (π.vIdx (hρ h) c p) p
-    · rw [dif_pos hg]; exact π.selRec_X prev l h c _ p hg
-    · rw [dif_neg hg]; left; rfl
-  · rw [if_neg hs]; left; rfl
+    · rw [dite_eq_left hg]; exact π.selRec_X prev l h c _ p hg
+    · rw [dite_eq_right hg]; left; rfl
+  · rw [ite_eq_right hs]; left; rfl
 
 theorem stepRec_self (l : ℕ) (prev : Fin N → C → List (SegRec N)) (h : C × List (SegRec N))
     (p : Fin N) (c : C) (hsh : 0 < π.sh (hρ h) c) : p ∈ (π.stepRec l prev h p c).U := by
   have hs := π.mem_strip_self hsh p
   unfold stepRec
   by_cases h1 : π.sel (l + 1) p c = true
-  · rw [if_pos h1]
+  · rw [ite_eq_left h1]
     by_cases hg : π.Good h c (π.vIdx (hρ h) c p) p
-    · rw [dif_pos hg]
+    · rw [dite_eq_left hg]
       unfold selRec
       by_cases hr : π.Reg prev l h c (π.vIdx (hρ h) c p) p hg
-      · rw [if_pos hr]
+      · rw [ite_eq_left hr]
         exact mem_inter.2 ⟨hs, by simp [Vset]⟩
-      · rw [if_neg hr]; exact hs
-    · rw [dif_neg hg]; exact hs
-  · rw [if_neg h1]; exact hs
+      · rw [ite_eq_right hr]; exact hs
+    · rw [dite_eq_right hg]; exact hs
+  · rw [ite_eq_right h1]; exact hs
 
 structure Hyp : Prop where
   x_mem : ∀ p, 0 ≤ π.x p ∧ π.x p < 1
@@ -566,18 +566,18 @@ def obs (k : ℕ) (g : Φ) : Obs N C :=
 
 theorem obs_three (l : ℕ) (g : Φ) :
     π.obs (3 * l) g = ((π.hist l g).1, (π.hist l g).2, none) := by
-  rw [obs, if_pos (show 3 * l % 3 = 0 by omega), show 3 * l / 3 = l by omega]
+  rw [obs, ite_eq_left (show 3 * l % 3 = 0 by omega), show 3 * l / 3 = l by omega]
 
 theorem obs_three1 (l : ℕ) (g : Φ) :
     π.obs (3 * l + 1) g = ((π.hist l g).1, (π.hist l g).2, some (π.cOf l g, none)) := by
-  rw [obs, if_neg (show ¬ (3 * l + 1) % 3 = 0 by omega),
-    if_pos (show (3 * l + 1) % 3 = 1 by omega), show (3 * l + 1) / 3 = l by omega]
+  rw [obs, ite_eq_right (show ¬ (3 * l + 1) % 3 = 0 by omega),
+    ite_eq_left (show (3 * l + 1) % 3 = 1 by omega), show (3 * l + 1) / 3 = l by omega]
 
 theorem obs_three2 (l : ℕ) (g : Φ) :
     π.obs (3 * l + 2) g =
       ((π.hist l g).1, (π.hist l g).2, some (π.cOf l g, some (π.vOf l g))) := by
-  rw [obs, if_neg (show ¬ (3 * l + 2) % 3 = 0 by omega),
-    if_neg (show ¬ (3 * l + 2) % 3 = 1 by omega), show (3 * l + 2) / 3 = l by omega]
+  rw [obs, ite_eq_right (show ¬ (3 * l + 2) % 3 = 0 by omega),
+    ite_eq_right (show ¬ (3 * l + 2) % 3 = 1 by omega), show (3 * l + 2) / 3 = l by omega]
 
 theorem obs3_eq (l : ℕ) (g g' : Φ) :
     π.obs (3 * l) g = π.obs (3 * l) g' ↔ π.hist l g = π.hist l g' := by
@@ -656,17 +656,17 @@ def rr (k : ℕ) (g : Φ) : ℝ :=
 
 theorem rr_three (l : ℕ) (g : Φ) :
     π.rr (3 * l) g = π.r (π.Icell (π.hist l g).1) (Usp (π.hist l g).2) := by
-  rw [rr, if_pos (show 3 * l % 3 = 0 by omega), show 3 * l / 3 = l by omega]
+  rw [rr, ite_eq_left (show 3 * l % 3 = 0 by omega), show 3 * l / 3 = l by omega]
 
 theorem rr_three1 (l : ℕ) (g : Φ) :
     π.rr (3 * l + 1) g = π.r (π.Icell (π.cOf l g)) (Usp (π.hist l g).2) := by
-  rw [rr, if_neg (show ¬ (3 * l + 1) % 3 = 0 by omega),
-    if_pos (show (3 * l + 1) % 3 = 1 by omega), show (3 * l + 1) / 3 = l by omega]
+  rw [rr, ite_eq_right (show ¬ (3 * l + 1) % 3 = 0 by omega),
+    ite_eq_left (show (3 * l + 1) % 3 = 1 by omega), show (3 * l + 1) / 3 = l by omega]
 
 theorem rr_three2 (l : ℕ) (g : Φ) :
     π.rr (3 * l + 2) g = π.r (π.Icell (π.cOf l g)) (Usp (π.hist l g).2 ∩ π.stripOf l g) := by
-  rw [rr, if_neg (show ¬ (3 * l + 2) % 3 = 0 by omega),
-    if_neg (show ¬ (3 * l + 2) % 3 = 1 by omega), show (3 * l + 2) / 3 = l by omega]
+  rw [rr, ite_eq_right (show ¬ (3 * l + 2) % 3 = 0 by omega),
+    ite_eq_right (show ¬ (3 * l + 2) % 3 = 1 by omega), show (3 * l + 2) / 3 = l by omega]
 
 def Rpos : Prop := ∀ g (I : Set ℝ) (U : Finset (Fin N)), π.S g ∈ I → π.P g ∈ U → 0 < π.r I U
 
@@ -849,7 +849,7 @@ variable {π}
 theorem rEnd_rf (hH : π.Hyp) (n : ℕ) (g : Φ) :
     π.rr (3 * n) g = π.rEnd n (π.cellF n g) (π.labF n g) := by
   have hex : ∃ g0, π.cellF n g0 = π.cellF n g ∧ π.labF n g0 = π.labF n g := ⟨g, rfl, rfl⟩
-  rw [rEnd, dif_pos hex]
+  rw [rEnd, dite_eq_left hex]
   have hspec := hex.choose_spec
   generalize hex.choose = g0 at hspec ⊢
   obtain ⟨h1, h2⟩ := hspec
@@ -942,7 +942,7 @@ theorem sigmaE_eq (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) (q : {
       (single_le_sum (fun g' _ => (π.μ_pos g').le) (self_mem_atom l g hs))
   show π.σloc (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q = _
   unfold σloc
-  rw [hZ, if_pos hpos]
+  rw [hZ, ite_eq_left hpos]
   rfl
 
 variable (π)
@@ -982,7 +982,7 @@ theorem recOf_sel (hH : π.Hyp) (l : ℕ) (g : Φ) (hs : π.selected l g) :
     π.recOf l g = π.selRec (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
       (good_of_flag hH l g) := by
   unfold recOf stepRec
-  rw [if_pos (show π.sel (l + 1) (π.P g) (π.cOf l g) = true from hs), dif_pos (show π.Good (π.hist l g) (π.cOf l g)
+  rw [ite_eq_left (show π.sel (l + 1) (π.P g) (π.cOf l g) = true from hs), dite_eq_left (show π.Good (π.hist l g) (π.cOf l g)
     (π.vIdx (hρ (π.hist l g)) (π.cOf l g) (π.P g)) (π.P g) from good_of_flag hH l g)]
   rfl
 
@@ -998,7 +998,7 @@ theorem recOf_regular (hH : π.Hyp) (l : ℕ) (g : Φ) (hr : Regular hH l g) :
           (π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) (leafDepth hH l g + π.b0) (π.P g)).1 } := by
   rw [recOf_sel hH l g hr.1]
   unfold selRec
-  rw [if_pos (show π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
+  rw [ite_eq_left (show π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
     (good_of_flag hH l g) from hr.2)]
   rfl
 theorem recOf_over (hH : π.Hyp) (l : ℕ) (g : Φ) (ho : Over hH l g) :
@@ -1011,9 +1011,9 @@ theorem recOf_over (hH : π.Hyp) (l : ℕ) (g : Φ) (ho : Over hH l g) :
         U := π.stripOf l g, X := hcell (π.hist l g).2 } := by
   rw [recOf_sel hH l g ho.1]
   unfold selRec
-  rw [if_neg (show ¬ π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
+  rw [ite_eq_right (show ¬ π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
     (good_of_flag hH l g) from fun hr => absurd hr.2 (not_le.2 ho.2.2)),
-    if_pos (show π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
+    ite_eq_left (show π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
       (good_of_flag hH l g) ≤ 2 ^ (-π.scale l (π.hist l g)) from ho.2.1)]
   rfl
 
@@ -1117,7 +1117,7 @@ def recSingle (h : C × List (SegRec N)) (c : C) (v : ℤ) : SegRec N :=
 theorem recOf_unsel (l : ℕ) (g : Φ) (hs : ¬ π.selected l g) :
     π.recOf l g = π.recUnsel (π.hist l g) (π.cOf l g) (π.vOf l g) := by
   unfold recOf stepRec
-  rw [if_neg (show ¬ π.sel (l + 1) (π.P g) (π.cOf l g) = true from hs)]
+  rw [ite_eq_right (show ¬ π.sel (l + 1) (π.P g) (π.cOf l g) = true from hs)]
   rfl
 
 theorem selRec_congr (prev : Fin N → C → List (SegRec N)) (l : ℕ) {h h' : C × List (SegRec N)}
@@ -1204,7 +1204,7 @@ theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb :
       refine mem_image.2 ⟨pairq q, mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, hreg⟩), ?_⟩
       show _ = π.selRec (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 (gq q)
       unfold selRec
-      rw [if_pos hreg]
+      rw [ite_eq_left hreg]
       rfl
     · by_cases hle : T0.mass (lv q) q ≤ 2 ^ (-D)
       · apply mem_union_left; apply mem_union_right
@@ -1214,14 +1214,14 @@ theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb :
           mem_product.2 ⟨mem_image_of_mem _ (mem_filter.2 ⟨mem_univ _, hreg, hle⟩), mem_univ _⟩, ?_⟩
         show _ = π.selRec (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 (gq q)
         unfold selRec
-        rw [if_neg hreg, if_pos (show π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1
+        rw [ite_eq_right hreg, ite_eq_left (show π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1
           (gq q) ≤ 2 ^ (-π.scale l (π.hist l g)) from hle)]
         rfl
       · apply mem_union_right
         rw [mem_singleton]
         show π.selRec (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 (gq q) = _
         unfold selRec
-        rw [if_neg hreg, if_neg (show ¬ π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g)
+        rw [ite_eq_right hreg, ite_eq_right (show ¬ π.lmass (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g)
           q.1 (gq q) ≤ 2 ^ (-π.scale l (π.hist l g)) from hle)]
         rfl
 

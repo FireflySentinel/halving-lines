@@ -59,9 +59,9 @@ theorem aux_count_step {U : Finset (Fin N)} {I : Set ℝ} (hI : I.OrdConnected)
         (if i ∈ S.M α then 1 else 0) + (if S.inn α = i then (1 : ℕ) else 0) := by
       intro i
       by_cases hio : S.out α = i
-      · subst hio; simp [ho1, ho2, hon, Ne.symm hon]
+      · subst hio; simp [ho1, ho2, Ne.symm hon]
       · by_cases hin : S.inn α = i
-        · subst hin; simp [hn1, hn2, hon, Ne.symm hon]
+        · subst hin; simp [hn1, hn2, hon]
         · have := S.mem_succ_iff hT (fun _ => ⟨Ne.symm hio, Ne.symm hin⟩)
           simp [this, hio, hin]
     have hs1 := Finset.sum_congr rfl (fun i (_ : i ∈ U) => hpt1 i)
@@ -89,7 +89,7 @@ theorem aux_count_step {U : Finset (Fin N)} {I : Set ℝ} (hI : I.OrdConnected)
     · have : α ∈ S.crossSteps I U := by rw [hc]; tauto
       simp only [ho, hn, this, ite_true, ite_false] at hs1 hs2; omega
     · have : α ∉ S.crossSteps I U := by rw [hc]; tauto
-      simp only [ho, hn, this, ite_true, ite_false] at hs1 hs2; omega
+      simp only [ho, hn, this, ite_false] at hs1 hs2; omega
   · rw [S.M_succ_eq hT hx]
     congr 1
     refine Finset.sum_congr rfl fun j hj => ?_
@@ -112,7 +112,7 @@ theorem aux_isThr {U : Finset (Fin N)} {I : Set ℝ} (hI : I.OrdConnected)
     | base => rfl
     | succ α hα ih => rw [aux_count_step hI h hα (by omega), ih (by omega)]
 
-theorem aux_blockAct {U : Finset (Fin N)} {I : Set ℝ} (hI : I.OrdConnected)
+theorem aux_blockAct {U : Finset (Fin N)} {I : Set ℝ} (_hI : I.OrdConnected)
     (h : (S.exSteps I).Nonempty) {L : ℕ → ℝ × ℝ} (hL : S.AuxSpec U I (S.lo I h) (S.hi I h) L)
     {K : Set ℝ} (hK : K.OrdConnected) (hKI : K ⊆ I) (hK' : (S.exSteps K).Nonempty) :
     blockAct (S.auxX U I L) (S.auxY U I L) S.σ S.θ (S.lo K hK') (S.hi K hK') =
@@ -273,15 +273,15 @@ theorem ρ_le (s : ℕ) (hs : s < 2 * F.m - 1) : F.ρ s ≤ F.ρ (s + 1) ∧ F.�
   obtain ⟨t, rfl | rfl⟩ := Nat.even_or_odd' s
   · have ht : t < F.m := by omega
     have e1 : F.ρ (2 * t) = F.u t := by
-      simp only [ρ]; rw [if_pos (by omega)]; congr 1; omega
+      simp only [ρ]; rw [ite_eq_left (by omega)]; congr 1; omega
     have e2 : F.ρ (2 * t + 1) = F.v t := by
-      simp only [ρ]; rw [if_neg (by omega)]; congr 1; omega
+      simp only [ρ]; rw [ite_eq_right (by omega)]; congr 1; omega
     rw [e1, e2]; exact ⟨(F.uv t ht).le, F.vT t ht⟩
   · have ht : t + 1 < F.m := by omega
     have e1 : F.ρ (2 * t + 1) = F.v t := by
-      simp only [ρ]; rw [if_neg (by omega)]; congr 1; omega
+      simp only [ρ]; rw [ite_eq_right (by omega)]; congr 1; omega
     have e2 : F.ρ (2 * t + 1 + 1) = F.u (t + 1) := by
-      simp only [ρ]; rw [if_pos (by omega)]; congr 1; omega
+      simp only [ρ]; rw [ite_eq_left (by omega)]; congr 1; omega
     rw [e1, e2]; exact ⟨F.vu t ht, (F.uv _ ht).le.trans (F.vT _ ht)⟩
 
 theorem cross_nonneg (α β : ℕ) (U : Finset (Fin N)) : 0 ≤ F.cross α β U := by
@@ -308,14 +308,14 @@ theorem sum_B'_le (I : Set ℝ) (U : Finset (Fin N)) {ι : Type} [Fintype ι] (J
   by_cases hex : ∃ i, Set.Icc (F.σ (F.ρ s)) (F.σ (F.ρ (s + 1))) ⊆ J i
   · obtain ⟨i0, hi0⟩ := hex
     rw [Finset.sum_eq_single i0]
-    · rw [if_pos hi0, if_pos (hi0.trans (hJI i0))]
+    · rw [ite_eq_left hi0, ite_eq_left (hi0.trans (hJI i0))]
     · intro i _ hi
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hsub
       exact Set.disjoint_left.mp (hdisj hi) (hsub hne) (hi0 hne)
     · intro h; exact absurd (Finset.mem_univ i0) h
   · push Not at hex
-    rw [Finset.sum_eq_zero (fun i _ => if_neg (hex i))]
+    rw [Finset.sum_eq_zero (fun i _ => ite_eq_right (hex i))]
     split_ifs <;> [exact F.cross_nonneg _ _ _; exact le_rfl]
 
 theorem r_eq (I : Set ℝ) (U : Finset (Fin N)) : F.r I U = F.Xc I U / N + F.B' I U := by

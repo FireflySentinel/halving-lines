@@ -97,7 +97,7 @@ theorem EX_spec (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (h : H) (hy : d.H
     P71Body α γ gg κx A Λ ε r0 B CB K (d.σ h) (d.Pf h) (d.xf h) (d.yf h) (d.Sf h) (d.nf h)
       (d.balanced h) (d.EX hP h).1 (d.EX hP h).2 := by
   unfold EX
-  rw [dif_pos hy]
+  rw [dite_eq_left hy]
   exact Classical.choose_spec (Classical.choose_spec
     (hP (d.σ h) (d.Pf h) (d.xf h) (d.yf h) (d.Sf h) (d.nf h) (d.balanced h) hy))
 
@@ -125,7 +125,7 @@ theorem sum_by_hist (hμ : ∀ g, 0 < d.μ g) (F : ∀ h : H, d.Om h → ℝ) :
     ∑ g, d.μ g * F (d.hist g) ⟨g, rfl⟩ =
       ∑ h ∈ univ.image d.hist, d.hm h * ∑ f : d.Om h, d.σ h f * F h f := by
   set G : H → Φ → ℝ := fun h g => if hg : d.hist g = h then F h ⟨g, hg⟩ else 0 with hG
-  have e1 : ∀ g, F (d.hist g) ⟨g, rfl⟩ = G (d.hist g) g := fun g => by simp only [hG, dif_pos]
+  have e1 : ∀ g, F (d.hist g) ⟨g, rfl⟩ = G (d.hist g) g := fun g => by simp only [hG, dite_eq_left]
   have e2 : ∀ h ∈ univ.image d.hist, d.hm h * ∑ f : d.Om h, d.σ h f * F h f =
       ∑ g ∈ univ.filter (fun g => d.hist g = h), d.μ g * G h g := by
     intro h hh
@@ -134,7 +134,7 @@ theorem sum_by_hist (hμ : ∀ g, 0 < d.μ g) (F : ∀ h : H, d.Om h → ℝ) :
     have e3 : ∑ f : d.Om (d.hist g₀), d.σ (d.hist g₀) f * F (d.hist g₀) f =
         ∑ f : d.Om (d.hist g₀), d.μ f.1 * G (d.hist g₀) f.1 / d.hm (d.hist g₀) := by
       refine sum_congr rfl fun f _ => ?_
-      have : G (d.hist g₀) f.1 = F (d.hist g₀) f := by simp only [hG, dif_pos f.2]
+      have : G (d.hist g₀) f.1 = F (d.hist g₀) f := by simp only [hG, dite_eq_left f.2]
       rw [this]; unfold σ; ring
     rw [e3, ← sum_div, mul_div_cancel₀ _ hpos.ne']
     exact (Finset.sum_subtype (univ.filter (fun g => d.hist g = d.hist g₀))
@@ -176,8 +176,8 @@ theorem sum_Eg_le (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0
   unfold Covariance.mass
   refine sum_congr rfl fun f _ => ?_
   by_cases hf : f ∈ (d.EX hP (d.hist g₀)).1
-  · rw [if_pos hf, Set.indicator_of_mem hf, mul_one]
-  · rw [if_neg hf, Set.indicator_of_notMem hf, mul_zero]
+  · rw [ite_eq_left hf, Set.indicator_of_mem hf, mul_one]
+  · rw [ite_eq_right hf, Set.indicator_of_notMem hf, mul_zero]
 
 theorem sum_Xg_le (hP : P71Concl α γ gg κx A Λ ε r0 B CB K) (hμ : ∀ g, 0 < d.μ g)
     (hy : ∀ g, d.Hy (d.hist g) K) (hCB : 0 ≤ CB) :

@@ -36,8 +36,8 @@ theorem FlagConfig.RR_mono {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagCo
       unfold NodeTree.rare at this ⊢
       have : (0 : ℝ) ≤ (C.realTree.node n i).card := Nat.cast_nonneg _
       nlinarith
-    rw [if_pos hr, if_pos hr']
-  · rw [if_neg hr]
+    rw [ite_eq_left hr, ite_eq_left hr']
+  · rw [ite_eq_right hr]
     split_ifs
     · exact FlagConfig.inc_nonneg _ n i
     · exact le_rfl

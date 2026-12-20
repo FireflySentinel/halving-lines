@@ -138,17 +138,17 @@ noncomputable def sq (j : ℕ) : ℝ := if h : j < st.card then st.orderEmbOfFin
 variable {st}
 
 theorem sq_mem {j : ℕ} (hj : j < st.card) : sq st j ∈ st := by
-  unfold sq; rw [dif_pos hj]; exact Finset.orderEmbOfFin_mem _ _ _
+  unfold sq; rw [dite_eq_left hj]; exact Finset.orderEmbOfFin_mem _ _ _
 
 theorem sq_lt {i j : ℕ} (hij : i < j) (hj : j < st.card) : sq st i < sq st j := by
   unfold sq
-  rw [dif_pos (by omega), dif_pos hj]
+  rw [dite_eq_left (by omega), dite_eq_left hj]
   exact (st.orderEmbOfFin rfl).strictMono (show (⟨i, by omega⟩ : Fin st.card) < ⟨j, hj⟩ from hij)
 
 theorem sq_surj {s : ℝ} (hs : s ∈ st) : ∃ j < st.card, sq st j = s := by
   have : s ∈ Set.range (st.orderEmbOfFin rfl) := by rw [Finset.range_orderEmbOfFin]; exact hs
   obtain ⟨⟨j, hj⟩, he⟩ := this
-  exact ⟨j, hj, by unfold sq; rw [dif_pos hj]; exact he⟩
+  exact ⟨j, hj, by unfold sq; rw [dite_eq_left hj]; exact he⟩
 
 theorem sq_consec {j : ℕ} (hj : j + 1 < st.card) {s : ℝ} (hs : s ∈ st) :
     ¬(sq st j < s ∧ s < sq st (j + 1)) := by
@@ -278,7 +278,7 @@ theorem exists_stepSys (hN : 0 < N) (hx : Function.Injective x)
     intro j hj h
     have h2 : (Mt (j + 1) \ Mt j).Nonempty :=
       Finset.card_pos.mp (by rw [hDcard j hj]; exact Finset.card_pos.mpr h)
-    simp only [hout, hinn, dif_pos h, dif_pos h2]
+    simp only [hout, hinn, dite_eq_left h, dite_eq_left h2]
     exact ⟨Finset.min'_mem _ _, Finset.min'_mem _ _⟩
   have hstep : ∀ j < T, thrSet x y σ θ (j + 1) = thrSet x y σ θ j ∨
       (out j ∈ thrSet x y σ θ j ∧ inn j ∉ thrSet x y σ θ j ∧

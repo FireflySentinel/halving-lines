@@ -46,11 +46,11 @@ theorem mass_atom_A33 (π : Proc N Φ C) (l : ℕ) (T : Segments.FlagTree Φ) (d
     intro f
     by_cases hf : f.1 ∈ s
     · rw [Set.indicator_of_mem
-        (show f ∈ {f : (sdOf π l T dep lam0).Om (π.hist l g) | f.1 ∈ s} from hf), if_pos hf]
+        (show f ∈ {f : (sdOf π l T dep lam0).Om (π.hist l g) | f.1 ∈ s} from hf), ite_eq_left hf]
       show π.μ f.1 / (sdOf π l T dep lam0).hm (π.hist l g) = π.μ f.1 / hm π l g
       rw [hm_sdOf]
     · rw [Set.indicator_of_notMem
-        (show f ∉ {f : (sdOf π l T dep lam0).Om (π.hist l g) | f.1 ∈ s} from hf), if_neg hf]
+        (show f ∉ {f : (sdOf π l T dep lam0).Om (π.hist l g) | f.1 ∈ s} from hf), ite_eq_right hf]
   have e2 : ∑ x ∈ univ.filter (fun x => π.hist l x = π.hist l g),
       (if x ∈ s then π.μ x / hm π l g else 0) =
       ∑ f : (sdOf π l T dep lam0).Om (π.hist l g), (if f.1 ∈ s then π.μ f.1 / hm π l g else 0) :=
@@ -61,7 +61,7 @@ theorem mass_atom_A33 (π : Proc N Φ C) (l : ℕ) (T : Segments.FlagTree Φ) (d
       π.hist l x = π.hist l g := by
     intro x _ hx
     by_contra hc
-    exact hx (if_neg (fun hxs => hc (hs x hxs)))
+    exact hx (ite_eq_right (fun hxs => hc (hs x hxs)))
   unfold Covariance.mass
   rw [sum_congr rfl fun f _ => key f, ← e2, Finset.sum_filter_of_ne hne, Fintype.sum_ite_mem,
     sum_div]
@@ -180,7 +180,7 @@ theorem good_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
       Prop7_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) i f' = Prop7_1.scell ((sdOf π l M.T Prod.fst σ.lam0).Sf (π.hist l g)) i ⟨g, rfl⟩} =
       {f' | f'.1 ∈ M.T.cellP M.pt (dpt M σ l g + i) g} := by
     ext f'
-    simp only [Set.mem_setOf_eq, Segments.FlagTree.mem_cellP]
+    simp only [Set.mem_ofPred_eq, Segments.FlagTree.mem_cellP]
     rw [scell_A33 π hI l g f' i, hs0 i, sub_left_inj, hA f']
   have hmc : Covariance.mass ((sdOf π l M.T Prod.fst σ.lam0).σ (π.hist l g)) {f' | f'.1 ∈ M.T.cellP M.pt (dpt M σ l g + i) g} =
       M.T.cmP M.pt (dpt M σ l g + i) g / hm π l g := by
@@ -206,7 +206,7 @@ theorem good_A33 (π : Proc M.N M.Φ (ℕ × ℤ)) (hI : π.toInput = treeInput 
     intro k
     refine Covariance.mass_mono hσ0 ?_
     intro f' hf'
-    simp only [Set.mem_setOf_eq, mem_filter, Segments.FlagTree.mem_cellP] at hf' ⊢
+    simp only [Set.mem_ofPred_eq, mem_filter, Segments.FlagTree.mem_cellP] at hf' ⊢
     rw [hA f', scell_A33 π hI l g f' (i + 1 + σ.r0),
       show dpt M σ l g + (i + 1 + σ.r0) = dpt M σ l g + i + 1 + σ.r0 by omega, hf'.2]
     exact ⟨hf'.1.1, rfl⟩

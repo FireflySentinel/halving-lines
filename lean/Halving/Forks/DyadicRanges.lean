@@ -32,7 +32,7 @@ theorem path_nested (θ s₀ : ℝ) {n n' : ℕ} (h : n ≤ n') :
   constructor
   · exact (hin _ le_rfl (by linarith)).1
   · by_contra hc
-    push_neg at hc
+    push Not at hc
     have := hin (max (pL θ s₀ (n + d)) (pL θ s₀ n + cw n)) (le_max_left _ _)
       (by rw [max_lt_iff]; exact ⟨by linarith, hc⟩)
     linarith [le_max_right (pL θ s₀ (n + d)) (pL θ s₀ n + cw n)]
@@ -58,22 +58,22 @@ theorem mem_sib_iff {θ s₀ x : ℝ} {n : ℕ} :
   rw [mem_path_cell, Ne, mem_path_cell]
   unfold sibL
   rcases path_half θ s₀ n with ⟨h1, _⟩ | ⟨h1, _⟩
-  · rw [if_pos h1, h1]
+  · rw [ite_eq_left h1, h1]
     constructor
     · rintro ⟨⟨a1, a2⟩, a3⟩
-      push_neg at a3
+      push Not at a3
       have := a3 a1
       constructor <;> linarith
     · rintro ⟨a1, a2⟩
       refine ⟨⟨by linarith, by linarith⟩, fun _ => by linarith⟩
   · have hne : ¬ (pL θ s₀ n + cw (n + 1) = pL θ s₀ n) := by linarith
-    rw [h1, if_neg hne]
+    rw [h1, ite_eq_right hne]
     constructor
     · rintro ⟨⟨a1, a2⟩, a3⟩
       by_contra hc'
-      push_neg at hc'
+      push Not at hc'
       have : pL θ s₀ n + cw (n + 1) ≤ x := by
-        by_contra h; push_neg at h; exact absurd (hc' a1) (not_le.mpr h)
+        by_contra h; push Not at h; exact absurd (hc' a1) (not_le.mpr h)
       exact a3 ⟨this, by linarith⟩
     · rintro ⟨a1, a2⟩
       exact ⟨⟨a1, by linarith⟩, fun h => by linarith [h.1]⟩
@@ -86,11 +86,11 @@ theorem sib_side (θ s₀ : ℝ) (n : ℕ) :
   have hs2 := lt_pR θ s₀ (n + 1)
   unfold sibL
   rcases path_half θ s₀ n with ⟨h1, _⟩ | ⟨h1, _⟩
-  · left; rw [if_pos h1, h1]; exact ⟨rfl, by linarith⟩
+  · left; rw [ite_eq_left h1, h1]; exact ⟨rfl, by linarith⟩
   · right
     have hne : ¬ (pL θ s₀ n + cw (n + 1) = pL θ s₀ n) := by linarith [cw_pos (n + 1)]
     rw [h1] at hs ⊢
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
     exact ⟨rfl, hs⟩
 
 def inDyadicRange (s₀ : ℝ) (pos : Bool) (i : ℤ) (x : ℝ) : Prop :=
@@ -157,7 +157,7 @@ theorem sib_dyadicRange_count (θ s₀ : ℝ) (pos : Bool) (i : ℤ) (S : Finset
     (S.filter (fun n => sibMeets θ s₀ pos i n)).card ≤ 2 := by
   classical
   by_contra hc
-  push_neg at hc
+  push Not at hc
   obtain ⟨n1, h1, n2, h2, n3, h3, h12, h13, h23⟩ := Finset.two_lt_card.mp hc
   rw [Finset.mem_filter] at h1 h2 h3
   have key : ∀ a b c : ℕ, a < b → a < c → b ≠ c → sibMeets θ s₀ pos i a → sibMeets θ s₀ pos i b →

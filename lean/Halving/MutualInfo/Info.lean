@@ -73,7 +73,7 @@ theorem mass_le_mass (hμ : ∀ ω, 0 ≤ μ ω) (W : Ω → β) (V : Ω → γ)
   refine Finset.sum_le_sum fun ω _ => ?_
   by_cases hw : W ω = b
   · simp [hw, h ω hw]
-  · simp only [hw, if_false]; split_ifs <;> simp [hμ ω]
+  · simp only [hw, ite_false]; split_ifs <;> simp [hμ ω]
 
 theorem cell_le_cell (hμ : ∀ ω, 0 ≤ μ ω) {W : Ω → β} {V : Ω → γ} (h : Determines W V)
     (ω : Ω) : cell μ W ω ≤ cell μ V ω :=
@@ -152,9 +152,11 @@ theorem logb_combine {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hd 
     log_mul hc.ne' hd.ne', log_div hb.ne' hc.ne', log_div hd.ne' ha.ne']
   ring
 
+omit [Fintype Ω] [DecidableEq α] [DecidableEq β] in
 theorem determines_pr_snd (X : Ω → α) (Y : Ω → β) : Determines (pr X Y) Y :=
   fun _ _ h => (Prod.mk.inj h).2
 
+omit [Fintype Ω] [DecidableEq α] [DecidableEq β] in
 theorem determines_pr_fst (X : Ω → α) (Y : Ω → β) : Determines (pr X Y) X :=
   fun _ _ h => (Prod.mk.inj h).1
 
@@ -370,7 +372,7 @@ theorem klCond_nonneg (hμ : ∀ ω, 0 ≤ μ ω) (A : Ω → α) (Y : Ω → β
     · rw [← hP0]; simp only [zero_sub, zero_mul]
       exact div_nonpos_of_nonpos_of_nonneg (by linarith) hl2.le
     · have hmav : 0 < mass μ (pr A V) (a, V ω) := by
-        by_contra hc; push_neg at hc
+        by_contra hc; push Not at hc
         have h00 : mass μ (pr A V) (a, V ω) = 0 := le_antisymm hc (mass_nonneg hμ _ _)
         rw [hPdef, h00, zero_div] at hP0; exact lt_irrefl _ hP0
       have hmaz : 0 < mass μ (pr A Z) (a, Z ω) := lt_of_lt_of_le hmav

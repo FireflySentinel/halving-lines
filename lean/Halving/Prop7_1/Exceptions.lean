@@ -65,8 +65,8 @@ theorem card_lt_le {ι : Type*} (s : Finset ι) (Q : ι → Prop) (D : ι → �
   rw [le_div_iff₀ ht, Finset.card_filter, Nat.cast_sum, Finset.sum_mul]
   refine Finset.sum_le_sum fun i hi => ?_
   by_cases h : Q i ∧ t < D i
-  · rw [if_pos h, if_pos h.1]; push_cast; linarith [h.2]
-  · rw [if_neg h]; push_cast
+  · rw [ite_eq_left h, ite_eq_left h.1]; push_cast; linarith [h.2]
+  · rw [ite_eq_right h]; push_cast
     split_ifs with hq
     · have := hD i hi; linarith
     · linarith
@@ -88,15 +88,15 @@ theorem rearr {κ : Type*} (sj si : Finset ℕ) (Z : Finset κ) (w : κ → ℝ)
           rw [Finset.sum_comm (s := si), Finset.sum_div, Finset.mul_sum]
           refine Finset.sum_congr rfl fun j _ => ?_
           by_cases hA : A j
-          · rw [if_pos hA]
+          · rw [ite_eq_left hA]
             congr 2
             refine Finset.sum_congr rfl fun i _ => ?_
             by_cases hM : M i
-            · rw [if_pos hM, if_pos ⟨hM, hA⟩]
-            · rw [if_neg hM, if_neg (fun h => hM h.1)]
-          · rw [if_neg hA]
+            · rw [ite_eq_left hM, ite_eq_left ⟨hM, hA⟩]
+            · rw [ite_eq_right hM, ite_eq_right (fun h => hM h.1)]
+          · rw [ite_eq_right hA]
             have : ∑ i ∈ si, (if M i ∧ A j then D ζ i j else 0) = 0 :=
-              Finset.sum_eq_zero fun i _ => if_neg (fun h => hA h.2)
+              Finset.sum_eq_zero fun i _ => ite_eq_right (fun h => hA h.2)
             rw [this, zero_div, mul_zero]
 
 theorem massE_le {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {balanced : ℕ → ℤ → Prop} {K : ℕ}

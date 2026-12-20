@@ -39,7 +39,7 @@ theorem ccell_div (j d : ℕ) (t : ℝ) : ccell j t = ccell (j + d) t / 2 ^ d :=
 
 theorem ccell_cast {j : ℕ} {t : ℝ} (h : 0 ≤ t ∧ t < 1) : ((ccell j t : ℕ) : ℤ) = Covariance.dcell j t := by
   unfold ccell
-  rw [if_pos h]
+  rw [ite_eq_left h]
   exact Int.toNat_of_nonneg (Int.floor_nonneg.2 (mul_nonneg (by positivity) h.1))
 
 theorem ccell_nest {j : ℕ} {t t' : ℝ} (h : ccell (j + 1) t = ccell (j + 1) t') :
@@ -63,7 +63,7 @@ variable {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω → ℕ}
 include hH in
 theorem massJ_true : Likelihood.mass σ (fun _ => True) = 1 := by
   unfold Likelihood.mass Likelihood.ex Likelihood.ind
-  simp only [if_true, mul_one]
+  simp only [ite_true, mul_one]
   exact hH.total
 
 include hH in
@@ -146,7 +146,7 @@ def sP (S : Ω → ℝ) (B : ℕ) (p : ℕ × ℕ) (f : Ω) : ℕ :=
   if p.2 ≤ p.1 + B then Sn S p.2 f else 0
 
 theorem sP_eq {B k i : ℕ} (h : i ≤ k + B) : sP S B (k, i) = Sn S i := by
-  funext f; simp only [sP, if_pos h]
+  funext f; simp only [sP, ite_eq_left h]
 
 theorem sP_vals (B : ℕ) (p : ℕ × ℕ) (f : Ω) :
     ∃ Tv : Finset ℕ, Tv.card ≤ 2 ^ B ∧ ∀ f', Sn S p.1 f' = Sn S p.1 f →
@@ -158,7 +158,7 @@ theorem sP_vals (B : ℕ) (p : ℕ × ℕ) (f : Ω) :
         fun f' hf' => ?_⟩
       have e : ∀ g, Sn S p.2 g = Sn S p.1 g / 2 ^ (p.1 - p.2) := by
         intro g; unfold Sn; rw [ccell_div p.2 (p.1 - p.2), Nat.add_sub_cancel' hle]
-      simp only [sP, if_pos hp, mem_singleton, e f', e f, hS f' hf']
+      simp only [sP, ite_eq_left hp, mem_singleton, e f', e f, hS f' hf']
     · push Not at hle
       refine ⟨(range (2 ^ (p.2 - p.1))).image (fun t => 2 ^ (p.2 - p.1) * Sn S p.1 f + t),
         ?_, fun f' hf' => ?_⟩
@@ -166,7 +166,7 @@ theorem sP_vals (B : ℕ) (p : ℕ × ℕ) (f : Ω) :
           rw [card_range]; exact Nat.pow_le_pow_right (by norm_num) (by omega))
       · have e : Sn S p.1 f' = Sn S p.2 f' / 2 ^ (p.2 - p.1) := by
           unfold Sn; rw [ccell_div p.1 (p.2 - p.1), show p.1 + (p.2 - p.1) = p.2 by omega]
-        simp only [sP, if_pos hp]
+        simp only [sP, ite_eq_left hp]
         rw [mem_image]
         refine ⟨Sn S p.2 f' % 2 ^ (p.2 - p.1), mem_range.2 (Nat.mod_lt _ (by positivity)), ?_⟩
         rw [← hS f' hf', e]
@@ -205,7 +205,7 @@ theorem lemma7_5_i {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : �
       have hS : Sn S i f = Sn S i f' := congrArg Prod.fst h
       simp only [L75.scell_of_Sn hH hS])
     (fun f => by
-      convert L75.card_balanced hH Imax f using 3 <;> (ext i; simp only [Finset.mem_filter]))
+      convert L75.card_balanced hH Imax f using 3)
   rw [L75.massJ_true hH, mul_one] at key
   refine le_trans ?_ key
   unfold Likelihood.mass Likelihood.ex
@@ -230,23 +230,23 @@ theorem lemma7_5_ii {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : 
       rw [Finset.card_filter, Finset.sum_product, Finset.card_filter, Finset.sum_mul]
       refine Finset.sum_le_sum fun k _ => ?_
       by_cases hk : balanced k (scell S k f)
-      · rw [if_pos hk, one_mul]
+      · rw [ite_eq_left hk, one_mul]
         calc ∑ i ∈ range Imax, (if balanced (k, i).1 (scell S (k, i).1 f) ∧
               (k, i).1 < (k, i).2 ∧ (k, i).2 ≤ (k, i).1 + B then 1 else 0)
             ≤ ∑ i ∈ range Imax, (if k < i ∧ i ≤ k + B then 1 else 0) :=
               sum_le_sum fun i _ => by
                 by_cases h1 : k < i ∧ i ≤ k + B
-                · rw [if_pos h1]; split_ifs <;> omega
-                · rw [if_neg h1, if_neg (fun h => h1 h.2)]
+                · rw [ite_eq_left h1]; split_ifs <;> omega
+                · rw [ite_eq_right h1, ite_eq_right (fun h => h1 h.2)]
           _ = ((range Imax).filter (fun i => k < i ∧ i ≤ k + B)).card := (card_filter _ _).symm
           _ ≤ (Ioc k (k + B)).card := card_le_card (fun i hi => by
               rw [mem_filter] at hi; rw [mem_Ioc]; exact hi.2)
           _ = B := by rw [Nat.card_Ioc]; omega
-      · rw [if_neg hk, zero_mul]
+      · rw [ite_eq_right hk, zero_mul]
         apply le_of_eq
         apply sum_eq_zero
         intro i _
-        rw [if_neg]
+        rw [ite_eq_right]
         intro h
         exact hk h.1
     have h1 := L75.card_balanced hH Imax f
@@ -269,7 +269,7 @@ theorem lemma7_5_ii {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : 
       have hS : Sn S p.1 f = Sn S p.1 f' := congrArg Prod.fst h
       simp only [L75.scell_of_Sn hH hS])
     zero_le_one (Nat.cast_nonneg K)
-    (fun f => by convert hKc f using 3 <;> (ext p; simp only [Finset.mem_filter]))
+    (fun f => by convert hKc f using 3; ext p; simp only [Finset.mem_filter])
   rw [L75.massJ_true hH, mul_one, mul_one] at key
   refine le_trans ?_ key
   unfold Likelihood.mass Likelihood.ex
@@ -285,7 +285,7 @@ theorem lemma7_5_ii {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : 
   have hk : kOf S balanced B i f ∈ Ico (i - B) i ∧ balanced (kOf S balanced B i f)
       (scell S (kOf S balanced B i f) f) := by
     unfold kOf
-    rw [dif_pos (show ∃ k ∈ Ico (i - B) i, balanced k (scell S k f) from ho)]
+    rw [dite_eq_left (show ∃ k ∈ Ico (i - B) i, balanced k (scell S k f) from ho)]
     exact Nat.find_spec (show ∃ k ∈ Ico (i - B) i, balanced k (scell S k f) from ho)
   obtain ⟨hk1, hk2⟩ := hk
   rw [mem_Ico] at hk1

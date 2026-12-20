@@ -102,14 +102,14 @@ theorem removal {n : ℕ} (pr r : Fin n → ℝ) {rI q C10 ε θ c : ℝ} (hr0 :
     have hA : 0 ≤ ε * (r J ^ q / θ ^ q) :=
       mul_nonneg hε0 (div_nonneg (rpow_nonneg (hr0 J) _) hθq.le)
     by_cases h1 : pr J ≤ ε ∧ r J ≤ θ
-    · rw [if_neg (not_not.2 h1)]
+    · rw [ite_eq_right (not_not.2 h1)]
       split_ifs with h2
       · linarith [h1.1]
       · linarith
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       by_cases h2 : ε < pr J
-      · rw [if_pos h2]; linarith
-      · rw [if_neg h2]
+      · rw [ite_eq_left h2]; linarith
+      · rw [ite_eq_right h2]
         push Not at h2
         have hr : θ < r J := by
           by_contra h3
@@ -368,11 +368,11 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     · exact hf0
   have hrepC : ∀ i, i < M → g (cell (repN i)) = i ∧ cell (repN i) ∈ R := by
     intro i h
-    simp only [hrepNdef, dif_pos h]
+    simp only [hrepNdef, dite_eq_left h]
     exact (mem_filter.1 (hrepF ⟨i, h⟩)).2
   have hrepB : ∀ i j, i < M → j < M → dyadicRange (z (repN i)) = dyadicRange (z (repN j)) → i = j := by
     intro i j hi hj h
-    simp only [hrepNdef, dif_pos hi, dif_pos hj, hrepβ] at h
+    simp only [hrepNdef, dite_eq_left hi, dite_eq_left hj, hrepβ] at h
     exact congrArg Fin.val (hβinj h)
   have hlt : ∀ i j, i < j → j < M → cell (repN i) < cell (repN j) := by
     intro i j hij hj
@@ -500,7 +500,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       · have h𝒥 : J ∈ 𝒥 := by
           simp only [h𝒥def, mem_filter, mem_univ, true_and]
           exact ⟨hR, hJ.1, hJ.2, hw⟩
-        rw [if_pos h𝒥]
+        rw [ite_eq_left h𝒥]
         linarith [hmpr J]
       · push Not at hw
         have h1 : 1 ≤ wN (g J - 1) / η := by rw [le_div_iff₀ hη, one_mul]; exact hw.le
@@ -510,7 +510,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
           · exact (hm0 J).trans (hmpr J)
           · exact le_rfl
         linarith
-    · have h0 : m J = 0 := by simp only [hmdef, if_neg hR]
+    · have h0 : m J = 0 := by simp only [hmdef, ite_eq_right hR]
       have h3 : 0 ≤ (if J ∈ 𝒥 then pr J else 0) := by
         split_ifs
         · exact (hm0 J).trans (hmpr J)

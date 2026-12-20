@@ -51,7 +51,7 @@ theorem dyadic_Xn (π : Proc N Φ C) (l : ℕ) (g : Φ) : MutualInfo.DyadicCells
   ⟨fun ω => ccell_zero _, fun k ω => ccell_parent k _⟩
 
 theorem ccell_eq {t : ℝ} (ht : 0 ≤ t ∧ t < 1) (j : ℕ) : ccell j t = (Covariance.dcell j t).toNat := by
-  unfold ccell; rw [if_pos ht]
+  unfold ccell; rw [ite_eq_left ht]
 
 section Upd
 
@@ -334,8 +334,8 @@ theorem leaf_mass_le {l : ℕ} {g : Φ} (hs : π.selected l g) :
           have hiff : (π.P g' = q.1) ↔ ((⟨π.P g', hmem⟩ : {q // q ∈ π.locOf l g}) = q) :=
             ⟨fun h => Subtype.ext h, fun h => congrArg Subtype.val h⟩
           by_cases h : π.P g' = q.1
-          · rw [if_pos h, if_pos (hiff.1 h)]
-          · rw [if_neg h, if_neg (mt hiff.2 h)]
+          · rw [ite_eq_left h, ite_eq_left (hiff.1 h)]
+          · rw [ite_eq_right h, ite_eq_right (mt hiff.2 h)]
         rw [Finset.sum_congr rfl fun q _ => e2 q, Finset.sum_ite_eq]
         split_ifs with h1 h2 h2
         · exact le_rfl
@@ -377,7 +377,7 @@ theorem mass_gt {l : ℕ} {g : Φ} (hs : π.selected l g) {j : ℕ} (hj : j < Pr
     (2 : ℝ) ^ (-π.Dsc l g) < (∑ g' ∈ Qat π l g j, π.μ g') / ∑ g' ∈ π.atom l g, π.μ g' := by
   have hns := Rectangles.Tree.not_stops_of_lt (T := Proc.treeOf hH l g) hj
   unfold Rectangles.Tree.Stops at hns
-  push_neg at hns
+  push Not at hns
   rw [← mass_eq hH hs j]
   exact hns.1
 
@@ -465,7 +465,7 @@ variable {π : Proc N Φ C}
 
 theorem sig_of_hist {l : ℕ} {g g' : Φ} (h : π.hist l g' = π.hist l g) :
     sig π l g g' = π.μ g' / hm π l g := by
-  unfold sig; rw [if_pos h]
+  unfold sig; rw [ite_eq_left h]
 
 theorem sigEl_le {l : ℕ} {g : Φ} (hs : π.selected l g) :
     sigEl π l g ≤ (∑ x ∈ π.atom l g, π.μ x) / hm π l g := by
@@ -573,7 +573,7 @@ theorem sum_fin_eq_range {R : ℕ} (F : Fin R → ℝ) :
     ∑ s : Fin R, F s = ∑ h ∈ range R, (if hh : h < R then F ⟨h, hh⟩ else 0) := by
   rw [← Fin.sum_univ_eq_sum_range (fun h => if hh : h < R then F ⟨h, hh⟩ else 0) R]
   refine Finset.sum_congr rfl fun s _ => ?_
-  rw [dif_pos s.isLt]
+  rw [dite_eq_left s.isLt]
 
 theorem origin_density_fin {δK : ℝ} (hδK : 0 < δK) {R : ℕ} (hR : 0 < R) {Cc u : ℝ}
     (hC : 0 < Cc) (hu : 0 ≤ u) (cnt : Fin R → Prop)
@@ -586,11 +586,11 @@ theorem origin_density_fin {δK : ℝ} (hδK : 0 < δK) {R : ℕ} (hR : 0 < R) {
   refine le_trans (le_of_eq ?_) h
   refine Finset.sum_congr rfl fun h hh => ?_
   have hlt : h < R := Finset.mem_range.1 hh
-  rw [dif_pos hlt, piSc_eq]
+  rw [dite_eq_left hlt, piSc_eq]
   congr 1
   by_cases hc : cnt ⟨h, hlt⟩
-  · rw [if_pos hc, if_pos ⟨hlt, hc⟩]
-  · rw [if_neg hc, if_neg (fun ⟨_, h'⟩ => hc h')]
+  · rw [ite_eq_left hc, ite_eq_left ⟨hlt, hc⟩]
+  · rw [ite_eq_right hc, ite_eq_right (fun ⟨_, h'⟩ => hc h')]
 
 end Eq3_7
 end Prop3_7

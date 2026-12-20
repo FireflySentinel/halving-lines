@@ -224,7 +224,7 @@ theorem NxtSpec.card_cross_le [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) (
   let hd : ι → ι := fun e => if he : e ∈ E then (hr e he).choose else e
   have hd_spec : ∀ e (he : e ∈ E), hd e ∈ heads E nxt ∧ ∃ i ≤ τ e, iter nxt i (hd e) = some e := by
     intro e he
-    simp only [hd, dif_pos he]
+    simp only [hd, dite_eq_left he]
     exact (hr e he).choose_spec
   have hHE : ∀ h ∈ heads E nxt, h ∈ E := fun h hh => (mem_filter.1 hh).1
   set HQ := (heads E nxt).filter fun h => ∃ P ∈ pts src dst nxt n h, Q P
@@ -234,7 +234,7 @@ theorem NxtSpec.card_cross_le [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) (
     · intro e he
       have he' := (mem_filter.1 he)
       obtain ⟨hH, i, hi, hit⟩ := hd_spec e he'.1
-      simp only [HQ, coe_filter, Set.mem_setOf_eq]
+      simp only [HQ, coe_filter, Set.mem_ofPred_eq]
       refine ⟨hH, dst e, ?_, he'.2.2⟩
       exact dst_mem_pts (iter_mem_follow i n _ e hit (le_trans hi (hn e he'.1)))
     · intro e₁ he₁ e₂ he₂ heq
@@ -256,7 +256,7 @@ theorem NxtSpec.card_cross_le [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) (
     · intro e he
       have he' := (mem_filter.1 he)
       obtain ⟨hH, i, hi, hit⟩ := hd_spec e he'.1
-      simp only [HQ, coe_filter, Set.mem_setOf_eq]
+      simp only [HQ, coe_filter, Set.mem_ofPred_eq]
       refine ⟨hH, src e, ?_, he'.2.1⟩
       exact hs.src_mem_pts n _ e (hHE _ hH) (iter_mem_follow i n _ e hit (le_trans hi (hn e he'.1)))
     · intro e₁ he₁ e₂ he₂ heq
@@ -464,7 +464,7 @@ theorem FlowSpec.card_tails (hF : FlowSpec M R π) :
       have he' := mem_filter.1 he
       have h0 := mem_fE.1 (mem_filter.1 he'.1).1
       have hG := hF.maps _ h0.1 _ h0.2.2.1
-      simp only [coe_filter, Set.mem_setOf_eq]
+      simp only [coe_filter, Set.mem_ofPred_eq]
       exact ⟨h0.2.2.2, e.1, h0.1, hG⟩
     · intro e₁ h₁ e₂ h₂ hg
       have h1 := mem_filter.1 h₁; have h2 := mem_filter.1 h₂
@@ -481,15 +481,15 @@ theorem FlowSpec.card_tails (hF : FlowSpec M R π) :
       have h0 := mem_fE.1 hT.1
       have hnone := hT.2
       have hm := mem_filter.1 ((fS M R π e).min'_mem he'.2)
-      simp only [f, dif_pos he'.2, coe_filter, Set.mem_setOf_eq, mem_product]
+      simp only [f, dite_eq_left he'.2, coe_filter, Set.mem_ofPred_eq, mem_product]
       refine ⟨⟨hm.1, h0.2.2.2⟩, hm.2.2, ?_⟩
       intro hU
       unfold fnxt at hnone
-      rw [dif_pos he'.2, if_pos hU] at hnone
+      rw [dite_eq_left he'.2, ite_eq_left hU] at hnone
       exact Option.some_ne_none _ hnone
     · intro e₁ h₁ e₂ h₂ hf
       have h1 := mem_filter.1 h₁; have h2 := mem_filter.1 h₂
-      simp only [f, dif_pos h1.2, dif_pos h2.2, Prod.ext_iff] at hf
+      simp only [f, dite_eq_left h1.2, dite_eq_left h2.2, Prod.ext_iff] at hf
       refine hF.inj_of_next (mem_filter.1 h1.1).1 (mem_filter.1 h2.1).1 hf.2 ?_
         ⟨fun _ => h2.2, fun _ => h1.2⟩
       intro k hk1 k' hk2 hmin1 hmin2

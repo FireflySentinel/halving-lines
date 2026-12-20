@@ -94,6 +94,7 @@ section Eq7_13
 
 variable {Ω : Type*} [Fintype Ω] {σ : Ω → ℝ} {s x y : Ω → ℝ} {f : Ω}
 
+omit [Fintype Ω] in
 theorem F_sub {θW : ℝ} {i j B c : ℕ} (hcB : c ≤ B) :
     Fev s x y θW c j i f ⊆ cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
       {ω | |Wfun s x y j ω - Wfun s x y j f| ≤ 2 ^ ((c : ℤ) - i - j)} := by
@@ -102,11 +103,12 @@ theorem F_sub {θW : ℝ} {i j B c : ℕ} (hcB : c ≤ B) :
   refine ⟨⟨⟨hs, hx⟩, ?_⟩, (abs_sub_lt_of_gcell_eq hℓ hw).le⟩
   have := gcell_mono hℓ hw (B - c)
   unfold Hev gridEv
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   rw [show ((B : ℤ) - i - j) = ((c : ℤ) - i - j) + ((B - c : ℕ) : ℤ) by push_cast [hcB]; ring,
     zpow_two_add_nat]
   exact this
 
+omit [Fintype Ω] in
 theorem H_sub_G {θW θZ : ℝ} {i j k B c : ℕ} (hki : k ≤ i) (hik : i ≤ k + B)
     (hNB1 : Interior θZ (2 ^ ((B : ℤ) + (c / 2 : ℕ) - i - j)) (3 / 2 ^ (c / 2))
       (Zfun s x y k f)) :
@@ -131,6 +133,7 @@ theorem H_sub_G {θW θZ : ℝ} {i j k B c : ℕ} (hki : k ≤ i) (hik : i ≤ k
     linarith
   exact gcell_eq_of_interior (by positivity) hNB1 hZ
 
+omit [Fintype Ω] in
 theorem G_sub_F {θW θZ : ℝ} {i j k B c : ℕ} (hBi : B ≤ i) (hik : i ≤ k + B)
     (hNB2 : Interior θW (2 ^ ((c : ℤ) - ((i - B : ℕ) : ℤ) - j)) ((2 ^ (c / 2) + 2) / 2 ^ c)
       (Wfun s x y j f)) :
@@ -163,8 +166,10 @@ theorem G_sub_F {θW θZ : ℝ} {i j k B c : ℕ} (hBi : B ≤ i) (hik : i ≤ k
     nlinarith
   exact gcell_eq_of_interior (by positivity) hNB2 hW
 
+omit [Fintype Ω] in
 theorem mem_Fev_self (θW : ℝ) (c j n : ℕ) : f ∈ Fev s x y θW c j n f := ⟨⟨rfl, rfl⟩, rfl⟩
 
+omit [Fintype Ω] in
 theorem mem_Gev_self (θZ : ℝ) (B c i j k : ℕ) : f ∈ Gev s x y θZ B c i j k f := ⟨⟨rfl, rfl⟩, rfl⟩
 
 theorem eq7_13_of_bound_mul (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k B c : ℕ}
@@ -182,13 +187,13 @@ theorem eq7_13_of_bound_mul (hσ : ∀ ω, 0 ≤ σ ω) (hf : σ f ≠ 0) {i j k
   have hGpos : 0 < mass σ (Gev s x y θZ B c i j k f) := mass_pos_of_mem hσ (mem_Gev_self θZ B c i j k) hf
   have hC : 0 ≤ C₁₂ / 2 ^ B := by
     by_contra hneg
-    push_neg at hneg
+    push Not at hneg
     have h1 := le_trans (mass_nonneg hσ _) hbound
     have h2 : 0 < mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f) :=
       mass_pos_of_mem hσ (⟨⟨rfl, rfl⟩, rfl⟩) hf
     have h3 : 0 < mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f ∩
         {ω | |Wfun s x y j ω - Wfun s x y j f| ≤ 2 ^ ((c : ℤ) - i - j)}) :=
-      mass_pos_of_mem hσ ⟨⟨⟨rfl, rfl⟩, rfl⟩, by simp only [Set.mem_setOf_eq, sub_self, abs_zero]; positivity⟩ hf
+      mass_pos_of_mem hσ ⟨⟨⟨rfl, rfl⟩, rfl⟩, by simp only [Set.mem_ofPred_eq, sub_self, abs_zero]; positivity⟩ hf
     nlinarith
   have h1 := mass_mono hσ (F_sub (s := s) (x := x) (y := y) (f := f) (θW := θW) (i := i) (j := j) hcB)
   have h2 : mass σ (cellEv s i f ∩ cellEv x j f ∩ Hev s x y θW B i j f) ≤

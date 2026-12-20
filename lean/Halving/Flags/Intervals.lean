@@ -138,8 +138,8 @@ theorem flagSetup_of_generic (hN : 0 < N) {x y : Fin N → ℝ} (hx : Function.I
   choose jw hjw using htrunc
   let u : ℕ → ℕ := fun t => if h : t < m then ju ⟨t, h⟩ else 0
   let v : ℕ → ℕ := fun t => if h : t < m then jw ⟨t, h⟩ else 0
-  have hu : ∀ t (h : t < m), u t = ju ⟨t, h⟩ := fun t h => dif_pos h
-  have hv : ∀ t (h : t < m), v t = jw ⟨t, h⟩ := fun t h => dif_pos h
+  have hu : ∀ t (h : t < m), u t = ju ⟨t, h⟩ := fun t h => dite_eq_left h
+  have hv : ∀ t (h : t < m), v t = jw ⟨t, h⟩ := fun t h => dite_eq_left h
   have huv' : ∀ t < m, u t < v t := fun t h => by rw [hu t h, hv t h]; exact (hjw _).1
   have hvu' : ∀ t, t + 1 < m → v t ≤ u (t + 1) := fun t h => by
     rw [hu (t + 1) h, hv t (by omega)]

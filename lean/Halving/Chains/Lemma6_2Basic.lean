@@ -302,7 +302,7 @@ theorem le_of_rpow_le {X Y C q : ℝ} (hY : 0 ≤ Y) (hC : 0 ≤ C) (hq : 1 ≤ 
       have h4 : X ≤ C * Y := le_of_mul_le_mul_right h3 hYq
       nlinarith [mul_nonneg hC hY]
 
-theorem max_rpow_le {x y q : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hq : 0 ≤ q) :
+theorem max_rpow_le {x y q : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (_hq : 0 ≤ q) :
     max x y ^ q ≤ x ^ q + y ^ q := by
   rcases le_total x y with h | h
   · rw [max_eq_right h]

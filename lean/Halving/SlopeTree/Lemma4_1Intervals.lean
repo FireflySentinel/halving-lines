@@ -228,7 +228,7 @@ theorem lemma4_1itv {y' : Fin N → ℝ}
       · exact mem_union_left _ (mem_image_of_mem (fun t : Fin F.m => F.σ (F.u t)) ht)
       · exact mem_union_right _ (mem_image_of_mem (fun t : Fin F.m => F.σ (F.v t)) ht)
     · intro e he e' he' h
-      simp only [coe_filter, Set.mem_setOf_eq] at he he'
+      simp only [coe_filter, Set.mem_ofPred_eq] at he he'
       exact σ_inj F (hET e he.1) (hET e' he'.1) h
   have hcons : ∀ t ∈ W, ∀ e ∈ E, ¬ (F.u t < e ∧ e < F.v t) := by
     intro t _ e he ⟨h1, h2⟩
@@ -377,7 +377,7 @@ theorem dyadicRange_count (K K' : Finset ℕ) (hK' : K' ⊆ K) (J : ℕ → ℝ 
       simp only [mem_filter, mem_union, mem_image]
       exact ⟨Or.inl ⟨k, hK' hk.1, rfl⟩, hk.2⟩
     · intro k hk k' hk' h
-      simp only [hK1, coe_filter, Set.mem_setOf_eq] at hk hk'
+      simp only [hK1, coe_filter, Set.mem_ofPred_eq] at hk hk'
       simp only at h
       by_contra hne
       rcases hdisj k (hK' hk.1) k' (hK' hk'.1) hne with h' | h'
@@ -449,8 +449,8 @@ theorem stLo_hi_of_act {x y : ℝ} (h : (actSet F x y).Nonempty) :
   rw [mem_actSet] at hi'
   obtain ⟨j, hj, j', hj', h1, h2⟩ := hi'
   have hne : (St F x y).Nonempty := ⟨j, hj⟩
-  have elo : stLo F x y = (St F x y).min' hne := dif_pos hne
-  have ehi : stHi F x y = (St F x y).max' hne := dif_pos hne
+  have elo : stLo F x y = (St F x y).min' hne := dite_eq_left hne
+  have ehi : stHi F x y = (St F x y).max' hne := dite_eq_left hne
   rw [elo, ehi]
   refine ⟨min'_mem _ _, max'_mem _ _, ?_, fun j'' hj'' => ⟨min'_le _ _ hj'', le_max' _ _ hj''⟩⟩
   have hjj : j ≠ j' := fun h => h2 (h ▸ h1)

@@ -98,7 +98,7 @@ theorem piece_fork1 {c1 c2 w l : ℝ} (h1 : 0 ≤ c1) (h2 : 0 ≤ c2) (hw : c1 +
     c1 * Real.log (w / c1) + c2 * Real.log (w / c2) ≤
       c1 * (2 * (if c1 < l * w then Real.log (w / c1) else 0)) +
         c2 * (2 * (if c2 < l * w then Real.log (w / c2) else 0)) := by
-  rw [if_pos hc1]
+  rw [ite_eq_left hc1]
   have hN : 0 ≤ c2 * (2 * (if c2 < l * w then Real.log (w / c2) else 0)) :=
     piece_fork_nonneg h2 (by linarith)
   have hB : c2 * Real.log (w / c2) ≤ c1 := by
@@ -197,7 +197,7 @@ theorem piece_hang_congr (v : Finset ι → ℝ) {p p' : ℕ × ι} (hp : p ∈ 
   congr 1
   apply Finset.image_congr
   intro m hm
-  simp only [Finset.coe_filter, Finset.mem_Ico, Set.mem_setOf_eq] at hm
+  simp only [Finset.coe_filter, Finset.mem_Ico, Set.mem_ofPred_eq] at hm
   exact hsib m hm.1.2
 
 theorem piece_exits_count_B (hσ : ∀ W, 0 ≤ σ W) {v : Finset ι → ℝ} {ξ CB : ℝ}
@@ -212,7 +212,7 @@ theorem piece_exits_count_B (hσ : ∀ W, 0 ≤ σ W) {v : Finset ι → ℝ} {�
     intro Z hZ
     have h : ∃ p ∈ T.deepPairs σ κ a i0, T.node p.1 p.2 = Z := by
       simpa [deepSets] using hZ
-    simp only [rep, dif_pos h]
+    simp only [rep, dite_eq_left h]
     exact Classical.choose_spec h
   have hsub : (T.exits σ κ a i0).filter (fun E => t * v (T.node a i0) ≤ v E) ⊆
       (T.deepSets σ κ a i0).biUnion (fun Z => T.hang v a t (rep Z)) := by
@@ -325,7 +325,6 @@ theorem piece_gibbs (P : Finset ι → Prop) [DecidablePred P] (w : Finset ι �
   have hg := gibbs_fiber Ψ (T.exitNode σ κ a) (fun E => w E / Z)
     (fun f hf => div_pos (hw _ (hmemX f (hΨV hf))) hZpos)
     (by
-      beta_reduce
       rw [← Finset.sum_div, div_le_one hZpos]
       refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun E hE _ => (hw E hE).le)) hZ
       intro E hE
@@ -399,7 +398,7 @@ theorem piece_deep_card (hκ : 0 < κ) :
   have h4 : ((T.deepSets pcard κ a i0).card : ℝ) * Real.exp (-κ) ≤ 1 := by
     have h := hlow.trans hsum
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have := mul_lt_mul_of_pos_right hc hV
     linarith
   have he : Real.exp (-κ) * Real.exp κ = 1 := by
@@ -499,9 +498,9 @@ theorem piece_seg {v : Finset ι → ℝ} {l q r Zq Zr : ℝ} (hr : 0 < r) (hq :
         intro i hi
         rw [hJ i hi]
         by_cases h : ((T.exitNode pcard κ a i).card : ℝ) < l * (T.node a i0).card
-        · rw [if_pos ((hPA i hi).mpr h), if_neg (not_not.mpr h), if_pos h]
+        · rw [ite_eq_left ((hPA i hi).mpr h), ite_eq_right (not_not.mpr h), ite_eq_left h]
           ring
-        · rw [if_neg (fun h' => h ((hPA i hi).mp h')), if_pos h, if_neg h]
+        · rw [ite_eq_right (fun h' => h ((hPA i hi).mp h')), ite_eq_left h, ite_eq_right h]
           ring
     _ ≤ _ := add_le_add GB (mul_le_mul_of_nonneg_left GA hc0)
     _ = ∑ i ∈ T.node a i0, ((1 + q / r)
@@ -519,12 +518,12 @@ theorem piece_seg {v : Finset ι → ℝ} {l q r Zq Zr : ℝ} (hr : 0 < r) (hq :
         intro i hi
         rw [hU i hi, hLog hZq0, hLog hZr0]
         by_cases h : ((T.exitNode pcard κ a i).card : ℝ) < l * (T.node a i0).card
-        · rw [if_neg (not_not.mpr h), if_pos h, if_pos ((hPA i hi).mpr h)]
+        · rw [ite_eq_right (not_not.mpr h), ite_eq_left h, ite_eq_left ((hPA i hi).mpr h)]
           have h1 : q / r * (r * vdrop v (T.node a i0) (T.exitNode pcard κ a i)) =
               q * vdrop v (T.node a i0) (T.exitNode pcard κ a i) := by
             rw [← mul_assoc, hcr]
           linarith
-        · rw [if_pos h, if_neg h, if_neg (fun h' => h ((hPA i hi).mp h'))]
+        · rw [ite_eq_left h, ite_eq_right h, ite_eq_right (fun h' => h ((hPA i hi).mp h'))]
           linarith
 
 end card
@@ -554,7 +553,7 @@ theorem piece_pH_nonneg (κ l : ℝ) : 0 ≤ T.pH κ l := by
   · exact le_rfl
 
 theorem piece_sum_pu {v : Finset ι → ℝ} {b κ : ℝ} (hb : 0 < b)
-    (hs2b : ∀ n i, 2 * b ≤ v (T.node n i)) (hmono : ∀ n i, v (T.node (n + 1) i) ≤ v (T.node n i))
+    (hs2b : ∀ n i, 2 * b ≤ v (T.node n i)) (_hmono : ∀ n i, v (T.node (n + 1) i) ≤ v (T.node n i))
     (hroot : v Finset.univ ≤ 1) (i : ι) :
     ∑ a ∈ T.starts pcard κ i, T.pu v κ i a ≤ Real.log (1 / (2 * b)) := by
   have hpos : ∀ n i, 0 < v (T.node n i) := fun n i => by linarith [hs2b n i]
@@ -656,8 +655,8 @@ theorem piece_rare_node {l : ℝ} (hl1 : l ≤ Real.exp (-1)) (n : ℕ) (i1 : ι
     unfold inc
     rw [T.node_eq _ _ _ hi]
     by_cases hr : T.rare l n i1
-    · rw [if_pos ((T.rare_congr hi).mpr hr), if_pos hr]
-    · rw [if_neg (fun h => hr ((T.rare_congr hi).mp h)), if_neg hr]
+    · rw [ite_eq_left ((T.rare_congr hi).mpr hr), ite_eq_left hr]
+    · rw [ite_eq_right (fun h => hr ((T.rare_congr hi).mp h)), ite_eq_right hr]
   have eR : ∑ i ∈ T.node n i1, 2 * (if ((T.node (n + 1) i).card : ℝ) < l * (T.node n i).card
         then T.inc n i else 0) =
       ∑ i ∈ T.node n i1, 2 * (if ((T.node (n + 1) i).card : ℝ) < l * (T.node n i1).card then
@@ -677,9 +676,9 @@ theorem piece_rare_node {l : ℝ} (hl1 : l ≤ Real.exp (-1)) (n : ℕ) (i1 : ι
   have hC2 : ((T.sib n i1).card : ℝ) ≤ (T.node n i1).card := by
     exact_mod_cast Finset.card_le_card (T.sib_subset n i1)
   by_cases hr : T.rare l n i1
-  · rw [if_pos hr, if_pos hr]
+  · rw [ite_eq_left hr, ite_eq_left hr]
     exact piece_fork (Nat.cast_nonneg _) (Nat.cast_nonneg _) hcard hW hl1 hr
-  · rw [if_neg hr, if_neg hr, mul_zero, mul_zero, add_zero]
+  · rw [ite_eq_right hr, ite_eq_right hr, mul_zero, mul_zero, add_zero]
     exact add_nonneg (piece_fork_nonneg (Nat.cast_nonneg _) hC1)
       (piece_fork_nonneg (Nat.cast_nonneg _) hC2)
 
@@ -711,7 +710,7 @@ theorem piece_rare_leaf {l κ : ℝ} (hlκ : l ≤ Real.exp (-κ)) (hl0 : 0 ≤ 
     rw [le_div_iff₀ (by exact_mod_cast T.node_card_pos (n + 1) i), one_mul]
     exact_mod_cast Finset.card_le_card (T.node_succ_sub n i)
   by_cases hA : T.pA κ l i a
-  · rw [if_pos hA]
+  · rw [ite_eq_left hA]
     have hJ : T.pJ κ i a = ∑ n ∈ Finset.Ico a (T.ex pcard κ i a), T.inc n i := by
       unfold pJ
       rw [T.seg_inc pcard κ i haD]
@@ -721,13 +720,13 @@ theorem piece_rare_leaf {l κ : ℝ} (hlκ : l ≤ Real.exp (-κ)) (hl0 : 0 ≤ 
     split_ifs
     · exact le_rfl
     · have := hinc n; linarith
-  · rw [if_neg hA, mul_zero]
+  · rw [ite_eq_right hA, mul_zero]
     apply le_of_eq
     apply Finset.sum_eq_zero
     intro n hn
     rw [Finset.mem_Ico] at hn
     obtain ⟨hn1, hn2⟩ := hn
-    rw [if_neg, mul_zero]
+    rw [ite_eq_right, mul_zero]
     intro hc
     apply hA
     have hsn : T.st pcard κ i n = a := T.st_in_seg pcard κ hst haD n hn1 hn2
@@ -743,7 +742,7 @@ theorem piece_rare_leaf {l κ : ℝ} (hlκ : l ≤ Real.exp (-κ)) (hl0 : 0 ≤ 
         (Nat.cast_nonneg (T.node a i).card : (0 : ℝ) ≤ (T.node a i).card)
       linarith
     have hjump : T.st pcard κ i (n + 1) = n + 1 := by
-      rw [T.st_succ, if_pos (Or.inr hcond)]
+      rw [T.st_succ, ite_eq_left (Or.inr hcond)]
     have hex : T.ex pcard κ i a = n + 1 :=
       le_antisymm (T.ex_min pcard κ haD (by omega) hjump) (by omega)
     unfold pA exitNode

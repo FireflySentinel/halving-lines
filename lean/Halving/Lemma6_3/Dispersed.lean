@@ -65,7 +65,7 @@ theorem axis_sep {o W κ u u' : ℝ} (hW : 0 < W) (j : ℕ) (a : ℤ)
     rw [not_lt] at hle
     by_cases h1 : u < o + ((a : ℝ) + 1 / 2) * (W / 2 ^ j)
     · by_cases h2 : u' < o + ((a : ℝ) + 1 / 2) * (W / 2 ^ j)
-      · rw [if_pos h1, if_pos h2] at hne; exact hne rfl
+      · rw [ite_eq_left h1, ite_eq_left h2] at hne; exact hne rfl
       · rw [not_lt] at h2
         have : |u - (o + ((a : ℝ) + 1 / 2) * (W / 2 ^ j))| ≤ |u - u'| := by
           rw [abs_of_neg (show u - (o + ((a : ℝ) + 1 / 2) * (W / 2 ^ j)) < 0 by linarith),
@@ -79,7 +79,7 @@ theorem axis_sep {o W κ u u' : ℝ} (hW : 0 < W) (j : ℕ) (a : ℤ)
             abs_of_pos (show 0 < u - u' by linarith)]
           linarith
         linarith
-      · rw [if_neg (not_lt.2 h1), if_neg h2] at hne; exact hne rfl
+      · rw [ite_eq_right (not_lt.2 h1), ite_eq_right h2] at hne; exact hne rfl
 
 variable {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
 
@@ -128,7 +128,7 @@ theorem Yof_eq (π : Proc N Φ C) (c : C) (p0 : Fin N) {w : ℝ} (hw : w ≠ 0) 
     Yof π (π.x p0) (π.y p0) f = π.wc c * w * ((π.S f - π.sc c) / π.wc c *
       ((π.x (π.P f) - π.x p0) / w) - (π.sy c (π.P f) - π.sy c p0) / (π.wc c * w)) := by
   unfold Yof Proc.sy
-  field_simp <;> ring
+  field_simp; ring
 
 theorem mem_class (π : Proc N Φ C) (l : ℕ) (g g' : Φ) :
     g' ∈ hAt π.model (l + 1) g ↔ π.hist (l + 1) g' = π.hist (l + 1) g :=
@@ -150,12 +150,12 @@ theorem recOf_sel_field (π : Proc N Φ C) (l : ℕ) (g : Φ) :
     (π.recOf l g).sel = π.sel (l + 1) (π.P g) (π.cOf l g) := by
   unfold Proc.recOf Proc.stepRec
   by_cases hs : π.sel (l + 1) (π.P g) (π.cOf l g) = true
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     split_ifs with hg
     · unfold Proc.selRec
       split_ifs <;> exact hs.symm
     · exact hs.symm
-  · rw [if_neg hs]
+  · rw [ite_eq_right hs]
     simp only [Bool.not_eq_true] at hs
     exact hs.symm
 
@@ -209,7 +209,7 @@ def dispQ {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) :
   if hp : p ∈ π.locOf l g then ⟨p, hp⟩ else Proc.ptOf hH l g
 
 theorem dispQ_of_mem {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g : Φ} {p : Fin N}
-    (hp : p ∈ π.locOf l g) : dispQ hH l g p = ⟨p, hp⟩ := dif_pos hp
+    (hp : p ∈ π.locOf l g) : dispQ hH l g p = ⟨p, hp⟩ := dite_eq_left hp
 
 def dispJ {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) : ℕ :=
   (Proc.treeOf hH l g).leafLevel (π.Dsc l g) (dispQ hH l g p) - 1
@@ -436,7 +436,7 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
       (∑ ω ∈ G, π.μ ω) / ∑ g' ∈ π.atom l g, π.μ g' := by
     intro G hG
     rw [sum_div]
-    exact sum_congr rfl fun ω hω => by unfold dispSig; rw [if_pos (hClat ω (hG hω))]
+    exact sum_congr rfl fun ω hω => by unfold dispSig; rw [ite_eq_left (hClat ω (hG hω))]
   have ham : π.model.toFilt.am (3 * (l + 1)) g = ∑ ω ∈ Cl, π.μ ω := by
     unfold Rectangles.Filt.am Rectangles.atomMass Rectangles.massOf
     apply sum_congr _ (fun _ _ => rfl)
@@ -587,10 +587,10 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
     simp only [condH]
     rw [← hCl]
     by_cases hω : ω ∈ Cl
-    · rw [if_pos hω, if_pos hω, hσCl Cl subset_rfl, ham, show π.model.μ ω = π.μ ω from rfl]
+    · rw [ite_eq_left hω, ite_eq_left hω, hσCl Cl subset_rfl, ham, show π.model.μ ω = π.μ ω from rfl]
       unfold dispSig
-      rw [if_pos (hClat ω hω), div_div_div_cancel_right₀ hZ.ne']
-    · rw [if_neg hω, if_neg hω]
+      rw [ite_eq_left (hClat ω hω), div_div_div_cancel_right₀ hZ.ne']
+    · rw [ite_eq_right hω, ite_eq_right hω]
   refine ⟨π.x (dispCen hH l g), π.y (dispCen hH l g), Fs, ?_⟩
   rw [hfun]
   exact key

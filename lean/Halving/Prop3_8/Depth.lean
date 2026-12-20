@@ -23,17 +23,17 @@ theorem stepRec_X_snd {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq
       ∃ k : ℕ, π.b0 ≤ k ∧ (π.stepRec l prev h p c).X.2 = rootW h / 2 ^ k := by
   unfold Proc.stepRec
   by_cases hs : π.sel (l + 1) p c = true
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     by_cases hg : π.Good h c (π.vIdx (hρ h) c p) p
-    · rw [dif_pos hg]
+    · rw [dite_eq_left hg]
       unfold Proc.selRec
       by_cases hr : π.Reg prev l h c (π.vIdx (hρ h) c p) p hg
-      · rw [if_pos hr]
+      · rw [ite_eq_left hr]
         right
         exact ⟨π.lvl prev l h c (π.vIdx (hρ h) c p) p hg + π.b0, Nat.le_add_left _ _, rfl⟩
-      · rw [if_neg hr]; left; rfl
-    · rw [dif_neg hg]; left; rfl
-  · rw [if_neg hs]; left; rfl
+      · rw [ite_eq_right hr]; left; rfl
+    · rw [dite_eq_right hg]; left; rfl
+  · rw [ite_eq_right hs]; left; rfl
 
 theorem hcell_snd_mem {N : ℕ} {Φ : Type} [Fintype Φ] {C : Type} [DecidableEq C]
     (π : Proc N Φ C) (hb : 1 ≤ π.b0) :

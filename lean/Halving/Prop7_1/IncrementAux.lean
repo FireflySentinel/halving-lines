@@ -24,7 +24,7 @@ variable {Ω : Type*} [Fintype Ω]
 theorem massJ_eq (μ : Ω → ℝ) (E : Ω → Prop) : Likelihood.mass μ E = Covariance.mass μ {ω | E ω} := by
   unfold Likelihood.mass Likelihood.ex Likelihood.ind Covariance.mass
   refine Finset.sum_congr rfl fun ω _ => ?_
-  by_cases h : E ω <;> simp [h, Set.indicator_apply]
+  by_cases h : E ω <;> simp [h]
 
 theorem cavg_ind_eq (μ : Ω → ℝ) {β : Type*} (G : Ω → β) (Q : Ω → Prop) (ω : Ω) :
     Likelihood.cavg μ G (Likelihood.ind Q) ω =
@@ -47,8 +47,8 @@ theorem massI_eq {β : Type*} [DecidableEq β] (μ : Ω → ℝ) (W : Ω → β)
   by_cases h0 : μ ω = 0
   · simp [h0, Set.indicator_apply]
   · by_cases hw : W ω = b
-    · rw [if_pos hw, Set.indicator_apply, if_pos ((h ω h0).1 hw)]
-    · rw [if_neg hw, Set.indicator_apply, if_neg (fun hs => hw ((h ω h0).2 hs))]
+    · rw [ite_eq_left hw, Set.indicator_apply, ite_eq_left ((h ω h0).1 hw)]
+    · rw [ite_eq_right hw, Set.indicator_apply, ite_eq_right (fun hs => hw ((h ω h0).2 hs))]
 
 theorem klCond_eq_kl {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
     (μ : Ω → ℝ) (A : Ω → α) (Y : Ω → β) (Z : Ω → γ) (f : Ω) (E F : Set Ω)
@@ -93,9 +93,9 @@ theorem condExp_eq_avg {β : Type*} [DecidableEq β] (μ : Ω → ℝ) (G : Ω �
   · simp [h0, Set.indicator_apply]
   · by_cases hg : G ω = G f
     · have hm : ω ∈ E := (hE ω h0).2 hg
-      rw [if_pos hg, Set.indicator_apply, if_pos hm, hΨ ω hm h0]
+      rw [ite_eq_left hg, Set.indicator_apply, ite_eq_left hm, hΨ ω hm h0]
     · have hm : ω ∉ E := fun hm => hg ((hE ω h0).1 hm)
-      rw [if_neg hg, Set.indicator_apply, if_neg hm, zero_mul]
+      rw [ite_eq_right hg, Set.indicator_apply, ite_eq_right hm, zero_mul]
 
 end Bridge
 
@@ -115,7 +115,7 @@ theorem dcell_nonneg_lt {k : ℕ} {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) :
 theorem ccell_cast {k : ℕ} {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) :
     ((ccell k t : ℕ) : ℤ) = Covariance.dcell k t := by
   unfold ccell
-  rw [if_pos ⟨h0, h1⟩]
+  rw [ite_eq_left ⟨h0, h1⟩]
   exact Int.toNat_of_nonneg (dcell_nonneg_lt h0 h1).1
 
 theorem ccell_eq_iff {k : ℕ} {t t' : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) (h0' : 0 ≤ t') (h1' : t' < 1) :
@@ -238,7 +238,7 @@ theorem cand_set (hH : Hyp σ P x y S n balanced K) {f : Ω} {r0 t : ℕ} {k d :
     rw [hk, show 2 ^ (r0 + 1) * scell S t f + d = d + 2 ^ (r0 + 1) * scell S t f by ring,
       Int.add_mul_ediv_left _ _ hpos.ne', Int.ediv_eq_zero_of_lt hd0 hd1, zero_add]
   ext y
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   rw [gPS_iff hH]
   constructor
   · rintro ⟨⟨hP, hs⟩, hQy⟩
@@ -300,7 +300,7 @@ theorem good_cands (hH : Hyp σ P x y S n balanced K) {α γ : ℝ} {r0 t : ℕ}
     Covariance.mass_pos_of_mem hσ ⟨rfl, rfl⟩ hf
   have hden' : Covariance.mass σ {y | gPS P S t y = gPS P S t f} =
       Covariance.mass σ {f' | P f' = P f ∧ scell S t f' = scell S t f} := by
-    congr 1; ext y; simp only [Set.mem_setOf_eq]; exact gPS_iff hH t f y
+    congr 1; ext y; simp only [Set.mem_ofPred_eq]; exact gPS_iff hH t f y
   refine ⟨⟨d₁.toNat, by rw [hpowN]; omega⟩, ⟨d₂.toNat, b2'⟩, b1, b2, ?_, ?_, ?_⟩
   · have e : ((d₂.toNat : ℕ) : ℝ) - (d₁.toNat : ℕ) = (kR : ℝ) - kL := by
       have : ((d₂.toNat : ℕ) : ℤ) - (d₁.toNat : ℕ) = kR - kL := by
@@ -395,7 +395,7 @@ theorem lU_iff (hH : Hyp σ P x y S n balanced K) (θW : ℕ → ℝ) (B j i : �
   simp only [Prod.mk.injEq]
   rw [Xn_eq_iff hH, Sn_eq_iff hH]
   simp only [Covariance.Pev, Covariance.Hev, Covariance.cellEv, Covariance.gridEv, Set.mem_inter_iff,
-    Set.mem_setOf_eq, gc, Wv]
+    Set.mem_ofPred_eq, gc, Wv]
   tauto
 
 theorem lV_iff (hH : Hyp σ P x y S n balanced K) (θZ : ℕ → ℝ) (B i j : ℕ) (f ω : Ω) :
@@ -405,7 +405,7 @@ theorem lV_iff (hH : Hyp σ P x y S n balanced K) (θZ : ℕ → ℝ) (B i j : �
   simp only [Prod.mk.injEq]
   rw [Xn_eq_iff hH, Sn_eq_iff hH]
   simp only [Covariance.Pev, Covariance.Tev, Covariance.cellEv, Covariance.gridEv, Set.mem_inter_iff,
-    Set.mem_setOf_eq, gc, Zv]
+    Set.mem_ofPred_eq, gc, Zv]
   tauto
 
 theorem lR_iff (hH : Hyp σ P x y S n balanced K) (θZ : ℕ → ℝ) (B c k i j : ℕ) (f ω : Ω) :
@@ -414,7 +414,7 @@ theorem lR_iff (hH : Hyp σ P x y S n balanced K) (θZ : ℕ → ℝ) (B c k i j
   unfold lR
   simp only [Prod.mk.injEq]
   rw [Xn_eq_iff hH, Sn_eq_iff hH]
-  simp only [Covariance.Gev, Covariance.cellEv, Covariance.gridEv, Set.mem_inter_iff, Set.mem_setOf_eq, gc, Zv]
+  simp only [Covariance.Gev, Covariance.cellEv, Covariance.gridEv, Set.mem_inter_iff, Set.mem_ofPred_eq, gc, Zv]
   tauto
 
 theorem kl_terms (hH : Hyp σ P x y S n balanced K) (θW θZ : ℕ → ℝ) (B r i j : ℕ) {χ : ℝ}
@@ -452,7 +452,7 @@ theorem kl_terms (hH : Hyp σ P x y S n balanced K) (θW θZ : ℕ → ℝ) (B r
       (Covariance.Pev S x i j f ∩ Covariance.Hev S x y (θW j) B i j f)
       (fun ω _ => by
         rw [hUf, lU_iff hH]
-        simp only [Set.mem_inter_iff, Set.mem_setOf_eq]
+        simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
         tauto)
       (fun ω _ => by rw [hUf, lU_iff hH])
     show Covariance.kl σ (lA x y S θW r j i) _ _ ≤ χ
@@ -478,21 +478,21 @@ theorem kl_terms (hH : Hyp σ P x y S n balanced K) (θW θZ : ℕ → ℝ) (B r
               Xn x (j + r) ω = Xn x (j + r) f₀ := by
           unfold lG lU; simp only [Prod.mk.injEq]; tauto
         rw [hl, hUf, lU_iff hH]
-        simp only [Set.mem_inter_iff, Set.mem_setOf_eq]
+        simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
         tauto)
       (fun ω hωE _ => by
         by_cases hT : ω ∈ Covariance.Tev S x y (θZ i) B i j f
         · have hVω : lV x y S θZ B i j ω = lV x y S θZ B i j f :=
             (lV_iff hH θZ B i j f ω).2 ⟨hωE.1, hT⟩
-          rw [if_pos (hVω.trans hVf.symm), Set.indicator_apply, if_pos hT]
+          rw [ite_eq_left (hVω.trans hVf.symm), Set.indicator_apply, ite_eq_left hT]
           refine klCond_eq_kl σ (Sn S (i + r)) (lY x y S θZ r i j)
             (lV x y S θZ B i j) ω _ _ (fun y' _ => ?_) (fun y' _ => ?_)
           · rw [hVω, lV_iff hH]
             unfold lY
-            simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Prod.mk.injEq]
+            simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Prod.mk.injEq]
             tauto
           · rw [hVω, lV_iff hH]
-        · rw [Set.indicator_apply, if_neg hT, if_neg]
+        · rw [Set.indicator_apply, ite_eq_right hT, ite_eq_right]
           intro he
           exact hT ((lV_iff hH θZ B i j f ω).1 (he.trans hVf)).2)
     rw [← e]

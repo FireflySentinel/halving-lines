@@ -42,17 +42,17 @@ theorem straddle_or_cross {s₀ : ℝ} {pos : Bool} {i : ℤ} {x e uu vv : ℝ} 
   · right
     refine ⟨rfl, ?_⟩
     rw [inDyadicRange_neg] at hxb heb
-    push_neg at hxb
+    push Not at hxb
     by_cases hq : x ≤ s₀ - 2 ^ (i + 1)
     · right; exact ⟨by linarith, by linarith [heb.1]⟩
-    · left; push_neg at hq; have := hxb hq; exact ⟨by linarith [heb.2], by linarith⟩
+    · left; push Not at hq; have := hxb hq; exact ⟨by linarith [heb.2], by linarith⟩
   · left
     refine ⟨rfl, ?_⟩
     rw [inDyadicRange_pos] at hxb heb
-    push_neg at hxb
+    push Not at hxb
     by_cases hq : x < s₀ + 2 ^ i
     · left; exact ⟨by linarith, by linarith [heb.1]⟩
-    · right; push_neg at hq; have := hxb hq; exact ⟨by linarith [heb.2], by linarith⟩
+    · right; push Not at hq; have := hxb hq; exact ⟨by linarith [heb.2], by linarith⟩
 
 end FlagConfig
 
@@ -88,13 +88,13 @@ theorem rep_sib_disjoint {n n' : ℕ} (h : n < n') (i : Fin C.m) :
 
 theorem not_mem_rep_sib (n : ℕ) (i : Fin C.m) : i ∉ C.repTree.sib n i := by
   unfold NodeTree.sib
-  rw [Finset.mem_sdiff]; push_neg
+  rw [Finset.mem_sdiff]; push Not
   intro _; exact C.repTree.mem_node _ _
 
 theorem rep_sib_side {n : ℕ} {i : Fin C.m} (hW : (C.repTree.sib n i).Nonempty) :
     (C.repTree.sib n i).max' hW < i ∨ i < (C.repTree.sib n i).min' hW := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hmem := C.rep_sib_contig n i _ i _ hc.2 hc.1 ((C.repTree.sib n i).min'_mem hW)
     ((C.repTree.sib n i).max'_mem hW)
   exact C.not_mem_rep_sib n i hmem
@@ -110,9 +110,9 @@ noncomputable def lstW (i : Fin C.m) (W : Finset (Fin C.m)) : Fin C.m :=
   if h : W.Nonempty then W.max' h else i
 
 theorem fstW_eq {i : Fin C.m} {W : Finset (Fin C.m)} (h : W.Nonempty) : C.fstW i W = W.min' h := by
-  unfold fstW; rw [dif_pos h]
+  unfold fstW; rw [dite_eq_left h]
 theorem lstW_eq {i : Fin C.m} {W : Finset (Fin C.m)} (h : W.Nonempty) : C.lstW i W = W.max' h := by
-  unfold lstW; rw [dif_pos h]
+  unfold lstW; rw [dite_eq_left h]
 theorem contain_s0_le_two (i : Fin C.m) (S : Finset ℕ) :
     (S.filter (fun n => (C.repTree.sib n i).Nonempty ∧
       C.u (C.fstW i (C.repTree.sib n i)) ≤ C.r i ∧ C.r i ≤ C.v (C.lstW i (C.repTree.sib n i)))).card ≤ 2 := by
@@ -253,7 +253,7 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
       nlinarith
     rw [this, Finset.card_empty, Nat.cast_zero]
     exact hRHS0
-  push_neg at ht1
+  push Not at ht1
   set J : ℕ → ℝ × ℝ := fun n => (C.u (C.fstW i (C.repTree.sib n i)), C.v (C.lstW i (C.repTree.sib n i)))
     with hJ
   set K := K0.filter (fun n => (J n).2 < s₀ ∨ s₀ < (J n).1) with hK
@@ -266,7 +266,7 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
       · apply Finset.mem_union_right
         rw [hK0, Finset.mem_filter] at hn
         rw [Finset.mem_filter]
-        push_neg at hc
+        push Not at hc
         exact ⟨hn.1, hn.2.1, hc.2, hc.1⟩
     have := (Finset.card_le_card hsub).trans (Finset.card_union_le _ _)
     have := C.contain_s0_le_two i (Finset.Ico a b')
@@ -333,11 +333,11 @@ theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (
           inDyadicRange s₀ pos i0 e → ∀ w : Fin C.m, C.u w = uu → C.v w = vv → w ∈ X := by
         intro uu vv x e h1 h2 h3 h4 h5 h6 w hu hv
         rcases straddle_or_cross h1 h2 h3 h4 h5 h6 with ⟨hp, hc⟩ | ⟨hp, hc⟩
-        · rw [hX, if_pos hp, Finset.mem_union, Finset.mem_filter, Finset.mem_filter, hu, hv]
+        · rw [hX, ite_eq_left hp, Finset.mem_union, Finset.mem_filter, Finset.mem_filter, hu, hv]
           rcases hc with hc | hc
           · left; exact ⟨Finset.mem_univ _, hc⟩
           · right; exact ⟨Finset.mem_univ _, hc⟩
-        · rw [hX, if_neg (by rw [hp]; simp), Finset.mem_union, Finset.mem_filter, Finset.mem_filter, hu, hv]
+        · rw [hX, ite_eq_right (by rw [hp]; simp), Finset.mem_union, Finset.mem_filter, Finset.mem_filter, hu, hv]
           rcases hc with hc | hc
           · left; exact ⟨Finset.mem_univ _, hc⟩
           · right; exact ⟨Finset.mem_univ _, hc⟩

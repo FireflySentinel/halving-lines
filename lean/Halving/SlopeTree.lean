@@ -342,8 +342,8 @@ theorem tail_le {lam0 α γ : ℝ} {r : ℕ} (Q K' : ℕ) {x : ℝ} (hx : x ≤ 
   refine M.T.E_mono fun f => sum_le_sum fun i _ => ?_
   by_cases h : (M.path lam0 α γ r f).HasNext i ∧ (Q : ℝ) < (M.path lam0 α γ r f).Tn i ∧
       (M.path lam0 α γ r f).Tn i ≤ x
-  · rw [if_pos h, if_pos ⟨h.1, mem_Ioc.2 ⟨Nat.lt_ceil.2 h.2.1, Nat.ceil_le.2 (h.2.2.trans hx)⟩⟩]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, ite_eq_left ⟨h.1, mem_Ioc.2 ⟨Nat.lt_ceil.2 h.2.1, Nat.ceil_le.2 (h.2.2.trans hx)⟩⟩]
+  · rw [ite_eq_right h]
     split_ifs
     · exact M.T.infoP_nonneg FlagTree.triv i f
     · exact le_rfl
@@ -700,7 +700,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
     linarith
   have hexp : (g1 * K + 1) * ((a0 * L / c0 + 1) / K + 1) =
       g1 * (a0 * L / c0 + 1) + g1 * K + (a0 * L / c0 + 1) / K + 1 := by
-    field_simp <;> ring
+    field_simp; ring
   have hβd : (1 + dExp) / 2 - dExp - β / 8 = 7 * β / 8 := by rw [hβ]; ring
   have hC2L : C2 ≤ 7 * β / 32 * L := by
     have h1 := hLm

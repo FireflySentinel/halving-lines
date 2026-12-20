@@ -302,7 +302,7 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
   obtain ⟨K12, hK12⟩ := exists_nat_ge' (max D0 1 * 2 ^ R) δ hδ0
   set! K₀ := max (max (max (max 1 K0A) (max K071 K1)) (max (max K2 K3) (max K4 K5)))
     (max (max (max K6 K7) (max K8 K9)) (max (max K10 K11) K12)) with hK_def
-  have hK₀1 : 1 ≤ K₀ := by rw [hK_def]; simp only [le_max_iff, le_refl, true_or, or_true]
+  have hK₀1 : 1 ≤ K₀ := by rw [hK_def]; simp only [le_max_iff, le_refl, true_or]
   refine ⟨K₀, hK₀1, fun K hlarge => ?_⟩
 
   have hK1' : 1 ≤ K := hK₀1.trans hlarge
@@ -318,7 +318,7 @@ theorem horizontal_bounds_of (hd : dExp < 1) (hgood : HGood)
   have kK9 := hK9 K (le_trans (by rw [hK_def]; simp only [le_max_iff, le_refl, true_or, or_true]) hlarge)
   have kK10 := hK10 K (le_trans (by rw [hK_def]; simp only [le_max_iff, le_refl, true_or, or_true]) hlarge)
   have kK11 := hK11 K (le_trans (by rw [hK_def]; simp only [le_max_iff, le_refl, true_or, or_true]) hlarge)
-  have kK12' := hK12 K (le_trans (by rw [hK_def]; simp only [le_max_iff, le_refl, true_or, or_true]) hlarge)
+  have kK12' := hK12 K (le_trans (by rw [hK_def]; simp only [le_max_iff, le_refl, or_true]) hlarge)
   have kK12 : D0 * 2 ^ R ≤ δ * K :=
     (mul_le_mul_of_nonneg_right (le_max_left D0 1) (by positivity)).trans kK12'
   have hDmin : 1 ≤ Rectangles.Dh (δ * K) (R - 1) := by

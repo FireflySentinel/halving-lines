@@ -189,7 +189,7 @@ theorem horizontal_bounds_step
 
   obtain ⟨n, hn1, hnM, hnCs⟩ := exists_n MM ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩ hlam0 hlam01
     (show 1 ≤ K by omega) hL1 hLK
-  haveI : NeZero n := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
   have hnCs' : (n : ℝ) ≤ Cs * (MM.L2 / K) := by rw [hCs, hct]; exact hnCs
   obtain ⟨ND, hND⟩ := hdepth MM A (by linarith only [hA4])
 

@@ -91,9 +91,9 @@ theorem sum_cross_intervals_le (I : Set ℝ) (U : Finset (Fin N)) (hm : 0 < F.m)
   rw [Finset.sum_filter]
   unfold B'
   have hρ0 : ∀ t, F.ρ (2 * t) = F.u t := fun t => by
-    simp only [ρ]; rw [if_pos (by omega)]; congr 1; omega
+    simp only [ρ]; rw [ite_eq_left (by omega)]; congr 1; omega
   have hρ1 : ∀ t, F.ρ (2 * t + 1) = F.v t := fun t => by
-    simp only [ρ]; rw [if_neg (by omega)]; congr 1; omega
+    simp only [ρ]; rw [ite_eq_right (by omega)]; congr 1; omega
   let emb : ℕ ↪ ℕ := ⟨fun t => 2 * t, fun a b h => by simpa using h⟩
   have hsub : (range F.m).map emb ⊆ range (2 * F.m - 1) := by
     intro s hs
@@ -174,7 +174,7 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
     intro t ht
     by_cases hc1 : Set.Icc (F.σ (F.u t)) (F.σ (F.v t)) ⊆ I
     · have : t ∈ Cmp := Finset.mem_filter.mpr ⟨ht, hc1⟩
-      rw [if_pos this]
+      rw [ite_eq_left this]
       have hsub : Φ t ⊆ F.L t ∩ U := fun P hP => by
         simp only [Φ, Finset.mem_filter] at hP; exact Finset.mem_inter.mpr ⟨hP.1, hP.2.1⟩
       have := Finset.card_le_card hsub
@@ -182,10 +182,10 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
       have : ((Φ t).card : ℝ) ≤ (F.L t ∩ U).card := by exact_mod_cast this
       linarith
     · have hnC : t ∉ Cmp := fun h => hc1 (Finset.mem_filter.mp h).2
-      rw [if_neg hnC, zero_add]
+      rw [ite_eq_right hnC, zero_add]
       by_cases hne : (Φ t).Nonempty
       · have : t ∈ Tset := Finset.mem_filter.mpr ⟨ht, hc1, hne⟩
-        rw [if_pos this]
+        rw [ite_eq_left this]
         have hsub : Φ t ⊆ F.active I ∩ U := by
           intro P hP
           simp only [Φ, Finset.mem_filter] at hP
@@ -219,10 +219,10 @@ theorem prob_le {p : ℝ} (h4 : Prop_eq2_1 p) {q : ℝ} (hq : p < q) (hq0 : 0 < 
     have hLc : (F.L t ∩ U).card ≤ F.c := (F.card_L htm) ▸ Finset.card_le_card Finset.inter_subset_left
     have hGc : (F.G t ∩ U).card ≤ F.c := (F.card_G htm) ▸ Finset.card_le_card Finset.inter_subset_left
     by_cases hB : t ∈ Big
-    · rw [if_pos hB]
+    · rw [ite_eq_left hB]
       have : ((F.L t ∩ U).card : ℝ) ≤ F.c := by exact_mod_cast hLc
       nlinarith
-    · rw [if_neg hB, zero_add]
+    · rw [ite_eq_right hB, zero_add]
       have hnb : ¬(F.c ≤ 2 * (F.L t ∩ U).card ∧ F.c ≤ 2 * (F.G t ∩ U).card) := fun h =>
         hB (Finset.mem_filter.mpr ⟨ht, h⟩)
       have key := small_interval_bound _ _ _ hLc hGc hnb

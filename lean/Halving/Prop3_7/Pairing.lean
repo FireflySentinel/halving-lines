@@ -61,7 +61,7 @@ theorem transport {ι : Type*} [Fintype ι] (μ : ι → ℝ) (hμ : ∀ x, 0 < 
         refine mul_le_mul_of_nonneg_left (sum_le_sum fun g' _ => ?_) (by positivity)
         by_cases hex : ∃ g ∈ R, g' ∈ B g
         · obtain ⟨g0, hg0, hg0'⟩ := hex
-          rw [if_pos ⟨g0, hg0, hg0'⟩, mul_one]
+          rw [ite_eq_left ⟨g0, hg0, hg0'⟩, mul_one]
           have hBpos : 0 < ∑ x ∈ B g', μ x := by
             rw [← hAB g0 hg0 g' hg0']; exact hApos g0 hg0
           calc ∑ g ∈ R, (if g' ∈ B g then μ g' * (μ g / ∑ x ∈ A g, μ x) else 0)
@@ -81,9 +81,9 @@ theorem transport {ι : Type*} [Fintype ι] (μ : ι → ℝ) (hμ : ∀ x, 0 < 
                 rw [mem_filter] at hg
                 rw [← hAB g hg.1 g' hg.2]; exact hself g hg.1
             _ = μ g' := by field_simp
-        · rw [if_neg hex, mul_zero]
+        · rw [ite_eq_right hex, mul_zero]
           refine le_of_eq (sum_eq_zero fun g hg => ?_)
-          rw [if_neg (fun h => hex ⟨g, hg, h⟩)]
+          rw [ite_eq_right (fun h => hex ⟨g, hg, h⟩)]
 
 theorem Qc_fst_dcell (π : Proc N Φ C) (l : ℕ) (g : Φ) (j : ℕ) (g' : Φ) :
     (Qc π l g j g').1 = Covariance.dcell j (xN π l g g') := by
@@ -131,7 +131,7 @@ theorem half_side {t t' : ℝ} {j : ℕ} (h0 : Covariance.dcell j t = Covariance
 theorem xsep {π : Proc N Φ C} {κx : ℝ} {l j : ℕ} {g g' : Φ} (hnm : ¬ NearMid π κx l g j)
     (hg' : g' ∈ other π l g j) : κx / 2 ^ j ≤ |xN π l g g - xN π l g g'| := by
   unfold NearMid at hnm
-  push_neg at hnm
+  push Not at hnm
   unfold other at hg'
   rw [mem_filter] at hg'
   obtain ⟨-, hQ, hne⟩ := hg'
@@ -268,10 +268,10 @@ theorem heavy_pair2 {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} 
   have p2 := hpar g
   rw [← hn] at p2
   by_cases hh : Xn π l g (j + 1) g = 2 * n
-  · rw [if_pos hh] at hc2'
+  · rw [ite_eq_left hh] at hc2'
     rw [hh] at hc1
     exact ⟨hc1, hc2'⟩
-  · rw [if_neg hh] at hc2'
+  · rw [ite_eq_right hh] at hc2'
     have hh' : Xn π l g (j + 1) g = 2 * n + 1 := by omega
     rw [hh'] at hc1
     exact ⟨hc2', hc1⟩
@@ -346,7 +346,7 @@ theorem leafDepth_other {π : Proc N Φ C} (hH : π.Hyp) {l j : ℕ} {g g' : Φ}
     have hm' : m ≤ j := by omega
     have hng := Rectangles.Tree.not_stops_of_lt (T := Proc.treeOf hH l g) (lt_of_le_of_lt hm' hj)
     unfold Rectangles.Tree.Stops at hng ⊢
-    push_neg at hng ⊢
+    push Not at hng ⊢
     refine ⟨?_, ?_⟩
     · rw [Eq3_7.mass_eq hH hs' m, hAe, hQat m hm', hDe, ← Eq3_7.mass_eq hH hs m]; exact hng.1
     · rw [card_node_eq hH l g' m, hpts m hm', ← card_node_eq hH l g m]; exact hng.2
@@ -430,21 +430,21 @@ theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep
         ∑ x ∈ other π l g j, π.μ x) / ∑ x ∈ sameV π l g j, π.μ x) else 0 := by
     intro j g
     by_cases hg : g ∈ R j
-    · rw [if_pos hg]
+    · rw [ite_eq_left hg]
       rw [hRdef, mem_filter] at hg
       obtain ⟨-, hr, hreg, hj⟩ := hg
-      rw [if_pos hr]
+      rw [ite_eq_left hr]
       unfold hw
-      rw [if_pos ⟨hreg, hj⟩, Eq3_7.uInfo_eq, Eq3_7.px_eq hH hreg.1, Eq3_7.Qat_split, ← Real.logb_inv,
+      rw [ite_eq_left ⟨hreg, hj⟩, Eq3_7.uInfo_eq, Eq3_7.px_eq hH hreg.1, Eq3_7.Qat_split, ← Real.logb_inv,
         inv_div]
-    · rw [if_neg hg]
+    · rw [ite_eq_right hg]
       by_cases hr : Rest π T dep ν κx K Eset Xset l g j
-      · rw [if_pos hr]
+      · rw [ite_eq_left hr]
         unfold hw
         have : ¬ (Proc.Regular hH l g ∧ j < Proc.leafDepth hH l g) := fun h =>
           hg (by rw [hRdef, mem_filter]; exact ⟨mem_univ _, hr, h⟩)
-        rw [if_neg this, mul_zero]
-      · rw [if_neg hr, mul_zero]
+        rw [ite_eq_right this, mul_zero]
+      · rw [ite_eq_right hr, mul_zero]
 
   have hind : ∀ j g', (if ∃ g ∈ R j, g' ∈ other π l g j then (1 : ℝ) else 0) ≤
       (if π.selected l g' ∧ Proc.leafDepth hH l g' = j + 1 then (1 : ℝ) else 0) +
@@ -454,7 +454,7 @@ theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep
       split_ifs <;> norm_num
     have h0b : (0 : ℝ) ≤ if j ∈ Xset π l g' then 1 else 0 := by split_ifs <;> norm_num
     by_cases hex : ∃ g ∈ R j, g' ∈ other π l g j
-    · rw [if_pos hex]
+    · rw [ite_eq_left hex]
       obtain ⟨g, hg, hg'⟩ := hex
       rw [hRdef, mem_filter] at hg
       obtain ⟨-, ⟨hnm, hbe, hE, hX⟩, hreg, hj⟩ := hg
@@ -464,11 +464,11 @@ theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep
           (2 : ℝ) ^ (-π.Dsc l g) * ∑ x ∈ π.atom l g, π.μ x
       · have hdep := leafDepth_other hH hreg.1 hj hg' hsm
         have hs' : π.selected l g' := Eq3_7.sel_of_mem (mem_filter.1 hg').1
-        rw [if_pos ⟨hs', hdep⟩]; linarith
+        rw [ite_eq_left ⟨hs', hdep⟩]; linarith
       · have hXg := case2 hH hP hreg hj hnm hbe hE hX hg' (not_le.1 hsm) (ha g hreg.1) hνK hC
           hD0 hD hδν hΛ
-        rw [if_pos hXg]; linarith
-    · rw [if_neg hex]; linarith
+        rw [ite_eq_left hXg]; linarith
+    · rw [ite_eq_right hex]; linarith
 
   have hj1 : ∀ j, ∑ g, π.μ g *
       (if Rest π T dep ν κx K Eset Xset l g j then hw hH l g j else 0) ≤
@@ -493,7 +493,7 @@ theorem rest_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} {dep
         if π.selected l g' then 1 else 0 := by
     intro g'
     by_cases hs : π.selected l g'
-    · simp only [hs, true_and, if_true]
+    · simp only [hs, true_and, ite_true]
       rw [sum_boole]
       have : ((range Jmax).filter (fun j => Proc.leafDepth hH l g' = j + 1)).card ≤ 1 := by
         apply card_le_one.2

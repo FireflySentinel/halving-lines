@@ -352,7 +352,7 @@ theorem bMid_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (g : �
       (Boundary.cell (gshift π l (π.hist l g)) i (zN π l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g))) :=
     fun i => hm i x
   by_cases hc : (2 : ℝ) ^ (-π.Dsc l g) ≤ T.mass j x ∧ Lemma6_3.NearMid π l g j
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     have hnear : Boundary.NearBdry π.κ (gshift π l (π.hist l g)) j
         (zN π l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)) :=
       nearBdry_of_farB π l (π.hist l g) (π.cOf l g) (π.vOf l g) j (π.P g) (π.rootW_pos hg)
@@ -360,14 +360,14 @@ theorem bMid_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (g : �
     have hgs : gshift π l (π.hist l g) =
         nshift (π.J + 1) (svec ((π.θ l (π.hist l g)).1, (π.θ l (π.hist l g)).2.1)) := rfl
     unfold Boundary.countedTrunc
-    rw [← hgs, ← hmj j, if_pos ⟨hc.1, hnear⟩]
+    rw [← hgs, ← hmj j, ite_eq_left ⟨hc.1, hnear⟩]
     unfold Boundary.truncInfo
     rw [← hmj j, ← hmj (j + 1)]
     by_cases h0 : T.mass (j + 1) x = 0
-    · rw [if_pos h0, h0, zero_div, Real.logb_zero, neg_zero]
+    · rw [ite_eq_left h0, h0, zero_div, Real.logb_zero, neg_zero]
       exact min_le_right _ _
-    · rw [if_neg h0, ← Real.logb_inv, inv_div]
-  · rw [if_neg hc]
+    · rw [ite_eq_right h0, ← Real.logb_inv, inv_div]
+  · rw [ite_eq_right hc]
     exact hnn j
 
 theorem over_near_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (g : Φ)
@@ -375,10 +375,10 @@ theorem over_near_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {Jt : ℕ} (l : ℕ) (
     (π.Cc - 1) * (if Proc.Over hH l g ∧ ¬ Lemma6_3.farLab (π.recOf l g).lab then π.Dsc l g else 0)
       ≤ (if π.selected l g then bnd π π.κ Jt l g else 0) := by
   by_cases h : Proc.Over hH l g ∧ ¬ Lemma6_3.farLab (π.recOf l g).lab
-  · rw [if_pos h, if_pos h.1.1]
+  · rw [ite_eq_left h, ite_eq_left h.1.1]
     exact (Lemma6_3.over_near_le_bMid hH hδ.le hC l g h.1 h.2).trans
       (bMid_le_bnd π hH l g hJt hδ (by linarith))
-  · rw [if_neg h, mul_zero]
+  · rw [ite_eq_right h, mul_zero]
     split_ifs
     · exact bnd_nonneg π _ _ _ _ hδ (by linarith)
     · exact le_rfl

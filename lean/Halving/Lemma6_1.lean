@@ -164,7 +164,7 @@ theorem rr_succ_of_not_regular (π : Proc N Φ C) (hH : π.Hyp) (l : ℕ) (g : �
     by_cases hs : π.selected l g
     · rw [Proc.recOf_sel hH l g hs]
       unfold Proc.selRec
-      rw [if_neg (show ¬ π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
+      rw [ite_eq_right (show ¬ π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)
         (Proc.good_of_flag hH l g) from fun h => hr ⟨hs, h⟩)]
       rfl
     · rw [π.recOf_unsel l g hs]
@@ -362,9 +362,9 @@ theorem Ysel_eq (hs : π.selected l g₀) (C12 : ℝ) (nd : ℕ) {g : Φ} (hg : 
   unfold Ysel YK
   rw [tr_Bflag π hH l g₀ nd hg]
   by_cases hr : Proc.Regular hH l g
-  · rw [if_pos hr, if_pos ((tr_regular π hH l g₀ hs hg).1 hr), tr_negLog π hH l g₀ hg,
+  · rw [ite_eq_left hr, ite_eq_left ((tr_regular π hH l g₀ hs hg).1 hr), tr_negLog π hH l g₀ hg,
       tr_sum_uInfo π hH l g₀ hg, tr_rr2 π l g₀ hg, tr_rr3 π hH l g₀ hg hr]
-  · rw [if_neg hr, if_neg (fun h => hr ((tr_regular π hH l g₀ hs hg).2 h))]
+  · rw [ite_eq_right hr, ite_eq_right (fun h => hr ((tr_regular π hH l g₀ hs hg).2 h))]
 
 theorem exists_flag (hs : π.selected l g₀) {q : {q // q ∈ π.locOf l g₀}}
     (hq : 0 < (Proc.treeOf hH l g₀).σ q) :
@@ -392,7 +392,7 @@ theorem atom_sum (hs : π.selected l g₀) (F : {q // q ∈ π.locOf l g₀} →
         ∑ g ∈ π.atom l g₀, π.μ g * F' (π.P g) := by
     rw [← sum_attach (π.atom l g₀) (fun g => π.μ g * F' (π.P g))]
     refine sum_congr rfl fun g _ => ?_
-    simp only [F', dif_pos (Proc.atom_sub_loc hH l g₀ g.1 g.2)]
+    simp only [F', dite_eq_left (Proc.atom_sub_loc hH l g₀ g.1 g.2)]
   rw [e1, ← sum_fiberwise_of_maps_to (g := π.P) (t := π.locOf l g₀)
     (fun g hg => Proc.atom_sub_loc hH l g₀ g hg), ← sum_coe_sort (π.locOf l g₀), mul_sum]
   refine sum_congr rfl fun q _ => ?_
@@ -401,7 +401,7 @@ theorem atom_sum (hs : π.selected l g₀) (F : {q // q ∈ π.locOf l g₀} →
     rw [sum_mul]
     refine sum_congr rfl fun g hg => ?_
     rw [(mem_filter.1 hg).2]
-    simp only [F', dif_pos q.2]
+    simp only [F', dite_eq_left q.2]
   rw [e2, Proc.sigmaE_eq hH l g₀ hs q]
   field_simp
 

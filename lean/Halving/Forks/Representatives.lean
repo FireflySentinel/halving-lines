@@ -21,7 +21,7 @@ theorem split_le_two {a o b l : ℝ} (ha : 0 ≤ a) (ho : 0 ≤ o) (hb : b = a +
   · have hbpos : 0 < b := by linarith
     have hl0 : 0 < l := by
       by_contra h
-      push_neg at h
+      push Not at h
       nlinarith
     have h3 : 3 ≤ b / a := by
       rw [le_div_iff₀ hapos]; nlinarith
@@ -46,7 +46,7 @@ theorem choice_core {N m b a ρ ρj τ c l l' : ℝ} (hm : 0 < m) (hN : 0 < N) (
     ρj < l' * ρ ∧ c / 2 * Real.log (b / a) ≤ Real.log (ρ / ρj) := by
   have hτ : 0 < τ := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith
   have hb0 : 0 < b := by have := mul_pos hτ hN; linarith
   have ha0 : 0 < a := by linarith
@@ -88,7 +88,7 @@ theorem choice_core {N m b a ρ ρj τ c l l' : ℝ} (hm : 0 < m) (hN : 0 < N) (
   have g2 : ρj * N < 3 * (T * b * m) := by linarith
   have hρ0 : 0 < ρ := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith [mul_pos hb0 hm]
   have g3 : 3 * T * (b * m) < 3 * T * (2 * (ρ * N)) :=
     mul_lt_mul_of_pos_left g1 (mul_pos (by norm_num) hT0)
@@ -155,7 +155,7 @@ theorem rep_cell_lb {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l
           Real.log (((cellSet C.θ C.r n k).card : ℝ) / (cellSet C.θ C.r (n + 1) (2 * k + 1)).card) := by
     rw [Finset.sum_congr rfl (g := fun t => C.repTree.inc n t) (fun t ht => by
       have h' : C.repTree.rare l' n t := (cellTree_rare_iff ht).mpr (lt_of_le_of_lt hmin hrare)
-      rw [if_pos h'])]
+      rw [ite_eq_left h'])]
     exact cellTree_sum_inc (θ := C.θ) (x := C.r) (hroot := C.rootr) (D := C.D) (hsep := C.sepr) n k
   have hterm : ∀ y : ℝ, 0 ≤ y → y ≤ ((cellSet C.θ C.r n k).card : ℝ) →
       0 ≤ y * Real.log (((cellSet C.θ C.r n k).card : ℝ) / y) := by
@@ -269,7 +269,7 @@ theorem cell_choice {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l
         then C.realTree.inc n f else 0) = 0 := by
       apply Finset.sum_eq_zero
       intro f hf
-      rw [if_neg]
+      rw [ite_eq_right]
       rintro ⟨h1, h2⟩
       apply hcase
       refine ⟨⟨f, hf⟩, ?_, ?_⟩
@@ -282,7 +282,7 @@ theorem cell_choice {l l' τ c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) (hl0 : 0 < l
       then C.realTree.inc n f else 0) = ∑ f ∈ W, C.realTree.inc n f := by
     apply Finset.sum_congr rfl
     intro f hf
-    rw [if_pos]
+    rw [ite_eq_left]
     refine ⟨?_, (cellTree_rare_iff hf).mpr hrare⟩
     rw [show C.realTree.node n f = W from cellTree_node_eq hf]; exact hpre
   have hinc := cellTree_sum_inc (θ := C.θ) (x := C.S) (hroot := C.rootS) (D := C.D)

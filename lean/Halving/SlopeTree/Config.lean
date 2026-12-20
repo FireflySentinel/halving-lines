@@ -144,7 +144,7 @@ noncomputable def cfg (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ) : FlagConfig
   hF := F.c_pos
   u := fun t => F.σ (F.u t)
   v := fun t => F.σ (F.v t)
-  disj := fun t t' htt => F.σ_le_σ (F.v_le_u htt t'.2) (u_le_T F t'.2)
+  disj := fun _t t' htt => F.σ_le_σ (F.v_le_u htt t'.2) (u_le_T F t'.2)
   itv := fun f => ⟨f.1.1, flag_itv_lt F f⟩
   hitv := fun t => hitv_aux F t
   S := fun f => F.flagSlope f.1
@@ -181,7 +181,7 @@ theorem fiber_card_le (f : Fl F) :
     apply Finset.card_le_card_of_injOn (fun g => (⟨g.1.1, flag_itv_lt F g⟩ : Fin F.m))
     · intro g _; simp
     · intro g hg g' hg' h
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hg hg'
+      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hg hg'
       simp only [Fin.mk.injEq] at h
       exact Subtype.ext (Prod.ext h (hg.trans hg'.symm))
   simpa using this

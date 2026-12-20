@@ -108,8 +108,8 @@ theorem Dover_le_Osum {π : Proc N Φ C} (hH : π.Hyp) (hδ : 0 < π.δK) (n : �
           unfold Oc; simp only [Nat.add_sub_cancel]
           rw [over_iff_heavy hH]; simp
         by_cases ho : Proc.Over hH l g
-        · rw [if_pos (this.2 ho), if_pos ho]; simp [Dl]
-        · rw [if_neg (fun h => ho (this.1 h)), if_neg ho]
+        · rw [ite_eq_left (this.2 ho), ite_eq_left ho]; simp [Dl]
+        · rw [ite_eq_right (fun h => ho (this.1 h)), ite_eq_right ho]
       rw [e0, add_zero, sum_congr rfl fun l _ => e1 l]
       have hlast : (if Proc.Over hH m g then π.Dsc m g else 0) ≤ π.δK := by
         split_ifs
@@ -173,13 +173,13 @@ theorem eq6_3_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
         simp only [hf]
         have hD := hDsc0 l g
         by_cases h1 : Oc π (l + 1) g ∧ ¬ goodC π α (l + 1) g
-        · rw [if_pos h1]
+        · rw [ite_eq_left h1]
           have hDl : Dl π (l + 1) g = π.Dsc l g := by simp [Dl]
           rw [hDl]
           rcases key h1 with h | h
-          · rw [if_pos h]; split_ifs <;> linarith
-          · rw [if_pos h]; split_ifs <;> linarith
-        · rw [if_neg h1]; split_ifs <;> linarith
+          · rw [ite_eq_left h]; split_ifs <;> linarith
+          · rw [ite_eq_left h]; split_ifs <;> linarith
+        · rw [ite_eq_right h1]; split_ifs <;> linarith
       calc ∑ l ∈ range n, f l ≤ ∑ l ∈ range (n + 1), f l :=
             sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (Nat.le_succ n)) fun l _ _ => hf0 l
         _ = ∑ l ∈ range n, f (l + 1) + f 0 := sum_range_succ' f n
@@ -229,8 +229,8 @@ theorem eq6_3_proc {π : Proc N Φ C} (hH : π.Hyp) {q Cq Cv C8 : ℝ} (R : π.m
       · have hheavy := h1.1.2
         simp only [Nat.add_sub_cancel] at hheavy
         have hsel : π.selected l g := ((over_iff_heavy hH l g).2 hheavy).1
-        rw [if_pos h1, if_pos ⟨hsel, h1.2⟩]
-      · rw [if_neg h1]; split_ifs <;> norm_num
+        rw [ite_eq_left h1, ite_eq_left ⟨hsel, h1.2⟩]
+      · rw [ite_eq_right h1]; split_ifs <;> norm_num
     calc ∑ l ∈ range n, f l ≤ ∑ l ∈ range (n + 1), f l :=
           sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (Nat.le_succ n)) fun l _ _ => hf0 l
       _ = ∑ l ∈ range n, f (l + 1) + f 0 := sum_range_succ' f n

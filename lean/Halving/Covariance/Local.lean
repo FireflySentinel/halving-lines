@@ -57,7 +57,7 @@ theorem avg_preimage_val (E : Set Ω) (Φ : Ω → ℝ) :
         sum_subtype_val P (fun ω => E.indicator σ ω * Φ ω)
     _ = ∑ ω, (P ∩ E).indicator σ ω * Φ ω := by
       refine Finset.sum_congr rfl fun ω _ => ?_
-      by_cases hP : ω ∈ P <;> by_cases hE : ω ∈ E <;> simp [Set.indicator_apply, hP, hE]
+      by_cases hP : ω ∈ P <;> by_cases hE : ω ∈ E <;> simp [hP, hE]
 
 theorem kl_preimage_val {α : Type*} (X : Ω → α) (E F : Set Ω) :
     kl (fun ω' : {ω // ω ∈ P} => σ ω'.1) (fun ω' => X ω'.1) (Subtype.val ⁻¹' E)
@@ -280,7 +280,7 @@ theorem lemma7_2_local (c : ℕ) (ε₀ γ κ₀ : ℝ) (hε₀ : 0 < ε₀) (h�
   have hset : Subtype.val ⁻¹' Hs ∩ {ω' | |w' ω' - w' f'| ≤ 2 ^ c} =
       Subtype.val ⁻¹' (Hs ∩ {ω | |Wfun s x y j ω - Wfun s x y j f| ≤ 2 ^ ((c : ℤ) - i - j)}) := by
     ext ω'
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_ofPred_eq]
     rw [hwdiff, ← two_pow_mul_zpow i j c]
     constructor
     · rintro ⟨h1, h2⟩; exact ⟨h1, le_of_mul_le_mul_left h2 h2ij⟩

@@ -36,7 +36,7 @@ theorem stopD_spec (f : Φ) : ((C.term hτ f).card : ℝ) ≤ τ * Fintype.card 
 theorem stopD_min (f : Φ) {n : ℕ} (hn : n < C.stopD hτ f) :
     τ * Fintype.card Φ < (C.realTree.node n f).card := by
   have := Nat.find_min (C.stop_exists hτ f) hn
-  push_neg at this; exact this
+  push Not at this; exact this
 
 theorem stopD_le_D (f : Φ) : C.stopD hτ f ≤ C.D :=
   Nat.find_min' (C.stop_exists hτ f) (by
@@ -45,7 +45,7 @@ theorem stopD_le_D (f : Φ) : C.stopD hτ f ≤ C.D :=
 
 theorem stopD_pos (hτ1 : τ < 1) (f : Φ) : 0 < C.stopD hτ f := by
   by_contra h
-  push_neg at h
+  push Not at h
   have h0 : C.stopD hτ f = 0 := by omega
   have := C.stopD_spec hτ f
   unfold term at this
@@ -134,10 +134,10 @@ theorem sum_lastHop (hτ1 : τ < 1) {l : ℝ} (hl0 : 0 < l) (hl1 : l ≤ 1) :
     have hsingle := Finset.single_le_sum hterms (Finset.mem_range.mpr hsD)
     have hlog0 : 0 ≤ Real.log (1 / l) := Real.log_nonneg (by rw [le_div_iff₀ hl0]; linarith)
     by_cases hr : C.realTree.rare l (s - 1) f
-    · rw [if_pos ⟨hpre, hr⟩] at hsingle
+    · rw [ite_eq_left ⟨hpre, hr⟩] at hsingle
       unfold lastHop; linarith
     · unfold NodeTree.rare at hr
-      push_neg at hr
+      push Not at hr
       have hle : l * (C.realTree.node (s - 1) f).card ≤ (C.realTree.node s f).card := by
         have h1 := min_le_left ((C.realTree.node (s - 1 + 1) f).card : ℝ) ((C.realTree.sib (s - 1) f).card)
         have hs1 : s - 1 + 1 = s := by omega
@@ -314,7 +314,7 @@ theorem itv_meet_card {X : Finset Φ} {α β : ℝ} (hX : ∀ g, g ∈ X ↔ α 
     intro t ht
     rw [hPart, Finset.mem_filter, hM, Finset.mem_image] at ht
     obtain ⟨⟨g, hgX, hgt⟩, hnot⟩ := ht
-    push_neg at hnot
+    push Not at hnot
     obtain ⟨g', hg't, hg'X⟩ := hnot
     have hg := (hX g).1 hgX
     have hg' : ¬ (α ≤ C.S g' ∧ C.S g' < β) := fun h => hg'X ((hX g').2 h)
@@ -326,10 +326,10 @@ theorem itv_meet_card {X : Finset Φ} {α β : ℝ} (hX : ∀ g, g ∈ X ↔ α 
     by_cases hlt : C.S g' < α
     · left; exact ⟨by linarith [h2.1], by linarith [hg.1, h1.2]⟩
     · right
-      push_neg at hlt
+      push Not at hlt
       have hb : β ≤ C.S g' := by
         by_contra h
-        push_neg at h
+        push Not at h
         exact hg' ⟨hlt, h⟩
       exact ⟨by linarith [h1.1, hg.2], by linarith [h2.2]⟩
   have hPc : (Part.card : ℝ) ≤ 2 := by

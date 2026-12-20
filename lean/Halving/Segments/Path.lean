@@ -12,7 +12,7 @@ open scoped Classical
 noncomputable section
 
 theorem card_lt_mul_le_sum (s : Finset ℕ) (X : ℕ → ℝ) (hX : ∀ j ∈ s, 0 ≤ X j) (c : ℝ)
-    (hc : 0 ≤ c) : ((s.filter fun j => c < X j).card : ℝ) * c ≤ ∑ j ∈ s, X j := by
+    (_hc : 0 ≤ c) : ((s.filter fun j => c < X j).card : ℝ) * c ≤ ∑ j ∈ s, X j := by
   calc ((s.filter fun j => c < X j).card : ℝ) * c = ∑ j ∈ s.filter (fun j => c < X j), c := by
         rw [sum_const, nsmul_eq_mul]
     _ ≤ ∑ j ∈ s.filter (fun j => c < X j), X j := sum_le_sum fun j hj => (mem_filter.1 hj).2.le
@@ -120,7 +120,7 @@ theorem mc_mono {i j : ℕ} (h : i ≤ j) : D.mc i ≤ D.mc j :=
   card_le_card (filter_subset_filter _ (range_subset_range.2 h))
 
 theorem mc_succ_of_maj {i : ℕ} (h : D.maj i) : D.mc (i + 1) = D.mc i + 1 := by
-  rw [mc_succ, if_pos h]
+  rw [mc_succ, ite_eq_left h]
 
 theorem mc_lt_of_maj {i j : ℕ} (hij : i < j) (h : D.maj i) : D.mc i < D.mc j := by
   have := D.mc_mono (show i + 1 ≤ j by omega)
@@ -175,19 +175,19 @@ theorem hasNext_of_good {i p : ℕ} (hip : i < p) (hp : p < D.n) (hg : D.good p)
   ⟨p, hip, hp, hg⟩
 
 theorem nxt_spec {i : ℕ} (h : D.HasNext i) : i < D.nxt i ∧ D.nxt i < D.n ∧ D.good (D.nxt i) := by
-  unfold nxt; rw [dif_pos h]; exact Nat.find_spec h
+  unfold nxt; rw [dite_eq_left h]; exact Nat.find_spec h
 
 theorem not_good_of_lt_nxt {i j : ℕ} (h : D.HasNext i) (hij : i < j) (hj : j < D.nxt i) :
     ¬ D.good j := by
   intro hg
   have hn := (D.nxt_spec h).2.1
   unfold nxt at hj hn
-  rw [dif_pos h] at hj hn
+  rw [dite_eq_left h] at hj hn
   exact Nat.find_min h hj ⟨hij, by omega, hg⟩
 
 theorem nxt_le {i p : ℕ} (hip : i < p) (hp : p < D.n) (hg : D.good p) : D.nxt i ≤ p := by
   have h := D.hasNext_of_good hip hp hg
-  unfold nxt; rw [dif_pos h]
+  unfold nxt; rw [dite_eq_left h]
   exact Nat.find_min' h ⟨hip, hp, hg⟩
 
 theorem Tn_le_itvInfo (hJ : ∀ i, 0 ≤ D.J i) {K p i : ℕ} (hp : p < D.n) (hg : D.good p)
@@ -208,7 +208,7 @@ theorem sum_le_sum_cover (A S : Finset ℕ) (I : ℕ → Finset ℕ) (f : ℕ �
         obtain ⟨t, ht, hit⟩ := h i hi
         have h1 := single_le_sum (f := fun t => if i ∈ I t then f i else 0)
           (fun t _ => by split_ifs; exacts [hf i, le_rfl]) ht
-        simpa only [if_pos hit] using h1
+        simpa only [ite_eq_left hit] using h1
     _ = ∑ t ∈ S, ∑ i ∈ A, (if i ∈ I t then f i else 0) := sum_comm
     _ ≤ ∑ t ∈ S, ∑ i ∈ I t, f i := by
         refine sum_le_sum fun t _ => ?_
@@ -321,7 +321,7 @@ theorem cover_of_small (hJ : ∀ i, 0 ≤ D.J i) (hgm : ∀ i, D.good i → D.ma
       _ = F'.card * ((B : ℝ) + 2 * logb 2 B) + ∑ i ∈ F'.image f, (if D.maj i then Δ i else 0) := by
           rw [sum_add_distrib, sum_const, nsmul_eq_mul, sum_image hinj]
           congr 1
-          exact sum_congr rfl fun t ht => (if_pos (hgm _ (hf t ht).1.2.2)).symm
+          exact sum_congr rfl fun t ht => (ite_eq_left (hgm _ (hf t ht).1.2.2)).symm
       _ ≤ _ := by
           apply add_le_add_right
           refine sum_le_sum_of_subset_of_nonneg ?_ fun i _ _ => ?_

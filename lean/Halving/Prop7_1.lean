@@ -39,7 +39,7 @@ theorem sum_ind_lt_le {ι : Type*} [Fintype ι] (w F : ι → ℝ) (hw : ∀ i, 
 theorem exists_lt_one {ι : Type*} [Fintype ι] (w h : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hlt : ∑ i, w i * h i < ∑ i, w i) : ∃ i, h i < 1 := by
   by_contra hne
-  push_neg at hne
+  push Not at hne
   have : ∑ i, w i ≤ ∑ i, w i * h i :=
     Finset.sum_le_sum fun i _ => by nlinarith [hw i, hne i]
   linarith
@@ -235,7 +235,7 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
     have hRx : xcell x j f' = xcell x j f := hR.2.1
     have hjJ : j < Jmax := by
       by_contra hj
-      push_neg at hj
+      push Not at hj
       have h1 := hJsep f f' hxne
       have h2 := abs_lt_of_dcell (t := x f) (t' := x f') hRx
       have h3 : (1 : ℝ) / 2 ^ j ≤ 1 / 2 ^ Jmax :=
@@ -246,17 +246,17 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
     have hEf : ∑ ζ : Grid Jmax Imax q p,
         pG Jmax Imax q p * Dcnt σ x y S balanced χ B r Jmax Imax ζ j f ≤ η * K / 16 := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hjX (Finset.mem_filter.2 ⟨Finset.mem_range.2 hjJ, hadm, h⟩)
     have hEf' : ∑ ζ : Grid Jmax Imax q p,
         pG Jmax Imax q p * Dcnt σ x y S balanced χ B r Jmax Imax ζ j f' ≤ η * K / 16 := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hjX' (Finset.mem_filter.2 ⟨Finset.mem_range.2 hjJ, hadm', h⟩)
     have hE75 : ∑ ζ : Grid Jmax Imax q p,
         pG Jmax Imax q p * fail75 σ P x y S balanced α γ ω r0 B c Jmax Imax ζ f ≤ η * K / 16 := by
       by_contra h
-      push_neg at h
+      push Not at h
       exact hfE h
     have hscell : ∀ i, i ≤ n f → scell S i f' = scell S i f := fun i hi =>
       Covariance.dcell_mono hi hR.1
@@ -416,15 +416,15 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
           _ < 1 := by norm_num)
     have hζ1 : ((Fl ζ).card : ℝ) ≤ η * K := by
       by_contra h
-      push_neg at h
-      rw [if_pos h] at hζ
+      push Not at h
+      rw [ite_eq_left h] at hζ
       have : (0 : ℝ) ≤ (if ¬ Covariance.Interior (θW ζ j) (2 ^ ((c : ℤ) - n f - j)) ((A + 2) / 2 ^ c)
         (Wv x y S j f) then (1 : ℝ) else 0) := by split_ifs <;> norm_num
       exact absurd hζ (not_lt.2 (le_add_of_nonneg_right this))
     have hζ2 : Covariance.Interior (θW ζ j) (2 ^ ((c : ℤ) - n f - j)) ((A + 2) / 2 ^ c)
         (Wv x y S j f) := by
       by_contra h
-      rw [if_pos h] at hζ
+      rw [ite_eq_left h] at hζ
       have : (0 : ℝ) ≤ (if η * K < ((Fl ζ).card : ℝ) then (1 : ℝ) else 0) := by
         split_ifs <;> norm_num
       exact absurd hζ (not_lt.2 (le_add_of_nonneg_left this))
@@ -439,7 +439,7 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
         simp only [Finset.mem_filter]
         refine ⟨hiG, ?_⟩
         by_contra hno
-        push_neg at hno
+        push Not at hno
         obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hno
         apply hiS
         rw [hSg, Finset.mem_filter]

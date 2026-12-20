@@ -33,6 +33,10 @@ noncomputable def Ent (l : ℕ) (h : Hc) : ℝ :=
 
 variable {p}
 
+section
+
+omit [Fintype Hc]
+
 lemma PHJ_sum (l : ℕ) (h : Hc) : ∑ j, PHJ p F J l h j = PH p F l h := by
   unfold PHJ PH
   rw [← sum_fiberwise_of_maps_to (s := univ.filter (fun ω => F l ω = h)) (t := univ)
@@ -40,15 +44,18 @@ lemma PHJ_sum (l : ℕ) (h : Hc) : ∑ j, PHJ p F J l h j = PH p F l h := by
   refine sum_congr rfl fun j _ => ?_
   rw [filter_filter]
 
-omit [Fintype Hc] [Fintype Jc] [DecidableEq Jc] in
+omit [Fintype Jc] [DecidableEq Jc] in
 lemma PH_nonneg (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) : 0 ≤ PH p F l h :=
   sum_nonneg fun ω _ => hp ω
 
+omit [Fintype Jc] in
 lemma PHJ_nonneg (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) (j : Jc) : 0 ≤ PHJ p F J l h j :=
   sum_nonneg fun ω _ => hp ω
 
+omit [Fintype Jc] in
 lemma cpr_nonneg (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) (j : Jc) : 0 ≤ cpr p F J l h j :=
   div_nonneg (PHJ_nonneg F J hp l h j) (PH_nonneg F hp l h)
+
 lemma cpr_sum (l : ℕ) (h : Hc) (hpos : 0 < PH p F l h) : ∑ j, cpr p F J l h j = 1 := by
   unfold cpr; rw [← sum_div, PHJ_sum, div_self hpos.ne']
 
@@ -72,6 +79,8 @@ lemma cell_sum (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (h : Hc) (g : Jc → ℝ) :
   refine sum_congr rfl fun ω hω => ?_
   rw [(mem_filter.1 hω).2.2]
 
+end
+
 lemma sum_cells (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (g : Hc → Jc → ℝ) :
     ∑ ω, p ω * g (F l ω) (J l ω) = ∑ h, PH p F l h * ∑ j, cpr p F J l h j * g h j := by
   rw [← sum_fiberwise_of_maps_to (s := univ) (t := univ) (g := F l) (fun _ _ => mem_univ _)]
@@ -80,7 +89,7 @@ lemma sum_cells (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) (g : Hc → Jc → ℝ) :
   refine sum_congr rfl fun ω hω => ?_
   rw [(mem_filter.1 hω).2]
 
-lemma sum_PH (hp : ∀ ω, 0 ≤ p ω) (l : ℕ) : ∑ h, PH p F l h = ∑ ω, p ω := by
+lemma sum_PH (_hp : ∀ ω, 0 ≤ p ω) (l : ℕ) : ∑ h, PH p F l h = ∑ ω, p ω := by
   unfold PH
   exact sum_fiberwise_of_maps_to (s := univ) (t := univ) (g := F l) (fun _ _ => mem_univ _) p
 
@@ -105,6 +114,7 @@ def DispAt (α : ℝ) (u0 : ℕ → Hc → ℝ) (l : ℕ) (h : Hc) : Prop :=
 
 variable {p}
 
+omit [Fintype Hc] in
 lemma cell_basic (hp : ∀ ω, 0 ≤ p ω) (q Cq : ℝ) (hq : 0 < q) (hCq : 0 < Cq) (l : ℕ) (h : Hc)
     (hpos : 0 < PH p F l h) (hrI : 0 < rI l h) (hrJ0 : ∀ j, 0 ≤ rJ l h j)
     (hrJ : ∀ j, 0 < cpr p F J l h j → 0 < rJ l h j)
@@ -210,10 +220,10 @@ theorem eq6_3_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) 
       rw [logb_rpow (by norm_num) (by norm_num)] at this
       linarith
     by_cases hRl : a l ω < ctK / 3
-    · rw [if_pos ⟨hO, hRl⟩]
+    · rw [ite_eq_left ⟨hO, hRl⟩]
       have : 0 ≤ (6 / ctK) * max (a l ω - tinfo p F J l ω) 0 := by positivity
       linarith
-    · rw [if_neg (fun h => hRl h.2), zero_add]
+    · rw [ite_eq_right (fun h => hRl h.2), zero_add]
       have h1 : ctK / 3 ≤ a l ω := not_lt.1 hRl
       have h2 := hthr l (F l ω)
       have hm : ctK / 6 ≤ max (a l ω - tinfo p F J l ω) 0 :=
@@ -264,8 +274,8 @@ theorem eq6_3_B (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω ≤ 1) (Lm : ℕ) 
           have hi : 0 ≤ (if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0) := by
             split_ifs <;> norm_num
           by_cases h1 : Ob l (F l ω) ∧ Bc p F J α c2 u0 l (F l ω) ∧ Tl l ω
-          · rw [if_pos h1]; exact hpoint l ω h1.1 h1.2.2
-          · rw [if_neg h1]; linarith
+          · rw [ite_eq_left h1]; exact hpoint l ω h1.1 h1.2.2
+          · rw [ite_eq_right h1]; linarith
       _ = ∑ l ∈ range Lm, (if Ob l (F l ω) ∧ a l ω < ctK / 3 then (1 : ℝ) else 0)
             + (6 / ctK) * ∑ l ∈ range Lm, max (a l ω - tinfo p F J l ω) 0 := by
           rw [sum_add_distrib, mul_sum]
@@ -504,7 +514,7 @@ theorem heavy_disp {Ω Lf : Type*} [Fintype Ω] [DecidableEq Ω] [DecidableEq Lf
       ∑ ω ∈ G, (if ω ∈ Cl then σ ω / S else 0) = (∑ ω ∈ G, σ ω) / S := by
     intro G hG
     rw [sum_div]
-    exact sum_congr rfl fun ω hω => if_pos (hFC (hG hω))
+    exact sum_congr rfl fun ω hω => ite_eq_left (hFC (hG hω))
 
   have hdepth : ∀ j, ∑ ω ∈ Fs with jd ω = j, σ ω ≤ 4 * (2 : ℝ) ^ (-(C * D)) := by
     intro j

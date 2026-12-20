@@ -111,16 +111,22 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] (T : NodeTree ι) (s : Finse
 
 section leaf
 
-variable {b : ℝ} (hb : 0 < b) (hs2b : ∀ n i, 2 * b ≤ s (T.node n i))
-  (hmono : ∀ n i, s (T.node (n + 1) i) ≤ s (T.node n i))
-include hb hs2b hmono
+variable {b : ℝ}
 
-theorem s_pos (n : ℕ) (i : ι) : 0 < s (T.node n i) := by linarith [hs2b n i]
+theorem s_pos (hb : 0 < b) (hs2b : ∀ n i, 2 * b ≤ s (T.node n i))
+    (_hmono : ∀ n i, s (T.node (n + 1) i) ≤ s (T.node n i))
+    (n : ℕ) (i : ι) : 0 < s (T.node n i) := by linarith [hs2b n i]
 
-theorem s_anti (i : ι) {n n' : ℕ} (h : n ≤ n') : s (T.node n' i) ≤ s (T.node n i) := by
+theorem s_anti (_hb : 0 < b) (_hs2b : ∀ n i, 2 * b ≤ s (T.node n i))
+    (hmono : ∀ n i, s (T.node (n + 1) i) ≤ s (T.node n i))
+    (i : ι) {n n' : ℕ} (h : n ≤ n') : s (T.node n' i) ≤ s (T.node n i) := by
   induction n', h using Nat.le_induction with
   | base => exact le_rfl
   | succ m _ ih => exact (hmono m i).trans ih
+
+variable (hb : 0 < b) (hs2b : ∀ n i, 2 * b ≤ s (T.node n i))
+  (hmono : ∀ n i, s (T.node (n + 1) i) ≤ s (T.node n i))
+include hb hs2b hmono
 
 theorem udrop_nonneg (i : ι) {a : ℕ} (ha : a ∈ T.starts s κ i) : 0 ≤ T.udrop s κ i a := by
   have hD := (T.start_mem s κ ha).2
@@ -129,7 +135,7 @@ theorem udrop_nonneg (i : ι) {a : ℕ} (ha : a ∈ T.starts s κ i) : 0 ≤ T.u
   rw [le_div_iff₀ (T.s_pos s hb hs2b hmono _ _), one_mul]
   exact T.s_anti s hb hs2b hmono i (T.lt_ex s κ hD).le
 
-theorem small_starts (hκ : 0 < κ) (i : ι) :
+theorem small_starts (_hκ : 0 < κ) (i : ι) :
     ((T.starts s κ i).filter (fun a => T.udrop s κ i a < κ)).card ≤ 1 := by
   have hpos := T.s_pos s hb hs2b hmono
 

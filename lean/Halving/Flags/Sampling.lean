@@ -62,13 +62,13 @@ theorem generic_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (h
       ε * N := by
     intro t
     have := hg (t, 0)
-    simp only [g, Fin.isValue, Fin.val_zero, if_true] at this
+    simp only [g, Fin.isValue, Fin.val_zero, ite_true] at this
     rwa [hcard0 _ (huS0 t)] at this
   have hgv : ∀ t, |((univ.filter fun n => f n ∈ M0 (I0.v t)).card : ℝ) - (N : ℝ) * k0 / N0| <
       ε * N := by
     intro t
     have := hg (t, 1)
-    simp only [g, Fin.isValue, Fin.val_one, one_ne_zero, if_false, if_true] at this
+    simp only [g, Fin.isValue, Fin.val_one, one_ne_zero, ite_false, ite_true] at this
     rwa [hcard0 _ (hvS0 t)] at this
   have hgL : ∀ t, (N : ℝ) * β0 - ε * N <
       ((univ.filter fun n => f n ∈ M0 (I0.u t) \ M0 (I0.v t)).card : ℝ) := by
@@ -77,7 +77,7 @@ theorem generic_of_dval {m : ℕ} (hm : 1 ≤ m) {β0 : ℝ} (hβ0 : 0 < β0) (h
     simp only [g, Fin.isValue] at this
     have e2 : ((2 : Fin 3).val = 0) = False := by simp
     have e3 : ((2 : Fin 3).val = 1) = False := by simp
-    simp only [e2, e3, if_false] at this
+    simp only [e2, e3, ite_false] at this
     have h1 := (abs_lt.mp this).1
     have h2 : (N : ℝ) * β0 ≤ (N : ℝ) * ((M0 (I0.u t) \ M0 (I0.v t)).card : ℝ) / N0 := by
       rw [le_div_iff₀ hN0r]

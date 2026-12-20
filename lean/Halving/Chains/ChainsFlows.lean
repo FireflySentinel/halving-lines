@@ -174,10 +174,10 @@ theorem ρ_le_succ {i : ℕ} (hi : i + 1 < 2 * F.m) : F.ρ i ≤ F.ρ (i + 1) :=
   unfold FlagSetup.ρ
   rcases Nat.mod_two_eq_zero_or_one i with h | h
   · have h' : (i + 1) % 2 = 1 := by omega
-    rw [if_pos h, if_neg (by omega), show (i + 1) / 2 = i / 2 by omega]
+    rw [ite_eq_left h, ite_eq_right (by omega), show (i + 1) / 2 = i / 2 by omega]
     exact (F.uv (i / 2) (by omega)).le
   · have h' : (i + 1) % 2 = 0 := by omega
-    rw [if_neg (by omega), if_pos h', show (i + 1) / 2 = i / 2 + 1 by omega]
+    rw [ite_eq_right (by omega), ite_eq_left h', show (i + 1) / 2 = i / 2 + 1 by omega]
     exact F.vu (i / 2) (by omega)
 
 theorem ρ_mono {a b : ℕ} (hab : a ≤ b) (hb : b < 2 * F.m) : F.ρ a ≤ F.ρ b := by

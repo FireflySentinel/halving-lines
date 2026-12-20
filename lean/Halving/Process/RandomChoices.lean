@@ -120,7 +120,7 @@ theorem eq3_2_half (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ0
       cell (nshift (J + 1) b) i z' = cell (nshift (J + 1) b) i z := by
     intro n b i hi
     ext y
-    simp only [cell, Set.mem_setOf_eq, hidx b i hi]
+    simp only [cell, Set.mem_ofPred_eq, hidx b i hi]
   have hlo : ∀ {n : ℕ} (b : Fin k → Fin n) (i : ℕ), i ≤ J + 1 → ∀ c,
       lo (nshift (J + 1) b) i z' c = lo (nshift (J + 1) b) i z c := by
     intro n b i hi c
@@ -155,8 +155,8 @@ theorem eq3_2_half (σ : Set (Fin k → ℝ) → ℝ) (hσm : Monotone σ) (hσ0
     unfold countedTrunc
     rw [hcell a j (by omega), htr]
     by_cases h : (2 : ℝ) ^ (-D) ≤ σ (cell (nshift (J + 1) a) j z) ∧ NearBdry κ (nshift (J + 1) a) j z
-    · rw [if_pos h, if_pos ⟨h.1, hnear a j hjJ h.2⟩]
-    · rw [if_neg h]
+    · rw [ite_eq_left h, ite_eq_left ⟨h.1, hnear a j hjJ h.2⟩]
+    · rw [ite_eq_right h]
       have := countedTrunc_nonneg hσm hσ0 (κ := 2 * κ) hC hD (nshift (J + 1) a) z' j
       unfold countedTrunc at this
       rw [hcell a j (by omega), htr] at this
@@ -343,13 +343,13 @@ theorem σN_mono (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × Li
   intro q _
   apply mul_le_mul_of_nonneg_left _ (π.σloc_nonneg prev l h c v q)
   by_cases hS : zN π l h c v q.1 ∈ S
-  · rw [if_pos hS, if_pos (hST hS)]
-  · rw [if_neg hS]; split_ifs <;> norm_num
+  · rw [ite_eq_left hS, ite_eq_left (hST hS)]
+  · rw [ite_eq_right hS]; split_ifs <;> norm_num
 
 theorem σN_univ_le (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) : σN π prev l h c v Set.univ ≤ 1 := by
   unfold σN
-  simp only [Set.mem_univ, if_true, mul_one]
+  simp only [Set.mem_univ, ite_true, mul_one]
   by_cases hne : (π.locSet h c v).Nonempty
   · obtain ⟨p₀, hp₀⟩ := hne
     rw [π.σloc_sum prev l h c v hp₀]
@@ -373,8 +373,8 @@ theorem tree_mass_eq (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C �
   rw [sum_filter]
   refine sum_congr rfl fun y _ => ?_
   by_cases hy : (π.tree prev l h c v p hg).cell j y = (π.tree prev l h c v p hg).cell j q
-  · rw [if_pos hy, if_pos ((hcell y).2 hy), mul_one]; rfl
-  · rw [if_neg hy, if_neg (fun h' => hy ((hcell y).1 h')), mul_zero]
+  · rw [ite_eq_left hy, ite_eq_left ((hcell y).2 hy), mul_one]; rfl
+  · rw [ite_eq_right hy, ite_eq_right (fun h' => hy ((hcell y).1 h')), mul_zero]
 
 def Bterm (prev : Fin N → C → List (SegRec N)) (κ D : ℝ) (Jt l : ℕ) (h : C × List (SegRec N))
     (c : C) (v : ℤ) (a : Fin (2 ^ π.J) × Fin (2 ^ π.J)) (p : Fin N) : ℝ :=
@@ -514,8 +514,8 @@ theorem ite_selected_choiceFam (ω : Draw L Pa.nR Pa.J) (l : ℕ) (g : Φ) (a b 
     (if (choiceFam I Pa L ω).selected l g then a else b) =
       (if I.sel (l + 1) (I.P g) (I.cell (l + 1) (I.S g)) = true then a else b) := by
   by_cases hs : I.sel (l + 1) (I.P g) (I.cell (l + 1) (I.S g)) = true
-  · rw [if_pos hs, if_pos (show (choiceFam I Pa L ω).selected l g from hs)]
-  · rw [if_neg hs, if_neg (show ¬ (choiceFam I Pa L ω).selected l g from hs)]
+  · rw [ite_eq_left hs, ite_eq_left (show (choiceFam I Pa L ω).selected l g from hs)]
+  · rw [ite_eq_right hs, ite_eq_right (show ¬ (choiceFam I Pa L ω).selected l g from hs)]
 
 
 theorem bnd_seg_le (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt : Jt ≤ Pa.J)
@@ -628,7 +628,7 @@ theorem zN_sub_gshift_y (π : Proc N Φ C) (l : ℕ) (h : C × List (SegRec N)) 
   have hs : π.sh (hρ h) c ≠ 0 := by
     unfold Proc.rootH at hH; intro h0; rw [h0] at hH; simp at hH
   simp only [zN, gshift, nshift, svec, Proc.rootY, Proc.rootH, frac, Matrix.cons_val_one,
-    Matrix.cons_val_zero, Matrix.head_cons]
+    Matrix.cons_val_zero]
   field_simp
   ring
 

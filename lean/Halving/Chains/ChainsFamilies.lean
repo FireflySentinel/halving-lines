@@ -130,8 +130,8 @@ theorem card_xp_filter_le (L G U : Finset V) (Q : V → Prop) :
   unfold uend
   by_cases h1 : p.1 ∈ U <;> by_cases h2 : p.2 ∈ U
   · right; exact ⟨hp1, h1, h2, by tauto⟩
-  · left; refine ⟨hp1, by tauto, ?_⟩; rw [if_pos h1]; tauto
-  · left; refine ⟨hp1, by tauto, ?_⟩; rw [if_neg h1]; tauto
+  · left; refine ⟨hp1, by tauto, ?_⟩; rw [ite_eq_left h1]; tauto
+  · left; refine ⟨hp1, by tauto, ?_⟩; rw [ite_eq_right h1]; tauto
   · exfalso; tauto
 
 theorem card_filter_product {α β : Type*} (R : Finset α) (U : Finset β) (p : α × β → Prop)
@@ -223,7 +223,7 @@ theorem Bm_filter_le (I : Set ℝ) (U : Finset (Fin N)) (Q : Fin N → Prop) :
   apply add_le_add
   · apply card_le_card
     intro j hj
-    simp only [S, StepSys.crossSteps, mem_filter, mem_inter] at hj ⊢
+    simp only [S, StepSys.crossSteps, mem_filter] at hj ⊢
     obtain ⟨⟨hj1, hj2⟩, hj3⟩ := hj
     refine ⟨⟨hj1, ?_⟩, ?_⟩
     · by_cases h1 : F.out j ∈ U <;> by_cases h2 : F.inn j ∈ U <;> simp_all
@@ -231,7 +231,7 @@ theorem Bm_filter_le (I : Set ℝ) (U : Finset (Fin N)) (Q : Fin N → Prop) :
       by_cases h1 : F.out j ∈ U <;> by_cases h2 : F.inn j ∈ U <;> simp_all
   · apply card_le_card_of_injOn (fun j => (j, F.out j))
     · intro j hj
-      simp only [S, StepSys.crossSteps, coe_filter, Set.mem_setOf_eq, mem_filter] at hj ⊢
+      simp only [S, StepSys.crossSteps, coe_filter, Set.mem_ofPred_eq, mem_filter] at hj ⊢
       obtain ⟨⟨hj1, hj2⟩, hj3, hj4⟩ := hj
       obtain ⟨a1, a2, -⟩ := (mem_exSteps F.toStepSys).1 hj1
       refine ⟨mem_product.2 ⟨hj1, hj3⟩, ?_, hj4, ?_⟩
@@ -273,16 +273,16 @@ theorem famBm {I : Set ℝ} (hI : I.OrdConnected) {sI θ : ℝ} (hθ : ∀ s ∈
       exact mem_inter.2 ⟨(mem_active F.toStepSys).2 ⟨k, hk, Or.inr hgk⟩, hgU⟩
     · apply card_le_card_of_injOn Prod.fst
       · intro e he
-        simp only [coe_filter, Set.mem_setOf_eq, mem_product] at he
+        simp only [coe_filter, Set.mem_ofPred_eq, mem_product] at he
         obtain ⟨⟨he1, he2⟩, he3, he4⟩ := he
         obtain ⟨a1, a2, -⟩ := (mem_exSteps F.toStepSys).1 he1
         rw [Ls_ex F.toStepSys a1 a2, mem_singleton] at he3
-        simp only [StepSys.crossSteps, coe_filter, Set.mem_setOf_eq]
+        simp only [StepSys.crossSteps, coe_filter, Set.mem_ofPred_eq]
         refine ⟨he1, ?_⟩
         rw [← he3]
         exact ⟨fun _ => he4, fun _ => he2⟩
       · intro a ha b hb hab
-        simp only [coe_filter, Set.mem_setOf_eq, mem_product] at ha hb
+        simp only [coe_filter, Set.mem_ofPred_eq, mem_product] at ha hb
         obtain ⟨a1, a2, -⟩ := (mem_exSteps F.toStepSys).1 ha.1.1
         have ha3 := ha.2.1; have hb3 := hb.2.1
         rw [Ls_ex F.toStepSys a1 a2, mem_singleton] at ha3

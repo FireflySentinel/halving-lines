@@ -189,10 +189,10 @@ theorem E_rare (l : ℝ) :
     by_cases h1 : τ * Fintype.card Φ < (C.realTree.node n f).card
     · by_cases h2 : C.realTree.rare l n f
       · have h2' : (tree C).sb n f < l := (sb_lt_iff C l n f).2 h2
-        rw [if_pos h1, if_pos h2', if_pos ⟨h1, h2⟩, J_eq]
+        rw [ite_eq_left h1, ite_eq_left h2', ite_eq_left ⟨h1, h2⟩, J_eq]
       · have h2' : ¬ (tree C).sb n f < l := fun h => h2 ((sb_lt_iff C l n f).1 h)
-        rw [if_pos h1, if_neg h2', if_neg (fun h => h2 h.2), zero_div]
-    · rw [if_neg h1, if_neg (fun h => h1 h.1), zero_div]
+        rw [ite_eq_left h1, ite_eq_right h2', ite_eq_right (fun h => h2 h.2), zero_div]
+    · rw [ite_eq_right h1, ite_eq_right (fun h => h1 h.1), zero_div]
   rw [E_eq]
   simp_rw [hper]
   unfold FlagConfig.RR
@@ -254,7 +254,7 @@ end Tree
 
 section Near
 
-variable {Φ : Type} [Fintype Φ] [DecidableEq Φ]
+variable {Φ : Type} [Fintype Φ]
 
 noncomputable def zpt (S : Φ → ℝ) (f : Φ) : Fin 1 → ℝ := fun _ => S f / 2
 
@@ -298,13 +298,15 @@ theorem condLaw_atom (f : Φ) {Mf : ℝ}
 theorem cidx_eq_floor (θ x : ℝ) (j : ℕ) : cidx θ j x = ⌊(x / 2 - θ / 2) * 2 ^ j⌋ := by
   unfold cidx cw
   congr 1
-  field_simp <;> ring
+  field_simp
+
+variable [DecidableEq Φ]
 
 theorem zpt_mem_cell (C : FlagConfig Φ) (j : ℕ) (f g : Φ) :
     zpt C.S g ∈ Boundary.cell (fun _ => C.θ / 2) j (zpt C.S f) ↔ g ∈ C.realTree.node j f := by
   rw [mem_node_iff, cidx_eq_floor, cidx_eq_floor]
   unfold Boundary.cell Boundary.cellIdx zpt
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   exact ⟨fun h => h 0, fun h _ => h⟩
 
 theorem condLaw_cell (C : FlagConfig Φ) (j : ℕ) (f : Φ) :
@@ -333,11 +335,11 @@ theorem countedFull_eq (C : FlagConfig Φ) (κ : ℝ) (j : ℕ) (f : Φ) :
   have hj1 := (tree C).cmP_pos pt (j + 1) f
   rw [div_div_div_cancel_right₀ h0.ne']
   by_cases h : Boundary.NearBdry κ (fun _ => C.θ / 2) j (zpt C.S f)
-  · rw [if_pos h, if_pos h]
+  · rw [ite_eq_left h, ite_eq_left h]
     unfold FlagTree.infoP FlagTree.pP
     rw [Real.logb_div hj.ne' hj1.ne', Real.logb_div hj1.ne' hj.ne']
     ring
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 theorem near_aux (w s κ : ℝ) (j : ℕ)
     (h : |(s - w) * 2 ^ j - (⌊(s - w) * 2 ^ j⌋ + 1 / 2)| < κ) :
@@ -356,14 +358,14 @@ theorem near_aux (w s κ : ℝ) (j : ℕ)
     rw [hc]; push_cast
     have e : w + 2 * (⌊t⌋ : ℝ) / 2 ^ (j + 1) + 1 / 2 ^ (j + 1) - s =
         ((⌊t⌋ : ℝ) + 1 / 2 - t) / 2 ^ j := by
-      rw [hs, pow_succ]; field_simp <;> ring
+      rw [hs, pow_succ]; field_simp; ring
     rw [e]
     exact div_le_div_of_nonneg_right (by linarith) hP.le
   · left
     rw [hc]; push_cast
     have e : s - (w + (2 * (⌊t⌋ : ℝ) + 1) / 2 ^ (j + 1)) =
         (t - ((⌊t⌋ : ℝ) + 1 / 2)) / 2 ^ j := by
-      rw [hs, pow_succ]; field_simp <;> ring
+      rw [hs, pow_succ]; field_simp; ring
     rw [e]
     exact div_le_div_of_nonneg_right (by linarith) hP.le
 
@@ -385,8 +387,8 @@ theorem near_le_counted (C : FlagConfig Φ) (κ : ℝ) (j : ℕ) (f : Φ) :
       Boundary.countedFull (condLaw C.S pt f) κ (fun _ => C.θ / 2) (zpt C.S f) j := by
   rw [countedFull_eq]
   by_cases h : (tree C).Near (xn C) κ j f
-  · rw [if_pos h, if_pos (nearBdry_of_near C h)]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, ite_eq_left (nearBdry_of_near C h)]
+  · rw [ite_eq_right h]
     split_ifs
     · exact (tree C).infoP_nonneg pt j f
     · exact le_rfl
@@ -425,7 +427,7 @@ theorem cellIdx_shift (w : ℝ) (n : ℤ) (i : ℕ) (y : Fin 1 → ℝ) (c : Fin
 theorem cell_shift (w : ℝ) (n : ℤ) (i : ℕ) (y : Fin 1 → ℝ) :
     Boundary.cell (fun _ => w + n / 2) (i + 1) y = Boundary.cell (fun _ => w) (i + 1) y := by
   ext x
-  simp only [Boundary.cell, Set.mem_setOf_eq, cellIdx_shift]
+  simp only [Boundary.cell, Set.mem_ofPred_eq, cellIdx_shift]
   constructor
   · intro h c; have := h c; omega
   · intro h c; have := h c; omega
@@ -447,8 +449,8 @@ theorem countedFull_shift (σ : Set (Fin 1 → ℝ) → ℝ) (κ w : ℝ) (n : �
   unfold Boundary.countedFull
   rw [cell_shift, cell_shift]
   by_cases h : Boundary.NearBdry κ (fun _ => w) (i + 1) z
-  · rw [if_pos (hN.2 h), if_pos h]
-  · rw [if_neg (fun h' => h (hN.1 h')), if_neg h]
+  · rw [ite_eq_left (hN.2 h), ite_eq_left h]
+  · rw [ite_eq_right (fun h' => h (hN.1 h')), ite_eq_right h]
 
 theorem E_infoP_le_one (C : FlagConfig Φ) (i : ℕ) :
     (tree C).E (fun f => (tree C).infoP pt i f) ≤ 1 := by

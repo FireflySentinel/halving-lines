@@ -178,17 +178,17 @@ theorem mass_compare (α β : ℝ) :
       ∀ x, C.u t ≤ x → x ≤ C.v t → (inI x ↔ inI (C.u t)) := by
     intro t h1 h2 x hx1 hx2
     simp only [hinI]
-    push_neg at h1 h2
+    push Not at h1 h2
     constructor
     · rintro ⟨a1, a2⟩
       by_cases hu : C.u t < α
       · have := h1 hu; linarith
-      · push_neg at hu
+      · push Not at hu
         exact ⟨hu, by linarith⟩
     · rintro ⟨a1, a2⟩
       by_cases hv : β ≤ C.v t
       · have := h2 (by linarith); linarith
-      · push_neg at hv
+      · push Not at hv
         exact ⟨by linarith, by linarith⟩
   have hAF : ∀ t, 0 ≤ A t ∧ A t ≤ C.F := by
     intro t
@@ -202,13 +202,13 @@ theorem mass_compare (α β : ℝ) :
   have hterm : ∀ t, |A t / C.F - B t| ≤ if strad t then 1 else 0 := by
     intro t
     by_cases hs : strad t
-    · rw [if_pos hs]
+    · rw [ite_eq_left hs]
       have h1 := hAF t
       have h2 : 0 ≤ A t / C.F ∧ A t / C.F ≤ 1 := ⟨div_nonneg h1.1 hF.le, (div_le_one hF).mpr h1.2⟩
       simp only [hB]
       rw [abs_le]
       split_ifs <;> constructor <;> linarith
-    · rw [if_neg hs]
+    · rw [ite_eq_right hs]
       simp only [hstrad, not_or] at hs
       have hside := side t hs.1 hs.2
       by_cases hin : inI (C.u t)
@@ -227,7 +227,7 @@ theorem mass_compare (α β : ℝ) :
             exact (hside _ this.1 this.2).mpr hin
         have hBe : B t = 1 := by
           simp only [hB]
-          rw [if_pos ((hside _ (C.hr t).1 (C.hr t).2).mpr hin)]
+          rw [ite_eq_left ((hside _ (C.hr t).1 (C.hr t).2).mpr hin)]
         rw [hAe, hBe, div_self hF.ne']; simp
       · have hAe : A t = 0 := by
           simp only [hA]
@@ -238,7 +238,7 @@ theorem mass_compare (α β : ℝ) :
           exact hin ((hside _ this.1 this.2).mp hf)
         have hBe : B t = 0 := by
           simp only [hB]
-          rw [if_neg (fun h => hin ((hside _ (C.hr t).1 (C.hr t).2).mp h))]
+          rw [ite_eq_right (fun h => hin ((hside _ (C.hr t).1 (C.hr t).2).mp h))]
         rw [hAe, hBe]; simp
   have hstrad2 : ∑ t, (if strad t then (1 : ℝ) else 0) ≤ 2 := by
     rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]

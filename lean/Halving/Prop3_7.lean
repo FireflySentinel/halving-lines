@@ -52,11 +52,11 @@ theorem hw_le_uF {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) :
     hw hH l g j ≤ if π.selected l g ∧ uF π l g j ≤ π.Cc * π.Dsc l g then uF π l g j else 0 := by
   unfold hw
   by_cases h : Proc.Regular hH l g ∧ j < Proc.leafDepth hH l g
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have hb := Eq3_7.uInfo_bounds hH h.1 h.2
     rw [uInfo_eq_uF hH h.1.1] at hb ⊢
-    rw [if_pos ⟨h.1.1, hb.2⟩]
-  · rw [if_neg h]
+    rw [ite_eq_left ⟨h.1.1, hb.2⟩]
+  · rw [ite_eq_right h]
     split_ifs with h'
     · exact uF_nonneg h'.1 j
     · exact le_rfl
@@ -69,7 +69,7 @@ theorem avg_Hsum_horizInfo {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ 
     congrArg ((π θ).μ g * ·) (sum_congr rfl fun l _ => ?_))
   unfold hw
   by_cases hr : Proc.Regular (hH θ) l g
-  · rw [if_pos hr]
+  · rw [ite_eq_left hr]
     have e : (range J).filter (fun j => Proc.Regular (hH θ) l g ∧ j < Proc.leafDepth (hH θ) l g) =
         range (Proc.leafDepth (hH θ) l g) := by
       ext j
@@ -78,9 +78,9 @@ theorem avg_Hsum_horizInfo {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ 
       · rintro ⟨-, -, h⟩; exact h
       · intro h; exact ⟨lt_of_lt_of_le h (hJ θ l g), hr, h⟩
     rw [← sum_filter, e]
-  · rw [if_neg hr]
+  · rw [ite_eq_right hr]
     symm
-    exact sum_eq_zero fun j _ => by rw [if_neg (fun h => hr h.1)]
+    exact sum_eq_zero fun j _ => by rw [ite_eq_right (fun h => hr h.1)]
 
 def Sm {Θ : Type} [Fintype Θ] (pθ : Θ → ℝ) (π : Θ → Proc N Φ C) (L J : ℕ)
     (F : Θ → ℕ → Φ → ℕ → ℝ) : ℝ :=
@@ -120,19 +120,19 @@ theorem Hsum_le_split {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
     have a4 := nn (D4 θ l g j)
     have a5 := nn (D5 θ l g j)
     by_cases b1 : D1 θ l g j
-    · have e : (if D1 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j := if_pos b1
+    · have e : (if D1 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j := ite_eq_left b1
       linarith
     by_cases b2 : D2 θ l g j
-    · have e : (if D2 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j := if_pos b2
+    · have e : (if D2 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j := ite_eq_left b2
       linarith
     by_cases b3 : D3 θ l g j
-    · have e : (if D3 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j := if_pos b3
+    · have e : (if D3 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j := ite_eq_left b3
       linarith
     by_cases b4 : D4 θ l g j
-    · have e : (if D4 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j := if_pos b4
+    · have e : (if D4 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j := ite_eq_left b4
       linarith
     have e : (if D5 θ l g j then hw (hH θ) l g j else 0) = hw (hH θ) l g j :=
-      if_pos (h5 θ l g j b1 b2 b3 b4)
+      ite_eq_left (h5 θ l g j b1 b2 b3 b4)
     linarith
   have h1 : HorizInfo.Hsum pθ π hH L J = Sm pθ π L J (fun θ l g j => hw (hH θ) l g j) := rfl
   rw [h1]
@@ -157,9 +157,9 @@ theorem Hbad_indep_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
     have hs := LabelExcl.sum_hw_le (π θ) (hH θ) (by rw [hδK θ]; exact hδ.le) (by rw [hCc θ]; linarith)
       l g J
     by_cases hB : Bd (π θ) l g
-    · simp only [hB, if_true, true_and]
+    · simp only [hB, ite_true, true_and]
       exact hs
-    · simp only [hB, if_false, false_and, sum_const_zero, le_refl]
+    · simp only [hB, ite_false, false_and, sum_const_zero, le_refl]
   have key : ∀ g, ∀ l ∈ range L,
       ∑ θ, pθ θ * ((π θ).μ g * (if Bd (π θ) l g ∧ (π θ).selected l g then
         (π θ).Cc * (π θ).Dsc l g else 0)) =
@@ -176,8 +176,8 @@ theorem Hbad_indep_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
       have hb : (Bd π₂ l g ∧ π₁.selected l g) ↔ (Bd π₂ l g ∧ π₂.selected l g) :=
         and_congr Iff.rfl (LabelExcl.selected_iff_of_same h g)
       by_cases hc : Bd π₂ l g ∧ π₁.selected l g
-      · rw [if_pos hc, if_pos (hb.1 hc)]
-      · rw [if_neg hc, if_neg (fun h' => hc (hb.2 h'))]
+      · rw [ite_eq_left hc, ite_eq_left (hb.1 hc)]
+      · rw [ite_eq_right hc, ite_eq_right (fun h' => hc (hb.2 h'))]
     refine (hAvg.resample l (mem_range.1 hl) _ hSI).trans ?_
     refine sum_congr rfl fun θ _ => ?_
     congr 1
@@ -194,9 +194,9 @@ theorem Hbad_indep_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → P
       split_ifs <;> ring
     rw [sum_congr rfl fun s _ => e s]
     by_cases hb : Bd (π θ) l g ∧ (π θ).selected l g
-    · simp only [if_pos hb]
+    · simp only [ite_eq_left hb]
       rw [← mul_sum, ← mul_sum, LabelExcl.sum_prD_Dh (by rw [hδK θ]; exact hδ), hδK θ, hnR θ, hCc θ]
-    · simp only [if_neg hb, mul_zero, sum_const_zero]
+    · simp only [ite_eq_right hb, mul_zero, sum_const_zero]
   calc Hbad pθ π hH L J (fun θ l g j => Bd (π θ) l g)
       ≤ ∑ θ, pθ θ * ∑ g, (π θ).μ g * ∑ l ∈ range L,
           (if Bd (π θ) l g ∧ (π θ).selected l g then (π θ).Cc * (π θ).Dsc l g else 0) := h1
@@ -235,12 +235,12 @@ theorem Hbad_X_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc 
       mul_le_mul_of_nonneg_left (sum_le_sum fun l _ => sum_le_sum fun j _ => ?_)
         ((π θ).μ_pos g).le) (hAvg.nonneg θ)
     by_cases hX : j ∈ Xset (π θ) l g
-    · rw [if_pos hX]
+    · rw [ite_eq_left hX]
       refine (hw_le_uF (hH θ) l g j).trans (le_of_eq ?_)
       by_cases hc : (π θ).selected l g ∧ uF (π θ) l g j ≤ (π θ).Cc * (π θ).Dsc l g
-      · rw [if_pos hc, if_pos ⟨hX, hc⟩]
-      · rw [if_neg hc, if_neg (fun h => hc h.2)]
-    · rw [if_neg hX, if_neg (fun h => hX h.1)]
+      · rw [ite_eq_left hc, ite_eq_left ⟨hX, hc⟩]
+      · rw [ite_eq_right hc, ite_eq_right (fun h => hc h.2)]
+    · rw [ite_eq_right hX, ite_eq_right (fun h => hX h.1)]
   have key : ∀ g, ∀ l ∈ range L, ∑ θ, pθ θ * G g l (π θ) ≤
       ∑ θ, pθ θ * ((π θ).μ g * (2 * Cc / Rectangles.Zsc δK nR * ((Xset (π θ) l g).card : ℝ))) := by
     intro g l hl
@@ -254,8 +254,8 @@ theorem Hbad_X_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc 
       refine sum_congr rfl fun j _ => ?_
       have hb := LabelExcl.selected_iff_of_same h g
       by_cases hc : j ∈ Xset π₂ l g ∧ π₁.selected l g ∧ uF π₂ l g j ≤ π₂.Cc * π₂.Dsc l g
-      · rw [if_pos hc, if_pos ⟨hc.1, hb.1 hc.2.1, hc.2.2⟩]
-      · rw [if_neg hc, if_neg (fun h' => hc ⟨h'.1, hb.2 h'.2.1, h'.2.2⟩)]
+      · rw [ite_eq_left hc, ite_eq_left ⟨hc.1, hb.1 hc.2.1, hc.2.2⟩]
+      · rw [ite_eq_right hc, ite_eq_right (fun h' => hc ⟨h'.1, hb.2 h'.2.1, h'.2.2⟩)]
     rw [hAvg.resample l (mem_range.1 hl) _ hSI]
     refine sum_le_sum fun θ _ => mul_le_mul_of_nonneg_left ?_ (hAvg.nonneg θ)
     have e : ∀ s : Fin (π θ).nR, Rectangles.prD (π θ).δK (π θ).nR (s : ℕ) * G g l (updS (π θ) l s) =
@@ -274,11 +274,11 @@ theorem Hbad_X_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc 
       congr 1
       refine sum_congr rfl fun j _ => ?_
       by_cases h1 : j ∈ Xset (π θ) l g ∧ (π θ).selected l g
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         by_cases h2 : uF (π θ) l g j ≤ (π θ).Cc * Rectangles.Dh (π θ).δK (s : ℕ)
-        · rw [if_pos ⟨h1.1, h1.2, h2⟩, if_pos h2]
-        · rw [if_neg (fun h => h2 h.2.2), if_neg h2]
-      · rw [if_neg (fun h => h1 ⟨h.1, h.2.1⟩), if_neg h1, mul_zero]
+        · rw [ite_eq_left ⟨h1.1, h1.2, h2⟩, ite_eq_left h2]
+        · rw [ite_eq_right (fun h => h2 h.2.2), ite_eq_right h2]
+      · rw [ite_eq_right (fun h => h1 ⟨h.1, h.2.1⟩), ite_eq_right h1, mul_zero]
     rw [sum_congr rfl fun s _ => e s, ← mul_sum]
     refine mul_le_mul_of_nonneg_left ?_ ((π θ).μ_pos g).le
     rw [sum_comm]
@@ -293,10 +293,10 @@ theorem Hbad_X_le {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc 
             else 0) := by
           refine sum_le_sum fun j _ => ?_
           by_cases h1 : j ∈ Xset (π θ) l g ∧ (π θ).selected l g
-          · simp only [if_pos h1, if_pos h1.1]
+          · simp only [ite_eq_left h1, ite_eq_left h1.1]
             exact Eq3_7.origin_density_fin hδθ hRθ hCθ (uF_nonneg h1.2 j)
               (fun s => uF (π θ) l g j ≤ (π θ).Cc * Rectangles.Dh (π θ).δK (s : ℕ)) (fun s h => h)
-          · simp only [if_neg h1, sum_const_zero]
+          · simp only [ite_eq_right h1, sum_const_zero]
             split_ifs
             · exact div_nonneg (by linarith) (Rectangles.Zsc_pos hδθ (by omega)).le
             · exact le_rfl
@@ -485,7 +485,7 @@ theorem prop3_7 {Θ : Type} [Fintype Θ] {pθ : Θ → ℝ} {π : Θ → Proc N 
   have hED : EDsel pθ π n = D * ENsel pθ π n := EDsel_eq hAvg hδK hnR hδ hR
   have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
   have hCs : 0 ≤ Cs := by
-    by_contra h; push_neg at h; nlinarith
+    by_contra h; push Not at h; nlinarith
   have hW0 : 0 ≤ W := by rw [hW]; positivity
   have hνK : 0 < ν * K := mul_pos hν hK
   have hl2 : 0 < Real.log 2 := Real.log_pos (by norm_num)

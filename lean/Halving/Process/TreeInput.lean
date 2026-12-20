@@ -183,9 +183,9 @@ theorem dpt_maj {l : ℕ} {g : M.Φ} (hl : 1 ≤ bM σ.o σ.K l) (hlt : dpt M σ
       exact hmin.2
   have h3 := (pth M σ g).mc_succ (dpt M σ l g)
   by_cases hm : (pth M σ g).maj (dpt M σ l g)
-  · rw [if_pos hm] at h3
+  · rw [ite_eq_left hm] at h3
     exact ⟨hm, by omega⟩
-  · rw [if_neg hm] at h3
+  · rw [ite_eq_right hm] at h3
     omega
 
 variable (M σ)
@@ -237,13 +237,13 @@ variable {M σ}
 
 theorem cellA_flag (l : ℕ) (g : M.Φ) : cellA M σ l (M.F.flagSlope g.1) = cF M σ l g := by
   have hex : ∃ g' : M.Φ, M.F.flagSlope g'.1 = M.F.flagSlope g.1 := ⟨g, rfl⟩
-  rw [cellA, dif_pos hex]
+  rw [cellA, dite_eq_left hex]
   have : hex.choose = g := flagSlope_inj M.F hex.choose_spec
   rw [this]
 
 theorem parentA_cF (l : ℕ) (g : M.Φ) : parentA M σ l (cF M σ (l + 1) g) = cF M σ l g := by
   have hex : ∃ g' : M.Φ, cF M σ (l + 1) g' = cF M σ (l + 1) g := ⟨g, rfl⟩
-  rw [parentA, dif_pos hex]
+  rw [parentA, dite_eq_left hex]
   exact cF_congr hex.choose_spec
 
 theorem cellA_zero (s : ℝ) : cellA M σ 0 s = (0, 0) := by
@@ -255,7 +255,7 @@ theorem cellA_parent (l : ℕ) (s : ℝ) : cellA M σ l s = parentA M σ l (cell
   by_cases h : ∃ g : M.Φ, M.F.flagSlope g.1 = s
   · obtain ⟨g, rfl⟩ := h
     rw [cellA_flag, cellA_flag, parentA_cF]
-  · simp only [cellA, dif_neg h]
+  · simp only [cellA, dite_eq_right h]
     unfold parentA
     split_ifs with h'
     · exact (cF_zero_of_succ h'.choose_spec).symm

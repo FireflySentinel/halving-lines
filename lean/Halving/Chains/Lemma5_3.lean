@@ -153,8 +153,8 @@ theorem chains_eq5_3 :
     apply sum_congr rfl
     intro k _
     by_cases h : ∃ P ∈ fam[k.1].2, F.x P ∈ X ∧ F.y P - sI * F.x P ∈ Y
-    · rw [if_pos h, if_pos (show ∃ P ∈ fam[k.1].2, rect F sI X Y P from h)]
-    · rw [if_neg h, if_neg (show ¬ ∃ P ∈ fam[k.1].2, rect F sI X Y P from h)]
+    · rw [ite_eq_left h, ite_eq_left (show ∃ P ∈ fam[k.1].2, rect F sI X Y P from h)]
+    · rw [ite_eq_right h, ite_eq_right (show ¬ ∃ P ∈ fam[k.1].2, rect F sI X Y P from h)]
 
 open Classical in
 theorem chains_eq5_3_pw :

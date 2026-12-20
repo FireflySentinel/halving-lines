@@ -45,7 +45,7 @@ theorem mass_pos_of_mem (hμ : ∀ ω, 0 ≤ μ ω) {E : Set Ω} {ω : Ω} (hω 
 
 theorem exists_of_mass_ne_zero {E : Set Ω} (h : mass μ E ≠ 0) : ∃ ω ∈ E, μ ω ≠ 0 := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   apply h
   unfold mass
   refine Finset.sum_eq_zero fun ω _ => ?_
@@ -235,11 +235,11 @@ theorem mass_eq_sum_fibres {α : Type*} [DecidableEq α] (X : Ω → α) (t : Fi
   by_cases hx : X ω = x
   · subst hx
     by_cases hE : ω ∈ E
-    · rw [if_pos rfl, Set.indicator_of_mem hE,
+    · rw [ite_eq_left rfl, Set.indicator_of_mem hE,
         Set.indicator_of_mem (show ω ∈ E ∩ X ⁻¹' {X ω} from ⟨hE, rfl⟩)]
-    · rw [if_pos rfl, Set.indicator_of_notMem hE,
+    · rw [ite_eq_left rfl, Set.indicator_of_notMem hE,
         Set.indicator_of_notMem (show ω ∉ E ∩ X ⁻¹' {X ω} from fun h => hE h.1)]
-  · rw [if_neg hx, Set.indicator_of_notMem (show ω ∉ E ∩ X ⁻¹' {x} from fun h => hx h.2)]
+  · rw [ite_eq_right hx, Set.indicator_of_notMem (show ω ∉ E ∩ X ⁻¹' {x} from fun h => hx h.2)]
 
 theorem sum_indicator_comp {α : Type*} [DecidableEq α] (X : Ω → α) (E : Set Ω) (G : α → ℝ) :
     ∑ ω, E.indicator μ ω * G (X ω) = ∑ x ∈ univ.image X, mass μ (E ∩ X ⁻¹' {x}) * G x := by
@@ -252,11 +252,11 @@ theorem sum_indicator_comp {α : Type*} [DecidableEq α] (X : Ω → α) (E : Se
   by_cases hx : X ω = x
   · subst hx
     by_cases hE : ω ∈ E
-    · rw [if_pos rfl, Set.indicator_of_mem hE,
+    · rw [ite_eq_left rfl, Set.indicator_of_mem hE,
         Set.indicator_of_mem (show ω ∈ E ∩ X ⁻¹' {X ω} from ⟨hE, rfl⟩)]
-    · rw [if_pos rfl, Set.indicator_of_notMem hE,
+    · rw [ite_eq_left rfl, Set.indicator_of_notMem hE,
         Set.indicator_of_notMem (show ω ∉ E ∩ X ⁻¹' {X ω} from fun h => hE h.1)]
-  · rw [if_neg hx, Set.indicator_of_notMem (show ω ∉ E ∩ X ⁻¹' {x} from fun h => hx h.2)]
+  · rw [ite_eq_right hx, Set.indicator_of_notMem (show ω ∉ E ∩ X ⁻¹' {x} from fun h => hx h.2)]
     simp
 
 end Fibres

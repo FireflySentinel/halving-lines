@@ -139,7 +139,7 @@ theorem info_refine {Ω 𝒴 β : Type*} [Fintype Ω] [Fintype 𝒴] [DecidableE
 
 section Tree
 
-variable {Ω : Type*} [Fintype Ω]
+variable {Ω : Type*}
 
 def pre (path : Ω → ℕ → Bool × Bool) (ω : Ω) : ℕ → List (Bool × Bool)
   | 0 => []
@@ -178,7 +178,7 @@ lemma pre_succ_eq_iff (ω' : Ω) (s : List (Bool × Bool)) (a : Bool × Bool) :
     exact ⟨this.1, by simpa using this.2⟩
   · rintro ⟨h1, h2⟩; rw [h1, h2]
 
-variable (σ : Ω → ℝ)
+variable [Fintype Ω] (σ : Ω → ℝ)
 
 noncomputable def cyl (s : List (Bool × Bool)) : ℝ := ∑ ω with pre path ω s.length = s, σ ω
 
@@ -333,13 +333,13 @@ lemma codeW_true_path (hσ : ∀ ω, 0 ≤ σ ω) (cand : Finset Ω) (hit : Ω �
   have hr1 : 0 < cylH path σ (pre path ω j) (path ω j).1 / cyl path σ (pre path ω j) :=
     div_pos hH hc
   unfold codeW
-  rw [if_pos hfeas]
+  rw [ite_eq_left hfeas]
   by_cases h2 : feas path cand hit y (pre path ω j) ((path ω j).1, !(path ω j).2)
-  · rw [if_pos h2]
+  · rw [ite_eq_left h2]
     have hr2 : 0 < cyl path σ (pre path ω j ++ [path ω j]) /
         cylH path σ (pre path ω j) (path ω j).1 := div_pos hc1 hH
     refine ⟨mul_pos hr1 hr2, ?_⟩
-    rw [logb_mul hr1.ne' hr2.ne', if_pos (hgeo h2)]
+    rw [logb_mul hr1.ne' hr2.ne', ite_eq_left (hgeo h2)]
     have hmono : logb 2 (cyl path σ (pre path ω (j + 1)) / cyl path σ (pre path ω j)) ≤
         logb 2 (cyl path σ (pre path ω j ++ [path ω j]) /
           cylH path σ (pre path ω j) (path ω j).1) := by
@@ -347,7 +347,7 @@ lemma codeW_true_path (hσ : ∀ ω, 0 ≤ σ ω) (cand : Finset Ω) (hit : Ω �
       exact div_le_div_of_nonneg_left hc1.le hH hHle
     unfold uH infoQ
     linarith
-  · rw [if_neg h2, mul_one]
+  · rw [ite_eq_right h2, mul_one]
     refine ⟨hr1, ?_⟩
     have := infoQ_nonneg path hσ ω j
     unfold uH

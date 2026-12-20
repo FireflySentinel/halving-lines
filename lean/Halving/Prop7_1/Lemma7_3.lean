@@ -51,7 +51,7 @@ theorem ccell_parent (j : ℕ) (t : ℝ) : ccell (j + 1) t / 2 = ccell j t := by
 theorem ccell_cast {t : ℝ} (ht : 0 ≤ t ∧ t < 1) (j : ℕ) :
     ((ccell j t : ℕ) : ℤ) = Covariance.dcell j t := by
   unfold ccell
-  rw [if_pos ht, Int.toNat_of_nonneg (dcell_nonneg ht.1 j)]
+  rw [ite_eq_left ht, Int.toNat_of_nonneg (dcell_nonneg ht.1 j)]
 
 theorem dyadic_ccell (u : Ω → ℝ) : MutualInfo.DyadicCells (fun j f => ccell j (u f)) :=
   ⟨fun _ => ccell_zero _, fun k _ => ccell_parent k _⟩
@@ -192,14 +192,14 @@ theorem lemma7_3 {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω 
     rw [Set.indicator_apply]
     have hc := ccell_cast (hH.x_mem ω) (j + 1)
     have hiff : ω ∈ {f' | xcell x (j + 1) f' = (b : ℤ)} ↔ Xn x (j + 1) ω = b := by
-      rw [Set.mem_setOf_eq]
+      rw [Set.mem_ofPred_eq]
       unfold xcell
       show Covariance.dcell (j + 1) (x ω) = (b : ℤ) ↔ ccell (j + 1) (x ω) = b
       rw [← hc]
       exact_mod_cast Iff.rfl
     by_cases h : Xn x (j + 1) ω = b
-    · rw [if_pos (hiff.2 h), if_pos h]
-    · rw [if_neg (mt hiff.1 h), if_neg h]
+    · rw [ite_eq_left (hiff.2 h), ite_eq_left h]
+    · rw [ite_eq_right (mt hiff.1 h), ite_eq_right h]
   have hadm : ∀ j f, Admissible σ x Λ K j f →
       (MutualInfo.ofCells hμ hμ1 (Xn x) hX).HeavyPair ((2 : ℝ) ^ (-(Λ * K))) j (Xn x j f) := by
     intro j f ha
@@ -265,10 +265,10 @@ theorem lemma7_3 {σ : Ω → ℝ} {P : Ω → ρ} {x y S : Ω → ℝ} {n : Ω 
         have d2 := MutualInfo.second_term_nonneg hμ (lG x y S θW B r i j) (Sn S (i + r))
           (lY x y S θZ r i j) (lV x y S θZ B i j) f
         by_cases hc : balanced i (scell S i f) ∧ Admissible σ x Λ K j f
-        · rw [if_pos hc, if_pos (hadm j f hc.2), if_pos (hmaj i f hc.1)]
+        · rw [ite_eq_left hc, ite_eq_left (hadm j f hc.2), ite_eq_left (hmaj i f hc.1)]
           unfold Dij
           rw [mul_add]
-        · rw [if_neg hc, mul_zero]
+        · rw [ite_eq_right hc, mul_zero]
           refine add_nonneg (mul_nonneg ?_ d1) (mul_nonneg ?_ d2)
           · split_ifs
             · exact hμ f

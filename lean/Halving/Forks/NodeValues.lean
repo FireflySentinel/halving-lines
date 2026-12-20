@@ -72,11 +72,11 @@ theorem contig_order {V W : Finset (Fin C.m)}
       hVW _ (V.min'_mem hV) (by rw [h]; exact W.min'_mem hW)) with h | h
   · left
     by_contra hc
-    push_neg at hc
+    push Not at hc
     exact hVW _ (hVc _ _ _ h.le hc (V.min'_mem hV) (V.max'_mem hV)) (W.min'_mem hW)
   · right
     by_contra hc
-    push_neg at hc
+    push Not at hc
     exact hVW _ (V.min'_mem hV) (hWc _ _ _ h.le hc (W.min'_mem hW) (W.max'_mem hW))
 
 theorem rep_node_contig (n : ℕ) (t : Fin C.m) :
@@ -100,7 +100,7 @@ noncomputable def sval (V : Finset (Fin C.m)) : ℝ :=
 include G in
 theorem sval_eq {V : Finset (Fin C.m)} (h : V.Nonempty) :
     C.sval G V = G.act (C.u (V.min' h)) (C.v (V.max' h)) := by
-  unfold sval; rw [dif_pos h]
+  unfold sval; rw [dite_eq_left h]
 
 theorem node_nonempty (n : ℕ) (t : Fin C.m) : (C.repTree.node n t).Nonempty :=
   ⟨t, C.repTree.mem_node n t⟩
@@ -145,7 +145,7 @@ theorem hypA_of_act (hb : 0 < b) {q : ℝ} (hq : p < q) (hq0 : 0 < q) :
     (by
       intro W hW
       obtain ⟨hWn, _, hWV⟩ := hmem W hW
-      simp only [hJ, dif_pos hWn]
+      simp only [hJ, dite_eq_left hWn]
       refine ⟨C.u_mono (Finset.min'_subset hWn hWV), ?_, C.v_mono (Finset.max'_subset hWn hWV)⟩
       exact le_trans (C.uv _) (C.v_mono (W.min'_le _ (W.max'_mem hWn))))
     (by
@@ -153,7 +153,7 @@ theorem hypA_of_act (hb : 0 < b) {q : ℝ} (hq : p < q) (hq0 : 0 < q) :
       obtain ⟨hWn, ⟨n1, j1, rfl⟩, _⟩ := hmem W hW
       obtain ⟨hWn', ⟨n2, j2, rfl⟩, _⟩ := hmem W' hW'
       have hd : Disjoint (C.repTree.node n1 j1) (C.repTree.node n2 j2) := hdisj hW hW' hne
-      simp only [hJ, dif_pos hWn, dif_pos hWn']
+      simp only [hJ, dite_eq_left hWn, dite_eq_left hWn']
       rcases C.contig_order (C.rep_node_contig n1 j1) (C.rep_node_contig n2 j2) hd hWn hWn' with h | h
       · left; exact C.disj _ _ h
       · right; exact C.disj _ _ h)
@@ -162,7 +162,7 @@ theorem hypA_of_act (hb : 0 < b) {q : ℝ} (hq : p < q) (hq0 : 0 < q) :
     obtain ⟨hWn, _, _⟩ := hmem W hW
     have h1 := (hF W hW).2.2
     rw [C.sval_eq G hWn] at h1
-    simp only [hJ, dif_pos hWn]
+    simp only [hJ, dite_eq_left hWn]
     exact Real.rpow_le_rpow (by positivity) h1 hq0.le
   have hsum : (F.card : ℝ) * (t * C.sval G V) ^ q ≤ CA q * C.sval G V ^ q := by
     rw [← nsmul_eq_mul, ← Finset.sum_const]

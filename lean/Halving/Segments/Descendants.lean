@@ -11,7 +11,7 @@ open scoped Classical
 
 noncomputable section
 
-theorem le_sum_indicator {x : ℝ} (hx : 0 ≤ x) {N : ℕ} (hN : x ≤ N) :
+theorem le_sum_indicator {x : ℝ} (_hx : 0 ≤ x) {N : ℕ} (hN : x ≤ N) :
     x ≤ ∑ t ∈ range N, (if (t : ℝ) < x then (1 : ℝ) else 0) := by
   rw [sum_boole]
   have hc : ⌈x⌉₊ ≤ N := Nat.ceil_le.2 hN

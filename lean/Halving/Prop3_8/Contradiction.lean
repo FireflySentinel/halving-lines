@@ -34,7 +34,7 @@ theorem avg_err_eq6_3 {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw1 : ∑ θ, w
         + c3 / 2 * Cc * (w θ * eN θ) + c3 / 2 * Cc * (w θ * eS θ)
         + c3 / 2 * Cc * δK * (4 / α) * (6 / ctK) * (w θ * X θ) := by
     intro θ; ring
-  simp only [e, sum_add_distrib, ← mul_sum, ← sum_mul, hw1]
+  simp only [e, sum_add_distrib, ← mul_sum, hw1]
   ring
 
 theorem avgDsel_fam (M : TreeModel) (σ : SegPar) (Pa : Params) (n : ℕ) [NeZero n]
@@ -243,8 +243,8 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     refine le_trans (sum_le_sum fun l _ => ?_) (hnextS M σ (fam M σ Pa n ω) rfl n g)
     by_cases h1 : (fam M σ Pa n ω).selected l g ∧
         (fam M σ Pa n ω).model.al (l + 1) g < ctK / 3
-    · rw [if_pos h1, if_pos ⟨h1.1, by linarith [h1.2]⟩]
-    · rw [if_neg h1]; split_ifs <;> norm_num
+    · rw [ite_eq_left h1, ite_eq_left ⟨h1.1, by linarith [h1.2]⟩]
+    · rw [ite_eq_right h1]; split_ifs <;> norm_num
   set eNear : (Choices.Draw n Pa.nR Pa.J) → ℝ := fun ω => ∑ g, (fam M σ Pa n ω).μ g *
     ∑ l ∈ range n, (if Proc.Over (H.hH ω) l g ∧
       ¬ Lemma6_3.farLab ((fam M σ Pa n ω).recOf l g).lab then

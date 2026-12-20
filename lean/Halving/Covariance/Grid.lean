@@ -47,7 +47,7 @@ theorem dcell_mono {n m : ℕ} (hnm : n ≤ m) {t t' : ℝ} (h : dcell m t = dce
   rw [e t, e t']
   exact floor_div_pow_eq h _
 
-theorem gcell_mono {θ ℓ v v' : ℝ} (hℓ : 0 < ℓ) (h : gcell θ ℓ v = gcell θ ℓ v') (p : ℕ) :
+theorem gcell_mono {θ ℓ v v' : ℝ} (_hℓ : 0 < ℓ) (h : gcell θ ℓ v = gcell θ ℓ v') (p : ℕ) :
     gcell θ (2 ^ p * ℓ) v = gcell θ (2 ^ p * ℓ) v' := by
   unfold gcell at *
   have e : ∀ v : ℝ, (v - θ) / (2 ^ p * ℓ) = (v - θ) / ℓ / 2 ^ p := by

@@ -147,7 +147,7 @@ theorem leftP_pos_iff (i : ℕ) (ω : Ω) :
   constructor
   · intro h
     by_contra hne
-    push_neg at hne
+    push Not at hne
     have he : T.leftSet P i ω = ∅ := by
       unfold leftSet; rw [filter_eq_empty_iff]; exact hne
     unfold leftP at h; rw [he] at h; simp [mass] at h
@@ -166,7 +166,7 @@ theorem leftP_lt_one_iff (i : ℕ) (ω : Ω) :
   constructor
   · intro h
     by_contra hne
-    push_neg at hne
+    push Not at hne
     have he : ((T.cellP P i ω).filter fun ω' => ¬ T.IsLeft i ω') = ∅ := by
       rw [filter_eq_empty_iff]; intro x hx; simpa using hne x hx
     rw [he] at h; simp [mass] at h
@@ -297,7 +297,7 @@ theorem exists_heavy_fine (j r : ℕ) (c : ℤ) (G : Finset Ω)
   obtain ⟨v, hvS, hv⟩ : ∃ v ∈ S,
       T.mass G ≤ 2 ^ r * T.mass (G.filter fun ω => T.key (j + 1 + r) ω = v) := by
     by_contra hne
-    push_neg at hne
+    push Not at hne
     have hne' : S.Nonempty := ⟨c * D, by rw [hS, mem_Ico]; constructor <;> linarith⟩
     have := sum_lt_sum_of_nonempty hne' hne
     rw [← mul_sum, hsum, sum_const, nsmul_eq_mul, hcard] at this
@@ -321,7 +321,7 @@ theorem left_far_bound {κ : ℝ} {i : ℕ} {ω : Ω} (hl : T.IsLeft i ω) (hn :
   rw [pow_succ] at h1
   have h2 : x ω * 2 ^ i < (T.key i ω : ℝ) + 1 / 2 := by linarith
   unfold Near at hn
-  push_neg at hn
+  push Not at hn
   rw [abs_of_neg (by linarith)] at hn
   linarith
 
@@ -334,7 +334,7 @@ theorem right_far_bound {κ : ℝ} {i : ℕ} {ω : Ω} (hl : ¬ T.IsLeft i ω)
   rw [pow_succ] at h1
   have h2 : (T.key i ω : ℝ) + 1 / 2 ≤ x ω * 2 ^ i := by linarith
   unfold Near at hn
-  push_neg at hn
+  push Not at hn
   rw [abs_of_nonneg (by linarith)] at hn
   linarith
 
@@ -486,7 +486,7 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
       apply div_le_div_of_nonneg_right _ hlog2.le
       apply binEntropy_le_of_out hα1.le hα1' (T.leftP_nonneg P i ω₀) (T.leftP_le_one P i ω₀)
       by_contra hc
-      push_neg at hc
+      push Not at hc
       exact hq.2 ⟨hc.1, hc.2⟩
     · have : ∀ ω, (∑ i ∈ range (τ ω), if lam0 ≤ T.sb i ω ∧
           ¬ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1) then hα else 0) ≤
@@ -497,8 +497,8 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
             ≤ ∑ i ∈ range (τ ω), hα * (if lam0 ≤ T.sb i ω then (1 : ℝ) else 0) := by
               apply sum_le_sum; intro i _
               by_cases h1 : lam0 ≤ T.sb i ω ∧ ¬ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1)
-              · rw [if_pos h1, if_pos h1.1, mul_one]
-              · rw [if_neg h1]
+              · rw [ite_eq_left h1, ite_eq_left h1.1, mul_one]
+              · rw [ite_eq_right h1]
                 split_ifs
                 · rw [mul_one]; exact hhα0
                 · rw [mul_zero]
@@ -566,7 +566,7 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
     · have h' : ¬ T.sb i ω < lam0 := not_lt.mpr h
       by_cases hb : α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1
       · simp [h, h', hb]
-      · simp only [h', h, hb, true_and, not_false_eq_true, if_true, if_false]; ring
+      · simp only [h', h, hb, true_and, not_false_eq_true, ite_true, ite_false]; ring
   have P3 : ∀ ω, (∑ i ∈ range (τ ω),
       if lam0 ≤ T.sb i ω ∧ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1) ∧
         α1 / 2 ≤ T.nearMass P x κ i ω then 2 / α1 * (if T.Near x κ i ω then 1 else 0)
@@ -578,15 +578,15 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
     have hk : 0 ≤ 2 / (α1 * c1) := by positivity
     by_cases hq : lam0 ≤ T.sb i ω ∧ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1) ∧
         α1 / 2 ≤ T.nearMass P x κ i ω
-    · rw [if_pos hq]
+    · rw [ite_eq_left hq]
       by_cases hn : T.Near x κ i ω
-      · rw [if_pos hn, if_pos hn, mul_one]
+      · rw [ite_eq_left hn, ite_eq_left hn, mul_one]
         have hi := T.infoP_ge_of_bal P hq.2.1.1 hq.2.1.2
         have e : 2 / α1 = 2 / (α1 * c1) * c1 := by field_simp
         rw [e]
         exact mul_le_mul_of_nonneg_left hi hk
-      · rw [if_neg hn, if_neg hn]; simp
-    · rw [if_neg hq]
+      · rw [ite_eq_right hn, ite_eq_right hn]; simp
+    · rw [ite_eq_right hq]
       apply mul_nonneg hk
       split_ifs
       · exact T.infoP_nonneg P i ω
@@ -601,20 +601,20 @@ theorem good_positions (x : Ω → ℝ) (hkey : ∀ i ω, T.key i ω = ⌊x ω *
     rw [← sum_add_distrib]
     refine sum_le_sum fun i _ => ?_
     by_cases hq : lam0 ≤ T.sb i ω ∧ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1)
-    · rw [if_pos hq]
+    · rw [ite_eq_left hq]
       by_cases hn : α1 / 2 ≤ T.nearMass P x κ i ω
       · have hq3 : lam0 ≤ T.sb i ω ∧ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1) ∧
             α1 / 2 ≤ T.nearMass P x κ i ω := ⟨hq.1, hq.2, hn⟩
-        rw [if_pos hq3]
+        rw [ite_eq_left hq3]
         have : (0 : ℝ) ≤ if T.GoodAt P lam0 (α1 / 2 ^ (r + 1)) κ r i ω then 1 else 0 := by
           split_ifs <;> norm_num
         linarith
       · have hg := T.goodAt_of_bal P x hkey hq.1 hq.2.1 hq.2.2 (not_le.mp hn) hα1 hκr
-        rw [if_pos hg]
+        rw [ite_eq_left hg]
         have : (0 : ℝ) ≤ if lam0 ≤ T.sb i ω ∧ (α1 ≤ T.leftP P i ω ∧ T.leftP P i ω ≤ 1 - α1) ∧
           α1 / 2 ≤ T.nearMass P x κ i ω then 1 else 0 := by split_ifs <;> norm_num
         linarith
-    · rw [if_neg hq]
+    · rw [ite_eq_right hq]
       apply add_nonneg <;> (split_ifs <;> norm_num)
 
   have e1 := congrArg T.E (funext P1)

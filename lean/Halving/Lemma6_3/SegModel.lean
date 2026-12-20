@@ -120,7 +120,7 @@ theorem liftR_hAt {f : ℕ → Ω → ℝ} (hf : MeasR M f) (l : ℕ) (ω : Ω) 
     liftR f l (hAt M l ω) = f l ω := by
   have hn : (hAt M l ω).Nonempty := ⟨ω, (mem_hAt M).2 rfl⟩
   unfold liftR
-  rw [dif_pos hn]
+  rw [dite_eq_left hn]
   exact hf l _ _ ((mem_hAt M).1 hn.choose_spec)
 
 variable {q Cq Cv C8 : ℝ} (R : M.RData q Cq Cv C8)
@@ -133,13 +133,13 @@ def rJ (l : ℕ) (h : Finset Ω) (j : Finset Ω) : ℝ :=
 theorem rI_hAt (l : ℕ) (ω : Ω) : rI R l (hAt M l ω) = R.rr (3 * l) ω := by
   have hn : (hAt M l ω).Nonempty := ⟨ω, (mem_hAt M).2 rfl⟩
   unfold rI
-  rw [dif_pos hn]
+  rw [dite_eq_left hn]
   exact R.meas _ _ _ ((mem_hAt M).1 hn.choose_spec)
 
 theorem rJ_jAt (l : ℕ) (h : Finset Ω) (ω : Ω) : rJ R l h (jAt M l ω) = R.rr (3 * l + 1) ω := by
   have hn : (jAt M l ω).Nonempty := ⟨ω, (mem_jAt M).2 rfl⟩
   unfold rJ
-  rw [dif_pos hn]
+  rw [dite_eq_left hn]
   exact R.meas _ _ _ ((mem_jAt M).1 hn.choose_spec)
 
 theorem rI_pos (l : ℕ) (h : Finset Ω) : 0 < rI R l h := by
@@ -205,7 +205,7 @@ theorem h_eq5_1_of_rdata (hq : 0 < q) (l : ℕ) (h : Finset Ω) (hpos : 0 < PH M
   have hrep_mem : ∀ j ∈ Img, rep j ∈ H ∧ jAt M l (rep j) = j := by
     intro j hj
     have hj' := hrep j hj
-    simp only [rep, dif_pos hj']
+    simp only [rep, dite_eq_left hj']
     exact hj'.choose_spec
   have hinj : Set.InjOn rep Img := by
     intro j1 h1 j2 h2 he
@@ -300,8 +300,8 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     refine le_trans (le_of_eq (sum_congr rfl fun l _ => ?_)) (hnext ω)
     have e : Oc' l (F l ω) ↔ Oc l ω := liftP_hAt hOmeas l ω
     by_cases h1 : Oc l ω ∧ M.al l ω < ctK / 3
-    · rw [if_pos ⟨e.2 h1.1, h1.2⟩, if_pos h1]
-    · rw [if_neg (fun h => h1 ⟨e.1 h.1, h.2⟩), if_neg h1]
+    · rw [ite_eq_left ⟨e.2 h1.1, h1.2⟩, ite_eq_left h1]
+    · rw [ite_eq_right (fun h => h1 ⟨e.1 h.1, h.2⟩), ite_eq_right h1]
   have h10 : ∀ l < Lm, ∀ h, 0 < PH M.μ F l h → 0 < rI R l h ∧ (∀ j, 0 ≤ rJ R l h j) ∧
       (∀ j, 0 < cpr M.μ F J l h j → 0 < rJ R l h j) ∧
       ∑ j with 0 < cpr M.μ F J l h j, rJ R l h j ^ q ≤ Cq * rI R l h ^ q :=
@@ -315,8 +315,8 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     have : (F l ω' = F l ω) ↔ ω' ∈ hAt M l ω := by
       rw [hF, hAt_eq_iff, mem_hAt]
     by_cases h : ω' ∈ hAt M l ω
-    · rw [if_pos (this.2 h), if_pos h]
-    · rw [if_neg (fun h' => h (this.1 h')), if_neg h]
+    · rw [ite_eq_left (this.2 h), ite_eq_left h]
+    · rw [ite_eq_right (fun h' => h (this.1 h')), ite_eq_right h]
   have hgood2 : ∀ l < Lm, ∀ h, 0 < PH M.μ F l h → good' l h →
       DispAt M.μ F α (fun l h => C * Dl' l h / 2) l h := by
     intro l hl h hpos hg

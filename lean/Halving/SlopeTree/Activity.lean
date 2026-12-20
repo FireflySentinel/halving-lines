@@ -174,7 +174,7 @@ theorem actF_h_eq2_1 {q : ℝ} (hq : 1 / dExp < q) (κ : Type) (s : Finset κ) (
   have hd0 : 0 < dExp := lt_of_lt_of_le (by norm_num) half_le_dExp
   have hq1 : 1 ≤ 1 / dExp := by rw [le_div_iff₀ hd0]; linarith [dExp_le_one]
   have hq0 : 0 < q := by linarith
-  have eCA : CA_eq2_1 q = Classical.choose (prop_eq2_1_dExp q hq) := dif_pos hq
+  have eCA : CA_eq2_1 q = Classical.choose (prop_eq2_1_dExp q hq) := dite_eq_left hq
   obtain ⟨hC0, hP⟩ := Classical.choose_spec (prop_eq2_1_dExp q hq)
   rw [eCA]
   set C := Classical.choose (prop_eq2_1_dExp q hq)
@@ -207,7 +207,7 @@ theorem actF_h_eq2_1 {q : ℝ} (hq : 1 / dExp < q) (κ : Type) (s : Finset κ) (
       blk i = ((St F (J i).1 (J i).2).min' h, (St F (J i).1 (J i).2).max' h) := by
     intro i hi
     have h := (mem_filter.1 hi).2
-    exact ⟨h, by simp only [blk, dif_pos h]⟩
+    exact ⟨h, by simp only [blk, dite_eq_left h]⟩
   have hblk_in : ∀ i ∈ s', a ≤ (blk i).1 ∧ (blk i).1 ≤ (blk i).2 ∧ (blk i).2 ≤ b := by
     intro i hi
     obtain ⟨h, hb⟩ := hblk i hi

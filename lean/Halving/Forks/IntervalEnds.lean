@@ -27,7 +27,7 @@ end FlagConfig
 theorem inDyadicRange_pos {s₀ : ℝ} {i : ℤ} {x : ℝ} :
     inDyadicRange s₀ true i x ↔ s₀ + 2 ^ i ≤ x ∧ x < s₀ + 2 ^ (i + 1) := by
   unfold inDyadicRange
-  simp only [if_true]
+  simp only [ite_true]
   have h0 : (0 : ℝ) < 2 ^ i := by positivity
   constructor
   · rintro ⟨h1, h2, h3⟩
@@ -40,7 +40,7 @@ theorem inDyadicRange_pos {s₀ : ℝ} {i : ℤ} {x : ℝ} :
 theorem inDyadicRange_neg {s₀ : ℝ} {i : ℤ} {x : ℝ} :
     inDyadicRange s₀ false i x ↔ s₀ - 2 ^ (i + 1) < x ∧ x ≤ s₀ - 2 ^ i := by
   unfold inDyadicRange
-  simp only [Bool.false_eq_true, if_false]
+  simp only [Bool.false_eq_true, ite_false]
   have h0 : (0 : ℝ) < 2 ^ i := by positivity
   constructor
   · rintro ⟨h1, h2, h3⟩

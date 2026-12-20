@@ -38,7 +38,7 @@ theorem Bflag_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {nd Jt : ℕ} (hnd : nd �
       (Boundary.cell (gshift π l (π.hist l g)) i (zN π l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g))) :=
     fun i => hm i x
   by_cases hc : (2 : ℝ) ^ (-π.Dsc l g) ≤ T.mass j x ∧ Lemma6_1.nearMid π l g j
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     have hnear : Boundary.NearBdry (2 / π.A) (gshift π l (π.hist l g)) j
         (zN π l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g)) := by
       apply nearBdry_of_ycell π l _ _ _ j (π.P g) (π.rootW_pos hg) (π.rootH_pos hg)
@@ -50,14 +50,14 @@ theorem Bflag_le_bnd (π : Proc N Φ C) (hH : π.Hyp) {nd Jt : ℕ} (hnd : nd �
     have hgs : gshift π l (π.hist l g) =
         nshift (π.J + 1) (svec ((π.θ l (π.hist l g)).1, (π.θ l (π.hist l g)).2.1)) := rfl
     unfold Boundary.countedTrunc
-    rw [← hgs, ← hmj j, if_pos ⟨hc.1, hnear⟩]
+    rw [← hgs, ← hmj j, ite_eq_left ⟨hc.1, hnear⟩]
     unfold Boundary.truncInfo
     rw [← hmj j, ← hmj (j + 1)]
     by_cases h0 : T.mass (j + 1) x = 0
-    · rw [if_pos h0, h0, zero_div, Real.logb_zero, neg_zero]
+    · rw [ite_eq_left h0, h0, zero_div, Real.logb_zero, neg_zero]
       exact min_le_right _ _
-    · rw [if_neg h0, ← Real.logb_inv, inv_div]
-  · rw [if_neg hc]
+    · rw [ite_eq_right h0, ← Real.logb_inv, inv_div]
+  · rw [ite_eq_right hc]
     exact hnn j
 
 variable (I : Input N Φ C) (Pa : Params) {m : ℕ} (κs : Fin m → ℝ) (Jt L : ℕ) [NeZero L]
@@ -77,9 +77,9 @@ theorem hbd_L61 (hδ : 0 < Pa.δK) (hR : 1 ≤ Pa.nR) (hC : 0 ≤ Pa.Cc) (hJt : 
   unfold Lemma6_1.Ebdry
   refine Packing.Ex_mono _ fun g => sum_le_sum fun l _ => ?_
   by_cases hs : (choiceFam I Pa L ω).selected l g
-  · rw [if_pos hs, if_pos hs, hκ]
+  · rw [ite_eq_left hs, ite_eq_left hs, hκ]
     exact Bflag_le_bnd (choiceFam I Pa L ω) (hH ω) hnd l g hδ hC
-  · rw [if_neg hs, if_neg hs]
+  · rw [ite_eq_right hs, ite_eq_right hs]
 
 end Choices
 end Halving

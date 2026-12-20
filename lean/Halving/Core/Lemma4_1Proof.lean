@@ -303,7 +303,7 @@ lemma Gv_eq_of_no_D {S : Finset (Bool × ℕ)} {sgb sgc : ℕ → ℝ} {v v' : �
   rcases lt_or_ge 0 v with hvpos | hvnp
   · have hv'pos : 0 < v' := lt_of_lt_of_le hvpos hvv
     unfold Gv
-    rw [if_neg hvpos.ne', if_neg hv'pos.ne']
+    rw [ite_eq_right hvpos.ne', ite_eq_right hv'pos.ne']
     have hsg : sgv sgb sgc v = sgv sgb sgc v' := by
       funext a; unfold sgv; simp [hvpos, hv'pos]
     rw [hsg, abs_of_pos hvpos, abs_of_pos hv'pos]
@@ -324,10 +324,10 @@ lemma Gv_eq_of_no_D {S : Finset (Bool × ℕ)} {sgb sgc : ℕ → ℝ} {v v' : �
         have hle : (2:ℝ)^(Lb j - Lc l) ≤ 2^(Int.log 2 v') := two_zpow_le_iff.2 (by omega)
         linarith
   · have hv'neg : v' < 0 := by
-      by_contra h; push_neg at h; exact h0 ⟨hvnp, h⟩
+      by_contra h; push Not at h; exact h0 ⟨hvnp, h⟩
     have hvneg : v < 0 := lt_of_le_of_lt hvv hv'neg
     unfold Gv
-    rw [if_neg hvneg.ne, if_neg hv'neg.ne]
+    rw [ite_eq_right hvneg.ne, ite_eq_right hv'neg.ne]
     have hsg : sgv sgb sgc v = sgv sgb sgc v' := by
       funext a; unfold sgv; simp [not_lt.2 hvneg.le, not_lt.2 hv'neg.le]
     rw [hsg, abs_of_neg hvneg, abs_of_neg hv'neg]
@@ -363,7 +363,7 @@ lemma Gv_osc (S : Finset (Bool × ℕ)) {sgb sgc : ℕ → ℝ} (hsgb : ∀ j, |
       rw [abs_le] at *; constructor <;> linarith
     · have := hb y; have := hb z
       rw [abs_le] at *; constructor <;> linarith
-  · push_neg at hc
+  · push Not at hc
     by_cases hxz : x = z
     · subst hxz
       have : y = x := by rcases hy with h | h <;> linarith [h.1, h.2]
@@ -457,7 +457,7 @@ lemma sum_oscW_le (n : ℕ) (w : ℕ → ℝ)
       have : (1:ℝ) ≤ ∑ d ∈ D, (if w t ≠ w (t+1) ∧ min (w t) (w (t+1)) ≤ d ∧
           d ≤ max (w t) (w (t+1)) then (1:ℝ) else 0) := by
         calc (1:ℝ) = (if w t ≠ w (t+1) ∧ min (w t) (w (t+1)) ≤ d ∧
-              d ≤ max (w t) (w (t+1)) then (1:ℝ) else 0) := by rw [if_pos ⟨hne, h1, h2⟩]
+              d ≤ max (w t) (w (t+1)) then (1:ℝ) else 0) := by rw [ite_eq_left ⟨hne, h1, h2⟩]
           _ ≤ _ := single_le_sum (f := fun d => (if w t ≠ w (t+1) ∧ min (w t) (w (t+1)) ≤ d ∧
               d ≤ max (w t) (w (t+1)) then (1:ℝ) else 0)) (fun _ _ => by split_ifs <;> norm_num) hd
       linarith
@@ -536,7 +536,7 @@ lemma card_le_of_chain (g : ℤ → ℝ) (hg : ∀ j j', j ≤ j' → g j' ≤ g
     (hK : r ^ K * W < θ) (J : Finset ℤ)
     (hJs : ∀ j ∈ J, θ ≤ g (j-1) ∧ g j ≤ r * g (j-1)) : J.card ≤ K := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hJ : J.Nonempty := card_pos.1 (by omega)
   have h1 := chain_bound g hg W hW r hr θ J hJ hJs
   have h2 : r ^ (J.card - 1) ≤ r ^ K := pow_le_pow_of_le_one hr hr1 (by omega)
@@ -603,10 +603,10 @@ lemma btw_tri {a b c u : ℝ} (h : Btw a c u) : Btw a b u ∨ Btw b c u := by
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · by_cases hb : b ≤ u
     · exact Or.inr (Or.inl ⟨hb, h2⟩)
-    · push_neg at hb; exact Or.inl (Or.inl ⟨h1, hb⟩)
+    · push Not at hb; exact Or.inl (Or.inl ⟨h1, hb⟩)
   · by_cases hb : b ≤ u
     · exact Or.inl (Or.inr ⟨hb, h2⟩)
-    · push_neg at hb; exact Or.inr (Or.inr ⟨h1, hb⟩)
+    · push Not at hb; exact Or.inr (Or.inr ⟨h1, hb⟩)
 
 variable (μ : ι → ℝ) (H : Finset ι) (p : ι → ℝ)
 
@@ -626,7 +626,7 @@ lemma nxt_spec {u : ℝ} (hu : u ∈ Cuts H p) :
     obtain ⟨-, w, hw, huw⟩ := mem_filter.1 hu
     exact ⟨w, mem_filter.2 ⟨hw, huw⟩⟩
   have hmem := min'_mem _ hne
-  rw [nxt, dif_pos hne]
+  rw [nxt, dite_eq_left hne]
   exact ⟨(mem_filter.1 hmem).1, (mem_filter.1 hmem).2,
     fun w hw huw => min'_le _ _ (mem_filter.2 ⟨hw, huw⟩)⟩
 
@@ -681,7 +681,7 @@ lemma rank_inj {u u' : ℝ} (hu : u ∈ Cuts H p) (hu' : u' ∈ Cuts H p)
   · exact absurd h (ne_of_lt (rank_lt_of_bef H p hu h1))
   · exact absurd h (ne_of_gt (rank_lt_of_bef H p hu' h1))
 
-lemma gap_anti_rank {u u' : ℝ} (hu : u ∈ Cuts H p) (hu' : u' ∈ Cuts H p)
+lemma gap_anti_rank {u u' : ℝ} (_hu : u ∈ Cuts H p) (hu' : u' ∈ Cuts H p)
     (h : rank H p u ≤ rank H p u') : gap H p u' ≤ gap H p u := by
   by_cases he : u = u'
   · rw [he]
@@ -827,7 +827,7 @@ noncomputable def levT (k : ℕ) : ℤ :=
 lemma levT_eq {u : ℝ} (hu : u ∈ Cuts H p) : levT H p (rank H p u) = -Int.log 2 (gap H p u) := by
   have h : ∃ u' ∈ Cuts H p, rank H p u' = rank H p u := ⟨u, hu, rfl⟩
   unfold levT
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   have := rank_inj H p h.choose_spec.1 hu h.choose_spec.2
   rw [this]
 
@@ -851,8 +851,8 @@ theorem sepAt_of_lt {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hpq : p P < p Q) :
   have hb : Btw (p P) (p Q) u := btw_iff.2 (Or.inl ⟨h1, h2⟩)
   refine ⟨u, hu, ⟨fun k hk => clu_eq H p (fun u' hu' hb' => hk.trans (hmin u' hu' hb')),
     clu_disj H p hu hb, ⟨u, hu, rfl⟩, ?_, ?_, ?_⟩, hg1, hg2⟩
-  · unfold lsgT; rw [if_pos ⟨u, hu, rfl, h1⟩]
-  · unfold lsgT; rw [if_neg]
+  · unfold lsgT; rw [ite_eq_left ⟨u, hu, rfl, h1⟩]
+  · unfold lsgT; rw [ite_eq_right]
     rintro ⟨u', hu', hr, hle⟩
     have := rank_inj H p hu' hu hr
     subst this; linarith
@@ -862,15 +862,15 @@ theorem sepAt_of_lt {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hpq : p P < p Q) :
       constructor
       · rintro ⟨u', hu', hr, hle⟩
         refine ⟨u', hu', hr, ?_⟩
-        by_contra hlt; push_neg at hlt
+        by_contra hlt; push Not at hlt
         have := hmin u' hu' (btw_iff.2 (Or.inl ⟨hle, hlt⟩))
         omega
       · rintro ⟨u', hu', hr, hle⟩
         exact ⟨u', hu', hr, by linarith⟩
     unfold lsgT
     by_cases hc : ∃ u' ∈ Cuts H p, rank H p u' = k ∧ p P ≤ u'
-    · rw [if_pos hc, if_pos (e.1 hc)]
-    · rw [if_neg hc, if_neg (fun h => hc (e.2 h))]
+    · rw [ite_eq_left hc, ite_eq_left (e.1 hc)]
+    · rw [ite_eq_right hc, ite_eq_right (fun h => hc (e.2 h))]
 
 noncomputable def gm (R : ι) (k : ℕ) : ℝ := ∑ R' ∈ clu H p R k, μ R'
 
@@ -907,7 +907,7 @@ lemma cut_of_drop (hμ : ∀ i, 0 ≤ μ i) {R : ι} {k : ℕ} (h : gm μ H p R 
   rw [not_subset] at hne
   obtain ⟨R', h1, h2⟩ := hne
   rw [clu, mem_filter] at h1 h2
-  push_neg at h2
+  push Not at h2
   obtain ⟨u, hu, hb, hlt⟩ := h2 h1.1
   exact ⟨u, hu, le_antisymm (by omega) (h1.2 u hu hb)⟩
 
@@ -1031,7 +1031,7 @@ lemma mem_KN {t : ℕ} (ht : t < n) (P : ι) :
 
 lemma sN_lt (hv : T.Valid) {t t' : ℕ} (htt : t < t') (ht' : t' < n) : (sN T) t < (sN T) t' := by
   have ht : t < n := lt_trans htt ht'
-  simp only [sN, dif_pos ht, dif_pos ht']
+  simp only [sN, dite_eq_left ht, dite_eq_left ht']
   exact hv.hs (Fin.mk_lt_mk.2 htt)
 
 lemma sN_le (hv : T.Valid) {t t' : ℕ} (htt : t ≤ t') (ht' : t' < n) : (sN T) t ≤ (sN T) t' := by
@@ -1049,9 +1049,9 @@ lemma edge_geom (hv : T.Valid) {t : ℕ} (ht : t + 1 < n) {P Q : ι} (hP : P ∈
   have hs := sN_lt hv (Nat.lt_succ_self t) ht
   obtain ⟨hP1, hP2⟩ := hP
   obtain ⟨hQ1, hQ2⟩ := hQ
-  push_neg at hP2 hQ2
+  push Not at hP2 hQ2
   have hx : T.x P < T.x Q := by
-    by_contra hc; push_neg at hc
+    by_contra hc; push Not at hc
     nlinarith
   have hdx : 0 < T.x Q - T.x P := by linarith
   refine ⟨hx, ?_, ?_⟩
@@ -1064,7 +1064,7 @@ lemma mass_nonneg (hv : T.Valid) (U : Finset ι) : 0 ≤ T.mass U :=
 lemma mass_LG (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) : (DN T) t = T.mass ((GN T) t) := by
   have h0 : t < n := by omega
   have hK : T.mass ((KN T) t) = T.mass ((KN T) (t+1)) := by
-    simp only [KN, dif_pos h0, dif_pos ht]; exact hr _ _
+    simp only [KN, dite_eq_left h0, dite_eq_left ht]; exact hr _ _
   have e1 := sum_inter_add_sum_sdiff ((KN T) t) ((KN T) (t+1)) T.μ
   have e2 := sum_inter_add_sum_sdiff ((KN T) (t+1)) ((KN T) t) T.μ
   rw [inter_comm] at e2
@@ -1084,7 +1084,7 @@ lemma le_mass_of_mem (hv : T.Valid) {U : Finset ι} {P : ι} (h : P ∈ U) : T.�
 lemma em_sum_Q (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) (P : ι) :
     ∑ Q, (em T) t P Q = if P ∈ (LN T) t then T.μ P else 0 := by
   by_cases hP : P ∈ (LN T) t
-  · rw [if_pos hP]
+  · rw [ite_eq_left hP]
     have e : ∀ Q, (em T) t P Q = if Q ∈ (GN T) t then T.μ P * T.μ Q / (DN T) t else 0 := by
       intro Q; unfold em; simp [hP]
     simp only [e]
@@ -1096,13 +1096,13 @@ lemma em_sum_Q (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) (P :
       have : T.μ P = 0 := le_antisymm (by linarith) (hv.hμ P)
       rw [hD, this]; simp
     · field_simp
-  · rw [if_neg hP]
+  · rw [ite_eq_right hP]
     apply sum_eq_zero; intro Q _; unfold em; simp [hP]
 
 lemma em_sum_P (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) (Q : ι) :
     ∑ P, (em T) t P Q = if Q ∈ (GN T) t then T.μ Q else 0 := by
   by_cases hQ : Q ∈ (GN T) t
-  · rw [if_pos hQ]
+  · rw [ite_eq_left hQ]
     have e : ∀ P, (em T) t P Q = if P ∈ (LN T) t then T.μ P * T.μ Q / (DN T) t else 0 := by
       intro P; unfold em; simp [hQ]
     simp only [e]
@@ -1114,7 +1114,7 @@ lemma em_sum_P (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) (Q :
       have : T.μ Q = 0 := le_antisymm (by linarith) (hv.hμ Q)
       rw [hD, this]; simp
     · field_simp
-  · rw [if_neg hQ]
+  · rw [ite_eq_right hQ]
     apply sum_eq_zero; intro P _; unfold em; simp [hQ]
 
 lemma em_total (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) :
@@ -1128,19 +1128,19 @@ lemma adjDistSum_eq : T.adjDistSum = ∑ t ∈ range (n-1), (DN T) t := by
       (fun t : ℕ => if t + 1 < n then (DN T) t else 0) t.val := by
     intro t
     by_cases h : t.val + 1 < n
-    · simp only [dif_pos h, if_pos h]
+    · simp only [dite_eq_left h, ite_eq_left h]
       unfold DN LN KN TSys.dist
-      rw [dif_pos t.isLt, dif_pos h]
-    · simp only [dif_neg h, if_neg h]
+      rw [dite_eq_left t.isLt, dite_eq_left h]
+    · simp only [dite_eq_right h, ite_eq_right h]
   rw [Fintype.sum_congr _ _ e, Fin.sum_univ_eq_sum_range (fun t : ℕ => if t + 1 < n then (DN T) t else 0) n]
   rcases n with _ | m
   · simp
   · rw [sum_range_succ]
-    simp only [show ¬ (m + 1 < m + 1) from lt_irrefl _, if_false, add_zero,
+    simp only [show ¬ (m + 1 < m + 1) from lt_irrefl _, ite_false, add_zero,
       Nat.add_sub_cancel]
     apply sum_congr rfl; intro t ht
     rw [mem_range] at ht
-    rw [if_pos (by omega)]
+    rw [ite_eq_left (by omega)]
 
 lemma DN_le_mass (hv : T.Valid) (t : ℕ) : (DN T) t ≤ T.mass univ :=
   sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun i _ _ => hv.hμ i)
@@ -1169,7 +1169,7 @@ lemma potential (hv : T.Valid) (hr : T.FixedRank) (f : ι → ℝ → ℝ) (hf :
         apply mul_le_mul_of_nonneg_left _ (em_nonneg hv t P Q)
         rw [abs_le] at hQ hP
         linarith [hQ.2, hP.1]
-      · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+      · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
         rw [this]; simp
     calc ∑ P, ∑ Q, em T t P Q * (f Q (sstar T P Q) - f P (sstar T P Q))
         ≤ ∑ P, ∑ Q, (em T t P Q * (f Q (sN T (t+1)) + ω Q t) +
@@ -1198,7 +1198,7 @@ lemma potential (hv : T.Valid) (hr : T.FixedRank) (f : ι → ℝ → ℝ) (hf :
           rw [abs_le] at hd
           simp only [GN, LN, mem_sdiff]
           by_cases h1 : R ∈ KN T t <;> by_cases h2 : R ∈ KN T (t+1) <;> simp only [h1, h2,
-            true_and, and_true, not_true, not_false_eq_true, and_false, if_true, if_false,
+            and_true, not_true, not_false_eq_true, and_false, ite_true, ite_false,
             zero_mul, zero_add, add_zero, sub_zero, zero_sub]
           · nlinarith [mul_nonneg hμ (show 0 ≤ f R (sN T (t+1)) - f R (sN T t) + ω R t by linarith)]
           · nlinarith
@@ -1235,7 +1235,8 @@ lemma part_le (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) (R : 
     intro P Q
     have hle : (if (P = R ∨ Q = R) ∧ X P Q then (1:ℝ) else 0) ≤
         (if P = R then 1 else 0) + (if Q = R then 1 else 0) := by
-      split_ifs <;> (try norm_num) <;> tauto
+      split_ifs <;> norm_num
+      all_goals tauto
     rw [← mul_add]; exact mul_le_mul_of_nonneg_left hle (em_nonneg hv t P Q)
   have e1 : ∑ P, ∑ Q, em T t P Q * (if P = R then 1 else 0) = ∑ Q, em T t R Q := by
     rw [sum_comm]; apply sum_congr rfl; intro Q _; simp [mul_ite]
@@ -1257,7 +1258,7 @@ lemma part_le (hv : T.Valid) (hr : T.FixedRank) {t : ℕ} (ht : t + 1 < n) (R : 
           simp [hL, hG]
         · by_cases hG : R ∈ GN T t <;> simp [hL, hG, hμ]
 
-lemma sum_zero_of_meets (hv : T.Valid) {t : ℕ} (Y : ι → ι → Prop) [∀ P Q, Decidable (Y P Q)]
+lemma sum_zero_of_meets (_hv : T.Valid) {t : ℕ} (Y : ι → ι → Prop) [∀ P Q, Decidable (Y P Q)]
     (Z : Prop)
     (h : ∀ P Q, P ∈ LN T t → Q ∈ GN T t → Y P Q → Z) (hZ : ¬ Z) :
     ∑ P, ∑ Q, em T t P Q * (if Y P Q then 1 else 0) = 0 := by
@@ -1265,7 +1266,7 @@ lemma sum_zero_of_meets (hv : T.Valid) {t : ℕ} (Y : ι → ι → Prop) [∀ P
   by_cases hPQ : P ∈ LN T t ∧ Q ∈ GN T t
   · have : ¬ Y P Q := fun hy => hZ (h P Q hPQ.1 hPQ.2 hy)
     simp [this]
-  · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+  · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
     simp [this]
 
 lemma light_bound (hv : T.Valid) (hr : T.FixedRank) (H : Finset ι) :
@@ -1288,7 +1289,7 @@ lemma light_bound (hv : T.Valid) (hr : T.FixedRank) (H : Finset ι) :
           have hnn : ∀ R ∈ univ \ H, (0:ℝ) ≤ (if P = R ∨ Q = R then 1 else 0) :=
             fun _ _ => by split_ifs <;> norm_num
           by_cases h : P ∉ H ∨ Q ∉ H
-          · rw [if_pos h]
+          · rw [ite_eq_left h]
             rcases h with h | h
             · calc (1:ℝ) = (if P = P ∨ Q = P then 1 else 0) := by simp
                 _ ≤ ∑ R ∈ univ \ H, (if P = R ∨ Q = R then (1:ℝ) else 0) :=
@@ -1298,7 +1299,7 @@ lemma light_bound (hv : T.Valid) (hr : T.FixedRank) (H : Finset ι) :
                 _ ≤ ∑ R ∈ univ \ H, (if P = R ∨ Q = R then (1:ℝ) else 0) :=
                   single_le_sum (f := fun R => if P = R ∨ Q = R then (1:ℝ) else 0) hnn
                     (by simp [h])
-          · rw [if_neg h]; exact sum_nonneg hnn
+          · rw [ite_eq_right h]; exact sum_nonneg hnn
       _ = ∑ P, ∑ R ∈ univ \ H, ∑ Q, em T t P Q * (if P = R ∨ Q = R then 1 else 0) :=
           sum_congr rfl (fun P _ => sum_comm)
       _ = ∑ R ∈ univ \ H, ∑ P, ∑ Q, em T t P Q * (if P = R ∨ Q = R then 1 else 0) := sum_comm
@@ -1344,13 +1345,13 @@ lemma card_lset_le (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
     (lset μ H b c τ N R).card ≤ 2 * K := by
   by_cases hR : R ∈ H
   swap
-  · unfold lset; rw [if_neg hR]; simp
+  · unfold lset; rw [ite_eq_right hR]; simp
   have hsplit := card_filter_add_card_filter_not (s := lset μ H b c τ N R) (fun a => a.1 = false)
   have h1 : ((lset μ H b c τ N R).filter (fun a => a.1 = false)).card ≤ K := by
     have hinj : Set.InjOn Prod.snd
         (((lset μ H b c τ N R).filter (fun a => a.1 = false)) : Set (Bool × ℕ)) := by
       intro a ha a' ha' h
-      simp only [coe_filter, Set.mem_setOf_eq] at ha ha'
+      simp only [coe_filter, Set.mem_ofPred_eq] at ha ha'
       exact Prod.ext (ha.2.trans ha'.2.symm) h
     rw [← card_image_of_injOn hinj]
     apply card_digT_le μ H b hμ hτ0 hτ1 K hK hR (hθH R hR)
@@ -1367,7 +1368,7 @@ lemma card_lset_le (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
     have hinj : Set.InjOn Prod.snd
         (((lset μ H b c τ N R).filter (fun a => ¬ a.1 = false)) : Set (Bool × ℕ)) := by
       intro a ha a' ha' h
-      simp only [coe_filter, Set.mem_setOf_eq, Bool.not_eq_false] at ha ha'
+      simp only [coe_filter, Set.mem_ofPred_eq, Bool.not_eq_false] at ha ha'
       exact Prod.ext (ha.2.trans ha'.2.symm) h
     rw [← card_image_of_injOn hinj]
     apply card_digT_le μ H c hμ hτ0 hτ1 K hK hR (hθH R hR)
@@ -1414,9 +1415,9 @@ lemma gap_finish (P Q : ι) (vs : ℝ) (hvs : vs ≠ 0) (rb rc : ℕ)
       sgv (lsgT H b P) (lsgT H c P) vs a = sgv (lsgT H b Q) (lsgT H c Q) vs a := by
     rintro ⟨_ | _, x⟩ h
     · simp only [true_and, Bool.false_eq_true, false_and, or_false] at h
-      simp only [sgv, Bool.false_eq_true, if_false, (hcb x h).2]
+      simp only [sgv, Bool.false_eq_true, ite_false, (hcb x h).2]
     · simp only [Bool.true_eq_false, false_and, true_and, false_or] at h
-      simp only [sgv, if_true, (hcc x h).2]
+      simp only [sgv, ite_true, (hcc x h).2]
   have hpre : SP.filter (fun a => rk Lb Lc i a < rk Lb Lc i aP) =
       SQ.filter (fun a => rk Lb Lc i a < rk Lb Lc i aQ) := by
     ext a
@@ -1443,14 +1444,14 @@ lemma gap_finish (P Q : ι) (vs : ℝ) (hvs : vs ≠ 0) (rb rc : ℕ)
   have hle : (1/4:ℝ) ^ SP.card ≤ (1/4:ℝ) ^ (lpos Lb Lc SP i aP) :=
     pow_le_pow_of_le_one (by norm_num) (by norm_num) (lpos_le_card Lb Lc haP)
   unfold GR Gv
-  rw [if_neg hvs, if_neg hvs]
+  rw [ite_eq_right hvs, ite_eq_right hvs]
   linarith
 
 lemma lex_mono_iff {L : ℕ → ℤ} {k k' : ℕ} (hmono : k ≤ k' → L k ≤ L k')
     (hmono' : k' ≤ k → L k' ≤ L k) : (L k < L k' ∨ (L k = L k' ∧ k < k')) ↔ k < k' := by
   constructor
   · rintro (h | ⟨_, h2⟩)
-    · by_contra hc; push_neg at hc; have := hmono' hc; omega
+    · by_contra hc; push Not at hc; have := hmono' hc; omega
     · exact h2
   · intro h
     rcases (hmono h.le).lt_or_eq with h1 | h1
@@ -1473,13 +1474,13 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
       (if 0 < vs then lsgT H c Q rc else -lsgT H c Q rc) = 1 ∧
       ∀ k < rc, lsgT H c P k = lsgT H c Q k := by
     by_cases hv : 0 < vs
-    · rw [if_pos hv] at hsc
+    · rw [ite_eq_left hv] at hsc
       obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hsc
-      simp only [if_pos hv]
+      simp only [ite_eq_left hv]
       exact ⟨h1, h2, h3, h4, h5, h6⟩
-    · rw [if_neg hv] at hsc
+    · rw [ite_eq_right hv] at hsc
       obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hsc
-      simp only [if_neg hv]
+      simp only [ite_eq_right hv]
       refine ⟨fun k hk => (h1 k hk).symm, h2.symm, h3, by rw [h5], by rw [h4]; norm_num,
         fun k hk => (h6 k hk).symm⟩
   obtain ⟨hclub, hdisjb, hcutb, hsPb, hsQb, hcomb⟩ := hsb
@@ -1536,23 +1537,23 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
   · have hnPc : ¬ sigT μ H c τ P rc := fun h => hnb P (Or.inl rfl) rb rc hPb h (abs_le.2 hkey)
     have hQc : sigT μ H c τ Q rc := by
       by_contra hQc
-      unfold sigT at hnPc hQc; push_neg at hnPc hQc
+      unfold sigT at hnPc hQc; push Not at hnPc hQc
       rw [ec] at hQc
       nlinarith
     have hnQb : ¬ sigT μ H b τ Q rb := fun h => hnb Q (Or.inr rfl) rb rc h hQc (abs_le.2 hkey)
     have hdPb : digT μ H b τ P rb := by
-      unfold sigT at hnQb; push_neg at hnQb; rw [eb] at hnQb
+      unfold sigT at hnQb; push Not at hnQb; rw [eb] at hnQb
       unfold digT; nlinarith
     have hdQc : digT μ H c τ Q rc := by
-      unfold sigT at hnPc; push_neg at hnPc
+      unfold sigT at hnPc; push Not at hnPc
       unfold digT; rw [ec]; nlinarith
     have haP : (false, rb) ∈ lset μ H b c τ N P :=
       (mem_lset_f μ H b c τ N P rb).2 ⟨hP, rkN b rb hcutb, hdPb⟩
     have haQ : (true, rc) ∈ lset μ H b c τ N Q :=
       (mem_lset_t μ H b c τ N Q rc).2 ⟨hQ, rkN c rc hcutc, hdQc⟩
     apply gap_finish μ H b c τ N P Q vs hvs rb rc comb comc (false, rb) (true, rc) haP haQ
-    · simp only [sgv, Bool.false_eq_true, if_false]; exact hsPb
-    · simp only [sgv, if_true]; exact hsQc
+    · simp only [sgv, Bool.false_eq_true, ite_false]; exact hsPb
+    · simp only [sgv, ite_true]; exact hsQc
     · rintro ⟨_ | _, k⟩ ha
       · have hck := cutP b k (sigb P k ha)
         rw [ffb k rb hck hcutb]; simp
@@ -1562,13 +1563,13 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
         simp only [Bool.true_eq_false, false_and, true_and, false_or]
         constructor
         · intro h
-          by_contra hk; push_neg at hk
+          by_contra hk; push Not at hk
           rcases hk.lt_or_eq with hlt | heq
           · have hm := monoc rc k hcutc hck hlt.le
             exact hnb P (Or.inl rfl) rb k hPb hsk (abs_le.2 ⟨by omega, by omega⟩)
           · exact hnPc (by rw [heq]; exact hsk)
         · intro h
-          by_contra hn; push_neg at hn
+          by_contra hn; push Not at hn
           have hm := monoc k rc hck hcutc h.le
           exact hnb P (Or.inl rfl) rb k hPb hsk (abs_le.2 ⟨by omega, by omega⟩)
     · rintro ⟨_ | _, k⟩ ha
@@ -1578,41 +1579,41 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
         simp only [true_and, Bool.false_eq_true, false_and, or_false]
         constructor
         · intro h
-          by_contra hk; push_neg at hk
+          by_contra hk; push Not at hk
           rcases hk.lt_or_eq with hlt | heq
           · have hm := monob rb k hcutb hck hlt.le
             exact hnb Q (Or.inr rfl) k rc hsk hQc (abs_le.2 ⟨by omega, by omega⟩)
           · exact hnQb (by rw [heq]; exact hsk)
         · intro h
-          by_contra hn; push_neg at hn
+          by_contra hn; push Not at hn
           have hm := monob k rb hck hcutb h.le
           exact hnb Q (Or.inr rfl) k rc hsk hQc (abs_le.2 ⟨by omega, by omega⟩)
       · have hck := cutQ c k (sigc Q k ha)
         rw [ttc k rc hck hcutc]; simp
   · have hQb : sigT μ H b τ Q rb := by
       by_contra hQb
-      unfold sigT at hPb hQb; push_neg at hPb hQb
+      unfold sigT at hPb hQb; push Not at hPb hQb
       rw [eb] at hQb
       nlinarith
     have hnQc : ¬ sigT μ H c τ Q rc := fun h => hnb Q (Or.inr rfl) rb rc hQb h (abs_le.2 hkey)
     have hPc : sigT μ H c τ P rc := by
       by_contra hPc
-      unfold sigT at hPc hnQc; push_neg at hPc hnQc
+      unfold sigT at hPc hnQc; push Not at hPc hnQc
       rw [ec] at hnQc
       nlinarith
     have hdQb : digT μ H b τ Q rb := by
-      unfold sigT at hPb; push_neg at hPb
+      unfold sigT at hPb; push Not at hPb
       unfold digT; rw [eb]; nlinarith
     have hdPc : digT μ H c τ P rc := by
-      unfold sigT at hnQc; push_neg at hnQc; rw [ec] at hnQc
+      unfold sigT at hnQc; push Not at hnQc; rw [ec] at hnQc
       unfold digT; nlinarith
     have haP : (true, rc) ∈ lset μ H b c τ N P :=
       (mem_lset_t μ H b c τ N P rc).2 ⟨hP, rkN c rc hcutc, hdPc⟩
     have haQ : (false, rb) ∈ lset μ H b c τ N Q :=
       (mem_lset_f μ H b c τ N Q rb).2 ⟨hQ, rkN b rb hcutb, hdQb⟩
     apply gap_finish μ H b c τ N P Q vs hvs rb rc comb comc (true, rc) (false, rb) haP haQ
-    · simp only [sgv, if_true]; exact hsPc
-    · simp only [sgv, Bool.false_eq_true, if_false]; exact hsQb
+    · simp only [sgv, ite_true]; exact hsPc
+    · simp only [sgv, Bool.false_eq_true, ite_false]; exact hsQb
     · rintro ⟨_ | _, k⟩ ha
       · have hsk := sigb P k ha
         have hck := cutP b k hsk
@@ -1620,13 +1621,13 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
         simp only [true_and, Bool.false_eq_true, false_and, or_false]
         constructor
         · intro h
-          by_contra hk; push_neg at hk
+          by_contra hk; push Not at hk
           rcases hk.lt_or_eq with hlt | heq
           · have hm := monob rb k hcutb hck hlt.le
             exact hnb P (Or.inl rfl) k rc hsk hPc (abs_le.2 ⟨by omega, by omega⟩)
           · exact hPb (by rw [heq]; exact hsk)
         · intro h
-          by_contra hn; push_neg at hn
+          by_contra hn; push Not at hn
           have hm := monob k rb hck hcutb h.le
           exact hnb P (Or.inl rfl) k rc hsk hPc (abs_le.2 ⟨by omega, by omega⟩)
       · have hck := cutP c k (sigc P k ha)
@@ -1640,13 +1641,13 @@ theorem good_gap (hμ : ∀ i, 0 ≤ μ i) (hτ0 : 0 < τ) (hτ : τ ≤ 1/2) (h
         simp only [Bool.true_eq_false, false_and, true_and, false_or]
         constructor
         · intro h
-          by_contra hk; push_neg at hk
+          by_contra hk; push Not at hk
           rcases hk.lt_or_eq with hlt | heq
           · have hm := monoc rc k hcutc hck hlt.le
             exact hnb Q (Or.inr rfl) rb k hQb hsk (abs_le.2 ⟨by omega, by omega⟩)
           · exact hnQc (by rw [heq]; exact hsk)
         · intro h
-          by_contra hn; push_neg at hn
+          by_contra hn; push Not at hn
           have hm := monoc k rc hck hcutc h.le
           exact hnb Q (Or.inr rfl) rb k hQb hsk (abs_le.2 ⟨by omega, by omega⟩)
 
@@ -1664,7 +1665,7 @@ theorem sep_both {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hb : b P < b Q) {vs :
   · have hc : c P < c Q := by nlinarith
     obtain ⟨uc, huc, hsc, hgc1, hgc2⟩ := sepAt_of_lt H c hP hQ hc
     have hgc := gap_pos H c huc
-    refine ⟨rank H b ub, rank H c uc, hsb, by rw [if_pos hv]; exact hsc, ?_⟩
+    refine ⟨rank H b ub, rank H c uc, hsb, by rw [ite_eq_left hv]; exact hsc, ?_⟩
     rw [levT_eq H b hub, levT_eq H c huc]
     have hdc' : |c Q - c P| = c Q - c P := abs_of_pos (by linarith)
     exact key_close hm hvabs hdc hgb1 hgb2 (by rw [hdc']; exact hgc1) (by rw [hdc']; exact hgc2)
@@ -1673,7 +1674,7 @@ theorem sep_both {P Q : ι} (hP : P ∈ H) (hQ : Q ∈ H) (hb : b P < b Q) {vs :
     have hc : c Q < c P := by nlinarith
     obtain ⟨uc, huc, hsc, hgc1, hgc2⟩ := sepAt_of_lt H c hQ hP hc
     have hgc := gap_pos H c huc
-    refine ⟨rank H b ub, rank H c uc, hsb, by rw [if_neg hv]; exact hsc, ?_⟩
+    refine ⟨rank H b ub, rank H c uc, hsb, by rw [ite_eq_right hv]; exact hsc, ?_⟩
     rw [levT_eq H b hub, levT_eq H c huc]
     have hdc' : |c Q - c P| = c P - c Q := by rw [abs_sub_comm]; exact abs_of_pos (by linarith)
     exact key_close hm hvabs hdc hgb1 hgb2 (by rw [hdc']; exact hgc1) (by rw [hdc']; exact hgc2)
@@ -1881,7 +1882,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
     have ht1 : t + 1 < n := by omega
     by_cases hPQ : P ∈ LN T t ∧ Q ∈ GN T t
     swap
-    · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+    · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
       rw [this]; simp
     have hem := em_nonneg hv t P Q
     have hfQ := abs_GR_le T.μ H b c τ N Q (v Q (sstar T P Q))
@@ -1893,12 +1894,12 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
       have hI00' := hI00 t P Q; have hIl0' := hIl0 t P Q; have hIb0' := hIb0 t P Q
       by_cases h0 : b P < b Q ∧ v P (sstar T P Q) ≠ 0
       swap
-      · left; have : I0 t P Q = 1 := by simp only [hI0]; rw [if_neg h0]
+      · left; have : I0 t P Q = 1 := by simp only [hI0]; rw [ite_eq_right h0]
         linarith
       by_cases hl : P ∉ H ∨ Q ∉ H
-      · left; have : Il t P Q = 1 := by simp only [hIl]; rw [if_pos hl]
+      · left; have : Il t P Q = 1 := by simp only [hIl]; rw [ite_eq_left hl]
         linarith
-      push_neg at hl
+      push Not at hl
       obtain ⟨hPH, hQH⟩ := hl
       have hbc' := hbc t ht1 P hPQ.1 Q hPQ.2
       obtain ⟨rb, rc, hsb, hsc, hkey⟩ := sep_both H b c hPH hQH h0.1 h0.2 hbc'
@@ -1918,7 +1919,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
         have h1 : ind ⟨R, ((k, k'), Int.log 2 |v P (sstar T P Q)| -
             (levT H b k - levT H c k'))⟩ t P Q = 1 := by
           simp only [hind]
-          rw [if_pos]
+          rw [ite_eq_left]
           refine ⟨?_, h0.1, h0.2, by ring⟩
           rcases hR with h | h
           · exact Or.inl h.symm
@@ -1988,10 +1989,10 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
             apply sum_le_sum; intro R hR
             have hRH : R ∉ H := (mem_sdiff.1 hR).2
             have hlt : T.μ R < θ := by
-              by_contra hc; push_neg at hc; exact hRH (mem_filter.2 ⟨mem_univ _, hc⟩)
+              by_contra hc; push Not at hc; exact hRH (mem_filter.2 ⟨mem_univ _, hc⟩)
             split_ifs with h
             · exact hlt.le
-            · push_neg at h; rw [h]
+            · push Not at h; rw [h]
         _ ≤ ∑ R, (if T.μ R ≠ 0 then θ else 0) :=
             sum_le_sum_of_subset_of_nonneg (subset_univ _)
               (fun _ _ _ => by split_ifs <;> linarith)
@@ -2164,7 +2165,7 @@ lemma card_shift_le {n : ℕ} (p : ℕ → Prop) :
     ((range (n-1)).filter (fun t => p (t+1))).card ≤ ((range n).filter p).card := by
   apply card_le_card_of_injOn (fun t => t + 1)
   · intro t ht
-    simp only [coe_filter, mem_range, Set.mem_setOf_eq] at ht ⊢
+    simp only [coe_filter, mem_range, Set.mem_ofPred_eq] at ht ⊢
     exact ⟨by omega, ht.2⟩
   · intro a _ b _ h; simpa using h
 
@@ -2203,7 +2204,7 @@ def inB (u : ℝ) (pos : Bool) (k : ℤ) : Prop :=
 lemma inB_ordConnected (pos : Bool) (k : ℤ) : ({u | inB u pos k} : Set ℝ).OrdConnected := by
   constructor
   intro x hx y hy z hz
-  simp only [Set.mem_setOf_eq, inB] at hx hy ⊢
+  simp only [Set.mem_ofPred_eq, inB] at hx hy ⊢
   obtain ⟨hz1, hz2⟩ := hz
   have hk := two_zpow_pos k
   cases pos with
@@ -2426,7 +2427,7 @@ lemma v2_monoOr (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) (R : ι) :
   · exact Or.inr (v2_anti x₁ y₀ R h).antitone
   · exact Or.inl (v2_mono x₁ y₀ R h).monotone
 
-lemma v2_between (hv : T.Valid) (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) (R : ι) {t : ℕ}
+lemma v2_between (_hv : T.Valid) (x₁ y₀ : ℝ) (hX : ∀ R, T.x R ≠ x₁) (R : ι) {t : ℕ}
     {s : ℝ} (h1 : sN T t < s) (h2 : s < sN T (t+1)) :
     sbetween (v2 T x₁ y₀ R (sN T t)) (v2 T x₁ y₀ R (sN T (t+1))) (v2 T x₁ y₀ R s) := by
   rcases lt_or_gt_of_ne (sub_ne_zero.2 (hX R)) with h | h
@@ -2463,7 +2464,7 @@ lemma cand_iff2 (x₁ : ℝ) (hX : ∀ R, T.x R ≠ x₁) {P Q : ι} (hx : T.x P
     have e2 : -1 / (T.x Q - x₁) < 0 := div_neg_of_neg_of_pos (by norm_num) h2
     linarith
   · intro h
-    push_neg at h
+    push Not at h
     rcases lt_or_gt_of_ne hXP with hP | hP
     · have hQ : T.x Q - x₁ < 0 := by
         rcases lt_or_gt_of_ne hXQ with hQ | hQ
@@ -2501,7 +2502,7 @@ lemma cross_total (hv : T.Valid) (hr : T.FixedRank) (x₁ : ℝ) (hX : ∀ R, T.
         · have hQ : 0 < T.x Q - x₁ := by linarith
           have : ¬ (T.x P - x₁ < 0) := not_lt.2 h.le
           simp [h, hQ, this]
-      · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+      · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
         simp [this]
     simp only [hpt, sum_sub_distrib]
     have e1 : ∑ P, ∑ Q, em T t P Q * (if 0 < T.x Q - x₁ then 1 else 0) =
@@ -2543,14 +2544,14 @@ lemma zero_total (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀ R
       have ht1 : t + 1 < n := by omega
       by_cases hm : v2 T x₁ y₀ P (sN T t) ∉ ({0} : Set ℝ) ∧ ∃ z ∈ ({0} : Set ℝ),
           sbetween (v2 T x₁ y₀ P (sN T t)) (v2 T x₁ y₀ P (sN T (t+1))) z
-      · rw [if_pos hm, mul_one]
+      · rw [ite_eq_left hm, mul_one]
         calc _ ≤ ∑ Q, em T t P Q := by
               apply sum_le_sum; intro Q _
               have := em_nonneg hv t P Q
               split_ifs <;> linarith
           _ = (if P ∈ LN T t then T.μ P else 0) := em_sum_Q hv hr ht1 P
           _ ≤ T.μ P := by split_ifs <;> [exact le_rfl; exact hv.hμ P]
-      · rw [if_neg hm, mul_zero]
+      · rw [ite_eq_right hm, mul_zero]
         apply le_of_eq; apply sum_eq_zero; intro Q _
         by_cases hPQ : P ∈ LN T t ∧ Q ∈ GN T t
         · have hz : ¬ v2 T x₁ y₀ P (sstar T P Q) = 0 := by
@@ -2564,7 +2565,7 @@ lemma zero_total (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀ R
             rw [h0, hz] at hb
             rcases hb with h | h <;> linarith [h.1, h.2]
           simp [hz]
-        · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+        · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
           simp [this]
     calc _ ≤ ∑ t ∈ range (n-1), T.μ P * (if v2 T x₁ y₀ P (sN T t) ∉ ({0} : Set ℝ) ∧
           ∃ z ∈ ({0} : Set ℝ), sbetween (v2 T x₁ y₀ P (sN T t)) (v2 T x₁ y₀ P (sN T (t+1))) z
@@ -2657,7 +2658,7 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
         · exact hL (hPR ▸ hPQ.1)
         · exact hG (hQR ▸ hPQ.2)
       simp [this]
-    · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+    · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
       simp [this]
   set Run := (range (n-1)).filter (fun t => w t ∈ B ∧ w (t+1) ∈ B) with hRun
   set T1 := (range (n-1)).filter (fun t => ¬ (w t ∈ B ∧ w (t+1) ∈ B) ∧
@@ -2711,23 +2712,23 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
         by_cases hu : uN2 T x₁ y₀ t ∈ B ∨ uN2 T x₁ y₀ (t+1) ∈ B
         · have hT2m : t ∈ T2 := by
             simp only [hT2def, hRun, mem_filter]; exact ⟨⟨ht, hrun⟩, hu⟩
-          rw [if_neg hnT1, if_pos hT2m]
+          rw [ite_eq_right hnT1, ite_eq_left hT2m]
           have : (0:ℝ) ≤ (if t ∈ T3 then ν t else 0) := by split_ifs <;> [exact hν0 t; exact le_rfl]
           linarith
         · have hT3m : t ∈ T3 := by
             simp only [hT3def, hRun, mem_filter]; exact ⟨⟨ht, hrun⟩, hu⟩
-          rw [if_neg hnT1, if_pos hT3m]
+          rw [ite_eq_right hnT1, ite_eq_left hT3m]
           have : (0:ℝ) ≤ (if t ∈ T2 then T.μ R else 0) := by split_ifs <;> [exact hμ; exact le_rfl]
           linarith
       · have hnT2 : t ∉ T2 := by
           simp only [hT2def, hRun, mem_filter]; exact fun h => hrun h.1.2
         have hnT3 : t ∉ T3 := by
           simp only [hT3def, hRun, mem_filter]; exact fun h => hrun h.1.2
-        rw [if_neg hnT2, if_neg hnT3]
+        rw [ite_eq_right hnT2, ite_eq_right hnT3]
         by_cases hz : ∃ z ∈ B, sbetween (w t) (w (t+1)) z
         · have hT1m : t ∈ T1 := by
             simp only [hT1def, mem_filter]; exact ⟨ht, hrun, hz⟩
-          rw [if_pos hT1m]; linarith
+          rw [ite_eq_left hT1m]; linarith
         · rw [hνbet t ht hz]
           have : (0:ℝ) ≤ (if t ∈ T1 then T.μ R else 0) := by split_ifs <;> [exact hμ; exact le_rfl]
           linarith
@@ -2756,7 +2757,7 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
       rw [mem_KN2 (t := t+1) x₁ y₀ ht1] at hRL'
       have hwle : w (t+1) ≤ w t := (v2_anti x₁ y₀ R hneg).antitone (sN_le hv (by omega) ht1)
       have hu : w t ≤ uN2 T x₁ y₀ (t+1) := by
-        by_contra h; push_neg at h
+        by_contra h; push Not at h
         exact ht.2 (Or.inr (hB.out ht.1.2.2 ht.1.2.1 ⟨not_lt.1 hRL'.2, h.le⟩))
       have noG : ∀ Q, T.x Q - x₁ < 0 → Q ∉ GN T t := by
         intro Q hQ hQG
@@ -2779,17 +2780,17 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
             · subst hPR; exact (cand_iff2 x₁ hX hx).1 hb (crossG Q hPQ.2)
             · subst hQR; exact LG_disj hRL hPQ.2
           simp [this]
-        · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+        · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
           simp [this]
       · have e := em_sum_Q hv hr ht1 R
-        rw [if_pos hRL] at e
+        rw [ite_eq_left hRL] at e
         unfold crossAt
         calc T.μ R = ∑ Q, em T t R Q := e.symm
           _ = ∑ Q, em T t R Q * (if (R = R ∨ Q = R) ∧ cr T x₁ R Q then 1 else 0) := by
               apply sum_congr rfl; intro Q _
               by_cases hQG : Q ∈ GN T t
-              · rw [if_pos ⟨Or.inl rfl, crossG Q hQG⟩, mul_one]
-              · have : em T t R Q = 0 := by unfold em; rw [if_neg (fun h => hQG h.2)]
+              · rw [ite_eq_left ⟨Or.inl rfl, crossG Q hQG⟩, mul_one]
+              · have : em T t R Q = 0 := by unfold em; rw [ite_eq_right (fun h => hQG h.2)]
                 rw [this, zero_mul]
           _ ≤ ∑ P, ∑ Q, em T t P Q * (if (P = R ∨ Q = R) ∧ cr T x₁ P Q then 1 else 0) :=
               single_le_sum (f := fun P => ∑ Q, em T t P Q *
@@ -2801,8 +2802,8 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
             apply sum_le_sum; intro t ht
             have htr : t ∈ range (n-1) := hRsub (filter_subset _ _ ht)
             by_cases hG : R ∈ GN T t
-            · rw [if_pos hG]; exact hνle t htr
-            · rw [if_neg hG]
+            · rw [ite_eq_left hG]; exact hνle t htr
+            · rw [ite_eq_right hG]
               by_cases hL : R ∈ LN T t
               · rw [(hA t ht hL).1]
               · rw [hB0 t htr hL hG]
@@ -2846,7 +2847,7 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
       rw [mem_KN2 (t := t+1) x₁ y₀ ht1] at hRG'
       have hwle : w t ≤ w (t+1) := (v2_mono x₁ y₀ R hpos).monotone (sN_le hv (by omega) ht1)
       have hu : w (t+1) ≤ uN2 T x₁ y₀ t := by
-        by_contra h; push_neg at h
+        by_contra h; push Not at h
         exact ht.2 (Or.inl (hB.out ht.1.2.1 ht.1.2.2 ⟨not_lt.1 hRG'.2, h.le⟩))
       have noL : ∀ P, 0 < T.x P - x₁ → P ∉ LN T t := by
         intro P hP hPL
@@ -2868,10 +2869,10 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
             · subst hPR; exact LG_disj hPQ.1 hRG
             · subst hQR; exact (cand_iff2 x₁ hX hx).1 hb (crossL P hPQ.1)
           simp [this]
-        · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+        · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
           simp [this]
       · have e := em_sum_P hv hr ht1 R
-        rw [if_pos hRG] at e
+        rw [ite_eq_left hRG] at e
         unfold crossAt
         calc T.μ R = ∑ P, em T t P R := e.symm
           _ ≤ ∑ P, ∑ Q, em T t P Q * (if (P = R ∨ Q = R) ∧ cr T x₁ P Q then 1 else 0) := by
@@ -2879,8 +2880,8 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
               have hterm : em T t P R =
                   em T t P R * (if (P = R ∨ R = R) ∧ cr T x₁ P R then 1 else 0) := by
                 by_cases hPL : P ∈ LN T t
-                · rw [if_pos ⟨Or.inr rfl, crossL P hPL⟩, mul_one]
-                · have : em T t P R = 0 := by unfold em; rw [if_neg (fun h => hPL h.1)]
+                · rw [ite_eq_left ⟨Or.inr rfl, crossL P hPL⟩, mul_one]
+                · have : em T t P R = 0 := by unfold em; rw [ite_eq_right (fun h => hPL h.1)]
                   rw [this, zero_mul]
               rw [hterm]
               exact single_le_sum (f := fun Q => em T t P Q *
@@ -2892,8 +2893,8 @@ lemma dyadicRange2 (hv : T.Valid) (hr : T.FixedRank) (x₁ y₀ : ℝ) (hX : ∀
             apply sum_le_sum; intro t ht
             have htr : t ∈ range (n-1) := hRsub (filter_subset _ _ ht)
             by_cases hL : R ∈ LN T t
-            · rw [if_pos hL]; exact hνle t htr
-            · rw [if_neg hL]
+            · rw [ite_eq_left hL]; exact hνle t htr
+            · rw [ite_eq_right hL]
               by_cases hG : R ∈ GN T t
               · rw [(hA t ht hG).1]
               · rw [hB0 t htr hL hG]
@@ -2943,7 +2944,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ} {T : TSys ι n}
 lemma sum_pair_le (P Q : ι) (C : Prop) :
     ∑ R, (if (P = R ∨ Q = R) ∧ C then (1:ℝ) else 0) ≤ 2 * (if C then 1 else 0) := by
   by_cases hC : C
-  · simp only [hC, and_true, if_true, mul_one]
+  · simp only [hC, and_true, ite_true, mul_one]
     rw [sum_boole]
     have hsub : univ.filter (fun R => P = R ∨ Q = R) ⊆ {P, Q} := by
       intro R hR; simp only [mem_filter, mem_univ, true_and] at hR
@@ -3021,14 +3022,14 @@ theorem case2_bound (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ) (K 
       apply mul_le_mul_of_nonneg_left _ (em_nonneg hv t P Q)
       by_cases hc : (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧ v2 T x₁ y₀ P (sstar T P Q) ≠ 0 ∧
           Int.log 2 |v2 T x₁ y₀ P (sstar T P Q)| = k
-      · rw [if_pos hc]
+      · rw [ite_eq_left hc]
         have hb := inB_of_log hc.2.2.1
         rw [hc.2.2.2] at hb
         cases hd : decide (0 < v2 T x₁ y₀ P (sstar T P Q))
         · rw [hd] at hb
           have hcf : (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧
               v2 T x₁ y₀ P (sstar T P Q) ∈ {u | inB u false k} := ⟨hc.1, hc.2.1, hb⟩
-          rw [if_pos hcf]
+          rw [ite_eq_left hcf]
           have : (0:ℝ) ≤ (if (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧
               v2 T x₁ y₀ P (sstar T P Q) ∈ {u | inB u true k} then 1 else 0) := by
             split_ifs <;> norm_num
@@ -3036,12 +3037,12 @@ theorem case2_bound (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ) (K 
         · rw [hd] at hb
           have hct : (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧
               v2 T x₁ y₀ P (sstar T P Q) ∈ {u | inB u true k} := ⟨hc.1, hc.2.1, hb⟩
-          rw [if_pos hct]
+          rw [ite_eq_left hct]
           have : (0:ℝ) ≤ (if (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧
               v2 T x₁ y₀ P (sstar T P Q) ∈ {u | inB u false k} then 1 else 0) := by
             split_ifs <;> norm_num
           linarith
-      · rw [if_neg hc]
+      · rw [ite_eq_right hc]
         have : (0:ℝ) ≤ (if (P = R ∨ Q = R) ∧ b2 T x₁ P < b2 T x₁ Q ∧
             v2 T x₁ y₀ P (sstar T P Q) ∈ {u | inB u true k} then 1 else 0) := by
           split_ifs <;> norm_num
@@ -3077,16 +3078,16 @@ theorem case2_bound (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ) (K 
         rw [← mul_add]
         apply mul_le_mul_of_nonneg_left _ (em_nonneg hv t P Q)
         by_cases hc : b2 T x₁ P < b2 T x₁ Q ∧ v2 T x₁ y₀ P (sstar T P Q) ≠ 0
-        · rw [if_pos hc]; split_ifs <;> norm_num
-        · rw [if_neg hc]
+        · rw [ite_eq_left hc]; split_ifs <;> norm_num
+        · rw [ite_eq_right hc]
           by_cases hb : b2 T x₁ P < b2 T x₁ Q
           · have hz : v2 T x₁ y₀ P (sstar T P Q) = 0 := by
               by_contra hz; exact hc ⟨hb, hz⟩
-            rw [if_pos hz]; split_ifs <;> norm_num
+            rw [ite_eq_left hz]; split_ifs <;> norm_num
           · have hcr : cr T x₁ P Q := by
               by_contra hcr; exact hb ((cand_iff2 x₁ hX hx).2 hcr)
-            rw [if_pos hcr]; split_ifs <;> norm_num
-      · have : em T t P Q = 0 := by unfold em; rw [if_neg hPQ]
+            rw [ite_eq_left hcr]; split_ifs <;> norm_num
+      · have : em T t P Q = 0 := by unfold em; rw [ite_eq_right hPQ]
         simp [this]
     calc _ ≤ ∑ t ∈ range (n-1), ∑ P, ∑ Q, (em T t P Q * (if cr T x₁ P Q then 1 else 0) +
           em T t P Q * (if v2 T x₁ y₀ P (sstar T P Q) = 0 then 1 else 0)) :=
@@ -3175,9 +3176,9 @@ theorem reduce_weights {ι : Type*} [Fintype ι] [DecidableEq ι] (m : ℕ) (set
       rw [mem_filter] at hi
       rw [mem_image]
       by_contra hne
-      push_neg at hne
+      push Not at hne
       apply hi.2
-      rw [sum_eq_zero (fun j _ => if_neg (hne j (mem_univ j))), mul_zero]
+      rw [sum_eq_zero (fun j _ => ite_eq_right (hne j (mem_univ j))), mul_zero]
     refine (card_le_card hsub).trans (card_image_le.trans ?_)
     rw [card_univ]
     have h1 := hai.card_le_finrank_succ
@@ -3203,12 +3204,12 @@ theorem reduce_tsys (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < 
   have hmk : ∀ t : Fin n, ∑ i ∈ T.markedSet t, μ' i = ∑ i ∈ T.markedSet t, T.μ i := by
     intro t
     have := hk ⟨t.val, by omega⟩
-    simp only [hsets, dif_pos t.isLt] at this
+    simp only [hsets, dite_eq_left t.isLt] at this
     exact this
   have hlost : ∀ t, t < n → ∑ i ∈ LN T t, μ' i = ∑ i ∈ LN T t, T.μ i := by
     intro t ht
     have := hk ⟨t + n, by omega⟩
-    simp only [hsets, dif_neg (show ¬ (t + n < n) by omega), show t + n - n = t by omega] at this
+    simp only [hsets, dite_eq_right (show ¬ (t + n < n) by omega), show t + n - n = t by omega] at this
     exact this
   refine ⟨μ', ⟨hv.hx, hv.hs, h0⟩, ?_, ?_, htot, hcard⟩
   · intro t t'
@@ -3227,7 +3228,7 @@ section PartK
 
 open Classical
 
-lemma final_numeric {ξ : ℝ} (hξ : 0 < ξ) {K : ℕ} (hK : 0 < K) (hKξ : ((K:ℝ))⁻¹ ≤ ξ / 8)
+lemma final_numeric {ξ : ℝ} (hξ : 0 < ξ) {K : ℕ} (_hK : 0 < K) (hKξ : ((K:ℝ))⁻¹ ≤ ξ / 8)
     {n : ℕ} (hn : 1 ≤ n) :
     (1 + 3 * (n:ℝ) ^ ((K:ℝ)⁻¹) * Real.log n) ^ 2 * (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) ≤
       (1 + 24 / ξ) ^ 2 * (13 + 16 / ξ) * (n:ℝ) ^ ξ := by

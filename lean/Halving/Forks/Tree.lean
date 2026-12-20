@@ -96,7 +96,7 @@ theorem st_nojump (i : ι) (n : ℕ) (h : T.st s κ i (n + 1) ≠ n + 1) :
   rw [st_succ] at h
   split_ifs at h with hc
   · exact absurd rfl h
-  · push_neg at hc
+  · push Not at hc
     exact hc
 
 theorem st_congr {n : ℕ} {i j : ι} (hj : j ∈ T.node n i) :
@@ -141,7 +141,7 @@ theorem st_D (i : ι) : T.st s κ i T.D = T.D := by
   rcases Nat.eq_zero_or_pos T.D with h | h
   · rw [h]; rfl
   · obtain ⟨k, hk⟩ : ∃ k, T.D = k + 1 := ⟨T.D - 1, by omega⟩
-    rw [hk, st_succ, if_pos (Or.inl hk.symm)]
+    rw [hk, st_succ, ite_eq_left (Or.inl hk.symm)]
 
 noncomputable def ex (i : ι) (n : ℕ) : ℕ :=
   if h : n < T.D then Nat.find (⟨T.D, h, T.st_D s κ i⟩ : ∃ e, n < e ∧ T.st s κ i e = e)
@@ -149,12 +149,12 @@ noncomputable def ex (i : ι) (n : ℕ) : ℕ :=
 
 theorem ex_spec {i : ι} {n : ℕ} (h : n < T.D) :
     n < T.ex s κ i n ∧ T.st s κ i (T.ex s κ i n) = T.ex s κ i n := by
-  rw [ex, dif_pos h]
+  rw [ex, dite_eq_left h]
   exact Nat.find_spec (⟨T.D, h, T.st_D s κ i⟩ : ∃ e, n < e ∧ T.st s κ i e = e)
 
 theorem ex_min {i : ι} {n : ℕ} (h : n < T.D) {e : ℕ} (he1 : n < e) (he2 : T.st s κ i e = e) :
     T.ex s κ i n ≤ e := by
-  rw [ex, dif_pos h]
+  rw [ex, dite_eq_left h]
   exact Nat.find_min' (⟨T.D, h, T.st_D s κ i⟩ : ∃ e, n < e ∧ T.st s κ i e = e) ⟨he1, he2⟩
 
 theorem ex_le_D {i : ι} {n : ℕ} (h : n < T.D) : T.ex s κ i n ≤ T.D :=
@@ -183,7 +183,7 @@ theorem seg_of_lt {i : ι} {n : ℕ} (hn : n < T.D) :
   have h3 : T.st s κ i n < T.D := lt_of_le_of_lt h2 hn
   refine ⟨h1, h2, ?_, h3⟩
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hs := T.ex_spec s κ (i := i) h3
   have hm := T.st_mono s κ i hc
   rw [hs.2] at hm
@@ -257,26 +257,32 @@ noncomputable def exits (a : ℕ) (i0 : ι) : Finset (Finset ι) :=
 
 section start
 
-variable {T s κ} {a : ℕ} {i0 : ι} (ha : T.st s κ i0 a = a) (haD : a < T.D)
-include ha haD
+variable {T s κ} {a : ℕ} {i0 : ι}
 
-theorem st_start {i : ι} (hi : i ∈ T.node a i0) : T.st s κ i a = a := by
+theorem st_start (ha : T.st s κ i0 a = a) (_haD : a < T.D)
+    {i : ι} (hi : i ∈ T.node a i0) : T.st s κ i a = a := by
   rw [T.st_congr s κ hi a le_rfl, ha]
 
-theorem node_start {i : ι} (hi : i ∈ T.node a i0) : T.node a i = T.node a i0 := T.node_eq _ _ _ hi
-theorem exitNode_sub {i : ι} (hi : i ∈ T.node a i0) : T.exitNode s κ a i ⊆ T.node a i0 := by
+theorem node_start (_ha : T.st s κ i0 a = a) (_haD : a < T.D)
+    {i : ι} (hi : i ∈ T.node a i0) : T.node a i = T.node a i0 := T.node_eq _ _ _ hi
+
+theorem exitNode_sub (ha : T.st s κ i0 a = a) (haD : a < T.D)
+    {i : ι} (hi : i ∈ T.node a i0) : T.exitNode s κ a i ⊆ T.node a i0 := by
   rw [← node_start ha haD hi]
   exact T.node_mono (T.lt_ex s κ haD).le i
 
-theorem mem_exitNode (i : ι) : i ∈ T.exitNode s κ a i := T.mem_node _ _
+theorem mem_exitNode (_ha : T.st s κ i0 a = a) (_haD : a < T.D)
+    (i : ι) : i ∈ T.exitNode s κ a i := T.mem_node _ _
 
-theorem exitNode_eq {i j : ι} (hj : j ∈ T.exitNode s κ a i) :
+theorem exitNode_eq (_ha : T.st s κ i0 a = a) (haD : a < T.D)
+    {i j : ι} (hj : j ∈ T.exitNode s κ a i) :
     T.exitNode s κ a j = T.exitNode s κ a i := by
   unfold exitNode at hj ⊢
   rw [T.ex_congr s κ haD hj]
   exact T.node_eq _ _ _ hj
 
-theorem exits_disjoint : ((T.exits s κ a i0 : Finset (Finset ι)) : Set (Finset ι)).PairwiseDisjoint id := by
+theorem exits_disjoint (ha : T.st s κ i0 a = a) (haD : a < T.D) :
+    ((T.exits s κ a i0 : Finset (Finset ι)) : Set (Finset ι)).PairwiseDisjoint id := by
   intro E1 hE1 E2 hE2 hne
   simp only [exits, Finset.coe_image, Set.mem_image, Finset.mem_coe] at hE1 hE2
   obtain ⟨i, hi, rfl⟩ := hE1
@@ -286,12 +292,14 @@ theorem exits_disjoint : ((T.exits s κ a i0 : Finset (Finset ι)) : Set (Finset
   apply hne
   rw [← exitNode_eq ha haD hk1, exitNode_eq ha haD hk2]
 
-theorem exits_isNode {E : Finset ι} (hE : E ∈ T.exits s κ a i0) : T.IsNode E := by
+theorem exits_isNode (_ha : T.st s κ i0 a = a) (_haD : a < T.D)
+    {E : Finset ι} (hE : E ∈ T.exits s κ a i0) : T.IsNode E := by
   simp only [exits, Finset.mem_image] at hE
   obtain ⟨i, _, rfl⟩ := hE
   exact ⟨_, _, rfl⟩
 
-theorem exits_sub {E : Finset ι} (hE : E ∈ T.exits s κ a i0) : E ⊆ T.node a i0 := by
+theorem exits_sub (ha : T.st s κ i0 a = a) (haD : a < T.D)
+    {E : Finset ι} (hE : E ∈ T.exits s κ a i0) : E ⊆ T.node a i0 := by
   simp only [exits, Finset.mem_image] at hE
   obtain ⟨i, hi, rfl⟩ := hE
   exact exitNode_sub ha haD hi
@@ -341,11 +349,12 @@ theorem hang_card {a : ℕ} {ξ CB : ℝ} (hB : T.HypB s ξ CB) {t : ℝ} (ht : 
 section start
 
 variable {T s κ} {a : ℕ} {i0 : ι} (ha : T.st s κ i0 a = a) (haD : a < T.D)
-include ha haD
 
-theorem mem_segPairs {p : ℕ × ι} :
+theorem mem_segPairs (_ha : T.st s κ i0 a = a) (_haD : a < T.D) {p : ℕ × ι} :
     p ∈ T.segPairs s κ a i0 ↔ p.1 < T.D ∧ p.2 ∈ T.node a i0 ∧ a ≤ p.1 ∧ T.st s κ p.2 p.1 = a := by
   simp [segPairs, and_assoc]
+
+include ha haD
 
 theorem deep_depth_eq {p p' : ℕ × ι} (hp : p ∈ T.deepPairs s κ a i0)
     (hp' : p' ∈ T.deepPairs s κ a i0) (hk : ∃ k, k ∈ T.node p.1 p.2 ∧ k ∈ T.node p'.1 p'.2) :

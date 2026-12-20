@@ -9,7 +9,7 @@ namespace Halving.Forks
 open Finset Real
 
 theorem lemma4_2_geom (p : ℝ) (hp : 1 < p) (CA : ℝ → ℝ) (CI CL : ℝ → ℕ → ℝ)
-    (hCL : ∀ ξ b1, 0 ≤ CL ξ b1) {η : ℝ} (hη : 0 < η) :
+    (_hCL : ∀ ξ b1, 0 ≤ CL ξ b1) {η : ℝ} (hη : 0 < η) :
     ∃ l : ℝ, 0 < l ∧ ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (b : ℝ) (G : ActData C p CA b), 0 < b →
       C.Lemma4_1Itv G.act b CL → FlagConfig.Lemma4_1Int G.act CI →
@@ -27,7 +27,7 @@ theorem lemma4_2_geom (p : ℝ) (hp : 1 < p) (CA : ℝ → ℝ) (CI CL : ℝ →
     (C.withRep ω hω).hypB_of_lemma4_1 (G.withRep ω hω) hb hI hξ)) hbL hN hL0
 
 theorem cor4_3_geom (p : ℝ) (hp : 1 < p) (CA : ℝ → ℝ) (CI CL : ℝ → ℕ → ℝ)
-    (hCL : ∀ ξ b1, 0 ≤ CL ξ b1) {η : ℝ} (hη : 0 < η) :
+    (_hCL : ∀ ξ b1, 0 ≤ CL ξ b1) {η : ℝ} (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (b : ℝ) (G : ActData C p CA b) (Np : ℕ) (pt : Φ → Fin Np), 0 < b →
       C.Lemma4_1Itv G.act b CL → FlagConfig.Lemma4_1Int G.act CI →

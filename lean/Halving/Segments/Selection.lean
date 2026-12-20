@@ -121,7 +121,7 @@ theorem exists_subseq_tail (a : ℕ → ℕ → ℝ) (C : ℝ) (ha0 : ∀ m t, 0
 
   set S : ℕ → ℝ := fun T => ∑ t ∈ range T, c t with hS
   have hcsum : ∀ T, S T ≤ C := fun T =>
-    le_of_tendsto' (tendsto_finset_sum _ fun t _ => hlimt t) fun m => hsum (φ m) T
+    le_of_tendsto' (tendsto_finsetSum _ fun t _ => hlimt t) fun m => hsum (φ m) T
   have hbdd : BddAbove (Set.range S) := ⟨C, by rintro _ ⟨T, rfl⟩; exact hcsum T⟩
   refine ⟨φ, hφ, fun δ hδ => ?_⟩
 
@@ -149,7 +149,7 @@ theorem exists_subseq_tail (a : ℕ → ℕ → ℝ) (C : ℝ) (ha0 : ∀ m t, 0
       have h4 : S (Q + 1) = ∑ t ∈ range (Q + 1), c t := rfl
       linarith
     have hconv : Tendsto (fun m => ∑ t ∈ Ioc Q K, a (φ m) t) atTop (𝓝 (∑ t ∈ Ioc Q K, c t)) :=
-      tendsto_finset_sum _ fun t _ => hlimt t
+      tendsto_finsetSum _ fun t _ => hlimt t
     obtain ⟨m0, hm0⟩ := eventually_atTop.1
       (hconv.eventually (Metric.ball_mem_nhds _ (by positivity : 0 < δ / 2)))
     refine ⟨m0, fun m hm => ?_⟩

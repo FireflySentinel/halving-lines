@@ -67,7 +67,7 @@ theorem dyadicMult_of_approx {m : ℕ} (v w : Fin m → ℝ) (hw : ∀ t, w t �
         ≤ ({(pos, i - 1), (pos, i), (pos, i + 1)} : Finset (Bool × ℤ)).card := by
           apply card_le_card_of_injOn (fun t => dyadicRange (w t))
           · intro t ht
-            simp only [coe_filter, Set.mem_setOf_eq, mem_univ, true_and] at ht
+            simp only [coe_filter, Set.mem_ofPred_eq, mem_univ, true_and] at ht
             obtain ⟨hs, hlo, hhi⟩ := ht
             have hwt := hwpos t
             have hlog1 : i - 1 ≤ Int.log 2 |w t| := by
@@ -187,7 +187,7 @@ theorem lemma6_2_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
     have hs := hstm f hf
     have hC := Classical.choose_spec (h3 hξ 3)
     have hC3ξ : C3 ξ = Classical.choose (h3 hξ 3) := by
-      simp only [hC3def, dif_pos hξ]
+      simp only [hC3def, dite_eq_left hξ]
     rw [hC3ξ]
     let T' : TSys κ (k + 1) :=
       { x := T.x
@@ -205,10 +205,10 @@ theorem lemma6_2_bridge (p : ℝ) (hp : 1 < p) (h4 : Hyp_eq2_1 p) (h5 : Hyp_lemm
       unfold TSys.adjDistSum
       rw [Fin.sum_univ_castSucc]
       have hlast : ¬ ((Fin.last k : Fin (k + 1)) : ℕ) + 1 < k + 1 := by simp
-      rw [dif_neg hlast, add_zero]
+      rw [dite_eq_right hlast, add_zero]
       refine sum_congr rfl fun i _ => ?_
       have hi : ((i.castSucc : Fin (k + 1)) : ℕ) + 1 < k + 1 := by simp
-      rw [dif_pos hi]
+      rw [dite_eq_left hi]
       have hsucc : (⟨(i.castSucc : ℕ) + 1, hi⟩ : Fin (k + 1)) = i.succ := Fin.ext (by simp)
       rw [hsucc]
       rfl

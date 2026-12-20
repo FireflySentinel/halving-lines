@@ -164,7 +164,7 @@ theorem trunc_le (hθ : 0 < θ) {c : ℝ} (hc : 0 ≤ c) : c * logb 2 (max c θ 
       _ = θ - c := by field_simp
       _ ≤ θ := by linarith
 
-theorem child_term_le (hθ : 0 < θ) {c m : ℝ} (hc : 0 ≤ c) (hcm : c ≤ m) :
+theorem child_term_le (_hθ : 0 < θ) {c m : ℝ} (hc : 0 ≤ c) (hcm : c ≤ m) :
     c * logb 2 (m / c) ≤
       c * logb 2 (1 / max c θ) - c * logb 2 (1 / max m θ) + c * logb 2 (max c θ / c) := by
   rcases hc.eq_or_lt with h | h
@@ -244,7 +244,7 @@ theorem card_heavyPair_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
     induction J with
     | zero =>
       simp only [G, E, A, H, Finset.range_zero, Finset.sum_empty, pow_zero, Finset.range_one,
-        Finset.sum_singleton, T.root, if_pos hθ1]
+        Finset.sum_singleton, T.root, ite_eq_left hθ1]
       norm_num
     | succ J ih =>
       have hA : A (J + 1) = ∑ n ∈ range (2 ^ J),
@@ -261,15 +261,15 @@ theorem card_heavyPair_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
             have hd : ¬ Dd J n := fun hd => hd.2.1 h1
             norm_num [hh, hp, hd, h1, h2]
           · by_cases hd : Dd J n
-            · simp only [hh, hp, hd, if_true, if_false]
+            · simp only [hh, hp, hd, ite_true, ite_false]
               split_ifs <;> norm_num
             · have : H (J + 1) (2 * n) ∨ H (J + 1) (2 * n + 1) := by
-                by_contra hc; push_neg at hc; exact hd ⟨hh, hc.1, hc.2⟩
-              simp only [hh, hp, hd, if_true, if_false]
+                by_contra hc; push Not at hc; exact hd ⟨hh, hc.1, hc.2⟩
+              simp only [hh, hp, hd, ite_true, ite_false]
               rcases this with h | h <;> simp [h] <;> split_ifs <;> norm_num
         · have hp : ¬ T.HeavyPair θ J n := fun hp => (hpar J n hh).1 hp.1
           have hd : ¬ Dd J n := fun hd => hh hd.1
-          simp only [hh, hp, hd, if_false]
+          simp only [hh, hp, hd, ite_false]
           split_ifs <;> norm_num
       have hstep : A J + (∑ n ∈ range (2 ^ J), if T.HeavyPair θ J n then (1:ℝ) else 0) -
           (∑ n ∈ range (2 ^ J), if Dd J n then (1:ℝ) else 0) ≤ A (J + 1) := by
@@ -286,7 +286,7 @@ theorem card_heavyPair_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
     induction J with
     | zero =>
       simp only [M, DM, H, Finset.range_zero, Finset.sum_empty, pow_zero, Finset.range_one,
-        Finset.sum_singleton, T.root, if_pos hθ1]
+        Finset.sum_singleton, T.root, ite_eq_left hθ1]
       norm_num
     | succ J ih =>
       have hM : M (J + 1) = ∑ n ∈ range (2 ^ J),
@@ -302,8 +302,8 @@ theorem card_heavyPair_le (hθ : 0 < θ) (hθ1 : θ ≤ 1) (J : ℕ) :
         have n1 := T.nonneg (J + 1) (2 * n + 1)
         by_cases hh : H J n
         · by_cases hd : Dd J n
-          · simp only [hd.2.1, hd.2.2, hd, hh, if_true, if_false]; simp
-          · simp only [hh, hd, if_true, if_false]
+          · simp only [hd.2.1, hd.2.2, hd, hh, ite_true, ite_false]; simp
+          · simp only [hh, hd, ite_true, ite_false]
             split_ifs <;> linarith
         · have hd : ¬ Dd J n := fun hd => hh hd.1
           obtain ⟨c0, c1⟩ := hpar J n hh
@@ -436,7 +436,7 @@ end DyadicTree
 
 section Cells
 
-variable {Ω : Type*} [Fintype Ω] {μ : Ω → ℝ}
+variable {Ω : Type*}
 
 structure DyadicCells (X : ℕ → Ω → ℕ) : Prop where
   zero : ∀ ω, X 0 ω = 0
@@ -454,6 +454,8 @@ theorem DyadicCells.lt {X : ℕ → Ω → ℕ} (hX : DyadicCells X) (k : ℕ) (
   have h := hX.anc 0 ω k
   rw [zero_add, hX.zero] at h
   exact (Nat.div_eq_zero_iff_lt (by positivity)).1 h
+
+variable [Fintype Ω] {μ : Ω → ℝ}
 
 noncomputable def ofCells (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ ω = 1) (X : ℕ → Ω → ℕ)
     (hX : DyadicCells X) : DyadicTree where
@@ -497,12 +499,12 @@ theorem sum_restrict_condInfo_eq (hμ : ∀ ω, 0 ≤ μ ω) (hμ1 : ∑ ω, μ 
     rw [Nat.add_comm, Nat.add_mul_div_right _ _ (by positivity),
       Nat.div_eq_of_lt (Finset.mem_range.1 hu), zero_add]
   by_cases hE : E n
-  · simp only [hE, if_true]
+  · simp only [hE, ite_true]
     unfold DyadicTree.went
     refine Finset.sum_congr rfl fun u hu => ?_
-    simp only [hF, hdiv u hu, hE, if_true]
+    simp only [hF, hdiv u hu, hE, ite_true]
     rfl
-  · simp only [hE, if_false]
+  · simp only [hE, ite_false]
     refine Finset.sum_eq_zero fun u hu => ?_
     simp [hF, hdiv u hu, hE]
 

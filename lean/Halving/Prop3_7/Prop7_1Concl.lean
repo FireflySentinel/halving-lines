@@ -181,14 +181,14 @@ theorem mass_Rset_le {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ}
   unfold Covariance.mass
   refine sum_le_sum fun f _ => ?_
   by_cases hf : f.1 ∈ Rset π l g j
-  · rw [if_pos hf]
+  · rw [ite_eq_left hf]
     have hfE : f ∈ E := by
       have := Rset_sub hH hL lam0 hf
       exact this
     rw [Set.indicator_of_mem hfE]
     show π.μ f.1 / hm π l g ≤ π.μ f.1 / d.hm (π.hist l g)
     rw [hm_sdOf]
-  · rw [if_neg hf]
+  · rw [ite_eq_right hf]
     exact Set.indicator_nonneg (fun f _ => div_nonneg (π.μ_pos f.1).le
       (d.hm_pos π.μ_pos g).le) f
 
@@ -224,7 +224,7 @@ theorem prop71At_of {π : Proc N Φ C} (hH : π.Hyp) {T : Segments.FlagTree Φ} 
   have hdc0 : 0 ≤ Covariance.dcell j (xN π l g g) :=
     Int.floor_nonneg.2 (mul_nonneg (by positivity) hx0.1)
   have hXn : (Xn π l g j g : ℤ) = Covariance.dcell j (xN π l g g) := by
-    unfold Xn ccell; rw [if_pos hx0]; exact Int.toNat_of_nonneg hdc0
+    unfold Xn ccell; rw [ite_eq_left hx0]; exact Int.toNat_of_nonneg hdc0
   have hb1 : 2 * Xn π l g j g = (2 * Covariance.dcell j (xN π l g g)).toNat := by omega
   have hb2 : 2 * Xn π l g j g + 1 = (2 * Covariance.dcell j (xN π l g g) + 1).toNat := by omega
   have hadm : Prop7_1.Admissible (d.σ (π.hist l g)) (d.xf (π.hist l g)) Λ K j ⟨g, rfl⟩ := by

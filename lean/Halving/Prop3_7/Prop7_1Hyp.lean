@@ -106,12 +106,12 @@ theorem mass_Xn {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (T : Segments.FlagTre
         (if Covariance.dcell (j + 1) (xN π l g' g') = b then π.μ g' / hm π l g else 0) else 0 := by
     intro g'
     by_cases e : π.hist l g' = π.hist l g
-    · rw [if_pos e]
+    · rw [ite_eq_left e]
       have hx := xN_mem_hist hH e
       have hx' : xN π l g' g' = xN π l g g' := by rw [xN_hist e]
       have hX : (Xn π l g (j + 1) g' : ℤ) = Covariance.dcell (j + 1) (xN π l g g') := by
         unfold Xn ccell
-        rw [if_pos hx]
+        rw [ite_eq_left hx]
         exact Int.toNat_of_nonneg (Int.floor_nonneg.2 (mul_nonneg (by positivity) hx.1))
       have hiff : Xn π l g (j + 1) g' = b.toNat ↔ Covariance.dcell (j + 1) (xN π l g' g') = b := by
         rw [hx', ← hX]
@@ -119,10 +119,10 @@ theorem mass_Xn {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (T : Segments.FlagTre
         · intro h; rw [h]; exact Int.toNat_of_nonneg hb
         · intro h; omega
       by_cases hc : Covariance.dcell (j + 1) (xN π l g' g') = b
-      · rw [if_pos (hiff.2 hc), if_pos hc]; unfold sig; rw [if_pos e]
-      · rw [if_neg (fun h => hc (hiff.1 h)), if_neg hc]
-    · rw [if_neg e]
-      split_ifs <;> first | rfl | (unfold sig; rw [if_neg e])
+      · rw [ite_eq_left (hiff.2 hc), ite_eq_left hc]; unfold sig; rw [ite_eq_left e]
+      · rw [ite_eq_right (fun h => hc (hiff.1 h)), ite_eq_right hc]
+    · rw [ite_eq_right e]
+      split_ifs <;> first | rfl | (unfold sig; rw [ite_eq_right e])
   rw [sum_congr rfl fun g' _ => e1 g', ← sum_filter]
   have e2 : ∀ f : d.Om (π.hist l g), {f' : d.Om (π.hist l g) |
       Covariance.dcell (j + 1) (xN π l f'.1 f'.1) = b}.indicator (d.σ (π.hist l g)) f =
@@ -133,11 +133,11 @@ theorem mass_Xn {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (T : Segments.FlagTre
         Covariance.dcell (j + 1) (xN π l f'.1 f'.1) = b} from hc)]
       show π.μ f.1 / d.hm (π.hist l g) = if Covariance.dcell (j + 1) (xN π l f.1 f.1) = b then
         π.μ f.1 / hm π l g else 0
-      rw [if_pos hc, hm_sdOf]
+      rw [ite_eq_left hc, hm_sdOf]
     · rw [Set.indicator_of_notMem (show f ∉ {f' : d.Om (π.hist l g) |
         Covariance.dcell (j + 1) (xN π l f'.1 f'.1) = b} from hc)]
       show (0 : ℝ) = if Covariance.dcell (j + 1) (xN π l f.1 f.1) = b then π.μ f.1 / hm π l g else 0
-      rw [if_neg hc]
+      rw [ite_eq_right hc]
   rw [sum_congr rfl fun f _ => e2 f]
   exact Finset.sum_subtype (univ.filter (fun g' => π.hist l g' = π.hist l g))
     (fun x => by simp only [mem_filter, mem_univ, true_and]; exact Iff.rfl)
