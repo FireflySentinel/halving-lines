@@ -1,0 +1,36 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Halving.dExp_eq_one",
+    "Halving.h_lower",
+    "Halving.h_upper",
+    "Halving.h_exponent",
+    "Halving.switch_near_linear",
+    "Halving.halving_near_linear",
+    "Halving.kSets_upper",
+    "Halving.h_littleO",
+    "Halving.kEdges_upper",
+    "Halving.kLevel_upper",
+    "Halving.packing_theorem",
+    "Halving.paper_lemma2_1",
+    "Halving.paper_lemma2_2",
+    "Halving.PaperA_eq_A",
+    "Halving.PaperPsi_eq_Dfun",
+    "Halving.paperExponent_eq_dExp",
+    "Halving.paperExponent_eq_one",
+    "Halving.paper_windows",
+    "Halving.paper_segments",
+    "Halving.paper_prop3_6",
+    "Halving.paper_prop3_7",
+    "Halving.paper_horizontal_estimates",
+    "Halving.paper_cor4_3",
+    "Halving.paper_incidence"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

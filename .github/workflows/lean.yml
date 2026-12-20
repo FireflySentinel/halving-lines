@@ -1,0 +1,66 @@
+name: Lean
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch the Mathlib cache
+        run: lake exe cache get
+      - name: Build
+        run: lake build
+      - name: Check axioms of all comparator targets
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import subprocess
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+
+          config = json.loads(Path("comparator.json").read_text())
+          names = config["theorem_names"]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          if not names or len(names) != len(set(names)) or set(config["permitted_axioms"]) != allowed:
+              raise SystemExit("Invalid comparator targets or permitted axioms")
+          with TemporaryDirectory() as directory:
+              check = Path(directory) / "Axioms.lean"
+              check.write_text("module\n\npublic import Halving\n\n" +
+                               "".join(f"#print axioms {name}\n" for name in names))
+              result = subprocess.run(["lake", "env", "lean", str(check)], stdout=subprocess.PIPE, text=True)
+          out = result.stdout
+          print(out, end="")
+          result.check_returncode()
+          for name in names:
+              result = re.findall(r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", out)
+              if len(result) != 1 or set(re.split(r",\s*", result[0].strip())) != allowed:
+                  raise SystemExit(f"Missing or unexpected axioms for {name}")
+          PY
+      - name: Install bubblewrap for lake comparator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          # Ubuntu 24.04 restricts unprivileged user namespaces with AppArmor; the sandbox of
+          # `lake comparator` needs them.
+          if [ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: Compare the statements with Challenge.lean
+        run: lake comparator --config comparator.json
