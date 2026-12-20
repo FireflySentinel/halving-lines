@@ -24,8 +24,10 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Fetch the Mathlib cache
         run: lake exe cache get
-      - name: Build
-        run: lake build --wfail
+      - name: Build the proof library
+        run: lake build Halving Solution --wfail
+      - name: Build the challenge
+        run: lake build Challenge
       - name: Check axioms of all comparator targets
         run: |
           python3 - <<'PY'

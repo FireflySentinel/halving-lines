@@ -782,7 +782,6 @@ theorem piece_countA {κ l M : ℝ} (hl : l = Real.exp (-M)) (i : ι) :
         Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
           (fun a ha _ => T.piece_pJ_nonneg κ i (T.start_mem pcard κ ha).2)
 
-set_option maxHeartbeats 1000000 in
 theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 < η) :
     ∃ l : ℝ, 0 < l ∧ l ≤ 1 ∧ ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {ι : Type} [Fintype ι] [DecidableEq ι]
       (T : NodeTree ι) (s : Finset ι → ℝ) (b : ℝ), 0 < b → (∀ n i, 2 * b ≤ s (T.node n i)) →
@@ -791,31 +790,30 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
       Real.log (1 / b) ≤ (1 / p + δ) * Real.log (Fintype.card ι) →
       L0 ≤ Real.log (Fintype.card ι) →
       T.rareSum l ≤ η * ((Fintype.card ι : ℝ) * Real.log (Fintype.card ι)) := by
-  have hp0 : 0 < p := by linarith
-  have hp1 : 0 < p - 1 := by linarith
+  have hp0 : 0 < p := zero_lt_one.trans hp
   obtain ⟨d, hd⟩ : ∃ d, d = 1 / p := ⟨_, rfl⟩
 
   obtain ⟨r, hr_def⟩ : ∃ r, r = (p + 1) / 2 := ⟨_, rfl⟩
-  have hr1 : 1 < r := by rw [hr_def]; linarith
-  have hr0 : 0 < r := by linarith
+  have hr1 : 1 < r := by rw [hr_def]; linarith only [hp]
+  have hr0 : 0 < r := zero_lt_one.trans hr1
   obtain ⟨γ, hγ_def⟩ : ∃ γ, γ = p / r - 1 := ⟨_, rfl⟩
   have hγ : 0 < γ := by
     rw [hγ_def, sub_pos, lt_div_iff₀ hr0]
-    rw [hr_def]; linarith
+    rw [hr_def]; linarith only [hp]
   obtain ⟨θ, hθ_def⟩ : ∃ θ, θ = η * γ / 10 := ⟨_, rfl⟩
   have hθ : 0 < θ := by rw [hθ_def]; positivity
 
   obtain ⟨ε, hε_def⟩ : ∃ ε, ε = min 1 (θ * p / 2) := ⟨_, rfl⟩
   have hε : 0 < ε := by rw [hε_def]; exact lt_min one_pos (by positivity)
   have hε2 : 2 * ε ≤ θ * p := by
-    have := min_le_right 1 (θ * p / 2)
-    rw [← hε_def] at this
-    linarith
+    have h := min_le_right 1 (θ * p / 2)
+    rw [← hε_def] at h
+    linarith only [h]
   obtain ⟨q₁, hq₁⟩ : ∃ q₁, q₁ = p + ε := ⟨_, rfl⟩
   obtain ⟨q, hq⟩ : ∃ q, q = p + 2 * ε := ⟨_, rfl⟩
-  have hpq₁ : p < q₁ := by linarith
-  have hq₁q : q₁ < q := by linarith
-  have hq0 : 0 < q := by linarith
+  have hpq₁ : p < q₁ := by linarith only [hq₁, hε]
+  have hq₁q : q₁ < q := by linarith only [hq₁, hq, hε]
+  have hq0 : 0 < q := hp0.trans (hpq₁.trans hq₁q)
   obtain ⟨Zq, hZq_def⟩ : ∃ Zq, Zq = max 1 (|CA q₁| * Real.exp q₁ / (1 - Real.exp (q₁ - q))) :=
     ⟨_, rfl⟩
   have hZq1 : 1 ≤ Zq := by rw [hZq_def]; exact le_max_left _ _
@@ -823,14 +821,14 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
 
   obtain ⟨κ, hκ_def⟩ : ∃ κ, κ = max 1 (Kq / θ) := ⟨_, rfl⟩
   have hκ1 : 1 ≤ κ := by rw [hκ_def]; exact le_max_left _ _
-  have hκ : 0 < κ := by linarith
+  have hκ : 0 < κ := zero_lt_one.trans_le hκ1
   have hKqκ : Kq ≤ θ * κ := by
-    have := le_max_right 1 (Kq / θ)
-    rw [← hκ_def, div_le_iff₀ hθ] at this
-    linarith
+    have h := le_max_right 1 (Kq / θ)
+    rw [← hκ_def, div_le_iff₀ hθ] at h
+    rwa [mul_comm] at h
   obtain ⟨ξ, hξ_def⟩ : ∃ ξ, ξ = (r - 1) / 2 := ⟨_, rfl⟩
-  have hξ0 : 0 < ξ := by rw [hξ_def]; linarith
-  have hξr : 1 + ξ < r := by rw [hξ_def]; linarith
+  have hξ0 : 0 < ξ := by rw [hξ_def]; linarith only [hr1]
+  have hξr : 1 + ξ < r := by rw [hξ_def]; linarith only [hr1]
   obtain ⟨Zr, hZr_def⟩ : ∃ Zr, Zr = max 1 (Real.exp κ * |CB ξ| * Real.exp (1 + ξ) /
       (1 - Real.exp (1 + ξ - r)) + 2 * Real.exp κ / (1 - Real.exp (-r))) := ⟨_, rfl⟩
   have hZr1 : 1 ≤ Zr := by rw [hZr_def]; exact le_max_left _ _
@@ -839,13 +837,17 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
   obtain ⟨M, hM_def⟩ : ∃ M, M = max κ (Kr / θ) := ⟨_, rfl⟩
   have hMκ : κ ≤ M := by rw [hM_def]; exact le_max_left _ _
   have hKrM : Kr ≤ θ * M := by
-    have := le_max_right κ (Kr / θ)
-    rw [← hM_def, div_le_iff₀ hθ] at this
-    linarith
+    have h := le_max_right κ (Kr / θ)
+    rw [← hM_def, div_le_iff₀ hθ] at h
+    rwa [mul_comm] at h
   obtain ⟨l, hl_def⟩ : ∃ l, l = Real.exp (-M) := ⟨_, rfl⟩
   have hl0 : 0 < l := by rw [hl_def]; exact Real.exp_pos _
-  have hle : l ≤ Real.exp (-1) := by rw [hl_def]; exact Real.exp_le_exp.mpr (by linarith)
-  have hlκ : l ≤ Real.exp (-κ) := by rw [hl_def]; exact Real.exp_le_exp.mpr (by linarith)
+  have hle : l ≤ Real.exp (-1) := by
+    rw [hl_def]
+    exact Real.exp_le_exp.mpr (neg_le_neg (hκ1.trans hMκ))
+  have hlκ : l ≤ Real.exp (-κ) := by
+    rw [hl_def]
+    exact Real.exp_le_exp.mpr (neg_le_neg hMκ)
   have hl1 : l ≤ 1 := le_trans hle (piece_exp_lt_one (show (-1 : ℝ) < 0 by norm_num)).le
   obtain ⟨δ, hδ_def⟩ : ∃ δ, δ = θ / q := ⟨_, rfl⟩
   have hδ : 0 < δ := by rw [hδ_def]; positivity
@@ -863,9 +865,8 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
     refine (piece_sum_q ha haD hpos hmono hAq hq₁q hq0).trans ?_
     rw [hZq_def]
     refine le_trans ?_ (le_max_right _ _)
-    have h1 : 0 < 1 - Real.exp (q₁ - q) := by
-      have := piece_exp_lt_one (show q₁ - q < 0 by linarith)
-      linarith
+    have h1 : 0 < 1 - Real.exp (q₁ - q) :=
+      sub_pos.mpr (piece_exp_lt_one (sub_neg.mpr hq₁q))
     apply div_le_div_of_nonneg_right _ h1.le
     exact mul_le_mul_of_nonneg_right (le_abs_self _) (Real.exp_pos _).le
   have hZr : ∀ a i0, T.st pcard κ i0 a = a → a < T.D →
@@ -874,14 +875,13 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
     refine (piece_sum_r ha haD hpos hmono hBx hξr hr0 hκ).trans ?_
     rw [hZr_def]
     refine le_trans ?_ (le_max_right _ _)
-    have h1 : 0 < 1 - Real.exp (1 + ξ - r) := by
-      have := piece_exp_lt_one (show 1 + ξ - r < 0 by linarith)
-      linarith
+    have h1 : 0 < 1 - Real.exp (1 + ξ - r) :=
+      sub_pos.mpr (piece_exp_lt_one (sub_neg.mpr hξr))
     have h2 : Real.exp κ * CB ξ * Real.exp (1 + ξ) ≤ Real.exp κ * |CB ξ| * Real.exp (1 + ξ) := by
       apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
       exact mul_le_mul_of_nonneg_left (le_abs_self _) (Real.exp_pos _).le
     have h3 := div_le_div_of_nonneg_right h2 h1.le
-    linarith
+    exact add_le_add_left h3 _
   have hTot := T.piece_total (v := s) (l := l) hb hs2b hmono hroot hr0 hq0.le hZq1 hZr1 hZq hZr
   have hRare := T.piece_rare_pH (κ := κ) hl0.le hle hlκ
   have hpH0 := T.piece_pH_nonneg κ l
@@ -890,7 +890,7 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
     unfold pcard
     have : (1 : ℝ) ≤ (T.node n i).card :=
       Nat.one_le_cast_iff_ne_zero.mpr (T.node_card_pos n i).ne'
-    linarith
+    linarith only [this]
   have hmc : ∀ n i, pcard (T.node (n + 1) i) ≤ pcard (T.node n i) := by
     intro n i
     unfold pcard
@@ -899,10 +899,10 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
     rw [hd]
     refine le_trans ?_ hbL
     apply Real.log_le_log (by positivity)
-    exact div_le_div_of_nonneg_left (by norm_num) hb (by linarith)
+    exact div_le_div_of_nonneg_left (by norm_num) hb (by linarith only [hb])
   have e4 : q * d ≤ 1 + θ := by
     rw [hd, hq, mul_one_div, div_le_iff₀ hp0]
-    nlinarith
+    linarith only [hε2]
   have hleaf : ∀ i : ι, ((T.starts pcard κ i).card : ℝ) * (1 + q / r + Real.log Zq)
       + q * Real.log (1 / (2 * b))
       + q / r * Real.log Zr * (((T.starts pcard κ i).filter (fun a => T.pA κ l i a)).card : ℝ)
@@ -926,7 +926,7 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
     have f4 : q * Real.log (1 / (2 * b)) ≤ q * ((d + δ) * Real.log (Fintype.card ι)) :=
       mul_le_mul_of_nonneg_left hΛ hq0.le
     have f5 : q * d * Real.log (Fintype.card ι) ≤ (1 + θ) * Real.log (Fintype.card ι) :=
-      mul_le_mul_of_nonneg_right e4 (by linarith)
+      mul_le_mul_of_nonneg_right e4 (zero_le_one.trans hL1)
     have f6 : q / r * Real.log Zr *
           (((T.starts pcard κ i).filter (fun a => T.pA κ l i a)).card : ℝ)
         ≤ θ * M * (((T.starts pcard κ i).filter (fun a => T.pA κ l i a)).card : ℝ) :=
@@ -936,7 +936,7 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
     have f8 : q * ((d + δ) * Real.log (Fintype.card ι)) =
         q * d * Real.log (Fintype.card ι) + q * δ * Real.log (Fintype.card ι) := by ring
     rw [hqδ] at f8
-    linarith
+    linarith only [f1, f2, f3, f4, f5, f6, f7, f8]
   have hsum : ∑ i : ι, (((T.starts pcard κ i).card : ℝ) * (1 + q / r + Real.log Zq)
         + q * Real.log (1 / (2 * b))
         + q / r * Real.log Zr * (((T.starts pcard κ i).filter (fun a => T.pA κ l i a)).card : ℝ))
@@ -947,17 +947,16 @@ theorem rep_rare_small (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (
       _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hqr : γ ≤ q / r - 1 := by
     rw [hγ_def]
-    have := div_le_div_of_nonneg_right (show p ≤ q by linarith) hr0.le
-    linarith
+    exact sub_le_sub_right (div_le_div_of_nonneg_right (hpq₁.trans hq₁q).le hr0.le) 1
   have h5 : γ * T.pH κ l ≤ 5 * θ * ((Fintype.card ι : ℝ) * Real.log (Fintype.card ι)) := by
-    have := mul_le_mul_of_nonneg_right hqr hpH0
-    linarith
+    have h := mul_le_mul_of_nonneg_right hqr hpH0
+    linarith only [h, hTot, hsum]
   have h6 : T.pH κ l ≤ η / 2 * ((Fintype.card ι : ℝ) * Real.log (Fintype.card ι)) := by
     have h7 : γ * T.pH κ l ≤ γ * (η / 2 * ((Fintype.card ι : ℝ) * Real.log (Fintype.card ι))) := by
       rw [hθ_def] at h5
-      linarith
+      linarith only [h5]
     exact le_of_mul_le_mul_left h7 hγ
-  linarith
+  linarith only [h6, hRare]
 
 end NodeTree
 

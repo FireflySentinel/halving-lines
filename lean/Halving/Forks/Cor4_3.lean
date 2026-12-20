@@ -10,7 +10,6 @@ open Finset Real
 
 namespace FlagConfig
 
-set_option maxHeartbeats 1000000 in
 theorem cor4_3 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 < η) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (H : Lemma4_2Data C p CA CB) (Np : ℕ) (pt : Φ → Fin Np),

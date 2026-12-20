@@ -42,7 +42,6 @@ theorem FlagConfig.RR_mono {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagCo
     · exact FlagConfig.inc_nonneg _ n i
     · exact le_rfl
 
-set_option maxHeartbeats 1000000 in
 theorem lemma4_2 (p : ℝ) (hp : 1 < p) (CA CB : ℝ → ℝ) {η : ℝ} (hη : 0 < η) :
     ∃ l : ℝ, 0 < l ∧ ∃ δ : ℝ, 0 < δ ∧ ∃ L0 : ℝ, ∀ {Φ : Type} [Fintype Φ] [DecidableEq Φ]
       (C : FlagConfig Φ) (H : Lemma4_2Data C p CA CB),

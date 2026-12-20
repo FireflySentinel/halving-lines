@@ -46,7 +46,6 @@ theorem avg_le_const {Θ : Type} [Fintype Θ] {w : Θ → ℝ} (hw : ∀ θ, 0 �
   have := avg_mono hw h
   rwa [avg_const hw1] at this
 
-set_option maxHeartbeats 4000000 in
 theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : RposStmt)
     (hnearS : NearStmt)
     (M : TreeModel) (σ : SegPar) (Pa : Params) (κx : ℝ) (Jt n : ℕ) [NeZero n]
@@ -122,32 +121,36 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     (hu4 : Pa.Cc * Cs * ε71 ≤ ζ / 6) (hu5 : 2 * Pa.Cc * CB * Cs / Pa.nR ≤ ζ / 6)
     (hu6 : Cs * (1 + CB) / (Rectangles.Dbar Pa.δK Pa.nR * Real.log 2) ≤ ζ / 6)
     (hη13 : η1 + 3 * τ ≤ 1) :
-    let Q : HorizontalSubdivision := ⟨M, σ, Pa, n, NeZero.ne n, by linarith⟩
+    let Q : HorizontalSubdivision := ⟨M, σ, Pa, n, NeZero.ne n, by linarith only [hA]⟩
     0 < Q.WStar ∧
       (1 - dExp) * (Rectangles.Dbar Pa.δK Pa.nR * Q.Nsel) -
         (1 - dExp) * g0 / 2 * Q.WStar ≤ Q.conditionalH ∧ Q.conditionalH ≤ ζ * Q.WStar := by
 
   have hd12 : 1 / 2 ≤ dExp := half_le_dExp
-  have hd0 : 0 < dExp := by linarith
-  have hKr : (0 : ℝ) < σ.K := by exact_mod_cast (show 0 < σ.K by omega)
-  have hδK0 : 0 < Pa.δK := by rw [hδK]; positivity
-  have hCc0 : 0 ≤ Pa.Cc := by linarith
-  set D := Rectangles.Dbar Pa.δK Pa.nR with hD
+  have hd0 : 0 < dExp := lt_of_lt_of_le (by norm_num) hd12
+  have hK0 : 0 < σ.K := Nat.zero_lt_of_lt hoK
+  have hKr : (0 : ℝ) < σ.K := by exact_mod_cast hK0
+  have hδK0 : 0 < Pa.δK := hδK.symm ▸ mul_pos hδ hKr
+  have hCc1 : 1 ≤ Pa.Cc := le_trans (by norm_num) hC
+  have hCc0 : 0 ≤ Pa.Cc := le_trans zero_le_one hCc1
+  have hA1 : 1 ≤ Pa.A := le_trans (by norm_num) hA
+  set D := Rectangles.Dbar Pa.δK Pa.nR
   have hZ : 0 < Rectangles.Zsc Pa.δK Pa.nR := Rectangles.Zsc_pos hδK0 hR
-  have hD0 : 0 < D := div_pos (by exact_mod_cast (show 0 < Pa.nR by omega)) hZ
+  have hD0 : 0 < D := div_pos (by exact_mod_cast (Nat.succ_le_iff.mp hR)) hZ
   set W := D * (M.L2 / σ.K) with hW
-  have hW0 : 0 < W := by positivity
-  have hq0 : 0 < q := lt_trans (by positivity) hq
+  have hNcal0 : 0 < M.L2 / σ.K := div_pos hL2 hKr
+  have hW0 : 0 < W := mul_pos hD0 hNcal0
+  have hq0 : 0 < q := (one_div_pos.mpr hd0).trans hq
   have hdq : 1 / q ≤ dExp := by
-    have := one_div_lt_one_div_of_lt (by positivity) hq
+    have := one_div_lt_one_div_of_lt (one_div_pos.mpr hd0) hq
     rw [one_div_one_div] at this
     exact this.le
 
-  set w : Choices.Draw n Pa.nR Pa.J → ℝ := Choices.wθ n Pa.δK with hw_def
+  let w : Choices.Draw n Pa.nR Pa.J → ℝ := Choices.wθ n Pa.δK
   have hw : ∀ ω : Choices.Draw n Pa.nR Pa.J, 0 ≤ w ω := Choices.wθ_nonneg hδK0 hR
   have hw1 : ∑ ω : Choices.Draw n Pa.nR Pa.J, w ω = 1 := Choices.sum_wθ hδK0 hR
   have hH : ∀ ω, (fam M σ Pa n ω).Hyp := fun ω =>
-    hyp_A (fam M σ Pa n ω) rfl (by show 1 ≤ Pa.A; linarith)
+    hyp_A (fam M σ Pa n ω) rfl hA1
   have hμ : ∀ ω, (fam M σ Pa n ω).μ = fun _ => 1 / (Fintype.card M.Φ : ℝ) := fun ω =>
     (fields_A (fam M σ Pa n ω) rfl).2.2.2.2.1
   have hPpt : ∀ ω, (fam M σ Pa n ω).P = M.pt := fun ω =>
@@ -158,7 +161,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     push_cast at h1
     unfold Real.logb
     rw [div_le_iff₀ (Real.log_pos one_lt_two)]
-    linarith
+    simpa only [mul_assoc] using h1
 
   have H : HypEq5_7 (fam M σ Pa n) Pa q Cq Cv C8 n dExp M.L2 (ε52 * M.L2) ((1 + dExp) / 2)
       (η * M.L2) (12 * M.L2) s x :=
@@ -169,7 +172,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
       hC8 := hC8
       hq := hq0
       hδ := hδK0
-      hC := by linarith
+      hC := hCc1
       hb := hb1
       h52 := fun ω => R_eq5_2_A (fam M σ Pa n ω) rfl h52
       hC43a := fun ω g => Theta_le_aSum_A (fam M σ Pa n ω) rfl hnM g
@@ -178,15 +181,15 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
         rw [EaSum_A (fam M σ Pa n ω) rfl hnM]
         exact hJE
       hellMax := fun ω g => (ell_le_tree M (fam M σ Pa n ω) (hμ ω) n g).trans hell12
-      hellMax0 := by positivity
+      hellMax0 := mul_nonneg (by norm_num) hL2.le
       hx := hx0
       hd0 := hd0.le
       hd1 := hd
       hdq := hdq
       hL := hL2
-      ha0 := by linarith
-      hE52 := by positivity
-      heps := by positivity
+      ha0 := by linarith only [hd]
+      hE52 := mul_nonneg hε52 hL2.le
+      heps := mul_nonneg hη hL2.le
       hc1 := hc1
       hc2 := hc2 }
   have hRd' : ∀ ω, ∃ R : (fam M σ Pa n ω).model.RData q Cq Cv C8,
@@ -202,27 +205,31 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
       _ = Cs * W := by rw [hW]; ring
   have hNselAvg : avg w (fun ω => Nsel (fam M σ Pa n ω) n) ≤ n :=
     avg_le_const hw hw1 fun ω => Nsel_le n _
-  set Sel := M.T.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o) with hSel
+  let Sel := M.T.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o)
   have hsel : D * Sel ≤ avg w (fun ω => Dsel (fam M σ Pa n ω) n) := by
     rw [hDselEq]
     exact mul_le_mul_of_nonneg_left
-      (Nsel_ge (fam M σ Pa n (Choices.origin n Pa.J hR)) rfl (by omega) n hnM) hD0.le
+      (Nsel_ge (fam M σ Pa n (Choices.origin n Pa.J hR)) rfl hK0 n hnM) hD0.le
 
   set Cv' := (1 + 2 / (1 - dExp)) * (1 + 2 * Cs) * (Pa.Cc + 1) with hCv'
   have hC11 : 0 ≤ (1 + 2 / (1 - dExp)) * (1 + 2 * Cs) := by
-    have : 0 < 1 - dExp := by linarith
+    have : 0 < 1 - dExp := sub_pos.mpr hd
     positivity
+  have hrest : (dExp - 1 / q) * ((1 + dExp) / 2 * M.L2 + η * M.L2) + err_eq5_6 Pa.b0 n +
+      errB q Cq Cv C8 n + err_eq5_7 dExp (ε52 * M.L2) (12 * M.L2) s x (η * M.L2) ≤ W := by
+    change _ ≤ η1 * W at hq'
+    change _ ≤ τ * W at he1 he2 heB
+    calc _ ≤ η1 * W + τ * W + τ * W + τ * W :=
+          add_le_add (add_le_add (add_le_add hq' he2) heB) he1
+      _ = (η1 + 3 * τ) * W := by ring
+      _ ≤ W := by simpa only [one_mul] using mul_le_mul_of_nonneg_right hη13 hW0.le
   have hEvz : avg w (fun ω => Ev (fam M σ Pa n ω) n) +
       avg w (fun ω => Ez (fam M σ Pa n ω) n) ≤ Cv' * W := by
     have h63 := eq5_9 hw hw1 H Rd hRr Cs W hCs hW0.le hDselCs
     have hin : Pa.Cc * W + (dExp - 1 / q) * ((1 + dExp) / 2 * M.L2 + η * M.L2) +
         err_eq5_6 Pa.b0 n + errB q Cq Cv C8 n +
         err_eq5_7 dExp (ε52 * M.L2) (12 * M.L2) s x (η * M.L2) ≤ (Pa.Cc + 1) * W := by
-      have e : (Pa.Cc + 1) * W = Pa.Cc * W + (η1 + 3 * τ) * W + (1 - (η1 + 3 * τ)) * W := by ring
-      have e2 : (η1 + 3 * τ) * W = η1 * W + 3 * (τ * W) := by ring
-      have h0 : 0 ≤ (1 - (η1 + 3 * τ)) * W := mul_nonneg (by linarith) hW0.le
-      rw [e, e2]
-      linarith
+      linarith only [hrest]
     calc _ ≤ _ := h63
       _ ≤ (1 + 2 / (1 - dExp)) * (1 + 2 * Cs) * ((Pa.Cc + 1) * W) :=
           mul_le_mul_of_nonneg_left hin hC11
@@ -233,29 +240,31 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
   have hL61 := Lemma6_1.hL61 hw H (fun ω => hrposS M σ _ rfl) hC12 hch hb0 Jt
     (fun ω l _ g _ => hdep ω (H.hH ω) l g) _ hbd
 
-  set ctK := -Real.logb 2 (1 - σ.lam0) * σ.K with hctK
+  let ctK := -Real.logb 2 (1 - σ.lam0) * σ.K
   have hnext : ∀ ω g, ∑ l ∈ range n, (if (fam M σ Pa n ω).selected l g ∧
       (fam M σ Pa n ω).model.al (l + 1) g < ctK / 3 then (1 : ℝ) else 0) ≤ 1 := by
     intro ω g
     refine le_trans (sum_le_sum fun l _ => ?_) (hnextS M σ (fam M σ Pa n ω) rfl n g)
     by_cases h1 : (fam M σ Pa n ω).selected l g ∧
         (fam M σ Pa n ω).model.al (l + 1) g < ctK / 3
-    · rw [ite_eq_left h1, ite_eq_left ⟨h1.1, by linarith [h1.2]⟩]
+    · have hp : 0 < ctK := hct
+      rw [ite_eq_left h1, ite_eq_left ⟨h1.1, by linarith only [h1.2, hp]⟩]
     · rw [ite_eq_right h1]; split_ifs <;> norm_num
-  set eNear : (Choices.Draw n Pa.nR Pa.J) → ℝ := fun ω => ∑ g, (fam M σ Pa n ω).μ g *
+  let eNear : (Choices.Draw n Pa.nR Pa.J) → ℝ := fun ω => ∑ g, (fam M σ Pa n ω).μ g *
     ∑ l ∈ range n, (if Proc.Over (H.hH ω) l g ∧
       ¬ Lemma6_3.farLab ((fam M σ Pa n ω).recOf l g).lab then
-        (fam M σ Pa n ω).Dsc l g else 0) with heNear
+        (fam M σ Pa n ω).Dsc l g else 0)
   have hEq6_3' := Lemma6_3.h_eq6_3_family' hw H Rd hRr c2 c3 c5 αE ctK hc5 hc3.le hαE hc2p.le hct
     hthr (fun ω => hL62 ω (hH ω)) (fun ω => hDisp ω (H.hH ω)) hnext eNear (fun _ => 4 * n)
     (fun ω => le_rfl) (fun ω => Lemma6_3.small_classes_le (H.hH ω) hδK0.le n)
 
   have hnearAvg : avg w eNear ≤ (3 * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1)) * (Cs * W) := by
-    have h1 := hnearS (treeInput M σ) Pa (ks Pa κx) Jt n hδK0 hR (by linarith) hJt 1 (ks_one Pa κx)
+    have hCc' : 1 < Pa.Cc := lt_of_lt_of_le (by norm_num) hC
+    have h1 := hnearS (treeInput M σ) Pa (ks Pa κx) Jt n hδK0 hR hCc' hJt 1 (ks_one Pa κx)
       hκ0 hκ1 (n := n) le_rfl hH (fun ω l g => hdep ω (hH ω) l g)
     have hK0 : 0 ≤ 3 * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1) := by
       have := Choices.Kgrid_nonneg hκ0 hκ1 hCc0 Jt Pa.J
-      have : 0 < Pa.Cc - 1 := by linarith
+      have : 0 < Pa.Cc - 1 := sub_pos.mpr hCc'
       positivity
     calc avg w eNear ≤ _ := h1
       _ ≤ _ := mul_le_mul_of_nonneg_left hDselCs hK0
@@ -270,14 +279,14 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     have k2 := mul_le_mul_of_nonneg_left hEvz hcoef2
     have k3 : c3 / 2 * Pa.Cc * ((3 * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1)) * (Cs * W)) ≤
         τ * W := by
-      have := mul_le_mul_of_nonneg_right he4c hW0.le
-      linarith [show c3 / 2 * Pa.Cc * ((3 * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1)) *
+      rw [show c3 / 2 * Pa.Cc * ((3 * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1)) *
         (Cs * W)) = c3 / 2 * Pa.Cc * (3 * Choices.Kgrid Pa.κ Pa.Cc Jt Pa.J / (Pa.Cc - 1)) * Cs * W
-        from by ring]
+        by ring]
+      exact mul_le_mul_of_nonneg_right he4c hW0.le
     have k4 : c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / ctK) * (Cv' * W) ≤ τ * W := by
-      have := mul_le_mul_of_nonneg_right he4d hW0.le
-      linarith [show c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / ctK) * (Cv' * W) =
-        c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / ctK) * Cv' * W from by ring]
+      rw [show c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / ctK) * (Cv' * W) =
+        c3 / 2 * Pa.Cc * Pa.δK * (4 / αE) * (6 / ctK) * Cv' * W by ring]
+      exact mul_le_mul_of_nonneg_right he4d hW0.le
     have hexp : n * ((1 / q) * Real.logb 2 (max Cq 1) + c5) + c3 / 2 * Pa.Cc * (Pa.δK +
         avg w eNear + 4 * n + Pa.δK * ((4 / αE) * (1 + (6 / ctK) *
           (avg w (fun ω => Ev (fam M σ Pa n ω) n) +
@@ -289,7 +298,8 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
           (avg w (fun ω => Ev (fam M σ Pa n ω) n) +
             avg w (fun ω => Ez (fam M σ Pa n ω) n)) := by ring
     rw [hexp]
-    linarith
+    change _ ≤ τ * W at he4a he4b
+    linarith only [he4a, he4b, k1, k2, k3, k4]
 
   have herr : err_eq5_7 dExp (ε52 * M.L2) (12 * M.L2) s x (η * M.L2) + dExp * err_eq5_6 Pa.b0 n +
       (((3 : ℕ) : ℝ) * Choices.Kgrid (ks Pa κx 0) Pa.Cc Jt Pa.J *
@@ -300,11 +310,12 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
       n * Real.logb 2 Cv ≤ η2 * W := by
     have hKg : 0 ≤ Choices.Kgrid (ks Pa κx 0) Pa.Cc Jt Pa.J := by
       rw [ks_zero]
-      exact Choices.Kgrid_nonneg (by positivity) (by rw [div_le_iff₀ (by linarith)]; linarith)
-        hCc0 Jt Pa.J
+      have hp : 0 < Pa.A := zero_lt_one.trans_le hA1
+      exact Choices.Kgrid_nonneg (div_pos (by norm_num) hp)
+        ((div_le_iff₀ hp).2 (by linarith only [hA])) hCc0 Jt Pa.J
     have hl1 : 0 ≤ 2 + 2 * Real.logb 2 C12 := by
-      have := Real.logb_nonneg (b := 2) (by norm_num) hC12
-      linarith
+      have hlog := Real.logb_nonneg (b := 2) (by norm_num) hC12
+      linarith only [hlog]
     have k1 : ((3 : ℕ) : ℝ) * Choices.Kgrid (ks Pa κx 0) Pa.Cc Jt Pa.J *
         avg w (fun ω => Dsel (fam M σ Pa n ω) n) ≤ τ * W := by
       rw [ks_zero]
@@ -315,41 +326,32 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
       have e : 3 * Choices.Kgrid (2 / Pa.A) Pa.Cc Jt Pa.J * (Cs * W) =
           3 * Choices.Kgrid (2 / Pa.A) Pa.Cc Jt Pa.J * Cs * W := by ring
       push_cast
-      linarith
+      linarith only [a, b, e]
     have k2 := mul_le_mul_of_nonneg_left hNselAvg hl1
     have k3 : dExp * err_eq5_6 Pa.b0 n ≤ err_eq5_6 Pa.b0 n :=
       mul_le_of_le_one_left (err_eq5_6_nonneg Pa.b0 n) hd.le
     have k4 := mul_le_mul_of_nonneg_right hτη hW0.le
     have hsum := add_le_add (add_le_add (add_le_add (add_le_add he1 (k3.trans he2))
       (add_le_add k1 (k2.trans he3b))) he6_3) he5
-    linarith
+    linarith only [hsum, k4]
   have hpt : ∀ ω p, (∑ g' ∈ univ.filter (fun g' => (fam M σ Pa n ω).P g' = p),
       (fam M σ Pa n ω).μ g') * 2 ^ ((1 - (1 - (1 + dExp) / 2) / 2) * M.L2) ≤
         2 ^ (-Pa.δK) := by
     intro ω p
     have h1 := pt_mass_le M (fam M σ Pa n ω) (hμ ω) (hPpt ω) p
-    have h2 : (0 : ℝ) ≤ 2 ^ ((1 - (1 - (1 + dExp) / 2) / 2) * M.L2) := by positivity
+    have h2 := Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2)
+      ((1 - (1 - (1 + dExp) / 2) / 2) * M.L2)
     exact (mul_le_mul_of_nonneg_right h1 h2).trans hpt0
   have hlow := prop3_6 hw hw1 H Rd hRr (c3 / 2) (D * Sel) W _ _ η1 η2 hL61 hEq6_3' hsel hpt hCbig
     hq' herr
 
-  have hrest : (dExp - 1 / q) * ((1 + dExp) / 2 * M.L2 + η * M.L2) + err_eq5_6 Pa.b0 n +
-      errB q Cq Cv C8 n + err_eq5_7 dExp (ε52 * M.L2) (12 * M.L2) s x (η * M.L2) ≤ W := by
-    have e : W = (η1 + 3 * τ) * W + (1 - (η1 + 3 * τ)) * W := by ring
-    have e2 : (η1 + 3 * τ) * W = η1 * W + 3 * (τ * W) := by ring
-    have h0 : 0 ≤ (1 - (η1 + 3 * τ)) * W := mul_nonneg (by linarith) hW0.le
-    have h1 := hq'
-    linarith
-  have hup := Prop3_7.prop3_7_final M σ Pa (ks Pa κx) Jt n (show 1 ≤ Pa.A by linarith) hδK0 hR
-    (show 1 ≤ Pa.Cc by linarith) (n := n) (J := Jt) le_rfl le_rfl hJt
+  have hup := Prop3_7.prop3_7_final M σ Pa (ks Pa κx) Jt n hA1 hδK0 hR
+    hCc1 (n := n) (J := Jt) le_rfl le_rfl hJt
     (fun ω l g => hdep ω _ l g) 2 hκx0 hκx1 hoK hα0 hα1 hg10 hLam hδν hΛ₀Λ hΛ hP hCB H Rd hRr hCs
-    hDselCs hrest (W := W) (Ncal := M.L2 / σ.K) rfl (by positivity) hnCs
+    hDselCs hrest (W := W) (Ncal := M.L2 / σ.K) rfl hNcal0 hnCs
     (by rw [ks_two]; push_cast; exact hu1) hu2 hu3 hu4 hu5 hu6
 
-  refine ⟨hW0, ?_, hup⟩
-  have hlow' : (1 - dExp) * (D * Sel) - (1 - dExp) * g0 / 2 * W ≤
-      avg w (fun θ => Hsum (H.hH θ) n) := by linarith
-  exact hlow'
+  exact ⟨hW0, (sub_le_sub_left hsmall _).trans hlow, hup⟩
 
 end Prop3_8
 end Halving

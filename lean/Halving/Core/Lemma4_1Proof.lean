@@ -1719,7 +1719,101 @@ lemma triple_lin (g0 g1 g2 g3 : ℕ → ι → ι → ℝ) (c : ℝ) (s : Finset
         ∑ t ∈ s, ∑ P, ∑ Q, g2 t P Q + ∑ t ∈ s, ∑ P, ∑ Q, g3 t P Q) := by
   simp only [sum_sub_distrib, sum_add_distrib, mul_sum]
 
-set_option maxHeartbeats 1000000 in
+private theorem core_potential_bound (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank)
+    (K : ℕ) (b c : ι → ℝ) (v : ι → ℝ → ℝ) (H : Finset ι) (τ : ℝ) (N : ℕ)
+    (hmono : ∀ R, Monotone (v R) ∨ Antitone (v R))
+    (hcard : ∀ R, (lset T.μ H b c τ N R).card ≤ 6 * K) :
+    ∑ t ∈ range (n-1), ∑ P, ∑ Q,
+      em T t P Q * (GR T.μ H b c τ N Q (v Q (sstar T P Q)) -
+        GR T.μ H b c τ N P (v P (sstar T P Q))) ≤ B0 K * T.mass univ := by
+  set W := T.mass univ
+  have hWsum : (∑ i, T.μ i) = W := rfl
+  set f : ι → ℝ → ℝ := fun R s => GR T.μ H b c τ N R (v R s)
+  have hcardD : ∀ R, (((Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)).card : ℕ) : ℝ) ≤
+      1 + 2 * (6 * (K:ℝ)) ^ 2 := by
+    intro R
+    have h1 := card_Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)
+    have h2 := hcard R
+    have h3 : (Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)).card ≤ 1 + 2 * (6 * K) ^ 2 :=
+      h1.trans (by gcongr)
+    exact_mod_cast h3
+  have h := potential hv hr f (fun R s => abs_GR_le T.μ H b c τ N R _)
+    (fun R t => oscW (Dset (levT H b) (levT H c) (lset T.μ H b c τ N R))
+      (v R (sN T t)) (v R (sN T (t+1))))
+    (by
+      intro R t ht s hs1 hs2
+      have hy : (v R (sN T t) ≤ v R s ∧ v R s ≤ v R (sN T (t+1))) ∨
+          (v R (sN T (t+1)) ≤ v R s ∧ v R s ≤ v R (sN T t)) := by
+        rcases hmono R with hm | hm
+        · exact Or.inl ⟨hm hs1, hm hs2⟩
+        · exact Or.inr ⟨hm hs2, hm hs1⟩
+      exact Gv_osc (levT H b) (levT H c) (lset T.μ H b c τ N R) (abs_lsgT_le H b R)
+        (abs_lsgT_le H c R) hy)
+  have hosc : ∀ R, ∑ t ∈ range (n-1),
+      oscW (Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)) (v R (sN T t))
+        (v R (sN T (t+1))) ≤ (4/3) * (1 + 2 * (6 * (K:ℝ)) ^ 2) := by
+    intro R
+    have hw : (∀ t t', t ≤ t' → t' < n → v R (sN T t) ≤ v R (sN T t')) ∨
+        (∀ t t', t ≤ t' → t' < n → v R (sN T t') ≤ v R (sN T t)) := by
+      rcases hmono R with hm | hm
+      · exact Or.inl (fun t t' h1 h2 => hm (sN_le hv h1 h2))
+      · exact Or.inr (fun t t' h1 h2 => hm (sN_le hv h1 h2))
+    have hs := sum_oscW_le n (fun t => v R (sN T t)) hw
+      (Dset (levT H b) (levT H c) (lset T.μ H b c τ N R))
+    have h2 := hcardD R
+    linarith only [hs, h2]
+  calc _ ≤ _ := h
+    _ ≤ (2/3) * W + ∑ R, T.μ R * ((4/3) * (1 + 2 * (6 * (K:ℝ)) ^ 2)) := by
+        have hs : ∑ R, T.μ R * ∑ t ∈ range (n-1), oscW (Dset (levT H b) (levT H c)
+            (lset T.μ H b c τ N R)) (v R (sN T t)) (v R (sN T (t+1))) ≤
+            ∑ R, T.μ R * ((4/3) * (1 + 2 * (6 * (K:ℝ)) ^ 2)) :=
+          sum_le_sum (fun R _ => mul_le_mul_of_nonneg_left (hosc R) (hv.hμ R))
+        linarith only [hs]
+    _ = B0 K * W := by
+        unfold B0; rw [← sum_mul, hWsum]; ring
+
+private theorem core_light_bound (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank)
+    (hW : 0 < T.mass univ) (hnr : (2:ℝ) ≤ n)
+    (hsupp : (univ.filter (fun i => T.μ i ≠ 0)).card ≤ 2 * n + 1) :
+    let θ := 2 * T.mass univ / (n:ℝ)^3
+    let H := univ.filter (fun R => θ ≤ T.μ R)
+    ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * (if P ∉ H ∨ Q ∉ H then 1 else 0) ≤
+      6 * T.mass univ := by
+  dsimp only
+  set W := T.mass univ
+  have hnpos : (0:ℝ) < n := by linarith only [hnr]
+  set θ := 2 * W / (n:ℝ)^3 with hθ
+  have hθpos : 0 < θ := by positivity
+  set H := univ.filter (fun R => θ ≤ T.μ R)
+  have h1 := light_bound hv hr H
+  have h2 : ∑ R ∈ univ \ H, T.μ R ≤ ((2 * n + 1 : ℕ) : ℝ) * θ := by
+    calc ∑ R ∈ univ \ H, T.μ R ≤ ∑ R ∈ univ \ H, (if T.μ R ≠ 0 then θ else 0) := by
+          apply sum_le_sum; intro R hR
+          have hRH : R ∉ H := (mem_sdiff.1 hR).2
+          have hlt : T.μ R < θ := by
+            by_contra hc; push Not at hc; exact hRH (mem_filter.2 ⟨mem_univ _, hc⟩)
+          split_ifs with h
+          · exact hlt.le
+          · push Not at h; rw [h]
+      _ ≤ ∑ R, (if T.μ R ≠ 0 then θ else 0) :=
+          sum_le_sum_of_subset_of_nonneg (subset_univ _)
+            (fun _ _ _ => by split_ifs <;> linarith only [hθpos])
+      _ = ((univ.filter (fun i => T.μ i ≠ 0)).card : ℝ) * θ := by
+          rw [← sum_filter, sum_const, nsmul_eq_mul]
+      _ ≤ ((2 * n + 1 : ℕ) : ℝ) * θ :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hsupp) hθpos.le
+  have h3 : (n:ℝ) * (((2 * n + 1 : ℕ) : ℝ) * θ) ≤ 6 * W := by
+    have e : (n:ℝ) * (((2 * n + 1 : ℕ) : ℝ) * θ) = (4 * n + 2) * W / (n:ℝ)^2 := by
+      rw [hθ]; push_cast; field_simp; ring
+    rw [e, div_le_iff₀ (by positivity)]
+    have hW0 := hW.le
+    have hq : (4 * (n:ℝ) + 2) ≤ 6 * (n:ℝ)^2 := by
+      nlinarith only [hnr, sq_nonneg ((n:ℝ) - 2)]
+    nlinarith only [mul_le_mul_of_nonneg_right hq hW0]
+  have h4 : (n:ℝ) * ∑ R ∈ univ \ H, T.μ R ≤ (n:ℝ) * (((2 * n + 1 : ℕ) : ℝ) * θ) :=
+    mul_le_mul_of_nonneg_left h2 hnpos.le
+  exact h1.trans (h4.trans h3)
+
 theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass univ)
     (K : ℕ) (hK : 1 ≤ K) (hn : 2 ^ K ≤ n)
     (hsupp : (univ.filter (fun i => T.μ i ≠ 0)).card ≤ 2 * n + 1)
@@ -1803,9 +1897,9 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
       rw [hτ, div_inv_eq_mul, mul_comm]
     rw [e2] at h
     have h3 : ρn * Real.log ((n:ℝ)^3 / 2) ≤ ρn * (3 * Real.log n) :=
-      mul_le_mul_of_nonneg_left hl (by linarith)
+      mul_le_mul_of_nonneg_left hl (by linarith only [hρn2])
     have h4 : ρn * (3 * Real.log n) = 3 * ρn * Real.log n := by ring
-    linarith
+    linarith only [hS, h, h3, h4]
   set f : ι → ℝ → ℝ := fun R s => GR T.μ H b c τ N R (v R s) with hf
   set E := ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q with hEdef
   have hE : T.adjDistSum = E := by
@@ -1815,51 +1909,13 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
   have hE0 : 0 ≤ E := sum_nonneg (fun t _ => sum_nonneg (fun P _ =>
     sum_nonneg (fun Q _ => em_nonneg hv t P Q)))
 
-  have hcardD : ∀ R, (((Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)).card : ℕ) : ℝ) ≤
-      1 + 2 * (6 * (K:ℝ)) ^ 2 := by
+  have hcard : ∀ R, (lset T.μ H b c τ N R).card ≤ 6 * K := by
     intro R
-    have h1 := card_Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)
-    have h2 := card_lset_le T.μ H b c τ N hv.hμ hτpos.le hτ1 θ (3 * K) hτKW hHθ R
-    have h2' : (lset T.μ H b c τ N R).card ≤ 6 * K := by omega
-    have h3 : (Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)).card ≤ 1 + 2 * (6 * K) ^ 2 :=
-      h1.trans (by gcongr)
-    exact_mod_cast h3
+    have h := card_lset_le T.μ H b c τ N hv.hμ hτpos.le hτ1 θ (3 * K) hτKW hHθ R
+    omega
   have hpot : ∑ t ∈ range (n-1), ∑ P, ∑ Q,
-      em T t P Q * (f Q (sstar T P Q) - f P (sstar T P Q)) ≤ B0 K * W := by
-    have h := potential hv hr f (fun R s => abs_GR_le T.μ H b c τ N R _)
-      (fun R t => oscW (Dset (levT H b) (levT H c) (lset T.μ H b c τ N R))
-        (v R (sN T t)) (v R (sN T (t+1))))
-      (by
-        intro R t ht s hs1 hs2
-        have hy : (v R (sN T t) ≤ v R s ∧ v R s ≤ v R (sN T (t+1))) ∨
-            (v R (sN T (t+1)) ≤ v R s ∧ v R s ≤ v R (sN T t)) := by
-          rcases hmono R with hm | hm
-          · exact Or.inl ⟨hm hs1, hm hs2⟩
-          · exact Or.inr ⟨hm hs2, hm hs1⟩
-        exact Gv_osc (levT H b) (levT H c) (lset T.μ H b c τ N R) (abs_lsgT_le H b R)
-          (abs_lsgT_le H c R) hy)
-    have hosc : ∀ R, ∑ t ∈ range (n-1),
-        oscW (Dset (levT H b) (levT H c) (lset T.μ H b c τ N R)) (v R (sN T t))
-          (v R (sN T (t+1))) ≤ (4/3) * (1 + 2 * (6 * (K:ℝ)) ^ 2) := by
-      intro R
-      have hw : (∀ t t', t ≤ t' → t' < n → v R (sN T t) ≤ v R (sN T t')) ∨
-          (∀ t t', t ≤ t' → t' < n → v R (sN T t') ≤ v R (sN T t)) := by
-        rcases hmono R with hm | hm
-        · exact Or.inl (fun t t' h1 h2 => hm (sN_le hv h1 h2))
-        · exact Or.inr (fun t t' h1 h2 => hm (sN_le hv h1 h2))
-      have := sum_oscW_le n (fun t => v R (sN T t)) hw
-        (Dset (levT H b) (levT H c) (lset T.μ H b c τ N R))
-      have h2 := hcardD R
-      linarith
-    calc _ ≤ _ := h
-      _ ≤ (2/3) * W + ∑ R, T.μ R * ((4/3) * (1 + 2 * (6 * (K:ℝ)) ^ 2)) := by
-          have : ∑ R, T.μ R * ∑ t ∈ range (n-1), oscW (Dset (levT H b) (levT H c)
-              (lset T.μ H b c τ N R)) (v R (sN T t)) (v R (sN T (t+1))) ≤
-              ∑ R, T.μ R * ((4/3) * (1 + 2 * (6 * (K:ℝ)) ^ 2)) :=
-            sum_le_sum (fun R _ => mul_le_mul_of_nonneg_left (hosc R) (hv.hμ R))
-          linarith
-      _ = B0 K * W := by
-          unfold B0; rw [← sum_mul, hWsum]; ring
+      em T t P Q * (f Q (sstar T P Q) - f P (sstar T P Q)) ≤ B0 K * W :=
+    core_potential_bound T hv hr K b c v H τ N hmono hcard
 
   set Sb : ι → Finset ℕ := fun R => (range N).filter (sigT T.μ H b τ R) with hSb
   set Sc : ι → Finset ℕ := fun R => (range N).filter (sigT T.μ H c τ R) with hSc
@@ -1896,17 +1952,19 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
     have hfQ := abs_GR_le T.μ H b c τ N Q (v Q (sstar T P Q))
     have hfP := abs_GR_le T.μ H b c τ N P (v P (sstar T P Q))
     have hfb : -(2/3) ≤ f Q (sstar T P Q) - f P (sstar T P Q) := by
-      simp only [hf]; rw [abs_le] at hfQ hfP; linarith [hfQ.1, hfP.2]
+      simp only [hf]; rw [abs_le] at hfQ hfP; linarith only [hfQ.1, hfP.2]
     have key : (1 ≤ I0 t P Q + Il t P Q + Ib t P Q) ∨
         (cgap K ≤ f Q (sstar T P Q) - f P (sstar T P Q)) := by
       have hI00' := hI00 t P Q; have hIl0' := hIl0 t P Q; have hIb0' := hIb0 t P Q
       by_cases h0 : b P < b Q ∧ v P (sstar T P Q) ≠ 0
       swap
-      · left; have : I0 t P Q = 1 := by simp only [hI0]; rw [ite_eq_right h0]
-        linarith
+      · left
+        have h : I0 t P Q = 1 := by simp only [hI0]; rw [ite_eq_right h0]
+        linarith only [h, hIl0', hIb0']
       by_cases hl : P ∉ H ∨ Q ∉ H
-      · left; have : Il t P Q = 1 := by simp only [hIl]; rw [ite_eq_left hl]
-        linarith
+      · left
+        have h : Il t P Q = 1 := by simp only [hIl]; rw [ite_eq_left hl]
+        linarith only [h, hI00', hIb0']
       push Not at hl
       obtain ⟨hPH, hQH⟩ := hl
       have hbc' := hbc t ht1 P hPQ.1 Q hPQ.2
@@ -1936,7 +1994,7 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
             (levT H b k - levT H c k'))⟩ t P Q ≤ Ib t P Q := by
           simp only [hIb]
           exact single_le_sum (f := fun x => ind x t P Q) (fun x _ => hind0 x t P Q) hxX
-        linarith
+        linarith only [h1, h2, hI00', hIl0']
       · right
         have hnb : ∀ R, (R = P ∨ R = Q) → ∀ k k', sigT T.μ H b τ R k → sigT T.μ H c τ R k' →
             |levT H b k - (levT H c k' + Int.log 2 |v P (sstar T P Q)|)| ≤ (Dw : ℤ) → False := by
@@ -1955,26 +2013,22 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
           rw [this]; exact hkey
         have hg := good_gap T.μ H b c τ N hv.hμ hτpos hτhalf hHN P Q hPH hQH (hHpos P hPH)
           (hHpos Q hQH) (v P (sstar T P Q)) h0.2 (Dw : ℤ) rb rc hsb hsc hkey' hnb
-        have hcard := card_lset_le T.μ H b c τ N hv.hμ hτpos.le hτ1 θ (3 * K) hτKW hHθ P
         have hpow : (1/4:ℝ) ^ (6 * K) ≤ (1/4) ^ (lset T.μ H b c τ N P).card :=
-          pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+          pow_le_pow_of_le_one (by norm_num) (by norm_num) (hcard P)
         have hfQ' : f Q (sstar T P Q) = GR T.μ H b c τ N Q (v P (sstar T P Q)) := by
           simp only [hf]; rw [hvv t ht1 P hPQ.1 Q hPQ.2]
         rw [hfQ']
         unfold cgap
         simp only [hf]
-        linarith
+        linarith only [hg, hpow]
     rcases key with h | h
-    · have : cgap K - (I0 t P Q + Il t P Q + Ib t P Q) ≤
-          f Q (sstar T P Q) - f P (sstar T P Q) := by linarith
-      have := mul_le_mul_of_nonneg_left this hem
-      linarith
-    · have := mul_le_mul_of_nonneg_left h hem
-      have : 0 ≤ em T t P Q * I0 t P Q + em T t P Q * Il t P Q + em T t P Q * Ib t P Q := by
-        have := mul_nonneg hem (hI00 t P Q); have := mul_nonneg hem (hIl0 t P Q)
-        have := mul_nonneg hem (hIb0 t P Q)
-        linarith
-      linarith
+    · have hdiff : cgap K - (I0 t P Q + Il t P Q + Ib t P Q) ≤
+          f Q (sstar T P Q) - f P (sstar T P Q) := by linarith only [h, hcg, hfb]
+      linarith only [mul_le_mul_of_nonneg_left hdiff hem]
+    · have hsum0 : 0 ≤ em T t P Q * I0 t P Q + em T t P Q * Il t P Q + em T t P Q * Ib t P Q :=
+        add_nonneg (add_nonneg (mul_nonneg hem (hI00 t P Q)) (mul_nonneg hem (hIl0 t P Q)))
+          (mul_nonneg hem (hIb0 t P Q))
+      linarith only [mul_le_mul_of_nonneg_left h hem, hsum0]
 
   have hsum : ∑ t ∈ range (n-1), ∑ P, ∑ Q, (cgap K * em T t P Q -
       (em T t P Q * I0 t P Q + em T t P Q * Il t P Q + em T t P Q * Ib t P Q)) ≤
@@ -1990,36 +2044,8 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
   rw [hsplit] at hsum
   have hA0 : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * I0 t P Q ≤ K0 * W := hbad0
 
-  have hAl : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * Il t P Q ≤ 6 * W := by
-    have h1 := light_bound hv hr H
-    have h2 : ∑ R ∈ univ \ H, T.μ R ≤ ((2 * n + 1 : ℕ) : ℝ) * θ := by
-      calc ∑ R ∈ univ \ H, T.μ R ≤ ∑ R ∈ univ \ H, (if T.μ R ≠ 0 then θ else 0) := by
-            apply sum_le_sum; intro R hR
-            have hRH : R ∉ H := (mem_sdiff.1 hR).2
-            have hlt : T.μ R < θ := by
-              by_contra hc; push Not at hc; exact hRH (mem_filter.2 ⟨mem_univ _, hc⟩)
-            split_ifs with h
-            · exact hlt.le
-            · push Not at h; rw [h]
-        _ ≤ ∑ R, (if T.μ R ≠ 0 then θ else 0) :=
-            sum_le_sum_of_subset_of_nonneg (subset_univ _)
-              (fun _ _ _ => by split_ifs <;> linarith)
-        _ = ((univ.filter (fun i => T.μ i ≠ 0)).card : ℝ) * θ := by
-            rw [← sum_filter, sum_const, nsmul_eq_mul]
-        _ ≤ ((2 * n + 1 : ℕ) : ℝ) * θ :=
-            mul_le_mul_of_nonneg_right (by exact_mod_cast hsupp) hθpos.le
-    have h3 : (n:ℝ) * (((2 * n + 1 : ℕ) : ℝ) * θ) ≤ 6 * W := by
-      have e : (n:ℝ) * (((2 * n + 1 : ℕ) : ℝ) * θ) = (4 * n + 2) * W / (n:ℝ)^2 := by
-        rw [hθ]; push_cast; field_simp; ring
-      rw [e, div_le_iff₀ (by positivity)]
-      have hW0 := hW.le
-      have hq : (4 * (n:ℝ) + 2) ≤ 6 * (n:ℝ)^2 := by nlinarith
-      nlinarith [mul_le_mul_of_nonneg_right hq hW0]
-    have h4 : (n:ℝ) * ∑ R ∈ univ \ H, T.μ R ≤ (n:ℝ) * (((2 * n + 1 : ℕ) : ℝ) * θ) :=
-      mul_le_mul_of_nonneg_left h2 hnpos.le
-    have h5 : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * Il t P Q =
-        ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * (if P ∉ H ∨ Q ∉ H then 1 else 0) := rfl
-    linarith
+  have hAl : ∑ t ∈ range (n-1), ∑ P, ∑ Q, em T t P Q * Il t P Q ≤ 6 * W :=
+    core_light_bound T hv hr hW hnr hsupp
 
   have hρ0 : ∀ R, 0 ≤ ρ R := by
     intro R
@@ -2055,9 +2081,9 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
           rw [h3]
           have h4 : (0:ℝ) ≤ (Sb R).card := Nat.cast_nonneg _
           have h5 : (0:ℝ) ≤ (Sc R).card := Nat.cast_nonneg _
-          have h6 : ((Sb R).card : ℝ) * (Sc R).card ≤ S * S := mul_le_mul h1 h2 h5 (by linarith)
+          have h6 : ((Sb R).card : ℝ) * (Sc R).card ≤ S * S := mul_le_mul h1 h2 h5 (zero_le_one.trans hS1)
           have h7 : (0:ℝ) ≤ 2 * Dw + 1 := by positivity
-          nlinarith
+          simpa only [pow_two] using mul_le_mul_of_nonneg_right h6 h7
       _ ≤ ∑ R, (S ^ 2 * (2 * Dw + 1)) * ρ R :=
           sum_le_sum_of_subset_of_nonneg (subset_univ _)
             (fun R _ _ => mul_nonneg (by positivity) (hρ0 R))
@@ -2067,19 +2093,19 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
 
   rw [hE]
   have hfinal : cgap K * E ≤ B0 K * W + K0 * W + 6 * W + S ^ 2 * (2 * Dw + 1) * (KB * W) := by
-    linarith
+    linarith only [hsum, hpot, hA0, hAl, hAb]
   have hB0 := B0_nonneg K
-  have hS2 : 1 ≤ S ^ 2 := by nlinarith
-  have hDl : (2 * (Dw : ℝ) + 1) ≤ 2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1 := by linarith
+  have hS2 : 1 ≤ S ^ 2 := by nlinarith only [hS1, sq_nonneg (S - 1)]
+  have hDl : (2 * (Dw : ℝ) + 1) ≤ 2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1 := by linarith only [hDwle]
   have hD1 : (1:ℝ) ≤ 2 * Dw + 1 := by
-    have : (0:ℝ) ≤ Dw := Nat.cast_nonneg _
-    linarith
+    linarith only [(Nat.cast_nonneg Dw : (0:ℝ) ≤ Dw)]
   have hF : S ^ 2 * (2 * (Dw : ℝ) + 1) ≤
       S ^ 2 * (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) :=
     mul_le_mul_of_nonneg_left hDl (by positivity)
   have hF1 : 1 ≤ S ^ 2 * (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1) := by
-    have : 1 ≤ S ^ 2 * (2 * (Dw : ℝ) + 1) := by nlinarith
-    linarith
+    have hprod : 1 ≤ S ^ 2 * (2 * (Dw : ℝ) + 1) := by
+      simpa only [one_mul] using mul_le_mul hS2 hD1 zero_le_one (zero_le_one.trans hS2)
+    exact hprod.trans hF
   have hE2 : cgap K * E ≤
       (B0 K + K0 + 6 + KB) * (S ^ 2 * (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1)) * W := by
     have hW0 := hW.le
@@ -2089,8 +2115,8 @@ theorem core (T : TSys ι n) (hv : T.Valid) (hr : T.FixedRank) (hW : 0 < T.mass 
     have h2 : (B0 K + K0 + 6) * W ≤
         (B0 K + K0 + 6) * (S ^ 2 * (2 * ((Nat.log 2 (2 * n + 1) : ℝ) + 2) + 1)) * W := by
       have h0 : 0 ≤ (B0 K + K0 + 6) * W := by positivity
-      nlinarith
-    nlinarith
+      nlinarith only [mul_le_mul_of_nonneg_right hF1 h0]
+    nlinarith only [hfinal, h1, h2]
   unfold Ccore
   calc E = (1 / cgap K) * (cgap K * E) := by field_simp
     _ ≤ (1 / cgap K) * ((B0 K + K0 + 6 + KB) *

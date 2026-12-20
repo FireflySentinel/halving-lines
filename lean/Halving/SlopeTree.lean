@@ -379,7 +379,6 @@ theorem exists_binEntropy_small {ε : ℝ} (hε : 0 < ε) :
   rw [Real.dist_eq, sub_zero] at this
   exact (le_abs_self _).trans this.le
 
-set_option maxHeartbeats 1000000 in
 theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ}
     (hCL : ∀ ξ b1, 0 ≤ CL ξ b1) (hG : GeomHyp (1 / dExp) CA CI CL)
     (Nf : ℕ → ℕ) (F : ∀ m, FlagSetup (Nf m))
@@ -405,12 +404,12 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
               g0 * (M m).L2 ≤
                 ∑ o ∈ range K, (M m).T.E ((M m).nsel lam0 α γ r0 K B g1 Λ o) := by
   have hdh := half_le_dExp
-  have hd0 : 0 < dExp := by linarith
-  have hp : 1 < 1 / dExp := by rw [lt_div_iff₀ hd0]; linarith
+  have hd0 : 0 < dExp := (by norm_num : (0 : ℝ) < 1 / 2).trans_le hdh
+  have hp : 1 < 1 / dExp := by rwa [lt_div_iff₀ hd0, one_mul]
   obtain ⟨β, hβ⟩ : ∃ x : ℝ, x = (1 - dExp) / 2 := ⟨_, rfl⟩
-  have hβ0 : 0 < β := by rw [hβ]; linarith
+  have hβ0 : 0 < β := by rw [hβ]; exact div_pos (sub_pos.mpr hd) two_pos
   obtain ⟨a0, ha0⟩ : ∃ x : ℝ, x = (1 + dExp) / 2 := ⟨_, rfl⟩
-  have ha00 : 0 < a0 := by rw [ha0]; linarith
+  have ha00 : 0 < a0 := by rw [ha0]; exact div_pos (add_pos one_pos hd0) two_pos
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
 
   obtain ⟨m1, hm1⟩ := eventually_atTop.1 (hFev.and (eventually_ge_atTop 2))
@@ -434,7 +433,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   obtain ⟨α1, hα10, hα11, hα1h⟩ :=
     exists_binEntropy_small (show 0 < β / 8 * (c0 / a0) * Real.log 2 by positivity)
   obtain ⟨c1, hc1⟩ : ∃ x : ℝ, x = -Real.logb 2 (1 - α1) := ⟨_, rfl⟩
-  have hc10 : 0 < c1 := by rw [hc1]; exact neg_logb_one_sub_pos hα10 (by linarith)
+  have hc10 : 0 < c1 := by rw [hc1]; exact neg_logb_one_sub_pos hα10 (hα11.trans_lt (by norm_num))
   obtain ⟨n, hn'⟩ := exists_nat_div_two_pow_le
     (show 0 < min (β * α1 * c1 / 576) (1 / 2) from lt_min (by positivity) (by norm_num))
   have hn : ((n : ℝ) + 1) / 2 ^ n ≤ β * α1 * c1 / 576 := hn'.trans (min_le_left _ _)
@@ -462,7 +461,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   have hαh : α ≤ 1 / 2 := by
     have h1 : α ≤ α1 := by
       rw [hα]; exact div_le_self hα10.le (one_le_pow₀ (by norm_num))
-    linarith
+    exact h1.trans hα11
 
   have hgen := fun k => (hP k).1.2.2.1
   have hxm := fun k => (hP k).1.2.2.2.1
@@ -502,9 +501,8 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
     show L0 ≤ Real.log (M0 k).F.m
     rw [hMm k]
     have hk1' : (1 : ℝ) ≤ k := by exact_mod_cast le_trans (le_max_right _ _) hk
-    have : Real.log k ≤ Real.log ((k + m1 : ℕ) : ℝ) :=
-      Real.log_le_log (by linarith) (Nat.cast_le.2 (Nat.le_add_right k m1))
-    linarith
+    exact h1.trans (Real.log_le_log (zero_lt_one.trans_le hk1')
+      (Nat.cast_le.2 (Nat.le_add_right k m1)))
   have hL2ev : ∀ c : ℝ, ∀ᶠ k in atTop, c ≤ (M0 k).L2 := by
     intro c
     filter_upwards [hlogev (c * Real.log 2)] with k hk
@@ -526,16 +524,16 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   obtain ⟨ν, hν⟩ : ∃ x : ℝ, x = nuOf α g1 := ⟨_, rfl⟩
   have hν0 : 0 < ν := by
     rw [hν]; unfold nuOf
-    have := neg_logb_one_sub_pos hα0 (by linarith)
+    have := neg_logb_one_sub_pos hα0 (hαh.trans_lt (by norm_num))
     positivity
 
   let nf : ℕ → ℕ → ℝ := fun k t => (M0 k).infoAt lam0 α κ n t / (M0 k).L2
   have hL1 : ∀ k, 1 ≤ (M0 k).L2 := fun k => (M0 k).L2_ge_one (hM2 k)
   have hnf0 : ∀ k t, 0 ≤ nf k t := fun k t =>
-    div_nonneg ((M0 k).infoAt_nonneg t) (by linarith [hL1 k])
+    div_nonneg ((M0 k).infoAt_nonneg t) (zero_le_one.trans (hL1 k))
   have hnfsum : ∀ k T, ∑ t ∈ range T, nf k t ≤ 12 := fun k T => by
     show ∑ t ∈ range T, (M0 k).infoAt lam0 α κ n t / (M0 k).L2 ≤ 12
-    rw [← Finset.sum_div, div_le_iff₀ (by linarith [hL1 k])]
+    rw [← Finset.sum_div, div_le_iff₀ (zero_lt_one.trans_le (hL1 k))]
     exact (M0 k).sum_infoAt_le (hMN k) (hM2 k) _
   obtain ⟨φ0, hφ0, hgap⟩ := exists_subseq_tail nf 12 hnf0 hnfsum
 
@@ -544,7 +542,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   have hΛ1 : 1 ≤ Λ := by rw [hΛ]; exact le_max_left _ _
   have hΛQ : (Q : ℝ) ≤ Λ := by rw [hΛ]; exact (le_max_left _ _).trans (le_max_right _ _)
   have hΛβ : 64 / β ≤ Λ := by rw [hΛ]; exact (le_max_right _ _).trans (le_max_right _ _)
-  have hΛ0 : 0 < Λ := by linarith
+  have hΛ0 : 0 < Λ := zero_lt_one.trans_le hΛ1
   refine ⟨lam0, α, κ, β / 8, g1, Λ, n, hlam00, hlam01, hα0, hκ0, by positivity, hg10, hαh, hκlt,
     hn1, hg11, hΛ1, fun m => φ0 m + m1, fun m => θs (φ0 m),
     fun _ _ h => Nat.add_lt_add_right (hφ0 h) m1,
@@ -560,29 +558,25 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   have hBR : 128 * a0 / (c0 * ν * β) ≤ (B : ℝ) := by
     have h1 : ((⌈128 * a0 / (c0 * ν * β)⌉₊ + 1 : ℕ) : ℝ) ≤ B := by
       exact_mod_cast le_trans (le_max_right _ _) hB
-    have h2 := Nat.le_ceil (128 * a0 / (c0 * ν * β))
-    push_cast at h1
-    linarith
+    exact (Nat.le_ceil _).trans (le_trans (by exact_mod_cast Nat.le_succ _) h1)
   have hQB : (Q : ℝ) ≤ 2 * Real.logb 2 B := by
     have h1 : (2 : ℝ) ^ Q ≤ B := by exact_mod_cast le_trans (le_max_left _ _) hB
     have h2 := Real.logb_le_logb_of_le one_lt_two (by positivity) h1
     rw [← Real.rpow_natCast, Real.logb_rpow two_pos (by norm_num)] at h2
     have h3 : (0 : ℝ) ≤ Q := Nat.cast_nonneg _
-    linarith
+    linarith only [h2, h3]
   have hK1 : 1 ≤ K := le_trans (Nat.le_add_left 1 _) (le_trans (le_max_right _ _) hK)
   have hKpos : 0 < K := hK1
   have hKR0 : (0 : ℝ) < K := by exact_mod_cast hKpos
   have hKR : 32 * a0 / (c0 * β) ≤ (K : ℝ) := by
     have h1 : ((⌈32 * a0 / (c0 * β)⌉₊ + 1 : ℕ) : ℝ) ≤ K := by
       exact_mod_cast le_trans (le_max_right _ _) hK
-    have h2 := Nat.le_ceil (32 * a0 / (c0 * β))
-    push_cast at h1
-    linarith
+    exact (Nat.le_ceil _).trans (le_trans (by exact_mod_cast Nat.le_succ _) h1)
   have hQν : (Q : ℝ) ≤ ν * K / 2 := by
     have h1 : 2 * Q / ν ≤ (K : ℝ) :=
       (Nat.le_ceil _).trans (by exact_mod_cast le_trans (le_max_left _ _) hK)
     rw [div_le_iff₀ hν0] at h1
-    linarith
+    linarith only [h1]
   obtain ⟨m0z, hm0z⟩ := hQ ⌈Λ * K⌉₊
   obtain ⟨C2, hC2⟩ : ∃ x : ℝ, x = K + g1 + g1 * K + 4 + 4 / ν + 4 / (α1 * c1) := ⟨_, rfl⟩
   have hHev : ∀ᶠ k in atTop, (M0 k).T.E (fun f => ∑ i ∈ range ((M0 k).stop f), (M0 k).T.J i f) ≤
@@ -591,10 +585,9 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
     have h := ((M0 k).cor4_3_bound h17a (hgeo k) hb ((M0 k).log_card_le (hMN k) (hM2 k)) hL).2.1
     refine h.trans ?_
     unfold TreeModel.Θ
-    have h1 := hL1 k
-    have h2 : (1 + dExp) / 2 + β / 8 ≤ 2 := by rw [hβ]; linarith
-    have h3 := mul_le_mul_of_nonneg_right h2 (show (0 : ℝ) ≤ (M0 k).L2 by linarith)
-    linarith
+    have h2 : (1 + dExp) / 2 + β / 8 ≤ 2 := by rw [hβ]; linarith only [hd]
+    have h3 := mul_le_mul_of_nonneg_right h2 (M0 k).L2_nonneg
+    linarith only [h3]
   have hφt := hφ0.tendsto_atTop
   have hev := (hφt.eventually h16ev).and ((hφt.eventually h17ev).and
     ((hφt.eventually hHev).and (hφt.eventually (hL2ev (32 * C2 / (7 * β))))))
@@ -610,7 +603,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
       β * ν / 64 * (M0 (φ0 m)).L2 := by
     have h : ∑ t ∈ Ioc Q ⌈Λ * K⌉₊, (M0 (φ0 m)).infoAt lam0 α κ n t / (M0 (φ0 m)).L2 ≤
       β * ν / 64 := hzm
-    rwa [← Finset.sum_div, div_le_iff₀ (by linarith)] at h
+    rwa [← Finset.sum_div, div_le_iff₀ (zero_lt_one.trans_le hL1m)] at h
 
   set M' := M0 (φ0 m) with hM'
   set L := M'.L2 with hL
@@ -649,17 +642,17 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
         2 / (α1 * c1) * (36 * (β * α1 * c1 / 576) * L) := by
       apply mul_le_mul_of_nonneg_left _ (by positivity)
       apply mul_le_mul_of_nonneg_right _ hL0
-      linarith
+      linarith only [hn]
     have h2 : 2 / (α1 * c1) * (36 * (β * α1 * c1 / 576) * L) = β / 8 * L := by
       field_simp; ring
     have h3 : 2 / (α1 * c1) * (2 + 36 * (((n : ℝ) + 1) / 2 ^ n) * L) =
         4 / (α1 * c1) + 2 / (α1 * c1) * (36 * (((n : ℝ) + 1) / 2 ^ n) * L) := by ring
-    linarith
+    linarith only [h1, h2, h3]
   have hT1 : g1 * (a0 * L / c0 + 1) ≤ β / 32 * L + g1 := by
     have h1 : g1 * (a0 * L / c0) ≤ β * c0 / (32 * a0) * (a0 * L / c0) :=
       mul_le_mul_of_nonneg_right hg1c (by positivity)
     have h2 : β * c0 / (32 * a0) * (a0 * L / c0) = β / 32 * L := by field_simp
-    linarith
+    linarith only [h1, h2]
   have hT2 : (a0 * L / c0 + 1) / K ≤ β / 32 * L + 1 := by
     have h2 : (a0 * L / c0 + 1) / K = (a0 / (c0 * K)) * L + 1 / K := by field_simp
     have h3 : a0 / (c0 * K) ≤ β / 32 := by
@@ -668,19 +661,20 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
       have e : c0 * β * (32 * a0 / (c0 * β)) = 32 * a0 := by field_simp
       linarith only [this, e]
     have h4 : 1 / (K : ℝ) ≤ 1 := by
-      rw [div_le_iff₀ hKR0]; have : (1 : ℝ) ≤ K := by exact_mod_cast hK1
-      linarith
+      rw [div_le_iff₀ hKR0, one_mul]
+      exact_mod_cast hK1
     have h5 : (a0 / (c0 * K)) * L ≤ β / 32 * L := mul_le_mul_of_nonneg_right h3 hL0
-    linarith
+    linarith only [h2, h4, h5]
   have hT3 : 2 * L / Λ ≤ β / 32 * L := by
     rw [div_le_iff₀ hΛ0]
     have h1 := mul_le_mul_of_nonneg_left hΛβ (show (0 : ℝ) ≤ β / 32 * L by positivity)
     have h2 : β / 32 * L * (64 / β) = 2 * L := by field_simp; ring
-    linarith
+    linarith only [h1, h2]
   have hT5 : 2 * (β * ν / 64 * L + 2 / (B : ℝ) ^ 2 * (a0 * L / c0 + 1)) / ν ≤
       β / 16 * L + 4 / ν := by
     have hBR1 : (1 : ℝ) ≤ B := by exact_mod_cast hB1
-    have hB4 : (B : ℝ) ≤ (B : ℝ) ^ 2 := by nlinarith
+    have hB4 : (B : ℝ) ≤ (B : ℝ) ^ 2 := by
+      rw [pow_two]; exact le_mul_of_one_le_right (by positivity) hBR1
     have hB4' : 128 * a0 / (c0 * ν * β) ≤ (B : ℝ) ^ 2 := hBR.trans hB4
     have hB40 : (0 : ℝ) < (B : ℝ) ^ 2 := by positivity
     have e1 : 2 * (β * ν / 64 * L + 2 / (B : ℝ) ^ 2 * (a0 * L / c0 + 1)) / ν =
@@ -697,7 +691,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
       exact mul_le_of_le_one_right (by positivity) this
     have h5 : (4 * a0 / (c0 * ν * (B : ℝ) ^ 2)) * L ≤ β / 32 * L :=
       mul_le_mul_of_nonneg_right h3 hL0
-    linarith
+    linarith only [e1, h4, h5]
   have hexp : (g1 * K + 1) * ((a0 * L / c0 + 1) / K + 1) =
       g1 * (a0 * L / c0 + 1) + g1 * K + (a0 * L / c0 + 1) / K + 1 := by
     field_simp; ring

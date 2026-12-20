@@ -223,7 +223,6 @@ namespace FlagConfig
 
 variable {Φ : Type} [Fintype Φ] [DecidableEq Φ] (C : FlagConfig Φ)
 
-set_option maxHeartbeats 2000000 in
 theorem hypB_of_lemma4_1 {p b : ℝ} {CA : ℝ → ℝ} (G : ActData C p CA b) (hb : 0 < b)
     {CI : ℝ → ℕ → ℝ} (hL3 : Lemma4_1Int G.act CI) {ξ : ℝ} (hξ : 0 < ξ) :
     C.repTree.HypB (C.sval G) ξ ((max (CI (ξ / (1 + ξ)) 8) 1) ^ (1 + ξ) + 2) := by

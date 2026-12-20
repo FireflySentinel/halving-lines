@@ -159,7 +159,6 @@ theorem sum_flags_R {n : ℕ} {Φ : Type} [Fintype Φ] [DecidableEq Φ] (ν : Φ
   rw [← sum_filter, filter_filter]
   exact sum_flags ν cell G (fun J => P J ∧ J ∈ R)
 
-set_option maxHeartbeats 4000000 in
 theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (hα : 0 < α)
     (hu0 : 0 ≤ u0) {C10 C4 C5 C3 : ℝ} (hC10 : 1 ≤ C10) (hC4 : 0 ≤ C4) (hC5 : 0 ≤ C5)
     (hC3 : 0 ≤ C3)
@@ -189,18 +188,18 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
         2 ^ (p + 1) * (C5 * (2 * C4 + 1) + 1) * (2:ℝ) ^ (-(c4 p * u0)) * rI ^ q := by
   classical
 
-  have hq0 : 0 < q := by linarith
-  have hqq : 1 ≤ q := by linarith
-  have hp0 : 0 < p := by linarith
+  have hq0 : 0 < q := by linarith only [hp, hpq]
+  have hqq : 1 ≤ q := (hp.trans hpq).le
+  have hp0 : 0 < p := lt_trans zero_lt_one hp
   have hd1 : 1 / p < 1 := by rw [div_lt_one hp0]; exact hp
   have hd0 : 0 < 1 / p := by positivity
   have hqd : 1 / q ≤ 1 / p := one_div_le_one_div_of_le hp0 hpq.le
-  have ha0d : 1 / p < a0 p := by unfold a0; linarith
-  have ha01 : a0 p < 1 := by unfold a0; linarith
-  have hxi0 : 0 < xi p := by unfold xi; linarith
-  have hxi1 : xi p ≤ 1 / 4 := by unfold xi a0; linarith
+  have ha0d : 1 / p < a0 p := by unfold a0; linarith only [hd1]
+  have ha01 : a0 p < 1 := by unfold a0; linarith only [hd1]
+  have hxi0 : 0 < xi p := by unfold xi; linarith only [ha01]
+  have hxi1 : xi p ≤ 1 / 4 := by unfold xi a0; linarith only [hd0]
   have hxia : a0 p + 2 * xi p = 1 := by unfold xi; ring
-  have hc40 : 0 ≤ c4 p := by unfold c4; exact mul_nonneg (by linarith) (by linarith)
+  have hc40 : 0 ≤ c4 p := by unfold c4; exact mul_nonneg (sub_nonneg.mpr hp.le) (sub_nonneg.mpr ha0d.le)
   have hqne : q ≠ 0 := hq0.ne'
   have hrIq : 0 < rI ^ q := rpow_pos_of_pos hrI q
 
@@ -210,13 +209,14 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
   set η : ℝ := (2:ℝ) ^ (-(a0 p * u0)) * rI with hηdef
   have hL : 0 < L := two_rpow_pos _
   have hε0 : 0 ≤ ε := (two_rpow_pos _).le
-  have hεL : ε ≤ L := two_rpow_le (by nlinarith)
+  have hεL : ε ≤ L := two_rpow_le (by
+    linarith only [mul_le_mul_of_nonneg_right (show 1 ≤ 2 * p + 3 by linarith only [hp]) hu0])
   have hθ : 0 < θ := mul_pos (two_rpow_pos _) hrI
   have hη : 0 < η := mul_pos (two_rpow_pos _) hrI
   have hL4 : L ≤ (2:ℝ) ^ (-(xi p * u0)) :=
-    two_rpow_le (by linarith [mul_le_mul_of_nonneg_right hxi1 hu0])
+    two_rpow_le (by linarith only [mul_le_mul_of_nonneg_right hxi1 hu0, hu0])
   have hθη : θ ≤ η := mul_le_mul_of_nonneg_right
-    (two_rpow_le (by linarith [mul_le_mul_of_nonneg_right ha01.le hu0])) hrI.le
+    (two_rpow_le (by linarith only [mul_le_mul_of_nonneg_right ha01.le hu0, hu0])) hrI.le
   have hLinv : L * (2:ℝ) ^ u0 = 1 := by
     rw [hLdef, two_rpow_mul, neg_add_cancel, rpow_zero]
   have h2u0 : 1 ≤ (2:ℝ) ^ u0 := one_le_rpow (by norm_num) hu0
@@ -264,12 +264,13 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     have hθq : θ ^ q = (2:ℝ) ^ (-(2 * u0) * q) * rI ^ q := scaled_rpow _ hrI.le q
     rw [hθq, mul_div_mul_right _ _ hrIq.ne', mul_div_assoc', mul_comm ε, mul_div_assoc,
       hεdef, div_eq_mul_inv, ← rpow_neg (by norm_num), two_rpow_mul]
-    exact mul_le_mul_of_nonneg_left (two_rpow_le (by nlinarith)) (by linarith)
+    exact mul_le_mul_of_nonneg_left
+      (two_rpow_le (by linarith only [mul_le_mul_of_nonneg_right hq1 hu0]))
+      (zero_le_one.trans hC10)
   have hStot : 3 * α / 4 - C10 * L ≤ ∑ J, m J := by
     have hsplit : ∀ J, mG J = m J + (if ¬ (pr J ≤ ε ∧ r J ≤ θ) then mG J else 0) := by
       intro J
-      simp only [hmdef, hRdef, mem_filter, mem_univ, true_and]
-      split_ifs <;> simp_all
+      by_cases h : pr J ≤ ε ∧ r J ≤ θ <;> simp [hmdef, hRdef, h]
     have h1 : ∑ J, mG J = ∑ J, m J +
         ∑ J ∈ univ.filter (fun J => ¬ (pr J ≤ ε ∧ r J ≤ θ)), mG J := by
       rw [sum_filter, ← sum_add_distrib]
@@ -277,7 +278,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     have h2 : ∑ J ∈ univ.filter (fun J => ¬ (pr J ≤ ε ∧ r J ≤ θ)), mG J ≤
         ∑ J ∈ univ.filter (fun J => ¬ (pr J ≤ ε ∧ r J ≤ θ)), pr J :=
       sum_le_sum fun J _ => hmGpr J
-    linarith
+    linarith only [hG, hsummG, h1, h2, hloss, hloss']
 
   obtain ⟨g, hgdef⟩ : ∃ g : Fin n → ℕ, g = gidx m L := ⟨_, rfl⟩
   obtain ⟨M, hMdef⟩ : ∃ M : ℕ, M = gnum m L := ⟨_, rfl⟩
@@ -297,11 +298,12 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     exact middle_ge m hm0 hε0 hmε hεL hL
   clear hMdef hgdef
   have hMhalf : (M : ℝ) ≤ (2:ℝ) ^ u0 / 2 := by
-    have h1 : (M : ℝ) * (2 * L) ≤ 1 := by linarith
+    have h1 : (M : ℝ) * (2 * L) ≤ 1 := by linarith only [hMle, hsumm1]
     rw [le_div_iff₀ (by norm_num : (0:ℝ) < 2)]
-    have := mul_le_mul_of_nonneg_right h1 (two_rpow_pos u0).le
-    nlinarith
-  have hM2 : (M : ℝ) + 1 ≤ 2 * (2:ℝ) ^ u0 := by linarith
+    have h := mul_le_mul_of_nonneg_right h1 (two_rpow_pos u0).le
+    rw [one_mul, mul_assoc, mul_assoc 2, hLinv, mul_one] at h
+    exact h
+  have hM2 : (M : ℝ) + 1 ≤ 2 * (2:ℝ) ^ u0 := by linarith only [hMhalf, h2u0]
   have hmflags : ∀ k : ℕ, ∑ J ∈ univ.filter (fun J => g J = k), m J =
       ∑ f ∈ G.filter (fun f => g (cell f) = k ∧ cell f ∈ R), ν f := fun k =>
     sum_flags_R ν cell G R (fun J => g J = k)
@@ -358,7 +360,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     by_contra h
     rw [not_nonempty_iff_eq_empty] at h
     rw [h, sum_empty] at hG
-    linarith
+    exact hα.not_ge hG
   set repN : ℕ → Φ := fun i => if h : i < M then rep ⟨i, h⟩ else f0 with hrepNdef
   have hrepG : ∀ i, repN i ∈ G := by
     intro i
@@ -425,20 +427,20 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     rw [hconv 1 _ (fun f f' => act f f' ^ q)] at ho
     simp only [add_zero] at he
     simp only [hsNdef]
-    linarith
+    linarith only [he, ho]
 
   have hxiM : ∀ kk : ℕ, kk ≤ M → ((kk : ℝ) + 1) ^ (xi p) ≤ 2 * (2:ℝ) ^ (xi p * u0) := by
     intro kk hkk
     have h1 : (kk : ℝ) + 1 ≤ 2 * (2:ℝ) ^ u0 := by
       have : (kk : ℝ) ≤ M := by exact_mod_cast hkk
-      linarith
+      linarith only [this, hM2]
     calc ((kk : ℝ) + 1) ^ (xi p) ≤ (2 * (2:ℝ) ^ u0) ^ (xi p) :=
           rpow_le_rpow (by positivity) h1 hxi0.le
       _ = (2:ℝ) ^ (xi p) * (2:ℝ) ^ (xi p * u0) := by
           rw [mul_rpow (by norm_num) (two_rpow_pos _).le, two_rpow_rpow, mul_comm u0]
       _ ≤ 2 * (2:ℝ) ^ (xi p * u0) := by
           gcongr
-          calc (2:ℝ) ^ (xi p) ≤ (2:ℝ) ^ (1:ℝ) := two_rpow_le (by linarith)
+          calc (2:ℝ) ^ (xi p) ≤ (2:ℝ) ^ (1:ℝ) := two_rpow_le (by linarith only [hxi1])
             _ = 2 := rpow_one 2
   have hS3 : ∑ j ∈ range N, wN j ≤ 4 * C3 * (2:ℝ) ^ (xi p * u0) * rI := by
     rw [sum_range_even_odd wN N]
@@ -456,7 +458,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     have hco : C3 * ((N / 2 : ℕ) + 1 : ℝ) ^ (xi p) * rI ≤
         C3 * (2 * (2:ℝ) ^ (xi p * u0)) * rI := by gcongr
     simp only [hwNdef]
-    linarith
+    linarith only [he, ho, hce, hco]
 
   set mid : Finset (Fin n) := univ.filter (fun J => 1 ≤ g J ∧ g J + 2 ≤ M) with hmiddef
   set 𝒥 : Finset (Fin n) :=
@@ -501,21 +503,22 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
           simp only [h𝒥def, mem_filter, mem_univ, true_and]
           exact ⟨hR, hJ.1, hJ.2, hw⟩
         rw [ite_eq_left h𝒥]
-        linarith [hmpr J]
+        exact (hmpr J).trans (le_add_of_nonneg_right hA)
       · push Not at hw
         have h1 : 1 ≤ wN (g J - 1) / η := by rw [le_div_iff₀ hη, one_mul]; exact hw.le
-        have h2 : m J ≤ m J * (wN (g J - 1) / η) := by nlinarith [hm0 J]
+        have h2 : m J ≤ m J * (wN (g J - 1) / η) := le_mul_of_one_le_right (hm0 J) h1
         have h3 : 0 ≤ (if J ∈ 𝒥 then pr J else 0) := by
           split_ifs
           · exact (hm0 J).trans (hmpr J)
           · exact le_rfl
-        linarith
+        exact h2.trans (le_add_of_nonneg_left h3)
     · have h0 : m J = 0 := by simp only [hmdef, ite_eq_right hR]
       have h3 : 0 ≤ (if J ∈ 𝒥 then pr J else 0) := by
         split_ifs
         · exact (hm0 J).trans (hmpr J)
         · exact le_rfl
-      linarith
+      rw [h0, zero_mul, add_zero]
+      exact h3
   have hmass𝒥 : ∑ J ∈ mid, m J ≤ ∑ J ∈ 𝒥, pr J + 3 * L / η * ∑ j ∈ range N, wN j := by
     have h1 := sum_le_sum hpt
     rw [sum_add_distrib] at h1
@@ -524,7 +527,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       apply sum_le_sum_of_subset_of_nonneg inter_subset_right
       intro J _ _
       exact (hm0 J).trans (hmpr J)
-    linarith
+    linarith only [h1, h2, hdisc]
 
   have hdisc' : 3 * L / η * (4 * C3 * (2:ℝ) ^ (xi p * u0) * rI) ≤
       12 * C3 * (2:ℝ) ^ (-(xi p * u0)) := by
@@ -538,14 +541,14 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     rw [div_le_iff₀ (two_rpow_pos _), hLdef, two_rpow_mul, two_rpow_mul]
     apply two_rpow_le
     have : a0 p * u0 + 2 * (xi p * u0) = u0 := by linear_combination u0 * hxia
-    linarith
+    linarith only [this]
   have hpart1 : 3 * α / 4 - (C10 + 7 + 12 * C3) * (2:ℝ) ^ (-(xi p * u0)) ≤ ∑ J ∈ 𝒥, pr J := by
     have h1 : 3 * L / η * ∑ j ∈ range N, wN j ≤
         3 * L / η * (4 * C3 * (2:ℝ) ^ (xi p * u0) * rI) :=
-      mul_le_mul_of_nonneg_left hS3 (div_nonneg (by linarith) hη.le)
-    have h2 : C10 * L ≤ C10 * (2:ℝ) ^ (-(xi p * u0)) := mul_le_mul_of_nonneg_left hL4 (by linarith)
-    have h3 : 7 * L ≤ 7 * (2:ℝ) ^ (-(xi p * u0)) := by linarith
-    nlinarith
+      mul_le_mul_of_nonneg_left hS3 (div_nonneg (mul_nonneg (by norm_num) hL.le) hη.le)
+    have h2 : C10 * L ≤ C10 * (2:ℝ) ^ (-(xi p * u0)) := mul_le_mul_of_nonneg_left hL4 (zero_le_one.trans hC10)
+    have h3 : 7 * L ≤ 7 * (2:ℝ) ^ (-(xi p * u0)) := by linarith only [hL4]
+    linarith only [hStot, hmid, hmass𝒥, h1, h2, h3, hdisc']
 
   refine ⟨𝒥, hpart1, ?_⟩
   have hR𝒥 : ∀ J ∈ 𝒥, J ∈ R ∧ 1 ≤ g J ∧ g J + 2 ≤ M ∧ wN (g J - 1) ≤ η := by
@@ -559,7 +562,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     have h1 : r J ≤ a J + min (b' J) θ := by
       rcases le_total (b' J) θ with h | h
       · rw [min_eq_left h]; exact hrab J
-      · rw [min_eq_right h]; linarith [ha0 J]
+      · rw [min_eq_right h]; linarith only [ha0 J, hrθ]
     calc r J ^ q ≤ (a J + min (b' J) θ) ^ q := rpow_le_rpow (hr0 J) h1 hq0.le
       _ ≤ 2 ^ q * (a J ^ q + min (b' J) θ ^ q) :=
           add_rpow_le (ha0 J) (le_min (hb0 J) hθ.le) hq0.le
@@ -583,13 +586,12 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       apply two_rpow_le
       have : c4 p ≤ 2 * (q - 1) := by
         have h1 : (p - 1) * (a0 p - 1 / p) ≤ (p - 1) * 1 :=
-          mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+          mul_le_mul_of_nonneg_left (by linarith only [ha01, hd0]) (sub_nonneg.mpr hp.le)
         unfold c4
-        linarith
-      nlinarith [mul_le_mul_of_nonneg_right this hu0]
+        linarith only [h1, hpq, hp]
+      linarith only [mul_le_mul_of_nonneg_right this hu0]
     rw [h3] at h2
-    have := mul_le_mul_of_nonneg_right h4 hrIq.le
-    linarith
+    exact h1.trans (h2.trans (mul_le_mul_of_nonneg_right h4 hrIq.le))
 
   have hA5 : ∀ j ∈ range N, ∑ J ∈ 𝒥.filter (fun J => g J - 1 = j), a J ^ q ≤
       C5 * (if wN j ≤ η then sN j * max (wN j) θ ^ (q - 1) else 0) := by
@@ -608,8 +610,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
         · apply hglt
           rw [(hrepC (j + 2) (by omega)).1]
           omega)
-      simp only [hsNdef, hwNdef]
-      linarith
+      simpa only [hsNdef, hwNdef, mul_assoc] using this
     · rw [mul_zero]
       apply le_of_eq
       apply sum_eq_zero
@@ -625,9 +626,9 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
       rwa [card_range] at this
     have hN : (N : ℝ) ≤ (2:ℝ) ^ u0 := by
       have : (N : ℝ) ≤ M := by exact_mod_cast Nat.sub_le M 2
-      linarith
+      linarith only [this, hMhalf, h2u0]
     have h2 : (N : ℝ) ^ (q - 1) ≤ ((2:ℝ) ^ u0) ^ (q - 1) :=
-      rpow_le_rpow (Nat.cast_nonneg _) hN (by linarith)
+      rpow_le_rpow (Nat.cast_nonneg _) hN (sub_nonneg.mpr hqq)
     have h3 : ((2:ℝ) ^ ((q - 1) / q * u0) * rI) ^ q = ((2:ℝ) ^ u0) ^ (q - 1) * rI ^ q := by
       rw [scaled_rpow _ hrI.le, two_rpow_rpow]
       congr 2
@@ -639,7 +640,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
             mul_le_mul h2 hS4 (sum_nonneg fun j _ => rpow_nonneg (hsN0 j) _)
               (rpow_nonneg (two_rpow_pos _).le _)
         _ = 2 * C4 * (((2:ℝ) ^ u0) ^ (q - 1) * rI ^ q) := by ring
-    exact le_of_rpow_le (mul_nonneg (two_rpow_pos _).le hrI.le) (by linarith) hqq h4
+    exact le_of_rpow_le (mul_nonneg (two_rpow_pos _).le hrI.le) (mul_nonneg (by norm_num) hC4) hqq h4
 
   have hA5' : ∀ j ∈ range N, (if wN j ≤ η then sN j * max (wN j) θ ^ (q - 1) else 0) ≤
       η ^ (q - 1) * sN j := by
@@ -647,7 +648,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     split_ifs with hw
     · rw [mul_comm]
       exact mul_le_mul_of_nonneg_right
-        (rpow_le_rpow (le_trans hθ.le (le_max_right _ _)) (max_le hw hθη) (by linarith))
+        (rpow_le_rpow (le_trans hθ.le (le_max_right _ _)) (max_le hw hθη) (sub_nonneg.mpr hqq))
         (hsN0 j)
     · exact mul_nonneg (rpow_nonneg hη.le _) (hsN0 j)
   have hExp : η ^ (q - 1) * ((2:ℝ) ^ ((q - 1) / q * u0) * rI) ≤
@@ -662,15 +663,15 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     have hc : c4 p ≤ (q - 1) * (a0 p - 1 / q) := by
       unfold c4
       have h1 : (p - 1) * (a0 p - 1 / p) ≤ (q - 1) * (a0 p - 1 / p) :=
-        mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+        mul_le_mul_of_nonneg_right (by linarith only [hpq]) (sub_nonneg.mpr ha0d.le)
       have h2 : (q - 1) * (a0 p - 1 / p) ≤ (q - 1) * (a0 p - 1 / q) :=
-        mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-      linarith
+        mul_le_mul_of_nonneg_left (by linarith only [hqd]) (sub_nonneg.mpr hqq)
+      exact h1.trans h2
     have e2 : -(a0 p * u0) * (q - 1) + (q - 1) / q * u0 = -((q - 1) * (a0 p - 1 / q) * u0) := by
       ring
     rw [e2]
     have := mul_le_mul_of_nonneg_right hc hu0
-    linarith
+    linarith only [this]
   have hApart : ∑ J ∈ 𝒥, a J ^ q ≤ C5 * (2 * C4 + 1) * (2:ℝ) ^ (-(c4 p * u0)) * rI ^ q := by
     rw [← sum_fiberwise_of_maps_to hmaps𝒥]
     have h1 := sum_le_sum hA5
@@ -680,12 +681,12 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     have h3 : η ^ (q - 1) * ∑ j ∈ range N, sN j ≤
         (1 + 2 * C4) * (η ^ (q - 1) * ((2:ℝ) ^ ((q - 1) / q * u0) * rI)) := by
       have := mul_le_mul_of_nonneg_left hHold (rpow_nonneg hη.le (q - 1))
-      linarith
+      linarith only [this]
     have h4 : (1 + 2 * C4) * (η ^ (q - 1) * ((2:ℝ) ^ ((q - 1) / q * u0) * rI)) ≤
         (1 + 2 * C4) * ((2:ℝ) ^ (-(c4 p * u0)) * rI ^ q) :=
-      mul_le_mul_of_nonneg_left hExp (by linarith)
+      mul_le_mul_of_nonneg_left hExp (by positivity)
     have h5 := mul_le_mul_of_nonneg_left (h2.trans (h3.trans h4)) hC5
-    nlinarith
+    linarith only [h1, h5]
   calc ∑ J ∈ 𝒥, r J ^ q ≤ ∑ J ∈ 𝒥, 2 ^ q * (a J ^ q + min (b' J) θ ^ q) := sum_le_sum hcell
     _ = 2 ^ q * (∑ J ∈ 𝒥, a J ^ q + ∑ J ∈ 𝒥, min (b' J) θ ^ q) := by
         rw [← mul_sum, sum_add_distrib]
@@ -697,7 +698,7 @@ theorem core {p q α u0 : ℝ} (hp : 1 < p) (hpq : p < q) (hq1 : q ≤ p + 1) (h
     _ ≤ 2 ^ (p + 1) * ((C5 * (2 * C4 + 1) + 1) * ((2:ℝ) ^ (-(c4 p * u0)) * rI ^ q)) := by
         apply mul_le_mul_of_nonneg_right (two_rpow_le hq1)
         apply mul_nonneg
-        · nlinarith [mul_nonneg hC5 (show 0 ≤ 2 * C4 + 1 by linarith)]
+        · positivity
         · exact mul_nonneg (two_rpow_pos _).le hrIq.le
     _ = _ := by ring
 

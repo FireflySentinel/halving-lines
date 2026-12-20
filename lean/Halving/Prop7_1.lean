@@ -89,7 +89,6 @@ theorem Eq7_13Concl_mono {Ω : Type} [Fintype Ω] {c : ℕ} {ε₀ γ κ₀ ω �
 
 end Main
 
-set_option maxHeartbeats 4000000 in
 open Main Asm in
 theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : α ≤ 1 / 2)
     (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) (hg : g ∈ Set.Ioo (0 : ℝ) 1) (hκ : κx ∈ Set.Ioo (0 : ℝ) 1)
@@ -117,17 +116,18 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
   have hνg : cstar α * g = 8 * nu α g := by unfold nu; ring
   set cs := cstar α with hcs_def
   set ν := nu α g with hν_def
-  have hΛcs : 0 < Λ + cs := by linarith
+  have hΛ0 : 0 ≤ Λ := zero_le_one.trans hΛ
+  have hΛcs : 0 < Λ + cs := add_pos_of_nonneg_of_pos hΛ0 hcs
   set η := ν / (2 * (Λ + cs)) with hη_def
   have hη0 : 0 < η := by positivity
   have hηΛ : (Λ + cs) * η = ν / 2 := by rw [hη_def]; field_simp
   have hη1 : η ≤ 1 / 16 := by
     rw [hη_def, div_le_iff₀ (by positivity)]
-    have : ν ≤ cs / 8 := by
+    have hνcs : ν ≤ cs / 8 := by
       rw [hν_def]; unfold nu; rw [← hcs_def]
-      have := mul_le_mul_of_nonneg_left hg1.le hcs.le
-      linarith
-    nlinarith
+      have h := mul_le_mul_of_nonneg_left hg1.le hcs.le
+      linarith only [h]
+    linarith only [hνcs, hΛ0]
   set ω := ε * α * η / 2 ^ (r0 + 7) with hω_def
   have hω0 : 0 < ω := by positivity
   set ε₀ := η / 256 with hε₀_def
@@ -153,8 +153,8 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
     (le_trans (le_max_left _ _) hB))
   have hB4' := hB4 B (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hB))
   have hcB1 : c + 1 ≤ B := le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hB)
-  have hcB : c ≤ B := by omega
-  have hB1n : 1 ≤ B := by omega
+  have hcB : c ≤ B := (Nat.le_succ c).trans hcB1
+  have hB1n : 1 ≤ B := (Nat.le_add_left 1 c).trans hcB1
   have hBR : (1 : ℝ) ≤ B := by exact_mod_cast hB1n
   have hlogB : 0 ≤ Real.logb 2 (B : ℝ) := Real.logb_nonneg one_lt_two hBR
   obtain ⟨r1, χ, hχ, hL8r⟩ := hB8 B hB8' ω hω0
@@ -165,7 +165,8 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
     have h2 : (2 : ℝ) ^ rk ≤ 2 ^ r := pow_le_pow_right₀ (by norm_num) (le_max_right _ _)
     rw [div_le_iff₀ (by positivity)]
     rw [div_lt_iff₀ hκ0] at hrk
-    nlinarith
+    have hmul := mul_le_mul_of_nonneg_right h2 hκ0.le
+    linarith only [hrk, hmul]
   have hL8 : ∀ (Ω : Type) [Fintype Ω], Eq7_13Concl Ω c ε₀ γ (κx / 2) ω χ C12 B r :=
     fun Ω _ => Eq7_13Concl_mono (le_max_left _ _) (hL8r Ω)
   set CB := 16 * ((((B + r : ℕ) : ℝ) * (r * Λ + 2 ^ (r + 1) / Real.log 2 + r)) / (χ * η))
@@ -174,14 +175,15 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
   have hK1 : (1 : ℝ) ≤ K := by
     have : 1 ≤ K := le_trans (Nat.le_add_left 1 _) hK
     exact_mod_cast this
-  have hK0 : (0 : ℝ) < K := by linarith
+  have hK0 : (0 : ℝ) < K := zero_lt_one.trans_le hK1
   have hKB : (B : ℝ) ≤ η * K / 16 := by
     have h1 : 16 * (B : ℝ) / η ≤ ⌈16 * (B : ℝ) / η⌉₊ := Nat.le_ceil _
     have h2 : ((⌈16 * (B : ℝ) / η⌉₊ : ℕ) : ℝ) ≤ K := by
       have : ⌈16 * (B : ℝ) / η⌉₊ ≤ K := le_trans (Nat.le_succ _) hK
       exact_mod_cast this
     rw [div_le_iff₀ hη0] at h1
-    nlinarith
+    have hmul := mul_le_mul_of_nonneg_right h2 hη0.le
+    linarith only [h1, hmul]
   intro Ω ρ _ _ σ P x y S n balanced hHyp
   have hσ := hHyp.nonneg
 
@@ -192,8 +194,8 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
   obtain ⟨k8, hk8⟩ := num_q (η / 256) (by positivity)
   set q := Imax + Jmax + k8 with hq_def
   set p := B + c with hp_def
-  have hqI : Imax + Jmax ≤ q := by omega
-  have hcp : c ≤ p := by omega
+  have hqI : Imax + Jmax ≤ q := Nat.le_add_right _ _
+  have hcp : c ≤ p := Nat.le_add_left _ _
   have hdisc : 8 * (2 : ℝ) ^ (Imax + Jmax) / 2 ^ q ≤ η / 256 := by
     have e : (2 : ℝ) ^ q = 2 ^ (Imax + Jmax) * 2 ^ k8 := by rw [hq_def, pow_add]
     have e2 : 8 * (2 : ℝ) ^ (Imax + Jmax) / 2 ^ q = 8 / 2 ^ k8 := by
@@ -217,11 +219,11 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
       calc (27 : ℝ) = (16 * 27) / 16 := by norm_num
         _ ≤ (ε / 2 * η * (B : ℝ) ^ 7) / 16 := by gcongr
         _ = ε * η / 32 * (B : ℝ) ^ 7 := by ring
-    have hεη : 0 < ε * η := by positivity
+    have hεη : 0 < ε * η := mul_pos hε hη0
     rw [h1, div_le_iff₀ hη0]
-    linarith
-  · exact sumX_le hσ (by linarith) hχ hη0 hK1 B r Jmax Imax q p hpG1
-      (fun θW θZ => lemma7_3 hHyp (by linarith) θW θZ B r Imax Jmax)
+    linarith only [h2, hεη]
+  · exact sumX_le hσ hΛ0 hχ hη0 hK1 B r Jmax Imax q p hpG1
+      (fun θW θZ => lemma7_3 hHyp hΛ0 θW θZ B r Imax Jmax)
   · intro f hf hfE hG a ha0 haΛ hcov j hadm f' hf' hR hsepx hjX hjX'
     have hxne : x f ≠ x f' := by
       intro h
@@ -465,7 +467,7 @@ theorem prop7_1 {α γ g κx A Λ ε : ℝ} {r0 : ℕ} (hα0 : 0 < α) (hα1 : �
         _ ≤ ν * B := hB2'
     have hfin := cover_arith G Sg (n f) B hGn F
       (fun i i' hii' _ => fij_mono hσ x y S (θW ζ j) c j hf hii')
-      (fij_nonneg hσ hHyp.total x y S (θW ζ j) c j 0 f) hcs.le (by linarith only [hΛ]) hν0.le
+      (fij_nonneg hσ hHyp.total x y S (θW ζ j) c j 0 f) hcs.le hΛ0 hν0.le
       hK0.le
       (fun s hs => (Finset.mem_filter.1 hs).2) hbad hG hcov' haΛ hνg (le_of_eq hηΛ) hB1'
       hB2'' hB1n
