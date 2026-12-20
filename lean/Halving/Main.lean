@@ -1,98 +1,63 @@
 module
 
-public import Halving.Defs
 public import Halving.Lower
-public import Halving.Reduction
-public import Halving.Exponent
-public import Halving.Fekete
-public import Halving.Core
+public import Halving.KEdges
 
 @[expose] public section
 
 namespace Halving
 
-open Filter Topology
+open Filter Topology Finset
 
-theorem h_upper (δ : ℝ) (hδ : 0 < δ) : ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → (h n : ℝ) ≤ (n : ℝ) ^ (1 + δ) := by
-  set ε : ℝ := δ / (2 + δ) with hε
-  have hε0 : 0 < ε := by positivity
-  have hε1 : ε < 1 := by
-    rw [hε, div_lt_one (by positivity)]; linarith
-  obtain ⟨C, hC, hCb⟩ := A_bound_of_core core ε hε0
-  set γ : ℝ := 1 + δ / 2 with hγ
-  have hγ0 : 0 < γ := by positivity
-  have haγ : (1 - ε) * γ = 1 := by
-    rw [hε, hγ]; field_simp; ring
-
-  have key : ∀ S : Finset Pt, NoThreeCollinear S → 0 < S.card →
-      ((halvingLines S).card : ℝ) ≤ (C * (S.card : ℝ)) ^ γ := by
-    intro S hS hn
-    by_cases hX : (halvingLines S).card = 0
-    · rw [hX]
-      simp only [Nat.cast_zero]
-      exact Real.rpow_nonneg (by positivity) _
-    · have hX1 : 1 ≤ (halvingLines S).card := Nat.one_le_iff_ne_zero.2 hX
-      have hmem := inv_card_mem_AValues hS hX
-      have hle : (1 : ℝ) / S.card ≤ A (halvingLines S).card :=
-        le_csSup (AValues_bddAbove hX1) hmem
-      have hb := hCb _ hX1
-      have hX0 : (0 : ℝ) < ((halvingLines S).card : ℝ) := by exact_mod_cast hX1
-      have hn0 : (0 : ℝ) < (S.card : ℝ) := by exact_mod_cast hn
-      set P : ℝ := ((halvingLines S).card : ℝ) ^ (1 - ε) with hP
-      have hP0 : 0 < P := Real.rpow_pos_of_pos hX0 _
-      have hneg : ((halvingLines S).card : ℝ) ^ (-(1 - ε)) = P⁻¹ := by
-        rw [hP, Real.rpow_neg hX0.le]
-      rw [hneg] at hb
-      have h1 : (1 : ℝ) / S.card ≤ C * P⁻¹ := hle.trans hb
-      have h2 : P ≤ C * (S.card : ℝ) := by
-        have h3 : P * (1 / (S.card : ℝ)) ≤ P * (C * P⁻¹) :=
-          mul_le_mul_of_nonneg_left h1 hP0.le
-        have h4 : P * (C * P⁻¹) = C := by field_simp
-        rw [h4] at h3
-        have h5 : P / (S.card : ℝ) ≤ C := by simpa [div_eq_mul_inv] using h3
-        rw [div_le_iff₀ hn0] at h5
-        linarith
-      calc ((halvingLines S).card : ℝ)
-          = P ^ γ := by
-            rw [hP, ← Real.rpow_mul hX0.le, haγ, Real.rpow_one]
-        _ ≤ (C * (S.card : ℝ)) ^ γ := Real.rpow_le_rpow hP0.le h2 hγ0.le
-
-  refine ⟨⌈(C ^ γ) ^ (2 / δ)⌉₊ + 1, fun n hn => ?_⟩
-  have hn1 : 1 ≤ n := by omega
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
-  have hnN : (C ^ γ) ^ (2 / δ) ≤ (n : ℝ) := by
-    have : ((⌈(C ^ γ) ^ (2 / δ)⌉₊ : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega)
-    exact (Nat.le_ceil _).trans this
-
-  have hnδ : C ^ γ ≤ (n : ℝ) ^ (δ / 2) := by
-    have h1 : ((C ^ γ) ^ (2 / δ)) ^ (δ / 2) ≤ (n : ℝ) ^ (δ / 2) :=
-      Real.rpow_le_rpow (by positivity) hnN (by positivity)
-    have h2 : ((C ^ γ) ^ (2 / δ)) ^ (δ / 2) = C ^ γ := by
-      rw [← Real.rpow_mul (by positivity)]
-      have : 2 / δ * (δ / 2) = 1 := by field_simp
-      rw [this, Real.rpow_one]
-    rwa [h2] at h1
-
-  have hbound : ∀ S : Finset Pt, S.card = n → NoThreeCollinear S →
-      ((halvingLines S).card : ℝ) ≤ (n : ℝ) ^ (1 + δ) := by
-    intro S hSn hS
-    have hk := key S hS (by omega)
-    rw [hSn] at hk
-    refine hk.trans ?_
-    rw [Real.mul_rpow hC.le hn0.le]
-    have h1 : (n : ℝ) ^ (1 + δ) = (n : ℝ) ^ γ * (n : ℝ) ^ (δ / 2) := by
-      rw [← Real.rpow_add hn0, hγ]
-      congr 1; ring
-    rw [h1, mul_comm (C ^ γ)]
-    exact mul_le_mul_of_nonneg_left hnδ (Real.rpow_nonneg hn0.le γ)
-
-  have hM : h n ≤ ⌊(n : ℝ) ^ (1 + δ)⌋₊ := by
-    unfold h
+private theorem h_bound (ε : ℝ) (hε : 0 < ε) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, (h n : ℝ) ≤ C * (n : ℝ) ^ (1 + ε) := by
+  classical
+  obtain ⟨C, hC, hE⟩ := kEdges_upper ε hε
+  refine ⟨C, hC, fun n => ?_⟩
+  have hu : h n ≤ ⌊C * (n : ℝ) ^ (1 + ε)⌋₊ := by
     apply csSup_le'
-    rintro k ⟨S, hSn, hS, rfl⟩
-    exact Nat.le_floor (hbound S hSn hS)
-  calc (h n : ℝ) ≤ ((⌊(n : ℝ) ^ (1 + δ)⌋₊ : ℕ) : ℝ) := by exact_mod_cast hM
-    _ ≤ (n : ℝ) ^ (1 + δ) := Nat.floor_le (by positivity)
+    rintro m ⟨S, hS, hgp, rfl⟩
+    by_cases hz : (halvingLines S).card = 0
+    · rw [hz]
+      exact Nat.zero_le _
+    obtain ⟨T, hT⟩ := card_pos.mp (Nat.pos_of_ne_zero hz)
+    obtain ⟨p, q, -, _, _, _, hp, _⟩ := (mem_filter.mp hT).2
+    let k := n / 2 - 1
+    have hkn : 2 * (k + 1) ≤ S.card := by unfold k; omega
+    have hsub : halvingLines S ⊆ kEdges S k := by
+      intro U hU
+      obtain ⟨hu, a, b, hab, ha, hb, hne, hcount, _⟩ := mem_filter.mp hU
+      exact mem_filter.mpr ⟨hu, a, b, hab, ha, hb, hne, Or.inl (by unfold k; omega)⟩
+    apply Nat.le_floor
+    refine (Nat.cast_le.mpr (card_le_card hsub)).trans ((hE S hgp k hkn).trans ?_)
+    rw [hS, Real.rpow_add (by exact_mod_cast (by omega : 0 < n) : 0 < (n : ℝ)), Real.rpow_one,
+      ← mul_assoc]
+    exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (by positivity)
+      (by exact_mod_cast (by omega : k + 1 ≤ n)) hε.le) (by positivity)
+  exact (Nat.cast_le.mpr hu).trans (Nat.floor_le (by positivity))
+
+theorem h_littleO (ε : ℝ) (hε : 0 < ε) :
+    (fun n : ℕ => (h n : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ) ^ (1 + ε)) := by
+  have hp : 0 < ε / 2 := by positivity
+  obtain ⟨C, hC, hb⟩ := h_bound _ hp
+  refine Asymptotics.isLittleO_iff.2 fun c hc => ?_
+  have ht := (tendsto_rpow_neg_atTop hp).comp tendsto_natCast_atTop_atTop
+  filter_upwards [ht.eventually (gt_mem_nhds (div_pos hc hC)), eventually_ge_atTop 1] with n hnc hn
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hsmall : C * (n : ℝ) ^ (-(ε / 2)) < c :=
+    (lt_div_iff₀' hC).mp hnc
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _),
+    abs_of_nonneg (Real.rpow_nonneg hn0.le _)]
+  refine (hb n).trans ?_
+  rw [show 1 + ε / 2 = -(ε / 2) + (1 + ε) by ring, Real.rpow_add hn0, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right hsmall.le (Real.rpow_nonneg hn0.le _)
+
+theorem h_upper (δ : ℝ) (hδ : 0 < δ) :
+    ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n → (h n : ℝ) ≤ (n : ℝ) ^ (1 + δ) := by
+  refine eventually_atTop.mp ?_
+  filter_upwards [(h_littleO δ hδ).bound one_pos] with n hn
+  simpa only [one_mul, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg (h n) : (0 : ℝ) ≤ _),
+    abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _)] using hn
 
 theorem h_exponent :
     Tendsto (fun k : ℕ => Real.log (h (2 * k)) / Real.log (2 * k)) atTop (𝓝 1) := by
@@ -152,21 +117,5 @@ theorem h_exponent :
         _ = (1 + (b - 1) / 2) * Real.log (2 * (k : ℝ)) := Real.log_rpow (by linarith) _
     rw [div_lt_iff₀ hpos]
     nlinarith
-
-theorem h_littleO (ε : ℝ) (hε : 0 < ε) :
-    (fun n : ℕ => (h n : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ) ^ (1 + ε)) := by
-  have hp : 0 < ε / 2 := by positivity
-  obtain ⟨N, hN⟩ := h_upper _ hp
-  refine Asymptotics.isLittleO_iff.2 fun c hc => ?_
-  have ht := (tendsto_rpow_neg_atTop hp).comp tendsto_natCast_atTop_atTop
-  filter_upwards [ht.eventually (gt_mem_nhds hc), eventually_ge_atTop N,
-    eventually_ge_atTop 1] with n hnc hn hn1
-  have hn0 : 0 < (n : ℝ) := by exact_mod_cast hn1
-  have hsmall : (n : ℝ) ^ (-(ε / 2)) < c := hnc
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _),
-    abs_of_nonneg (Real.rpow_nonneg hn0.le _)]
-  refine (hN n hn).trans ?_
-  rw [show 1 + ε / 2 = -(ε / 2) + (1 + ε) by ring, Real.rpow_add hn0]
-  exact mul_le_mul_of_nonneg_right hsmall.le (Real.rpow_nonneg hn0.le _)
 
 end Halving

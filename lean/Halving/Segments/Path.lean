@@ -1,6 +1,6 @@
 module
 
-public import HalvingDefinitions
+public import Mathlib
 
 @[expose] public section
 
@@ -10,6 +10,88 @@ open Finset Real
 open scoped Classical
 
 noncomputable section
+
+def nuOf (α g : ℝ) : ℝ := -logb 2 (1 - α) * g / 8
+
+structure PathData where
+  n : ℕ
+  J : ℕ → ℝ
+  maj : ℕ → Prop
+  good : ℕ → Prop
+
+namespace PathData
+
+variable (D : PathData)
+
+def mc (p : ℕ) : ℕ := ((range p).filter D.maj).card
+
+def nM : ℕ := D.mc D.n
+
+def itv (K p : ℕ) : Finset ℕ := (range p).filter fun i => D.mc p < D.mc (i + 1) + K
+
+def itvInfo (K p : ℕ) : ℝ := ∑ i ∈ D.itv K p, D.J i
+
+def uncov (K B p : ℕ) (F : Finset ℕ) : Finset ℕ :=
+  (D.itv K p).filter fun i => D.good i ∧ ∀ t ∈ F, ¬ (t ≤ i ∧ i < t + B)
+
+def Cover (K B : ℕ) (ν Λ : ℝ) (p : ℕ) : Prop :=
+  ∀ F : Finset ℕ, (∀ t ∈ F, ∀ i ∈ Ico t (t + B), i ∈ D.itv K p) →
+    (∀ t ∈ F, ∀ t' ∈ F, t < t' → t + B ≤ t') →
+    D.itvInfo K p ≤ F.card * ((B : ℝ) + 4 * logb 2 B) + ν * K + Λ * (D.uncov K B p F).card
+
+def Sel (K B : ℕ) (g ν Λ : ℝ) (p : ℕ) : Prop :=
+  p < D.n ∧ D.good p ∧ K + 1 ≤ D.mc p ∧
+    g * K ≤ (((D.itv K p).filter D.good).card : ℝ) ∧ D.itvInfo K p ≤ Λ * K ∧
+    D.Cover K B ν Λ p
+
+end PathData
+
+structure FlagLaw (Ω : Type*) where
+  μ : Ω → ℝ
+  key : ℕ → Ω → ℤ
+
+namespace FlagLaw
+
+variable {Ω : Type*} [Fintype Ω] (T : FlagLaw Ω) {β : Type*} (P : Ω → β)
+
+def IsLeft (i : ℕ) (ω : Ω) : Prop := T.key (i + 1) ω = 2 * T.key i ω
+
+def mass (s : Finset Ω) : ℝ := ∑ ω ∈ s, T.μ ω
+
+def cellP (i : ℕ) (ω : Ω) : Finset Ω :=
+  univ.filter fun ω' => P ω' = P ω ∧ T.key i ω' = T.key i ω
+
+def cmP (i : ℕ) (ω : Ω) : ℝ := T.mass (T.cellP P i ω)
+
+def leftSet (i : ℕ) (ω : Ω) : Finset Ω := (T.cellP P i ω).filter fun ω' => T.IsLeft i ω'
+
+def leftP (i : ℕ) (ω : Ω) : ℝ := T.mass (T.leftSet P i ω) / T.cmP P i ω
+
+def pP (i : ℕ) (ω : Ω) : ℝ := T.cmP P (i + 1) ω / T.cmP P i ω
+
+def infoP (i : ℕ) (ω : Ω) : ℝ := -logb 2 (T.pP P i ω)
+
+def triv : Ω → Unit := fun _ => ()
+
+abbrev left : ℕ → Ω → ℝ := T.leftP triv
+
+abbrev J : ℕ → Ω → ℝ := T.infoP triv
+
+def sb (i : ℕ) (ω : Ω) : ℝ := min (T.left i ω) (1 - T.left i ω)
+
+def GoodAt (lam α γ : ℝ) (r i : ℕ) (ω : Ω) : Prop :=
+  lam ≤ T.sb i ω ∧ ∃ kL kR : ℤ, kL / 2 ^ r = 2 * T.key i ω ∧ kR / 2 ^ r = 2 * T.key i ω + 1 ∧
+    α * T.cmP P i ω ≤ T.mass ((T.cellP P i ω).filter fun ω' => T.key (i + 1 + r) ω' = kL) ∧
+    α * T.cmP P i ω ≤ T.mass ((T.cellP P i ω).filter fun ω' => T.key (i + 1 + r) ω' = kR) ∧
+    γ * 2 ^ (r + 1) ≤ (kR : ℝ) - kL - 1
+
+def pathOf (τ : Ω → ℕ) (lam0 : ℝ) (good : ℕ → Ω → Prop) (ω : Ω) : PathData where
+  n := τ ω
+  J := fun i => T.J i ω
+  maj := fun i => lam0 ≤ T.sb i ω
+  good := fun i => good i ω
+
+end FlagLaw
 
 theorem card_lt_mul_le_sum (s : Finset ℕ) (X : ℕ → ℝ) (hX : ∀ j ∈ s, 0 ≤ X j) (c : ℝ)
     (_hc : 0 ≤ c) : ((s.filter fun j => c < X j).card : ℝ) * c ≤ ∑ j ∈ s, X j := by

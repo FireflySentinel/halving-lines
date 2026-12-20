@@ -7,11 +7,53 @@ public import Halving.Forks
 
 @[expose] public section
 
-namespace Halving.SlopeTree
+noncomputable section
 
 open Finset Real Filter
-open Halving.Flags Halving.Forks Halving.Segments
 open scoped Classical
+
+namespace Halving.SlopeTree
+
+open Segments Flags Forks
+
+structure TreeModel where
+  N : ℕ
+  F : FlagSetup N
+  hm : 0 < F.m
+  θ : ℝ
+  hθ : RootOK F θ
+  gen : PairGeneric F.x F.y
+  hx : ∀ i, 0 < F.x i ∧ F.x i < 1
+  hσ : ∀ j ≤ F.T, 0 < F.σ j ∧ F.σ j < 1
+
+namespace TreeModel
+
+variable (M : TreeModel)
+
+abbrev Φ : Type := Fl M.F
+
+def pt : M.Φ → Fin M.N := ptF M.F
+
+def L2 : ℝ := Real.logb 2 M.F.m
+
+def thr : ℝ := Real.exp (-((1 + dExp) / 2 * Real.log M.F.m))
+
+def T : FlagLaw M.Φ where
+  μ := fun _ => 1 / (Fintype.card M.Φ : ℝ)
+  key := fun i f => cidx M.θ i (M.F.flagSlope f.1)
+
+def slopeCell (i : ℕ) (f : M.Φ) : Finset M.Φ :=
+  univ.filter fun g => M.T.key i g = M.T.key i f
+
+def stop (f : M.Φ) : ℕ :=
+  sInf {i | ((M.slopeCell i f).card : ℝ) ≤ M.thr * Fintype.card M.Φ}
+
+def good (lam0 α γ : ℝ) (r : ℕ) (i : ℕ) (f : M.Φ) : Prop := M.T.GoodAt M.pt lam0 α γ r i f
+
+def path (lam0 α γ : ℝ) (r : ℕ) (f : M.Φ) : PathData :=
+  M.T.pathOf M.stop lam0 (M.good lam0 α γ r) f
+
+end TreeModel
 
 def GeomHyp (p : ℝ) (CA : ℝ → ℝ) (CI CL : ℝ → ℕ → ℝ) : Prop :=
   ∀ (N : ℕ) (F : FlagSetup N) (hm : 0 < F.m) (θ : ℝ) (hθ : RootOK F θ),
@@ -81,23 +123,6 @@ theorem stop_eq : M.stop = M.C.stopD M.hτ := by
     Nat.find (M.C.stop_exists M.hτ f)
   exact le_antisymm (Nat.sInf_le (Nat.find_spec (M.C.stop_exists M.hτ f)))
     (Nat.find_min' _ (Nat.sInf_mem (M.C.stop_exists M.hτ f)))
-
-theorem stoppingCell_eq : M.stoppingCell = M.C.term M.hτ := by
-  funext f
-  rw [stoppingCell, M.stop_eq]
-  rfl
-
-theorem stoppingEntropy_eq : M.stoppingEntropy =
-    M.C.SE M.hτ / (Fintype.card M.Φ * Real.log 2) := by
-  unfold stoppingEntropy
-  rw [M.stoppingCell_eq]
-  rfl
-
-theorem stoppingConditionalEntropy_eq : M.stoppingConditionalEntropy =
-    M.C.SEP M.hτ M.pt / (Fintype.card M.Φ * Real.log 2) := by
-  unfold stoppingConditionalEntropy
-  rw [M.stoppingCell_eq]
-  rfl
 
 theorem isStop : M.flagTree.IsStop M.stop := by
   rw [M.stop_eq]
@@ -378,6 +403,33 @@ theorem exists_binEntropy_small {ε : ℝ} (hε : 0 < ε) :
   rw [Real.dist_eq, sub_zero] at this
   exact (le_abs_self _).trans this.le
 
+structure HorizontalSlopeFamily where
+  lam0 : ℝ
+  α : ℝ
+  γ : ℝ
+  g0 : ℝ
+  g : ℝ
+  Λ0 : ℝ
+  r0 : ℕ
+  models : ℕ → TreeModel
+  g0_pos : 0 < g0
+  increasing : StrictMono fun m => (models m).F.m
+  lam_pos : 0 < lam0
+  lam_lt : lam0 < 1
+  alpha_pos : 0 < α
+  alpha_le : α ≤ 1 / 2
+  gamma_pos : 0 < γ
+  gamma_lt : γ < 1
+  g_pos : 0 < g
+  g_lt : g < 1
+  lambda_le : 1 ≤ Λ0
+  size : ∀ m, (models m).N = (models m).F.m ^ 10
+  activity : ∀ ε : ℝ, 0 < ε → ∀ᶠ m in atTop,
+    ((models m).F.m : ℝ) ^ (-(dExp + ε)) ≤ (models m).F.b
+  selection : ∀ᶠ B : ℕ in atTop, ∀ᶠ K : ℕ in atTop, ∀ᶠ m : ℕ in atTop,
+    let M := models m
+    g0 * M.L2 ≤ ∑ o ∈ range K, M.flagTree.E (M.nsel lam0 α γ r0 K B g Λ0 o)
+
 theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ → ℕ → ℝ}
     (hCL : ∀ ξ b1, 0 ≤ CL ξ b1) (hG : GeomHyp (1 / dExp) CA CI CL)
     (Nf : ℕ → ℕ) (F : ∀ m, FlagSetup (Nf m))
@@ -386,22 +438,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
       (∀ j ≤ (F m).T, 0 < (F m).σ j ∧ (F m).σ j < 1))
     (hFb : ∀ ε : ℝ, 0 < ε → ∀ᶠ m : ℕ in atTop,
       (m : ℝ) ^ (-(dExp + ε)) ≤ (F m).b ∧ (F m).b ≤ (m : ℝ) ^ (-(dExp - ε))) :
-    ∃ (lam0 α γ g0 g1 Λ : ℝ) (r0 : ℕ),
-      0 < lam0 ∧ lam0 < 1 ∧ 0 < α ∧ 0 < γ ∧ 0 < g0 ∧ 0 < g1 ∧ α ≤ 1 / 2 ∧ γ < 1 ∧ 1 ≤ r0 ∧
-      g1 < 1 ∧ 1 ≤ Λ ∧
-      ∃ (φ : ℕ → ℕ) (θ : ℕ → ℝ), StrictMono φ ∧
-        ∃ (hφ : ∀ m, (F (φ m)).m = φ m ∧ Nf (φ m) = (φ m) ^ 10 ∧
-          0 < (F (φ m)).m ∧ RootOK (F (φ m)) (θ m) ∧
-          PairGeneric (F (φ m)).x (F (φ m)).y ∧
-          (∀ i, 0 < (F (φ m)).x i ∧ (F (φ m)).x i < 1) ∧
-          (∀ j ≤ (F (φ m)).T, 0 < (F (φ m)).σ j ∧ (F (φ m)).σ j < 1)),
-          let M : ℕ → TreeModel := fun m =>
-            ⟨Nf (φ m), F (φ m), (hφ m).2.2.1, θ m, (hφ m).2.2.2.1,
-              (hφ m).2.2.2.2.1, (hφ m).2.2.2.2.2.1, (hφ m).2.2.2.2.2.2⟩
-          ∃ B0 : ℕ, ∀ B : ℕ, B0 ≤ B → ∃ K0 : ℕ, ∀ K : ℕ, K0 ≤ K →
-            ∃ m0 : ℕ, ∀ m : ℕ, m0 ≤ m → 0 < K ∧
-              g0 * (M m).L2 ≤
-                ∑ o ∈ range K, (M m).flagTree.E ((M m).nsel lam0 α γ r0 K B g1 Λ o) := by
+    Nonempty HorizontalSlopeFamily := by
   have hdh := half_le_dExp
   have hd0 : 0 < dExp := (by norm_num : (0 : ℝ) < 1 / 2).trans_le hdh
   have hp : 1 < 1 / dExp := by rwa [lt_div_iff₀ hd0, one_mul]
@@ -544,17 +581,22 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   have hΛQ : (Q : ℝ) ≤ Λ := by rw [hΛ]; exact (le_max_left _ _).trans (le_max_right _ _)
   have hΛβ : 64 / β ≤ Λ := by rw [hΛ]; exact (le_max_right _ _).trans (le_max_right _ _)
   have hΛ0 : 0 < Λ := zero_lt_one.trans_le hΛ1
-  refine ⟨lam0, α, κ, β / 8, g1, Λ, n, hlam00, hlam01, hα0, hκ0, by positivity, hg10, hαh, hκlt,
-    hn1, hg11, hΛ1, fun m => φ0 m + m1, fun m => θs (φ0 m),
-    fun _ _ h => Nat.add_lt_add_right (hφ0 h) m1,
-    fun m => ⟨(hP (φ0 m)).1.1, (hP (φ0 m)).1.2.1, hmpos (φ0 m), hθs (φ0 m),
-      hgen (φ0 m), hxm (φ0 m), hσm (φ0 m)⟩, ?_⟩
-  change ∃ B0 : ℕ, ∀ B : ℕ, B0 ≤ B → ∃ K0 : ℕ, ∀ K : ℕ, K0 ≤ K →
-    ∃ m0 : ℕ, ∀ m : ℕ, m0 ≤ m → 0 < K ∧
-      β / 8 * (M0 (φ0 m)).L2 ≤
-        ∑ o ∈ range K, (M0 (φ0 m)).T.E ((M0 (φ0 m)).nsel lam0 α κ n K B g1 Λ o)
-  refine ⟨max (2 ^ Q) (⌈128 * a0 / (c0 * ν * β)⌉₊ + 1), fun B hB =>
-    ⟨max (⌈2 * Q / ν⌉₊) (⌈32 * a0 / (c0 * β)⌉₊ + 1), fun K hK => ?_⟩⟩
+  have hindex : StrictMono fun m => φ0 m + m1 := fun _ _ h => Nat.add_lt_add_right (hφ0 h) m1
+  refine ⟨⟨lam0, α, κ, β / 8, g1, Λ, n, fun m => M0 (φ0 m), by positivity, ?_,
+    hlam00, hlam01, hα0, hαh, hκ0, hκlt, hg10, hg11, hΛ1, ?_, ?_, ?_⟩⟩
+  · intro i j h
+    change (M0 (φ0 i)).F.m < (M0 (φ0 j)).F.m
+    rw [hMm, hMm]
+    exact hindex h
+  · intro m
+    rw [hMm]
+    exact (hP (φ0 m)).1.2.1
+  · intro ε hε
+    filter_upwards [hindex.tendsto_atTop.eventually (hFb ε hε)] with m hm
+    rw [hMm]
+    exact hm.1
+  refine eventually_atTop.2 ⟨max (2 ^ Q) (⌈128 * a0 / (c0 * ν * β)⌉₊ + 1), fun B hB =>
+    eventually_atTop.2 ⟨max (⌈2 * Q / ν⌉₊) (⌈32 * a0 / (c0 * β)⌉₊ + 1), fun K hK => ?_⟩⟩
   have hB1 : 1 ≤ B := le_trans (Nat.le_add_left 1 _) (le_trans (le_max_right _ _) hB)
   have hBR : 128 * a0 / (c0 * ν * β) ≤ (B : ℝ) := by
     have h1 : ((⌈128 * a0 / (c0 * ν * β)⌉₊ + 1 : ℕ) : ℝ) ≤ B := by
@@ -593,7 +635,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   have hev := (hφt.eventually h16ev).and ((hφt.eventually h17ev).and
     ((hφt.eventually hHev).and (hφt.eventually (hL2ev (32 * C2 / (7 * β))))))
   obtain ⟨m0, hm0⟩ := eventually_atTop.1 hev
-  refine ⟨max m0 m0z, fun m hm => ?_⟩
+  refine eventually_atTop.2 ⟨max m0 m0z, fun m hm => ?_⟩
   obtain ⟨h16m, h17m, hHm, hLm⟩ := hm0 m (le_trans (le_max_left _ _) hm)
   have hzm := hm0z m (le_trans (le_max_right _ _) hm)
   have hL1m := hL1 (φ0 m)
@@ -617,7 +659,7 @@ theorem treeModels_of_windows (hd : dExp < 1) {CA : ℝ → ℝ} {CI CL : ℝ �
   have hsel := M'.segments (lam0 := lam0) (α := α) (γ := κ) (r := n) (B := B)
     (Q := Q) (g := g1) (Λ := Λ) hlam00 hlam01 hKpos hB1 hg10.le (hν ▸ hν0) hΛ0 hQB
     (hν ▸ hQν) hΛQ (hT.trans hT') hHm hG0
-  refine ⟨hKpos, le_trans ?_ hsel⟩
+  refine le_trans ?_ hsel
 
   rw [← hc0, ← hc1, ← hν, hΘ]
 

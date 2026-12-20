@@ -69,12 +69,11 @@ theorem exists_two_pow_small {θ : ℝ} (hθ : 0 < θ) (c : ℝ) : ∃ J : ℕ, 
   rw [div_lt_iff₀ hθ] at hJ
   linarith
 
-theorem exists_nat_ge' (c t : ℝ) (ht : 0 < t) : ∃ K0 : ℕ, ∀ K : ℕ, K0 ≤ K → c ≤ t * K := by
-  obtain ⟨K0, hK0⟩ := _root_.exists_nat_ge (c / t)
-  refine ⟨K0, fun K hK => ?_⟩
-  have : c / t ≤ K := hK0.trans (by exact_mod_cast hK)
-  rw [div_le_iff₀ ht] at this
-  linarith
+theorem eventually_le_mul_cast (c t : ℝ) (ht : 0 < t) :
+    ∀ᶠ K : ℕ in atTop, c ≤ t * K := by
+  filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (c / t)] with K hK
+  rw [mul_comm]
+  exact (div_le_iff₀ ht).mp hK
 
 theorem rpow_neg_small {θ : ℝ} (hθ : 0 < θ) : ∃ k : ℕ, (2 : ℝ) ^ (-(k : ℝ)) ≤ θ := by
   obtain ⟨k, hk⟩ := exists_two_pow_small hθ 1

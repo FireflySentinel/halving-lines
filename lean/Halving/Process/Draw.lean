@@ -6,9 +6,22 @@ public import Halving.Process
 
 noncomputable section
 
+open Finset
+open scoped Classical
+
 namespace Halving.Choices
 
-open Finset
+abbrev Shift (J : ℕ) := Fin (2 ^ J) × Fin (2 ^ J)
+
+abbrev Draw (L R J : ℕ) := (Fin L → Fin R) × (Fin L → Shift J)
+
+def uniform {J : ℕ} (_ : Shift J) : ℝ := (((2 : ℝ) ^ J) ^ 2)⁻¹
+
+def wθ (L : ℕ) (δK : ℝ) {R J : ℕ} (ω : Draw L R J) : ℝ :=
+  (∏ j, Rectangles.prD δK R (ω.1 j)) * ∏ j, uniform (ω.2 j)
+
+def scl (L : ℕ) [NeZero L] {X : Type} (ω : Fin L → X) (l : ℕ) : X :=
+  ω ⟨l % L, Nat.mod_lt _ (Nat.pos_of_ne_zero (NeZero.ne L))⟩
 
 def origin (L J : ℕ) {R : ℕ} (hR : 1 ≤ R) : Draw L R J :=
   (fun _ => ⟨0, hR⟩, fun _ => (⟨0, Nat.two_pow_pos _⟩, ⟨0, Nat.two_pow_pos _⟩))

@@ -72,30 +72,6 @@ def Hsum (hH : π.Hyp) (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n,
     if Proc.Regular hH l g then ∑ j ∈ range (Proc.leafDepth hH l g), Proc.uInfo hH l g j else 0)
 
-theorem uInfo_nonneg (hH : π.Hyp) (l : ℕ) (g : Φ) (j : ℕ) : 0 ≤ Proc.uInfo hH l g j := by
-  set T := Proc.treeOf hH l g
-  set x := Proc.ptOf hH l g
-  set num : ℝ := ∑ q ∈ univ.filter (fun q => T.cell j q = T.cell j x ∧
-    (T.cell (j + 1) q).1 = (T.cell (j + 1) x).1), T.σ q
-  have hu : Proc.uInfo hH l g j = -Real.logb 2 (num / T.mass j x) := rfl
-  rw [hu]
-  have h0 : 0 ≤ num := sum_nonneg fun q _ => T.nonneg q
-  have hle : num ≤ T.mass j x := by
-    unfold Rectangles.Tree.mass
-    refine sum_le_sum_of_subset_of_nonneg ?_ (fun q _ _ => T.nonneg q)
-    intro q hq
-    exact Rectangles.Tree.mem_node.2 (mem_filter.1 hq).2.1
-  rcases (Rectangles.Tree.mass_nonneg (T := T) j x).eq_or_lt with hm0 | hmpos
-  · rw [← hm0, div_zero, Real.logb_zero, neg_zero]
-  · have := Real.logb_nonpos (b := 2) (by norm_num) (div_nonneg h0 hmpos.le)
-      ((div_le_one hmpos).2 hle)
-    linarith
-
-theorem Hsum_nonneg (hH : π.Hyp) (n : ℕ) : 0 ≤ Hsum hH n :=
-  Ex_nonneg π fun g => sum_nonneg fun l _ => by
-    split_ifs
-    · exact sum_nonneg fun j _ => uInfo_nonneg hH l g j
-    · exact le_rfl
 def Dover (hH : π.Hyp) (n : ℕ) : ℝ :=
   Ex π (fun g => ∑ l ∈ range n, if Proc.Over hH l g then π.Dsc l g else 0)
 def Nsing (hH : π.Hyp) (n : ℕ) : ℝ :=
@@ -437,7 +413,6 @@ theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : F
     ∑ q ∈ Q, wq π l h c v q.1 ⟨q.2, hg0.2⟩ ≤ 5 / 6 := by
   set T0 := π.tree (π.RecF l) l h c v p0 hg0 with hT0
   set D := π.scale l h with hDdef
-  have : Nonempty {q // q ∈ π.locSet h c v} := ⟨⟨p0, hg0.1⟩⟩
   let m : {q // q ∈ π.locSet h c v} → ℝ := fun q => T0.mass (T0.leafLevel D q) q
   have hwq : ∀ q : {q // q ∈ π.locSet h c v},
       wq π l h c v q.1 ⟨q.2, hg0.2⟩ = wsel π.Cc π.b0 D (m q) := fun q => rfl
@@ -549,7 +524,7 @@ theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : F
       exact Real.rpow_le_one_of_one_le_of_nonpos (by norm_num) (by nlinarith)
     have hcen := Proc.card_centres_lt T0 D QO hlv
     have hrecO : ∀ q ∈ QO, π.selRec (π.RecF l) l h c v q.1 ⟨q.2, hg0.2⟩ =
-        π.recOver h c v ((T0.cen D (T0.leafLevel D q - 1) (T0.cell (T0.leafLevel D q - 1) q)).1,
+        π.recOver h c v ((T0.cen D (T0.leafLevel D q - 1) q).1,
           (π.farX l h c v (T0.leafLevel D q - 1) q.1,
             π.farY l h c v (T0.leafLevel D q - 1) q.1)) := by
       intro q hq
@@ -560,13 +535,13 @@ theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : F
         ite_eq_left (show π.lmass (π.RecF l) l h c v q.1 ⟨q.2, hg0.2⟩ ≤ 2 ^ (-π.scale l h) from h1.2)]
       rfl
     have hcard : QO.card ≤ (QO.image (fun q =>
-        T0.cen D (T0.leafLevel D q - 1) (T0.cell (T0.leafLevel D q - 1) q))).card * 4 := by
+        T0.cen D (T0.leafLevel D q - 1) q)).card * 4 := by
       have := card_le_card_of_injOn
-        (fun q => (T0.cen D (T0.leafLevel D q - 1) (T0.cell (T0.leafLevel D q - 1) q),
+        (fun q => (T0.cen D (T0.leafLevel D q - 1) q,
           (π.farX l h c v (T0.leafLevel D q - 1) q.1,
             π.farY l h c v (T0.leafLevel D q - 1) q.1)))
         (t := (QO.image (fun q =>
-          T0.cen D (T0.leafLevel D q - 1) (T0.cell (T0.leafLevel D q - 1) q))) ×ˢ
+          T0.cen D (T0.leafLevel D q - 1) q)) ×ˢ
             (univ : Finset (Bool × Bool)))
         (fun q hq => mem_product.2 ⟨mem_image_of_mem _ hq, mem_univ _⟩) (by
           intro q1 hq1 q2 hq2 hp
@@ -580,7 +555,7 @@ theorem sum_wq_le (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (p0 : F
         show (2 : ℕ) * 2 = 4 from rfl] at this
     have hc : (QO.card : ℝ) ≤ 4 * 2 ^ D := by
       have : ((QO.card : ℕ) : ℝ) ≤ ((QO.image (fun q =>
-          T0.cen D (T0.leafLevel D q - 1) (T0.cell (T0.leafLevel D q - 1) q))).card : ℝ) * 4 := by
+          T0.cen D (T0.leafLevel D q - 1) q)).card : ℝ) * 4 := by
         exact_mod_cast hcard
       linarith
     have h2D : (2 : ℝ) ^ D * 2 ^ (-D) = 1 := by

@@ -14,6 +14,61 @@ namespace TreeInput
 
 open Finset Process SlopeTree Flags Forks Segments
 
+structure SegPar where
+  lam0 : ℝ
+  α : ℝ
+  γ : ℝ
+  r0 : ℕ
+  K : ℕ
+  B : ℕ
+  g1 : ℝ
+  Lam : ℝ
+  o : ℕ
+
+def bM (o K : ℕ) (l : ℕ) : ℕ := if l = 0 then 0 else o + 2 + (l - 1) * K
+
+variable (M : TreeModel) (σ : SegPar)
+
+abbrev pth (g : M.Φ) : PathData := M.path σ.lam0 σ.α σ.γ σ.r0 g
+
+def bpred (l : ℕ) (g : M.Φ) (i : ℕ) : Prop :=
+  M.stop g ≤ i ∨ bM σ.o σ.K l ≤ (pth M σ g).mc (i + 1)
+
+def dpt (l : ℕ) (g : M.Φ) : ℕ :=
+  Nat.find (show ∃ i, bpred M σ l g i from ⟨M.stop g, Or.inl le_rfl⟩)
+
+def cF (l : ℕ) (g : M.Φ) : ℕ × ℤ := (dpt M σ l g, M.T.key (dpt M σ l g) g)
+
+theorem nearest_exists {α : Type} [MetricSpace α] (f : M.Φ → α) (s : α) :
+    ∃ g : M.Φ, ∀ g', dist (f g) s ≤ dist (f g') s := by
+  have hu : (univ : Finset M.Φ).Nonempty :=
+    card_pos.mp (by rw [card_univ]; exact_mod_cast M.card_pos)
+  obtain ⟨g, -, hg⟩ := univ.exists_min_image (fun g => dist (f g) s) hu
+  exact ⟨g, fun g' => hg g' (mem_univ _)⟩
+
+def nearest {α : Type} [MetricSpace α] (f : M.Φ → α) (s : α) : M.Φ :=
+  (nearest_exists M f s).choose
+
+private theorem nearest_eq {α : Type} [MetricSpace α] (f : M.Φ → α) (g : M.Φ) :
+    f (nearest M f (f g)) = f g := by
+  have h := (nearest_exists M f (f g)).choose_spec g
+  rw [dist_self] at h
+  exact dist_eq_zero.mp (le_antisymm h dist_nonneg)
+
+def cellA (l : ℕ) (s : ℝ) : ℕ × ℤ :=
+  cF M σ l (nearest M (fun g => M.F.flagSlope g.1) s)
+
+def parentA (l : ℕ) (c : ℕ × ℤ) : ℕ × ℤ :=
+  cF M σ l (nearest M (M.T.key c.1) c.2)
+
+def scA (c : ℕ × ℤ) : ℝ := M.θ + 2 * (c.2 : ℝ) / 2 ^ c.1
+
+def wcA (c : ℕ × ℤ) : ℝ := 2 / 2 ^ c.1
+
+def selA (k : ℕ) (p : Fin M.N) (c : ℕ × ℤ) : Bool :=
+  decide (2 ≤ k ∧ ∃ g : M.Φ, M.pt g = p ∧ cF M σ k g = c ∧
+    (pth M σ g).Sel σ.K σ.B σ.g1 (nuOf σ.α σ.g1) σ.Lam (dpt M σ k g))
+
 def ocHull (I : Set ℝ) : Set ℝ := {s | ∃ a ∈ I, ∃ b ∈ I, a ≤ s ∧ s ≤ b}
 
 theorem subset_ocHull (I : Set ℝ) : I ⊆ ocHull I := fun s hs => ⟨s, hs, s, hs, le_rfl, le_rfl⟩
@@ -174,12 +229,6 @@ variable {M σ}
 theorem cF_zero (g : M.Φ) : cF M σ 0 g = (0, 0) := by
   simp only [cF, dpt_zero, key_zero]
 
-theorem cF_zero_of_succ {l : ℕ} {g : M.Φ} (h : cF M σ (l + 1) g = (0, 0)) :
-    cF M σ l g = (0, 0) := by
-  have h1 : dpt M σ (l + 1) g = 0 := congrArg Prod.fst h
-  have h0 : dpt M σ l g = 0 := by have := dpt_mono (σ := σ) l g; omega
-  simp only [cF, h0, key_zero]
-
 theorem cF_eq_iff_key (n : ℕ) (g f : M.Φ) :
     cF M σ n f = cF M σ n g ↔ M.flagTree.key (dpt M σ n g) f = M.flagTree.key (dpt M σ n g) g := by
   constructor
@@ -215,30 +264,19 @@ def IcA (c : ℕ × ℤ) : Set ℝ := Set.Ico (scA M c) (scA M c + wcA c)
 variable {M σ}
 
 theorem cellA_flag (l : ℕ) (g : M.Φ) : cellA M σ l (M.F.flagSlope g.1) = cF M σ l g := by
-  have hex : ∃ g' : M.Φ, M.F.flagSlope g'.1 = M.F.flagSlope g.1 := ⟨g, rfl⟩
-  rw [cellA, dite_eq_left hex]
-  have : hex.choose = g := flagSlope_inj M.F hex.choose_spec
-  rw [this]
+  exact congrArg (cF M σ l) (flagSlope_inj M.F (nearest_eq M (fun g => M.F.flagSlope g.1) g))
 
 theorem parentA_cF (l : ℕ) (g : M.Φ) : parentA M σ l (cF M σ (l + 1) g) = cF M σ l g := by
-  have hex : ∃ g' : M.Φ, cF M σ (l + 1) g' = cF M σ (l + 1) g := ⟨g, rfl⟩
-  rw [parentA, dite_eq_left hex]
-  exact cF_congr hex.choose_spec
+  let i := dpt M σ (l + 1) g
+  let f := nearest M (M.T.key i) (M.T.key i g)
+  have hk : M.flagTree.key i f = M.flagTree.key i g := nearest_eq M (M.T.key i) g
+  exact cF_congr ((cF_eq_iff_key (σ := σ) (l + 1) g f).2 hk)
 
-theorem cellA_zero (s : ℝ) : cellA M σ 0 s = (0, 0) := by
-  unfold cellA
-  split_ifs with h
-  · exact cF_zero _
-  · rfl
-theorem cellA_parent (l : ℕ) (s : ℝ) : cellA M σ l s = parentA M σ l (cellA M σ (l + 1) s) := by
-  by_cases h : ∃ g : M.Φ, M.F.flagSlope g.1 = s
-  · obtain ⟨g, rfl⟩ := h
-    rw [cellA_flag, cellA_flag, parentA_cF]
-  · simp only [cellA, dite_eq_right h]
-    unfold parentA
-    split_ifs with h'
-    · exact (cF_zero_of_succ h'.choose_spec).symm
-    · rfl
+theorem cellA_zero (s : ℝ) : cellA M σ 0 s = (0, 0) :=
+  cF_zero _
+
+theorem cellA_parent (l : ℕ) (s : ℝ) : cellA M σ l s = parentA M σ l (cellA M σ (l + 1) s) :=
+  (parentA_cF l _).symm
 
 theorem wcA_pos (c : ℕ × ℤ) : 0 < wcA c := by unfold wcA; positivity
 theorem mem_IcA_iff (c : ℕ × ℤ) (s : ℝ) : s ∈ IcA M c ↔ cidx M.θ c.1 s = c.2 := by

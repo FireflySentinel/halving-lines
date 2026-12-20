@@ -10,12 +10,34 @@ public import Halving.Prop7_1.CoverAbstract
 
 noncomputable section
 
-open Classical
+open Classical Finset
 
 namespace Halving
 namespace Prop7_1
 
-open Finset
+section
+
+variable {Ω : Type} [Fintype Ω] (σ : Ω → ℝ) (x y S : Ω → ℝ) (n : Ω → ℕ)
+
+def scell (i : ℕ) (f : Ω) : ℤ := Covariance.dcell i (S f)
+
+def xcell (j : ℕ) (f : Ω) : ℤ := Covariance.dcell j (x f)
+
+def Zv (i : ℕ) : Ω → ℝ := Covariance.Zfun S x y i
+
+def Rset (A : ℝ) (j : ℕ) (f : Ω) : Set Ω :=
+  {f' | scell S (n f) f' = scell S (n f) f ∧ xcell x j f' = xcell x j f ∧
+    |Zv x y S (n f) f' - Zv x y S (n f) f| ≤ A / 2 ^ (n f + j)}
+
+def Admissible (Λ : ℝ) (K j : ℕ) (f : Ω) : Prop :=
+  (2 : ℝ) ^ (-(Λ * K)) ≤ Covariance.mass σ {f' | xcell x (j + 1) f' = 2 * xcell x j f} ∧
+  (2 : ℝ) ^ (-(Λ * K)) ≤ Covariance.mass σ {f' | xcell x (j + 1) f' = 2 * xcell x j f + 1}
+
+def cstar (α : ℝ) : ℝ := -Real.logb 2 (1 - α)
+
+def nu (α g : ℝ) : ℝ := cstar α * g / 8
+
+end
 
 variable {Ω ρ : Type} [Fintype Ω]
 

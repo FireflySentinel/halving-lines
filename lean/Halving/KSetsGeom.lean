@@ -1,6 +1,5 @@
 module
 
-public import Halving.Defs
 public import Halving.KSetsSweep
 
 @[expose] public section
@@ -8,14 +7,6 @@ public import Halving.KSetsSweep
 namespace Halving
 
 open Finset
-
-def IsKSet (S : Finset Pt) (k : ℕ) (T : Finset Pt) : Prop :=
-  T ⊆ S ∧ T.card = k ∧ ∃ a b c : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧
-    (∀ p ∈ T, a * p.1 + b * p.2 < c) ∧ ∀ p ∈ S, p ∉ T → c < a * p.1 + b * p.2
-
-open Classical in
-noncomputable def kSets (S : Finset Pt) (k : ℕ) : Finset (Finset Pt) :=
-  (S.powersetCard k).filter fun T => IsKSet S k T
 
 namespace KSets
 
@@ -150,40 +141,24 @@ theorem exists_generic_near {ι : Type*} [Fintype ι] (C : Sweep ι) (s0 θ : �
     rw [abs_of_pos (by linarith)] at hm
     linarith
 
-open Classical in
-noncomputable def sepSlope (S : Finset Pt) (k : ℕ) (T : Finset Pt) : ℝ :=
-  if h : IsKSet S k T then h.2.2.choose_spec.choose / h.2.2.choose else 0
-
-theorem _root_.Halving.IsKSet.sep_spec {S T : Finset Pt} {k : ℕ} (h : IsKSet S k T) :
-    ∃ a b c : ℝ, (a ≠ 0 ∨ b ≠ 0) ∧ (∀ p ∈ T, a * p.1 + b * p.2 < c) ∧
-      (∀ p ∈ S, p ∉ T → c < a * p.1 + b * p.2) ∧ (a ≠ 0 → sepSlope S k T = b / a) := by
-  have hspec := h.2.2.choose_spec.choose_spec.choose_spec
-  refine ⟨h.2.2.choose, h.2.2.choose_spec.choose, h.2.2.choose_spec.choose_spec.choose,
-    hspec.1, hspec.2.1, hspec.2.2, fun _ => ?_⟩
-  unfold sepSlope
-  rw [dite_eq_left h]
-
-theorem _root_.Halving.IsKSet.exists_sep {S T : Finset Pt} {k : ℕ} (h : IsKSet S k T) {t : ℝ}
-    (ht : t ≠ sepSlope S k T) :
-    ∃ a b c : ℝ, b - a * t ≠ 0 ∧ (∀ p ∈ T, a * p.1 + b * p.2 < c) ∧
-      ∀ p ∈ S, p ∉ T → c < a * p.1 + b * p.2 := by
-  obtain ⟨a, b, c, hab, h1, h2, hsl⟩ := h.sep_spec
-  refine ⟨a, b, c, ?_, h1, h2⟩
-  intro e
-  by_cases ha : a = 0
-  · rw [ha, zero_mul, sub_zero] at e
-    exact hab.elim (fun h => h ha) (fun h => h e)
-  · apply ht
-    rw [hsl ha, eq_div_iff ha]
-    linarith
-
-theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P : Fin n → Pt}
-    (hPinj : Function.Injective P) (hSP : S = univ.map ⟨P, hPinj⟩) {t : ℝ} {C : Sweep (Fin n)}
-    (hx : ∀ r, C.x r = (P r).1 + t * (P r).2) (hy : ∀ r, C.y r = (P r).2)
-    (ht : ∀ T ∈ kSets S k, t ≠ sepSlope S k T) :
-    (kSets S k).card ≤
+theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) (k : ℕ) :
+    ∃ C : Sweep (Fin S.card), (kSets S k).card ≤
       (transpositionSlopes C (k - 1)).card + 1 + ((transpositionSlopes C (S.card - k - 1)).card + 1) := by
   classical
+  have hK : ∀ T : kSets S k, IsKSet S k T := fun T => (mem_filter.mp T.property).2
+  choose A B D hsep using fun T => (hK T).2.2
+  let slopes := (univ.filter fun T => A T ≠ 0).image fun T => B T / A T
+  obtain ⟨P, hPinj, t, C, hSP, ht, hx, hy⟩ := exists_shear S slopes
+  refine ⟨C, ?_⟩
+  have hβ : ∀ T, B T - A T * t ≠ 0 := by
+    intro T he
+    by_cases ha : A T = 0
+    · rw [ha, zero_mul, sub_zero] at he
+      exact ((hsep T).1.resolve_left (not_not.mpr ha)) he
+    apply ht
+    refine mem_image.mpr ⟨T, mem_filter.mpr ⟨mem_univ _, ha⟩, ?_⟩
+    rw [div_eq_iff ha, mul_comm]
+    exact sub_eq_zero.mp he
   have hPS : ∀ r, P r ∈ S := by
     intro r; rw [hSP]; exact mem_map_of_mem _ (mem_univ r)
   have hsurj : ∀ p ∈ S, ∃ r, P r = p := by
@@ -197,16 +172,19 @@ theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P :
   have hsub : kSets S k ⊆ M1.image (fun U => U.map ⟨P, hPinj⟩) ∪
       M2.image (fun U => S \ U.map ⟨P, hPinj⟩) := by
     intro T hT
-    have hK : IsKSet S k T := (mem_filter.mp hT).2
-    obtain ⟨a, b, c, hβ0, h1, h2⟩ := hK.exists_sep (ht T hT)
-    obtain ⟨hTS, hTk, -⟩ := hK
-
-    obtain ⟨β, hβ⟩ : ∃ β, β = b - a * t := ⟨_, rfl⟩
-    rw [← hβ] at hβ0
-    obtain ⟨s0, hs0⟩ : ∃ s0, s0 = -a / β := ⟨_, rfl⟩
-    have hs0β : s0 * β = -a := by rw [hs0]; exact div_mul_cancel₀ _ hβ0
-    obtain ⟨θ, hθ⟩ : ∃ θ, θ = -c / β := ⟨_, rfl⟩
-    have hθβ : θ * β = -c := by rw [hθ]; exact div_mul_cancel₀ _ hβ0
+    let V : kSets S k := ⟨T, hT⟩
+    obtain ⟨hTS, hTk, -⟩ := (show IsKSet S k T from hK V)
+    obtain ⟨-, h1, h2⟩ := hsep V
+    let a := A V
+    let b := B V
+    let c := D V
+    let β := b - a * t
+    have hβ0 : β ≠ 0 := hβ V
+    have hβ : β = b - a * t := rfl
+    let s0 := -a / β
+    have hs0β : s0 * β = -a := div_mul_cancel₀ _ hβ0
+    let θ := -c / β
+    have hθβ : θ * β = -c := div_mul_cancel₀ _ hβ0
     have hval : ∀ r, a * (P r).1 + b * (P r).2 = -β * C.val r s0 := by
       intro r
       simp only [Sweep.val, hx, hy]
@@ -234,7 +212,7 @@ theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P :
           have h' : (-β) * C.val r s0 < (-β) * θ := by linarith
           have := lt_of_mul_lt_mul_left h' (by linarith)
           linarith
-      set U : Finset (Fin n) := univ.filter fun r => P r ∉ T with hUdef
+      set U : Finset (Fin S.card) := univ.filter fun r => P r ∉ T with hUdef
       have hU : ∀ r, r ∈ U ↔ θ < C.val r s := by
         intro r
         rw [hUdef, mem_filter, hside r, ← hsideT r]
@@ -268,7 +246,7 @@ theorem kSets_card_le {S : Finset Pt} (hS : NoThreeCollinear S) {k n : ℕ} {P :
           have h' : β * C.val r s0 < β * θ := by linarith
           have := lt_of_mul_lt_mul_left h' hpos.le
           linarith
-      set U : Finset (Fin n) := univ.filter fun r => P r ∈ T with hUdef
+      set U : Finset (Fin S.card) := univ.filter fun r => P r ∈ T with hUdef
       have hU : ∀ r, r ∈ U ↔ θ < C.val r s := by
         intro r
         rw [hUdef, mem_filter, hside r, ← hsideT r]

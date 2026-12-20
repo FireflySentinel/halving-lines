@@ -232,89 +232,15 @@ theorem lt_singDepth_of_nonTermHeavy {D : ℝ} {j : ℕ} {a : C} (h : T.NonTermH
   exact hnt ⟨hH, Or.inl (T.card_node_of_singDepth_le hle x)⟩
 
 theorem exists_heavyChild {D : ℝ} {j : ℕ} {a : C} (h : T.NonTermHeavy D j a) :
-    ∃ c, ∃ y, T.cell j y = a ∧ T.cell (j + 1) y = c ∧ T.Heavy D (j + 1) y := by
+    ∃ y, T.cell j y = a ∧ T.Heavy D (j + 1) y := by
   obtain ⟨x, hxa, hH, hnt⟩ := h
-  have h1 : ¬ ((T.node j x).card ≤ 1 ∨ ∀ y ∈ T.node j x, ¬ T.Heavy D (j + 1) y) :=
-    fun h' => hnt ⟨hH, h'⟩
-  rw [not_or] at h1
-  have hex := h1.2
-  simp only [not_forall, not_not, exists_prop] at hex
-  obtain ⟨y, hy, hyH⟩ := hex
-  exact ⟨T.cell (j + 1) y, y, (mem_node.1 hy).trans hxa, rfl, hyH⟩
-
-open Classical in
-noncomputable def heavyChild (D : ℝ) (j : ℕ) (a : C) : C :=
-  if h : ∃ c, ∃ y, T.cell j y = a ∧ T.cell (j + 1) y = c ∧ T.Heavy D (j + 1) y then
-    h.choose
-  else a
-
-theorem heavyChild_spec {D : ℝ} {j : ℕ} {a : C} (h : T.NonTermHeavy D j a) :
-    ∃ y, T.cell j y = a ∧ T.cell (j + 1) y = T.heavyChild D j a ∧ T.Heavy D (j + 1) y := by
-  have hex := T.exists_heavyChild h
-  unfold heavyChild
-  rw [dite_eq_left hex]
-  exact hex.choose_spec
-
-open Classical in
-noncomputable def walkTipFuel (D : ℝ) : ℕ → ℕ → C → ℕ × C
-  | 0, j, a => (j, a)
-  | fuel + 1, j, a =>
-    if T.NonTermHeavy D j a then walkTipFuel D fuel (j + 1) (T.heavyChild D j a) else (j, a)
-
-noncomputable def tipCell (D : ℝ) (j : ℕ) (a : C) : ℕ × C :=
-  T.walkTipFuel D (T.singDepth - j) j a
-
-theorem walkTipFuel_of_not_nonTermHeavy {D : ℝ} (fuel j : ℕ) {a : C}
-    (h : ¬ T.NonTermHeavy D j a) : T.walkTipFuel D fuel j a = (j, a) := by
-  cases fuel with
-  | zero => rfl
-  | succ fuel => rw [walkTipFuel, ite_eq_right h]
-
-theorem tipCell_of_not_nonTermHeavy {D : ℝ} {j : ℕ} {a : C} (h : ¬ T.NonTermHeavy D j a) :
-    T.tipCell D j a = (j, a) :=
-  T.walkTipFuel_of_not_nonTermHeavy (T.singDepth - j) j h
+  by_contra! hn
+  exact hnt ⟨hH, Or.inr fun y hy => hn y ((mem_node.1 hy).trans hxa)⟩
 
 theorem not_nonTermHeavy_of_isTip {D : ℝ} {j : ℕ} {x : X} (h : T.IsTip D j x) :
     ¬ T.NonTermHeavy D j (T.cell j x) := by
   rintro ⟨y, hy, _, hnt⟩
   exact hnt ((isTip_congr hy).2 h)
-
-theorem tipCell_step {D : ℝ} {j : ℕ} {a : C} (h : T.NonTermHeavy D j a) :
-    T.tipCell D j a = T.tipCell D (j + 1) (T.heavyChild D j a) := by
-  have hlt := T.lt_singDepth_of_nonTermHeavy h
-  unfold tipCell
-  rw [show T.singDepth - j = (T.singDepth - (j + 1)) + 1 by omega]
-  rw [walkTipFuel, ite_eq_left h]
-
-theorem tipCell_spec (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
-    ∃ y, j ≤ (T.tipCell D j (T.cell j x)).1 ∧
-      T.cell j y = T.cell j x ∧
-      T.cell (T.tipCell D j (T.cell j x)).1 y = (T.tipCell D j (T.cell j x)).2 ∧
-      T.IsTip D (T.tipCell D j (T.cell j x)).1 y := by
-  suffices H : ∀ m j x, T.singDepth - j = m → T.Heavy D j x →
-      ∃ y, j ≤ (T.tipCell D j (T.cell j x)).1 ∧
-        T.cell j y = T.cell j x ∧
-        T.cell (T.tipCell D j (T.cell j x)).1 y = (T.tipCell D j (T.cell j x)).2 ∧
-        T.IsTip D (T.tipCell D j (T.cell j x)).1 y from
-    H (T.singDepth - j) j x rfl hH
-  intro m
-  induction m with
-  | zero =>
-    intro j x hjm hH
-    have hcard : (T.node j x).card ≤ 1 := T.card_node_of_singDepth_le (by omega) x
-    have htip : T.IsTip D j x := ⟨hH, Or.inl hcard⟩
-    rw [T.tipCell_of_not_nonTermHeavy (T.not_nonTermHeavy_of_isTip htip)]
-    exact ⟨x, le_rfl, rfl, rfl, htip⟩
-  | succ m ih =>
-    intro j x hjm hH
-    by_cases htip : T.IsTip D j x
-    · rw [T.tipCell_of_not_nonTermHeavy (T.not_nonTermHeavy_of_isTip htip)]
-      exact ⟨x, le_rfl, rfl, rfl, htip⟩
-    · have hnt : T.NonTermHeavy D j (T.cell j x) := ⟨x, rfl, hH, htip⟩
-      obtain ⟨z, hzj, hzc, hzH⟩ := T.heavyChild_spec hnt
-      obtain ⟨y, hk, hyz, hyb, hytip⟩ := ih (j + 1) z (by omega) hzH
-      rw [T.tipCell_step hnt, ← hzc]
-      exact ⟨y, by omega, (T.nest j y z hyz).trans hzj, hyb, hytip⟩
 
 def CtrSpec (k : ℕ) (a : C) (p : X) : Prop :=
   T.cell k p = a ∧
@@ -349,41 +275,60 @@ theorem ctrSpec_quarter {k : ℕ} {y p : X} (h : T.CtrSpec k (T.cell k y) p) :
   have hle := h.2.1 q (mem_node.1 hq)
   linarith
 
-variable [Nonempty X]
+noncomputable def ctrOf (k : ℕ) (x : X) : X :=
+  (T.exists_ctrSpec k x).choose
+
+theorem ctrOf_spec (k : ℕ) (x : X) : T.CtrSpec k (T.cell k x) (T.ctrOf k x) :=
+  (T.exists_ctrSpec k x).choose_spec
+
+theorem ctrOf_congr {k : ℕ} {x y : X} (he : T.cell k x = T.cell k y) :
+    T.ctrOf k x = T.ctrOf k y := by
+  let rep := fun a (h : ∃ p, T.CtrSpec k a p) => h.choose
+  change rep (T.cell k x) _ = rep (T.cell k y) _
+  exact congrArg (fun a : {a // ∃ p, T.CtrSpec k a p} => rep a.1 a.2)
+    (show (⟨T.cell k x, T.exists_ctrSpec k x⟩ : {a // ∃ p, T.CtrSpec k a p}) =
+      ⟨T.cell k y, T.exists_ctrSpec k y⟩ from Subtype.ext he)
 
 open Classical in
-noncomputable def ctrOf (k : ℕ) (a : C) : X :=
-  if h : ∃ p, T.CtrSpec k a p then h.choose else Classical.arbitrary X
+noncomputable def cen (D : ℝ) (j : ℕ) (x : X) : X :=
+  if h : T.NonTermHeavy D j (T.cell j x) then
+    cen D (j + 1) (T.exists_heavyChild h).choose
+  else T.ctrOf j x
+termination_by T.singDepth - j
+decreasing_by
+  have := T.lt_singDepth_of_nonTermHeavy h
+  omega
 
-noncomputable def cen (D : ℝ) (j : ℕ) (a : C) : X :=
-  T.ctrOf (T.tipCell D j a).1 (T.tipCell D j a).2
-
-theorem ctrOf_spec (k : ℕ) (y : X) : T.CtrSpec k (T.cell k y) (T.ctrOf k (T.cell k y)) := by
-  have h := T.exists_ctrSpec k y
-  unfold ctrOf; rw [dite_eq_left h]; exact h.choose_spec
-
-theorem cen_step {D : ℝ} {j : ℕ} {a : C} (h : T.NonTermHeavy D j a) :
-    T.cen D j a = T.cen D (j + 1) (T.heavyChild D j a) := by
-  unfold cen
-  rw [T.tipCell_step h]
+theorem cen_step {D : ℝ} {j : ℕ} {x : X} (h : T.NonTermHeavy D j (T.cell j x)) :
+    T.cen D j x = T.cen D (j + 1) (T.exists_heavyChild h).choose := by
+  rw [cen, dite_eq_left h]
 
 theorem cen_of_isTip {D : ℝ} {j : ℕ} {x : X} (h : T.IsTip D j x) :
-    T.cen D j (T.cell j x) = T.ctrOf j (T.cell j x) := by
-  unfold cen
-  rw [T.tipCell_of_not_nonTermHeavy (T.not_nonTermHeavy_of_isTip h)]
+    T.cen D j x = T.ctrOf j x := by
+  rw [cen, dite_eq_right (T.not_nonTermHeavy_of_isTip h)]
+
+theorem exists_tip (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
+    ∃ k y, j ≤ k ∧ T.cell j y = T.cell j x ∧ T.IsTip D k y ∧ T.ctrOf k y = T.cen D j x := by
+  by_cases ht : T.IsTip D j x
+  · exact ⟨j, x, le_rfl, rfl, ht, (T.cen_of_isTip ht).symm⟩
+  have hn : T.NonTermHeavy D j (T.cell j x) := ⟨x, rfl, hH, ht⟩
+  obtain ⟨he, hy⟩ := (T.exists_heavyChild hn).choose_spec
+  obtain ⟨k, y, hk, hcell, htip, hcen⟩ := exists_tip D (j + 1) _ hy
+  exact ⟨k, y, le_trans (Nat.le_succ j) hk, (T.nest j _ _ hcell).trans he,
+    htip, hcen.trans (T.cen_step hn).symm⟩
+termination_by T.singDepth - j
+decreasing_by
+  have := T.lt_singDepth_of_nonTermHeavy hn
+  omega
 
 theorem center_mem_parent (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
-    T.cen D j (T.cell j x) ∈ T.node j x := by
-  obtain ⟨y, hk, hyj, hyb, _⟩ := T.tipCell_spec D j x hH
-  have hc := T.ctrOf_spec (T.tipCell D j (T.cell j x)).1 y
-  apply mem_node.2
-  unfold cen
-  rw [← hyb]
-  exact (cell_le hk hc.1).trans hyj
+    T.cen D j x ∈ T.node j x := by
+  obtain ⟨k, y, hk, he, _, hc⟩ := T.exists_tip D j x hH
+  rw [← hc]
+  exact mem_node.2 ((cell_le hk (T.ctrOf_spec k y).1).trans he)
 
-theorem center_child_heavy (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x)
-    (_hcard : 1 < (T.node j x).card) :
-    (2 : ℝ) ^ (-D) / 4 < T.mass (j + 1) (T.cen D j (T.cell j x)) := by
+theorem center_child_heavy (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x) :
+    (2 : ℝ) ^ (-D) / 4 < T.mass (j + 1) (T.cen D j x) := by
   by_cases hxt : T.IsTip D j x
   · rw [T.cen_of_isTip hxt]
     have hq := T.ctrSpec_quarter (T.ctrOf_spec j x)
@@ -391,25 +336,24 @@ theorem center_child_heavy (D : ℝ) (j : ℕ) (x : X) (hH : T.Heavy D j x)
     linarith
   · have hnt : T.NonTermHeavy D j (T.cell j x) := ⟨x, rfl, hH, hxt⟩
     rw [T.cen_step hnt]
-    obtain ⟨y, _, hyc, hyH⟩ := T.heavyChild_spec hnt
-    rw [← hyc]
-    have hmem := T.center_mem_parent D (j + 1) y hyH
+    have hyH := (T.exists_heavyChild hnt).choose_spec.2
+    have hmem := T.center_mem_parent D (j + 1) _ hyH
     rw [mass_congr (mem_node.1 hmem)]
     unfold Heavy at hyH
     have : (0 : ℝ) < (2 : ℝ) ^ (-D) := Real.rpow_pos_of_pos (by norm_num) _
-    linarith
+    exact lt_trans (by linarith only [this]) hyH
 
 theorem center_not_mem_leaf (D CD : ℝ) (hCD : D + 2 ≤ CD) (j : ℕ) (x : X)
     (hlev : T.leafLevel D x = j + 1) (hlight : T.mass (j + 1) x < (2 : ℝ) ^ (-CD)) :
-    T.Heavy D j x ∧ T.cen D j (T.cell j x) ∈ T.node j x ∧
-      T.cen D j (T.cell j x) ∉ T.node (j + 1) x := by
+    T.Heavy D j x ∧ T.cen D j x ∈ T.node j x ∧
+      T.cen D j x ∉ T.node (j + 1) x := by
   have hns : ¬ T.Stops D j x := not_stops_of_lt (by omega)
   unfold Stops at hns
   rw [not_or, not_le, not_le] at hns
   have hH : T.Heavy D j x := hns.1
   refine ⟨hH, T.center_mem_parent D j x hH, ?_⟩
   intro hmem
-  have h1 := T.center_child_heavy D j x hH hns.2
+  have h1 := T.center_child_heavy D j x hH
   rw [mass_congr (mem_node.1 hmem)] at h1
   have h2 : (2 : ℝ) ^ (-CD) ≤ (2 : ℝ) ^ (-D) / 4 := by
     rw [show (2 : ℝ) ^ (-D) / 4 = (2 : ℝ) ^ (-D - 2) by
@@ -419,7 +363,7 @@ theorem center_not_mem_leaf (D CD : ℝ) (hCD : D + 2 ≤ CD) (j : ℕ) (x : X)
 
 open Classical in
 theorem card_leaves_per_center_le (D : ℝ) (j : ℕ) (c : X) :
-    ((univ.filter (fun x => T.Heavy D j x ∧ T.cen D j (T.cell j x) = c)).image
+    ((univ.filter (fun x => T.Heavy D j x ∧ T.cen D j x = c)).image
       (T.cell (j + 1))).card ≤ 4 := by
   refine le_trans (card_le_card (image_subset_image ?_)) (T.four j c)
   intro x hx
@@ -429,7 +373,7 @@ theorem card_leaves_per_center_le (D : ℝ) (j : ℕ) (c : X) :
   exact mem_node.2 (mem_node.1 this).symm
 
 theorem tips_disjoint (D : ℝ) (k k' : ℕ) (y y' : X) (ht : T.IsTip D k y) (ht' : T.IsTip D k' y')
-    (hne : T.ctrOf k (T.cell k y) ≠ T.ctrOf k' (T.cell k' y')) (hkk : k ≤ k') :
+    (hne : T.ctrOf k y ≠ T.ctrOf k' y') (hkk : k ≤ k') :
     Disjoint (T.node k y) (T.node k' y') := by
   rw [Finset.disjoint_left]
   intro z hz hz'
@@ -445,11 +389,11 @@ theorem tips_disjoint (D : ℝ) (k k' : ℕ) (y y' : X) (ht : T.IsTip D k y) (ht
       have hyy : y' = y := by rw [hsing] at hy'; exact mem_singleton.1 hy'
       obtain ⟨c1, _⟩ := T.ctrOf_spec k y
       obtain ⟨c1', _⟩ := T.ctrOf_spec k' y'
-      have hc : T.ctrOf k (T.cell k y) = y := by
-        have : T.ctrOf k (T.cell k y) ∈ T.node k y := mem_node.2 c1
+      have hc : T.ctrOf k y = y := by
+        have : T.ctrOf k y ∈ T.node k y := mem_node.2 c1
         rw [hsing] at this; exact mem_singleton.1 this
-      have hc' : T.ctrOf k' (T.cell k' y') = y := by
-        have h1 : T.ctrOf k' (T.cell k' y') ∈ T.node k' y' := mem_node.2 c1'
+      have hc' : T.ctrOf k' y' = y := by
+        have h1 : T.ctrOf k' y' ∈ T.node k' y' := mem_node.2 c1'
         have h2 := node_mono (T := T) (le_of_lt hlt) y' h1
         rw [node_eq_of_mem hy', hsing] at h2
         exact mem_singleton.1 h2
@@ -463,31 +407,25 @@ theorem tips_disjoint (D : ℝ) (k k' : ℕ) (y y' : X) (ht : T.IsTip D k y) (ht
       linarith
   · have hk : k = k' := le_antisymm hkk hge
     subst hk
-    exact hne (by rw [e2])
+    exact hne (T.ctrOf_congr e2).symm
 
 theorem card_centers_lt (D : ℝ) (F : Finset X)
-    (hF : ∀ c ∈ F, ∃ j x, T.Heavy D j x ∧ T.cen D j (T.cell j x) = c) :
+    (hF : ∀ c ∈ F, ∃ j x, T.Heavy D j x ∧ T.cen D j x = c) :
     (F.card : ℝ) < (2 : ℝ) ^ D := by
   rcases F.eq_empty_or_nonempty with hE | hne
   · rw [hE, card_empty, Nat.cast_zero]; exact Real.rpow_pos_of_pos (by norm_num) _
-  choose! jj xx hH hc using hF
-  have hty : ∀ c ∈ F, ∃ y, T.cell (T.tipCell D (jj c) (T.cell (jj c) (xx c))).1 y =
-      (T.tipCell D (jj c) (T.cell (jj c) (xx c))).2 ∧
-      T.IsTip D (T.tipCell D (jj c) (T.cell (jj c) (xx c))).1 y := by
-    intro c hcF
-    obtain ⟨y, _, _, hyb, hytip⟩ := T.tipCell_spec D (jj c) (xx c) (hH c hcF)
-    exact ⟨y, hyb, hytip⟩
-  choose! yy hyb htip using hty
-  set kk : X → ℕ := fun c => (T.tipCell D (jj c) (T.cell (jj c) (xx c))).1
-  have hceq : ∀ c ∈ F, T.ctrOf (kk c) (T.cell (kk c) (yy c)) = c := by
-    intro c hcF
-    rw [hyb c hcF]
-    exact hc c hcF
+  have hty : ∀ c ∈ F, ∃ k y, T.IsTip D k y ∧ T.ctrOf k y = c := by
+    intro c hc
+    obtain ⟨j, x, hH, he⟩ := hF c hc
+    obtain ⟨k, y, -, -, htip, hcen⟩ := T.exists_tip D j x hH
+    exact ⟨k, y, htip, hcen.trans he⟩
+  have : Nonempty X := ⟨hne.choose⟩
+  choose! kk yy htip hceq using hty
   have hdisj : ∀ c ∈ F, ∀ c' ∈ F, c ≠ c' →
       Disjoint (T.node (kk c) (yy c)) (T.node (kk c') (yy c')) := by
     intro c hcF c' hc'F hne'
-    have hne2 : T.ctrOf (kk c) (T.cell (kk c) (yy c))
-        ≠ T.ctrOf (kk c') (T.cell (kk c') (yy c')) := by
+    have hne2 : T.ctrOf (kk c) (yy c)
+        ≠ T.ctrOf (kk c') (yy c') := by
       rw [hceq c hcF, hceq c' hc'F]; exact hne'
     rcases le_total (kk c) (kk c') with hle | hle
     · exact T.tips_disjoint D _ _ _ _ (htip c hcF) (htip c' hc'F) hne2 hle
@@ -504,124 +442,6 @@ theorem card_centers_lt (D : ℝ) (F : Finset X)
   rw [Real.rpow_neg (by norm_num)] at hlt
   have : (F.card : ℝ) * ((2 : ℝ) ^ D)⁻¹ < 1 := lt_of_lt_of_le hlt hsum
   rwa [← div_eq_mul_inv, div_lt_one h2] at this
-
-theorem congr_up_to (T₁ T₂ : Tree X C) (K : ℕ) (D : ℝ)
-    (hσ : T₁.σ = T₂.σ) (hcell : ∀ j ≤ K + 1, T₁.cell j = T₂.cell j)
-    (hsing : ∀ x, (T₁.node K x).card ≤ 1) :
-    (T₁.singDepth = T₂.singDepth ∧ T₁.singDepth ≤ K) ∧
-    (∀ x, T₁.leafLevel D x = T₂.leafLevel D x ∧ T₁.leafLevel D x ≤ K) ∧
-    (∀ j ≤ K, ∀ x, T₁.mass j x = T₂.mass j x) ∧
-    (∀ j ≤ K, ∀ a, T₁.cen D j a = T₂.cen D j a) := by
-  have hnode : ∀ j ≤ K + 1, ∀ x, T₁.node j x = T₂.node j x := by
-    intro j hj x
-    unfold node
-    rw [hcell j hj]
-  have hmass : ∀ j ≤ K + 1, ∀ x, T₁.mass j x = T₂.mass j x := by
-    intro j hj x
-    unfold mass
-    rw [hnode j hj x, hσ]
-  have hsing2 : ∀ x, (T₂.node K x).card ≤ 1 := by
-    intro x
-    rw [← hnode K (Nat.le_succ K) x]
-    exact hsing x
-  have hsd1K : T₁.singDepth ≤ K := by
-    classical
-    exact Nat.find_min' T₁.exists_singleton_level hsing
-  have hsd2K : T₂.singDepth ≤ K := by
-    classical
-    exact Nat.find_min' T₂.exists_singleton_level hsing2
-  have hsd : T₁.singDepth = T₂.singDepth := by
-    classical
-    apply le_antisymm
-    · refine Nat.find_min' T₁.exists_singleton_level fun x => ?_
-      rw [hnode T₂.singDepth (by omega) x]
-      exact T₂.card_node_singDepth x
-    · refine Nat.find_min' T₂.exists_singleton_level fun x => ?_
-      rw [← hnode T₁.singDepth (by omega) x]
-      exact T₁.card_node_singDepth x
-  have hstops : ∀ j ≤ K + 1, ∀ x, T₁.Stops D j x ↔ T₂.Stops D j x := by
-    intro j hj x
-    unfold Stops
-    rw [hmass j hj x, hnode j hj x]
-  have hleaf : ∀ x, T₁.leafLevel D x = T₂.leafLevel D x ∧ T₁.leafLevel D x ≤ K := by
-    intro x
-    classical
-    have h1K : T₁.leafLevel D x ≤ K := Nat.find_min' (T₁.exists_stops D x) (Or.inr (hsing x))
-    have h2K : T₂.leafLevel D x ≤ K := Nat.find_min' (T₂.exists_stops D x) (Or.inr (hsing2 x))
-    refine ⟨le_antisymm ?_ ?_, h1K⟩
-    · exact Nat.find_min' (T₁.exists_stops D x)
-        ((hstops _ (by omega) x).2 (stops_leafLevel D x))
-    · exact Nat.find_min' (T₂.exists_stops D x)
-        ((hstops _ (by omega) x).1 (stops_leafLevel D x))
-  have hheavy : ∀ j ≤ K + 1, ∀ x, T₁.Heavy D j x ↔ T₂.Heavy D j x := by
-    intro j hj x
-    unfold Heavy
-    rw [hmass j hj x]
-  have htip : ∀ j ≤ K, ∀ x, T₁.IsTip D j x ↔ T₂.IsTip D j x := by
-    intro j hj x
-    unfold IsTip
-    simp only [hheavy j (by omega) x, hnode j (by omega) x, hheavy (j + 1) (by omega)]
-  have hnt : ∀ j ≤ K, ∀ a, T₁.NonTermHeavy D j a ↔ T₂.NonTermHeavy D j a := by
-    intro j hj a
-    unfold NonTermHeavy
-    simp only [hcell j (by omega), hheavy j (by omega), htip j hj]
-  have hhc : ∀ j ≤ K, ∀ a, T₁.heavyChild D j a = T₂.heavyChild D j a := by
-    intro j hj a
-    unfold heavyChild
-    have haux : ∀ (P Q : C → Prop) {d1 : Decidable (∃ x, P x)}
-        {d2 : Decidable (∃ x, Q x)}, P = Q →
-        (@dite _ (∃ x, P x) d1 (fun h => h.choose) (fun _ => a)) =
-        (@dite _ (∃ x, Q x) d2 (fun h => h.choose) (fun _ => a)) := by
-      rintro P _ d1 d2 rfl
-      cases Subsingleton.elim d1 d2
-      rfl
-    apply haux
-    funext c
-    exact propext (by simp only [hcell j (by omega), hcell (j + 1) (by omega),
-      hheavy (j + 1) (by omega)])
-  have hctr : ∀ k ≤ K, ∀ a, T₁.ctrOf k a = T₂.ctrOf k a := by
-    intro k hk a
-    unfold ctrOf
-    have haux : ∀ (P Q : X → Prop) {d1 : Decidable (∃ x, P x)}
-        {d2 : Decidable (∃ x, Q x)}, P = Q →
-        (@dite _ (∃ x, P x) d1 (fun h => h.choose) (fun _ => Classical.arbitrary X)) =
-        (@dite _ (∃ x, Q x) d2 (fun h => h.choose) (fun _ => Classical.arbitrary X)) := by
-      rintro P _ d1 d2 rfl
-      cases Subsingleton.elim d1 d2
-      rfl
-    apply haux
-    funext p
-    apply propext
-    unfold CtrSpec
-    simp only [hcell k (by omega), hmass (k + 1) (by omega), hσ]
-  have hwalk : ∀ fuel j a, j + fuel ≤ K →
-      T₁.walkTipFuel D fuel j a = T₂.walkTipFuel D fuel j a ∧
-      (T₁.walkTipFuel D fuel j a).1 ≤ K := by
-    intro fuel
-    induction fuel with
-    | zero =>
-      intro j a hj
-      dsimp [walkTipFuel]
-      exact ⟨rfl, by omega⟩
-    | succ fuel ih =>
-      intro j a hj
-      by_cases h1 : T₁.NonTermHeavy D j a
-      · have h2 : T₂.NonTermHeavy D j a := (hnt j (by omega) a).1 h1
-        rw [walkTipFuel, walkTipFuel, ite_eq_left h1, ite_eq_left h2, hhc j (by omega) a]
-        exact ih (j + 1) (T₂.heavyChild D j a) (by omega)
-      · have h2 : ¬ T₂.NonTermHeavy D j a := fun h => h1 ((hnt j (by omega) a).2 h)
-        rw [walkTipFuel, walkTipFuel, ite_eq_right h1, ite_eq_right h2]
-        exact ⟨rfl, by omega⟩
-  have hcen : ∀ j ≤ K, ∀ a, T₁.cen D j a = T₂.cen D j a := by
-    intro j hj a
-    have ⟨htc, htcK⟩ := hwalk (T₁.singDepth - j) j a (by omega)
-    have htipEq : T₁.tipCell D j a = T₂.tipCell D j a := by
-      unfold tipCell
-      rw [← hsd]
-      exact htc
-    unfold cen
-    rw [hctr (T₁.tipCell D j a).1 htcK (T₁.tipCell D j a).2, htipEq]
-  exact ⟨⟨hsd, hsd1K⟩, hleaf, fun j hj x => hmass j (by omega) x, hcen⟩
 
 end Tree
 

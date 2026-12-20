@@ -1,13 +1,42 @@
 module
 
-public import HalvingDefinitions
+public import Mathlib
 
 @[expose] public section
+
+noncomputable section
+
+open Finset
+open scoped Classical
 
 namespace Halving
 namespace Rectangles
 
-open Finset
+section
+
+variable {Ω : Type*} [Fintype Ω] {K : Type*} [DecidableEq K]
+
+def massOf (μ : Ω → ℝ) (f : Ω → K) (a : K) : ℝ :=
+  ∑ ω ∈ univ.filter (fun ω => f ω = a), μ ω
+
+end
+
+section
+
+variable (δK : ℝ) (R : ℕ)
+
+def Dh (h : ℕ) : ℝ := δK / 2 ^ h
+
+def Zsc : ℝ := ∑ h ∈ range R, 1 / Dh δK h
+
+def prD (h : ℕ) : ℝ := 1 / (Zsc δK R * Dh δK h)
+
+def Dbar : ℝ := R / Zsc δK R
+
+end
+
+def dyadicCell (s ox oy wx wy : ℝ) (j : ℕ) (p : ℝ × ℝ) : ℤ × ℤ :=
+  (⌊(2 : ℝ) ^ j * (p.1 - ox) / wx⌋, ⌊(2 : ℝ) ^ j * ((p.2 - s * p.1) - oy) / wy⌋)
 
 section Atoms
 

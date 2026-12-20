@@ -64,11 +64,10 @@ theorem card_over_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (l : ℕ) (g0 : Φ)
   let T0 := π.tree (π.RecF l) l (π.hist l g0) (π.cOf l g0) (π.vOf l g0) (π.P g0) hg0
   let D := π.scale l (π.hist l g0)
   let X := {q // q ∈ π.locSet (π.hist l g0) (π.cOf l g0) (π.vOf l g0)}
-  have : Nonempty X := ⟨⟨π.P g0, hg0.1⟩⟩
   have hgq : ∀ q : X, π.Good (π.hist l g0) (π.cOf l g0) (π.vOf l g0) q.1 := fun q => ⟨q.2, hg0.2⟩
   have hmemP : ∀ g ∈ π.atom l g0, π.P g ∈ π.locSet (π.hist l g0) (π.cOf l g0) (π.vOf l g0) :=
     fun g hg => Proc.atom_sub_loc hH l g0 g hg
-  let cenX : X → X := fun q => T0.cen D (T0.leafLevel D q - 1) (T0.cell (T0.leafLevel D q - 1) q)
+  let cenX : X → X := fun q => T0.cen D (T0.leafLevel D q - 1) q
   let SO : Finset X := univ.filter fun q => ∃ g ∈ π.atom l g0, Proc.Over hH l g ∧ π.P g = q.1
 
   have hlm : ∀ g (hg : g ∈ π.atom l g0), Proc.leafMass hH l g =

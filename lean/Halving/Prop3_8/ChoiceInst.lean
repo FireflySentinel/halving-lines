@@ -172,14 +172,10 @@ theorem horizontal_bounds_step
     (hJm : MM.flagTree.E (fun f => ∑ i ∈ range (MM.stop f), MM.flagTree.J i f) ≤ MM.Θ + η * MM.L2)
     {o : ℕ}
     (ho : o < K) :
-    ∃ Q : HorizontalSubdivision,
-      Q.M = MM ∧ Q.seg = ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩ ∧
-      Q.params.A = A ∧ Q.params.Cc = Cc ∧ Q.params.δK = δ * K ∧ Q.params.nR = R ∧
-      Q.params.κ = κ ∧ Q.params.b0 = b0 ∧
-      (∀ g, (pth Q.M Q.seg g).nM < bM Q.seg.o Q.seg.K Q.length) ∧
-      0 < Q.WStar ∧
-      (1 - dExp) * (Rectangles.Dbar (δ * K) R * Q.Nsel) -
-        (1 - dExp) * g0 / 2 * Q.WStar ≤ Q.H ∧ Q.H ≤ ζ * Q.WStar := by
+    let D := Rectangles.Dbar (δ * K) R
+    let W := D * (MM.L2 / K)
+    let Sel := MM.flagTree.E (MM.nsel lam0 α γ r0 K B g1 Λ₀ o)
+    0 < W ∧ (1 - dExp) * (D * Sel) - (1 - dExp) * g0 / 2 * W ≤ ζ * W := by
 
   obtain ⟨n, hn1, hnM, hnCs⟩ := exists_n MM ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩ hlam0 hlam01
     (show 1 ≤ K by omega) hL1 hLK
@@ -209,8 +205,8 @@ theorem horizontal_bounds_step
     rw [hEB]
     exact add_nonneg (add_nonneg (div_nonneg (abs_nonneg _) hq0.le) (abs_nonneg _)) (abs_nonneg _)
   subst hct hν_def hCv' hLc hEB hQ1
-  have hBounds (t : Tail n) := horizontal_bounds_inst hd hnextS hrposS hnearS MM ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩
-    ⟨A, Cc, b0, δ * K, R, ND + Jx, κ, fun l => if h : l < n then t ⟨l, h⟩ else 0⟩ κx ND n hm2 hNup hL0
+  exact horizontal_bounds_inst hd hnextS hrposS hnearS MM ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩
+    ⟨A, Cc, b0, δ * K, R, ND + Jx, κ, 0⟩ κx ND n hm2 hNup hL0
     (hpt0_of MM hm2 hNlow hbm1 (δK := δ * K) (by linarith only [hLδ])) hε520.le hη0.le h52m hJm (g0 := g0)
     hnM hCs0.le hnCs' hA4 hb0 hb1 hC7 hδ0 rfl hR1 (show ND ≤ ND + Jx by omega) hκ0 hκ1 hκx0 hκx1
     (fun ω hH l g => hND _ _ rfl rfl hb1 hH l g) hq1 hCq hCv hC8 (fun ω hH => hRd MM _ _ rfl hH) hC12
@@ -234,14 +230,6 @@ theorem horizontal_bounds_step
     (c_hu1 hκx0 hκx1 hCc0 hCs0 hζ0 hkx hJxx hθx) (c_hu2 hCc0 hCs0 hkν kK10)
     (c_hu3 hCc0 hCv'0 hν hKr hDb hρDδ hδd) (c_hu4 hCc0 hCs0 hζ0 hε71) hu5
     (c_hu6 hρD0 hKr hζ0 hDb kK11) (c_hη13 hτ hη1b)
-  let Q : HorizontalSubdivision :=
-    ⟨MM, ⟨lam0, α, γ, r0, K, B, g1, Λ₀, o⟩, ⟨A, Cc, b0, δ * K, R, ND + Jx, κ, 0⟩,
-      n, NeZero.ne n, by linarith⟩
-  have hW : 0 < Q.WStar := (hBounds 0).1
-  refine ⟨Q, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hnM, hW, ?_⟩
-  rw [Q.H_eq_process]
-  exact tailMean_bounds (mul_pos hζ0 hW).le
-    (fun t : Tail Q.length => (Q.withTail t).processMean) (fun t => (hBounds t).2)
 
 end Prop3_8
 end Halving

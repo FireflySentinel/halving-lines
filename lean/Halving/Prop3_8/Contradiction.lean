@@ -1,7 +1,7 @@
 module
 
 public import Halving.Prop3_8.Hyp
-public import Halving.Prop3_8.Horizontal
+public import Halving.Process.RandomChoices
 public import Halving.Packing.FlagInput
 public import Halving.Prop3_7.Statement
 
@@ -15,6 +15,12 @@ namespace Halving
 namespace Prop3_8
 
 open Finset Process SlopeTree TreeInput Packing
+
+def ks (Pa : Params) (κx : ℝ) : Fin 3 → ℝ := ![2 / Pa.A, Pa.κ, κx]
+
+abbrev fam (M : TreeModel) (σ : SegPar) (Pa : Params) (n : ℕ) [NeZero n] :
+    (Choices.Draw n Pa.nR Pa.J) → Proc M.N M.Φ (ℕ × ℤ) :=
+  Choices.choiceFam (treeInput M σ) Pa n
 
 theorem ks_zero (Pa : Params) (κx : ℝ) : ks Pa κx 0 = 2 / Pa.A := rfl
 theorem ks_one (Pa : Params) (κx : ℝ) : ks Pa κx 1 = Pa.κ := rfl
@@ -121,10 +127,10 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     (hu4 : Pa.Cc * Cs * ε71 ≤ ζ / 6) (hu5 : 2 * Pa.Cc * CB * Cs / Pa.nR ≤ ζ / 6)
     (hu6 : Cs * (1 + CB) / (Rectangles.Dbar Pa.δK Pa.nR * Real.log 2) ≤ ζ / 6)
     (hη13 : η1 + 3 * τ ≤ 1) :
-    let Q : HorizontalSubdivision := ⟨M, σ, Pa, n, NeZero.ne n, by linarith only [hA]⟩
-    0 < Q.WStar ∧
-      (1 - dExp) * (Rectangles.Dbar Pa.δK Pa.nR * Q.Nsel) -
-        (1 - dExp) * g0 / 2 * Q.WStar ≤ Q.processMean ∧ Q.processMean ≤ ζ * Q.WStar := by
+    let D := Rectangles.Dbar Pa.δK Pa.nR
+    let W := D * (M.L2 / σ.K)
+    let Sel := M.flagTree.E (M.nsel σ.lam0 σ.α σ.γ σ.r0 σ.K σ.B σ.g1 σ.Lam σ.o)
+    0 < W ∧ (1 - dExp) * (D * Sel) - (1 - dExp) * g0 / 2 * W ≤ ζ * W := by
 
   have hd12 : 1 / 2 ≤ dExp := half_le_dExp
   have hd0 : 0 < dExp := lt_of_lt_of_le (by norm_num) hd12
@@ -351,7 +357,7 @@ theorem horizontal_bounds_inst (hd : dExp < 1) (hnextS : NextSegStmt) (hrposS : 
     hDselCs hrest (W := W) (Ncal := M.L2 / σ.K) rfl hNcal0 hnCs
     (by rw [ks_two]; push_cast; exact hu1) hu2 hu3 hu4 hu5 hu6
 
-  exact ⟨hW0, (sub_le_sub_left hsmall _).trans hlow, hup⟩
+  exact ⟨hW0, ((sub_le_sub_left hsmall _).trans hlow).trans hup⟩
 
 end Prop3_8
 end Halving

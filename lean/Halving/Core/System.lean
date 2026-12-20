@@ -1,6 +1,6 @@
 module
 
-public import HalvingDefinitions
+public import Halving.Sweep
 
 @[expose] public section
 

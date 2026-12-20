@@ -1,12 +1,117 @@
 module
 
-public import HalvingDefinitions
+public import Mathlib
 
 @[expose] public section
 
-namespace Halving.Flags
+noncomputable section
 
 open Finset
+open scoped Classical
+
+namespace Halving.Flags
+
+section
+
+variable {κ : Type*} [Fintype κ]
+
+def thrSet (x y : κ → ℝ) (σ θ : ℕ → ℝ) (j : ℕ) : Finset κ :=
+  univ.filter fun i => θ j < σ j * x i - y i
+
+structure IsThr (x y : κ → ℝ) (σ θ : ℕ → ℝ) (a b : ℕ) : Prop where
+  mono : ∀ j, a ≤ j → j < b → σ j < σ (j + 1)
+  noTie : ∀ j, a ≤ j → j ≤ b → ∀ i, σ j * x i - y i ≠ θ j
+  rank : ∀ j, a ≤ j → j ≤ b → (thrSet x y σ θ j).card = (thrSet x y σ θ a).card
+
+end
+
+structure StepSys (N : ℕ) where
+  x : Fin N → ℝ
+  y : Fin N → ℝ
+  T : ℕ
+  σ : ℕ → ℝ
+  θ : ℕ → ℝ
+  out : ℕ → Fin N
+  inn : ℕ → Fin N
+  hx : Function.Injective x
+  thr : IsThr x y σ θ 0 T
+  step : ∀ j < T, thrSet x y σ θ (j + 1) = thrSet x y σ θ j ∨
+    (out j ∈ thrSet x y σ θ j ∧ inn j ∉ thrSet x y σ θ j ∧
+      thrSet x y σ θ (j + 1) = insert (inn j) ((thrSet x y σ θ j).erase (out j)))
+  sep : ∀ j < T, thrSet x y σ θ (j + 1) ≠ thrSet x y σ θ j → ∀ s ∈ Set.Icc (σ j) (σ (j + 1)), ∀ i,
+    (i ∈ thrSet x y σ θ j → i ∈ thrSet x y σ θ (j + 1) →
+      min (s * x (out j) - y (out j)) (s * x (inn j) - y (inn j)) < s * x i - y i) ∧
+    (i ∉ thrSet x y σ θ j → i ∉ thrSet x y σ θ (j + 1) →
+      s * x i - y i < max (s * x (out j) - y (out j)) (s * x (inn j) - y (inn j)))
+
+namespace StepSys
+
+variable {N : ℕ} (S : StepSys N)
+
+def M (j : ℕ) : Finset (Fin N) := thrSet S.x S.y S.σ S.θ j
+
+def exSlope (j : ℕ) : ℝ :=
+  (S.y (S.inn j) - S.y (S.out j)) / (S.x (S.inn j) - S.x (S.out j))
+
+end StepSys
+
+structure FlagSetup (N : ℕ) extends StepSys N where
+  m : ℕ
+  u : ℕ → ℕ
+  v : ℕ → ℕ
+  uv : ∀ t < m, u t < v t
+  vu : ∀ t, t + 1 < m → v t ≤ u (t + 1)
+  vT : ∀ t < m, v t ≤ T
+  c : ℕ
+  c_pos : 0 < c
+  dist : ∀ t < m, (thrSet x y σ θ (u t) \ thrSet x y σ θ (v t)).card = c
+  exit : ℕ → Fin N → ℕ
+  exit_spec : ∀ t < m, ∀ P ∈ thrSet x y σ θ (u t) \ thrSet x y σ θ (v t),
+    u t ≤ exit t P ∧ exit t P < v t ∧ P ∈ thrSet x y σ θ (exit t P) ∧
+      P ∉ thrSet x y σ θ (exit t P + 1)
+
+namespace FlagSetup
+
+variable {N : ℕ} (F : FlagSetup N)
+
+def L (t : ℕ) : Finset (Fin N) := F.M (F.u t) \ F.M (F.v t)
+
+def b : ℝ := (F.c : ℝ) / N
+
+def flags : Finset (ℕ × Fin N) :=
+  (range F.m ×ˢ univ).filter fun f => f.2 ∈ F.L f.1
+
+def flagSlope (f : ℕ × Fin N) : ℝ := F.exSlope (F.exit f.1 f.2)
+
+end FlagSetup
+
+section
+
+variable {N : ℕ}
+
+def vl (x y : Fin N → ℝ) (i : Fin N) (s : ℝ) : ℝ := s * x i - y i
+
+def topSet (x y : Fin N → ℝ) (k : ℕ) (s : ℝ) : Finset (Fin N) :=
+  univ.filter fun i => (univ.filter fun j => vl x y i s < vl x y j s).card < k
+
+def GenAt (x y : Fin N → ℝ) (s : ℝ) : Prop := Function.Injective fun i => vl x y i s
+
+def csl (x y : Fin N → ℝ) (i j : Fin N) : ℝ := (y j - y i) / (x j - x i)
+
+def PairGeneric (x y : Fin N → ℝ) : Prop :=
+  ∀ a b a' b', a ≠ b → a' ≠ b' → ¬((a = a' ∧ b = b') ∨ (a = b' ∧ b = a')) →
+    csl x y a b ≠ csl x y a' b'
+
+def StepSys.FullSweep (F : StepSys N) : Prop :=
+  (∃ k : ℕ, 1 ≤ k ∧ k < N ∧ ∀ j ≤ F.T,
+    GenAt F.x F.y (F.σ j) ∧ F.M j = topSet F.x F.y k (F.σ j)) ∧
+  (∀ a b, a ≠ b → ∃ j < F.T, csl F.x F.y a b ∈ Set.Ioo (F.σ j) (F.σ (j + 1))) ∧
+  ∀ j < F.T, ∀ a b a' b', a ≠ b → a' ≠ b' →
+    csl F.x F.y a b ∈ Set.Ioo (F.σ j) (F.σ (j + 1)) →
+    csl F.x F.y a' b' ∈ Set.Ioo (F.σ j) (F.σ (j + 1)) →
+      (a = a' ∧ b = b') ∨ (a = b' ∧ b = a')
+
+end
 
 section Thr
 

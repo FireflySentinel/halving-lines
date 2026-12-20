@@ -1,14 +1,24 @@
 module
 
-public import HalvingDefinitions
+public import Mathlib
 
 @[expose] public section
 
-namespace Halving.Covariance
+noncomputable section
 
 open Finset
 
+namespace Halving.Covariance
+
 variable {Ω : Type*} [Fintype Ω]
+
+def mass (μ : Ω → ℝ) (E : Set Ω) : ℝ := ∑ ω, E.indicator μ ω
+
+def dcell (n : ℕ) (t : ℝ) : ℤ := ⌊(2 : ℝ) ^ n * t⌋
+
+def dleft (n : ℕ) (t : ℝ) : ℝ := (dcell n t : ℝ) / 2 ^ n
+
+def Zfun (s x y : Ω → ℝ) (i : ℕ) (ω : Ω) : ℝ := y ω - dleft i (s ω) * x ω
 
 noncomputable def avg (μ : Ω → ℝ) (E : Set Ω) (Φ : Ω → ℝ) : ℝ :=
   (∑ ω, E.indicator μ ω * Φ ω) / mass μ E

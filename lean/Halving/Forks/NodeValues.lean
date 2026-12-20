@@ -139,35 +139,33 @@ theorem hypA_of_act (hb : 0 < b) {q : ℝ} (hq : p < q) (hq0 : 0 < q) :
     intro W hW
     obtain ⟨⟨n', j, rfl⟩, hsub, _⟩ := hF W hW
     exact ⟨C.node_nonempty n' j, ⟨n', j, rfl⟩, hsub⟩
-  set J : Finset (Fin C.m) → ℝ × ℝ := fun W =>
-    if h : W.Nonempty then (C.u (W.min' h), C.v (W.max' h)) else (0, 0) with hJ
-  have h4 := G.h4 q hq (Finset (Fin C.m)) F J (C.u (V.min' hV)) (C.v (V.max' hV))
+  let J : F → ℝ × ℝ := fun W =>
+    (C.u (W.val.min' (hmem W W.property).1), C.v (W.val.max' (hmem W W.property).1))
+  have h4 := G.h4 q hq F F.attach J (C.u (V.min' hV)) (C.v (V.max' hV))
     (by
-      intro W hW
+      rintro ⟨W, hW⟩ _
       obtain ⟨hWn, _, hWV⟩ := hmem W hW
-      simp only [hJ, dite_eq_left hWn]
       refine ⟨C.u_mono (Finset.min'_subset hWn hWV), ?_, C.v_mono (Finset.max'_subset hWn hWV)⟩
       exact le_trans (C.uv _) (C.v_mono (W.min'_le _ (W.max'_mem hWn))))
     (by
-      intro W hW W' hW' hne
+      rintro ⟨W, hW⟩ _ ⟨W', hW'⟩ _ hne
+      have hne' : W ≠ W' := fun h => hne (Subtype.ext h)
       obtain ⟨hWn, ⟨n1, j1, rfl⟩, _⟩ := hmem W hW
       obtain ⟨hWn', ⟨n2, j2, rfl⟩, _⟩ := hmem W' hW'
-      have hd : Disjoint (C.repTree.node n1 j1) (C.repTree.node n2 j2) := hdisj hW hW' hne
-      simp only [hJ, dite_eq_left hWn, dite_eq_left hWn']
+      have hd := hdisj hW hW' hne'
       rcases C.contig_order (C.rep_node_contig n1 j1) (C.rep_node_contig n2 j2) hd hWn hWn' with h | h
       · left; exact C.disj _ _ h
       · right; exact C.disj _ _ h)
-  have hterm : ∀ W ∈ F, (t * C.sval G V) ^ q ≤ G.act (J W).1 (J W).2 ^ q := by
-    intro W hW
-    obtain ⟨hWn, _, _⟩ := hmem W hW
-    have h1 := (hF W hW).2.2
-    rw [C.sval_eq G hWn] at h1
-    simp only [hJ, dite_eq_left hWn]
+  have hterm : ∀ W : F, (t * C.sval G V) ^ q ≤ G.act (J W).1 (J W).2 ^ q := by
+    intro W
+    have h1 := (hF W W.property).2.2
+    rw [C.sval_eq G (hmem W W.property).1] at h1
     exact Real.rpow_le_rpow (by positivity) h1 hq0.le
   have hsum : (F.card : ℝ) * (t * C.sval G V) ^ q ≤ CA q * C.sval G V ^ q := by
-    rw [← nsmul_eq_mul, ← Finset.sum_const]
-    refine le_trans (Finset.sum_le_sum hterm) ?_
-    rw [C.sval_eq G hV]; exact h4
+    rw [← Finset.card_attach, ← nsmul_eq_mul, ← Finset.sum_const]
+    refine le_trans (Finset.sum_le_sum fun W _ => hterm W) ?_
+    rw [C.sval_eq G hV]
+    exact h4
   rw [Real.mul_rpow ht.le hsV.le] at hsum
   have hpos : 0 < C.sval G V ^ q := Real.rpow_pos_of_pos hsV q
   have htq : 0 < t ^ q := Real.rpow_pos_of_pos ht q

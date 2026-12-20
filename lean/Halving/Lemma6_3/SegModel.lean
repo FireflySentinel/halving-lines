@@ -23,12 +23,16 @@ variable (M : SegModel Ω K A)
 
 def hAt (l : ℕ) (ω : Ω) : Finset Ω := univ.filter fun ω' => M.obs (3 * l) ω' = M.obs (3 * l) ω
 
-def jAt (l : ℕ) (ω : Ω) : Finset Ω := univ.filter fun ω' => M.obs (3 * l + 1) ω' = M.obs (3 * l + 1) ω
+abbrev ObsCell (Ω : Type*) := {U : Finset Ω // U.Nonempty}
+
+def jAt (l : ℕ) (ω : Ω) : ObsCell Ω :=
+  ⟨univ.filter fun ω' => M.obs (3 * l + 1) ω' = M.obs (3 * l + 1) ω,
+    ⟨ω, mem_filter.mpr ⟨mem_univ _, rfl⟩⟩⟩
 
 theorem mem_hAt {l : ℕ} {ω ω' : Ω} : ω' ∈ hAt M l ω ↔ M.obs (3 * l) ω' = M.obs (3 * l) ω := by
   simp [hAt]
 
-theorem mem_jAt {l : ℕ} {ω ω' : Ω} : ω' ∈ jAt M l ω ↔ M.obs (3 * l + 1) ω' = M.obs (3 * l + 1) ω := by
+theorem mem_jAt {l : ℕ} {ω ω' : Ω} : ω' ∈ (jAt M l ω).val ↔ M.obs (3 * l + 1) ω' = M.obs (3 * l + 1) ω := by
   simp [jAt]
 
 theorem hAt_eq_iff {l : ℕ} {ω ω' : Ω} : hAt M l ω' = hAt M l ω ↔ M.obs (3 * l) ω' = M.obs (3 * l) ω := by
@@ -40,13 +44,21 @@ theorem hAt_eq_iff {l : ℕ} {ω ω' : Ω} : hAt M l ω' = hAt M l ω ↔ M.obs 
     ext x
     rw [mem_hAt, mem_hAt, h]
 
+def hCell (l : ℕ) (ω : Ω) : ObsCell Ω :=
+  ⟨hAt M l ω, ⟨ω, (mem_hAt M).2 rfl⟩⟩
+
+theorem hCell_eq_iff {l : ℕ} {ω ω' : Ω} :
+    hCell M l ω' = hCell M l ω ↔ M.obs (3 * l) ω' = M.obs (3 * l) ω :=
+  Subtype.ext_iff.trans (hAt_eq_iff M)
+
 theorem jAt_eq_iff {l : ℕ} {ω ω' : Ω} :
     jAt M l ω' = jAt M l ω ↔ M.obs (3 * l + 1) ω' = M.obs (3 * l + 1) ω := by
   constructor
   · intro h
-    have : ω' ∈ jAt M l ω := h ▸ (mem_jAt M).2 rfl
+    have : ω' ∈ (jAt M l ω).val := h ▸ (mem_jAt M).2 rfl
     exact (mem_jAt M).1 this
   · intro h
+    apply Subtype.ext
     ext x
     rw [mem_jAt, mem_jAt, h]
 
@@ -55,51 +67,51 @@ theorem obs_of_jAt {l : ℕ} {ω ω' : Ω} (h : M.obs (3 * l + 1) ω' = M.obs (3
     M.obs (3 * l) ω' = M.obs (3 * l) ω :=
   M.obs_succ (3 * l) ω' ω h
 
-theorem PH_hAt (l : ℕ) (ω : Ω) : PH M.μ (hAt M) l (hAt M l ω) = M.toFilt.am (3 * l) ω := by
+theorem PH_hAt (l : ℕ) (ω : Ω) : PH M.μ (hCell M) l (hCell M l ω) = M.toFilt.am (3 * l) ω := by
   unfold PH Filt.am atomMass massOf
   apply sum_congr _ (fun _ _ => rfl)
   ext ω'
   simp only [mem_filter, mem_univ, true_and]
-  exact hAt_eq_iff M
+  exact hCell_eq_iff M
 
 theorem PHJ_hAt (l : ℕ) (ω : Ω) :
-    PHJ M.μ (hAt M) (jAt M) l (hAt M l ω) (jAt M l ω) = M.toFilt.am (3 * l + 1) ω := by
+    PHJ M.μ (hCell M) (jAt M) l (hCell M l ω) (jAt M l ω) = M.toFilt.am (3 * l + 1) ω := by
   unfold PHJ Filt.am atomMass massOf
   apply sum_congr _ (fun _ _ => rfl)
   ext ω'
   simp only [mem_filter, mem_univ, true_and]
-  rw [hAt_eq_iff, jAt_eq_iff]
+  rw [hCell_eq_iff, jAt_eq_iff]
   constructor
   · exact fun h => h.2
   · exact fun h => ⟨obs_of_jAt M h, h⟩
 
 theorem cpr_hAt (l : ℕ) (ω : Ω) :
-    cpr M.μ (hAt M) (jAt M) l (hAt M l ω) (jAt M l ω) = M.toFilt.cond (3 * l) ω := by
+    cpr M.μ (hCell M) (jAt M) l (hCell M l ω) (jAt M l ω) = M.toFilt.cond (3 * l) ω := by
   unfold cpr Filt.cond
   rw [PHJ_hAt, PH_hAt]
 
-theorem tinfo_eq (l : ℕ) (ω : Ω) : tinfo M.μ (hAt M) (jAt M) l ω = M.tl l ω := by
+theorem tinfo_eq (l : ℕ) (ω : Ω) : tinfo M.μ (hCell M) (jAt M) l ω = M.tl l ω := by
   unfold tinfo SegModel.tl Filt.info
   rw [cpr_hAt]
 
-theorem Etot_eq (n : ℕ) : Etot M.μ (hAt M) (jAt M) n = ∑ ω, M.μ ω * M.t n ω := by
+theorem Etot_eq (n : ℕ) : Etot M.μ (hCell M) (jAt M) n = ∑ ω, M.μ ω * M.t n ω := by
   unfold Etot SegModel.t
   refine sum_congr rfl fun ω _ => ?_
   rw [sum_congr rfl fun l _ => tinfo_eq M l ω]
 
-theorem sum_PH_mul (l : ℕ) (G : Finset Ω → ℝ) :
-    ∑ h, PH M.μ (hAt M) l h * G h = ∑ ω, M.μ ω * G (hAt M l ω) := by
+theorem sum_PH_mul (l : ℕ) (G : ObsCell Ω → ℝ) :
+    ∑ h, PH M.μ (hCell M) l h * G h = ∑ ω, M.μ ω * G (hCell M l ω) := by
   unfold PH
   simp only [sum_mul]
-  rw [← sum_fiberwise_of_maps_to (s := univ) (t := univ) (g := hAt M l) (fun _ _ => mem_univ _)
-    (fun ω => M.μ ω * G (hAt M l ω))]
+  rw [← sum_fiberwise_of_maps_to (s := univ) (t := univ) (g := hCell M l) (fun _ _ => mem_univ _)
+    (fun ω => M.μ ω * G (hCell M l ω))]
   refine sum_congr rfl fun h _ => sum_congr rfl fun ω hω => ?_
   rw [(mem_filter.1 hω).2]
 
-def liftP (P : ℕ → Ω → Prop) (l : ℕ) (h : Finset Ω) : Prop := ∃ ω ∈ h, P l ω
+def liftP (P : ℕ → Ω → Prop) (l : ℕ) (h : ObsCell Ω) : Prop := ∃ ω ∈ h.val, P l ω
 
-def liftR (f : ℕ → Ω → ℝ) (l : ℕ) (h : Finset Ω) : ℝ :=
-  if hn : h.Nonempty then f l hn.choose else 0
+def liftR (f : ℕ → Ω → ℝ) (l : ℕ) (h : ObsCell Ω) : ℝ :=
+  f l h.property.choose
 
 def MeasP (P : ℕ → Ω → Prop) : Prop := ∀ l ω ω', M.obs (3 * l) ω = M.obs (3 * l) ω' → (P l ω ↔ P l ω')
 def MeasR (f : ℕ → Ω → ℝ) : Prop := ∀ l ω ω', M.obs (3 * l) ω = M.obs (3 * l) ω' → f l ω = f l ω'
@@ -107,7 +119,7 @@ def MeasR (f : ℕ → Ω → ℝ) : Prop := ∀ l ω ω', M.obs (3 * l) ω = M.
 variable {M}
 
 theorem liftP_hAt {P : ℕ → Ω → Prop} (hP : MeasP M P) (l : ℕ) (ω : Ω) :
-    liftP P l (hAt M l ω) ↔ P l ω := by
+    liftP P l (hCell M l ω) ↔ P l ω := by
   constructor
   · rintro ⟨ω', hω', h⟩
     exact (hP l ω' ω ((mem_hAt M).1 hω')).1 h
@@ -115,119 +127,95 @@ theorem liftP_hAt {P : ℕ → Ω → Prop} (hP : MeasP M P) (l : ℕ) (ω : Ω)
     exact ⟨ω, (mem_hAt M).2 rfl, h⟩
 
 theorem liftR_hAt {f : ℕ → Ω → ℝ} (hf : MeasR M f) (l : ℕ) (ω : Ω) :
-    liftR f l (hAt M l ω) = f l ω := by
-  have hn : (hAt M l ω).Nonempty := ⟨ω, (mem_hAt M).2 rfl⟩
-  unfold liftR
-  rw [dite_eq_left hn]
-  exact hf l _ _ ((mem_hAt M).1 hn.choose_spec)
+    liftR f l (hCell M l ω) = f l ω := by
+  exact hf l _ _ ((mem_hAt M).1 (hCell M l ω).property.choose_spec)
 
 variable {q Cq Cv C8 : ℝ} (R : M.RData q Cq Cv C8)
 
-def rI (l : ℕ) (h : Finset Ω) : ℝ := if hn : h.Nonempty then R.rr (3 * l) hn.choose else 1
+def rI (l : ℕ) (h : ObsCell Ω) : ℝ := R.rr (3 * l) h.property.choose
 
-def rJ (l : ℕ) (_ : Finset Ω) (j : Finset Ω) : ℝ :=
-  if hn : j.Nonempty then R.rr (3 * l + 1) hn.choose else 1
+def rJ (l : ℕ) (_ : ObsCell Ω) (j : ObsCell Ω) : ℝ := R.rr (3 * l + 1) j.property.choose
 
-theorem rI_hAt (l : ℕ) (ω : Ω) : rI R l (hAt M l ω) = R.rr (3 * l) ω := by
-  have hn : (hAt M l ω).Nonempty := ⟨ω, (mem_hAt M).2 rfl⟩
-  unfold rI
-  rw [dite_eq_left hn]
-  exact R.meas _ _ _ ((mem_hAt M).1 hn.choose_spec)
+theorem rI_hAt (l : ℕ) (ω : Ω) : rI R l (hCell M l ω) = R.rr (3 * l) ω :=
+  R.meas _ _ _ ((mem_hAt M).1 (hCell M l ω).property.choose_spec)
 
-theorem rJ_jAt (l : ℕ) (h : Finset Ω) (ω : Ω) : rJ R l h (jAt M l ω) = R.rr (3 * l + 1) ω := by
-  have hn : (jAt M l ω).Nonempty := ⟨ω, (mem_jAt M).2 rfl⟩
-  unfold rJ
-  rw [dite_eq_left hn]
-  exact R.meas _ _ _ ((mem_jAt M).1 hn.choose_spec)
+theorem rJ_jAt (l : ℕ) (h : ObsCell Ω) (ω : Ω) : rJ R l h (jAt M l ω) = R.rr (3 * l + 1) ω :=
+  R.meas _ _ _ ((mem_jAt M).1 (jAt M l ω).property.choose_spec)
 
 omit [DecidableEq K] in
-theorem rI_pos (l : ℕ) (h : Finset Ω) : 0 < rI R l h := by
-  unfold rI; split_ifs
-  · exact R.pos _ _
-  · exact one_pos
+theorem rI_pos (l : ℕ) (h : ObsCell Ω) : 0 < rI R l h := R.pos _ _
 
 omit [DecidableEq K] in
-theorem rJ_pos (l : ℕ) (h j : Finset Ω) : 0 < rJ R l h j := by
-  unfold rJ; split_ifs
-  · exact R.pos _ _
-  · exact one_pos
+theorem rJ_pos (l : ℕ) (h j : ObsCell Ω) : 0 < rJ R l h j := R.pos _ _
 
 theorem cst_hAt (l : ℕ) (ω : Ω) :
-    cst (rI R) (rJ R) l (hAt M l ω) (jAt M l ω) = Real.logb 2 (R.rr (3 * l) ω / R.rr (3 * l + 1) ω) := by
+    cst (rI R) (rJ R) l (hCell M l ω) (jAt M l ω) = Real.logb 2 (R.rr (3 * l) ω / R.rr (3 * l + 1) ω) := by
   unfold cst; rw [rI_hAt, rJ_jAt]
 
 theorem AngCost_eq (n : ℕ) :
-    AngCost M.μ (hAt M) (jAt M) (rI R) (rJ R) n =
+    AngCost M.μ (hCell M) (jAt M) (rI R) (rJ R) n =
       ∑ ω, M.μ ω * ∑ l ∈ range n, Real.logb 2 (R.rr (3 * l) ω / R.rr (3 * l + 1) ω) := by
   unfold AngCost
   refine sum_congr rfl fun ω _ => ?_
   rw [sum_congr rfl fun l _ => cst_hAt R l ω]
 
-theorem h_eq5_1_of_rdata (l : ℕ) (h : Finset Ω) (hpos : 0 < PH M.μ (hAt M) l h) :
+theorem h_eq5_1_of_rdata (l : ℕ) (h : ObsCell Ω) (hpos : 0 < PH M.μ (hCell M) l h) :
     0 < rI R l h ∧ (∀ j, 0 ≤ rJ R l h j) ∧
-      (∀ j, 0 < cpr M.μ (hAt M) (jAt M) l h j → 0 < rJ R l h j) ∧
-      ∑ j with 0 < cpr M.μ (hAt M) (jAt M) l h j, rJ R l h j ^ q ≤ Cq * rI R l h ^ q := by
+      (∀ j, 0 < cpr M.μ (hCell M) (jAt M) l h j → 0 < rJ R l h j) ∧
+      ∑ j with 0 < cpr M.μ (hCell M) (jAt M) l h j, rJ R l h j ^ q ≤ Cq * rI R l h ^ q := by
   refine ⟨rI_pos R l h, fun j => (rJ_pos R l h j).le, fun j _ => rJ_pos R l h j, ?_⟩
-  obtain ⟨ω0, hω0, -⟩ : ∃ ω0 ∈ univ.filter (fun ω => hAt M l ω = h), 0 < M.μ ω0 := by
+  obtain ⟨ω0, hω0, -⟩ : ∃ ω0 ∈ univ.filter (fun ω => hCell M l ω = h), 0 < M.μ ω0 := by
     by_contra hcon
     push Not at hcon
-    have : PH M.μ (hAt M) l h ≤ 0 := sum_nonpos fun ω hω => hcon ω hω
+    have : PH M.μ (hCell M) l h ≤ 0 := sum_nonpos fun ω hω => hcon ω hω
     linarith
-  have hh : hAt M l ω0 = h := (mem_filter.1 hω0).2
+  have hh : hCell M l ω0 = h := (mem_filter.1 hω0).2
   subst hh
-  set H := hAt M l ω0 with hH
-  set Img := H.image (jAt M l) with hImg
-  have hsub : (univ.filter fun j => 0 < cpr M.μ (hAt M) (jAt M) l H j) ⊆ Img := by
+  set H := hCell M l ω0 with hH
+  set Img := H.val.image (jAt M l) with hImg
+  have hsub : (univ.filter fun j => 0 < cpr M.μ (hCell M) (jAt M) l H j) ⊆ Img := by
     intro j hj
     have hc := (mem_filter.1 hj).2
     unfold cpr at hc
-    have hPHJ : 0 < PHJ M.μ (hAt M) (jAt M) l H j := by
+    have hPHJ : 0 < PHJ M.μ (hCell M) (jAt M) l H j := by
       by_contra hn
       push Not at hn
-      have : PHJ M.μ (hAt M) (jAt M) l H j / PH M.μ (hAt M) l H ≤ 0 :=
+      have : PHJ M.μ (hCell M) (jAt M) l H j / PH M.μ (hCell M) l H ≤ 0 :=
         div_nonpos_of_nonpos_of_nonneg hn (PH_nonneg _ (fun ω => M.nonneg ω) l H)
       linarith
-    obtain ⟨ω, hω, -⟩ : ∃ ω ∈ univ.filter (fun ω => hAt M l ω = H ∧ jAt M l ω = j), 0 < M.μ ω := by
+    obtain ⟨ω, hω, -⟩ : ∃ ω ∈ univ.filter (fun ω => hCell M l ω = H ∧ jAt M l ω = j), 0 < M.μ ω := by
       by_contra hcon
       push Not at hcon
-      have : PHJ M.μ (hAt M) (jAt M) l H j ≤ 0 := sum_nonpos fun ω hω => hcon ω hω
+      have : PHJ M.μ (hCell M) (jAt M) l H j ≤ 0 := sum_nonpos fun ω hω => hcon ω hω
       linarith
     obtain ⟨h1, h2⟩ := (mem_filter.1 hω).2
     rw [hImg, mem_image]
     refine ⟨ω, ?_, h2⟩
-    rw [hH, mem_hAt]
-    exact (hAt_eq_iff M).1 h1
-  have hle : ∑ j with 0 < cpr M.μ (hAt M) (jAt M) l H j, rJ R l H j ^ q ≤ ∑ j ∈ Img, rJ R l H j ^ q :=
+    exact (mem_hAt M).2 ((hCell_eq_iff M).1 h1)
+  have hle : ∑ j with 0 < cpr M.μ (hCell M) (jAt M) l H j, rJ R l H j ^ q ≤ ∑ j ∈ Img, rJ R l H j ^ q :=
     sum_le_sum_of_subset_of_nonneg hsub fun j _ _ => Real.rpow_nonneg (rJ_pos R l H j).le q
-  have hrep : ∀ j ∈ Img, ∃ ω ∈ H, jAt M l ω = j := fun j hj => by
-    rw [hImg, mem_image] at hj; exact hj
-  let rep : Finset Ω → Ω := fun j => if hj : ∃ ω ∈ H, jAt M l ω = j then hj.choose else ω0
-  have hrep_mem : ∀ j ∈ Img, rep j ∈ H ∧ jAt M l (rep j) = j := by
-    intro j hj
-    have hj' := hrep j hj
-    simp only [rep, dite_eq_left hj']
-    exact hj'.choose_spec
-  have hinj : Set.InjOn rep Img := by
-    intro j1 h1 j2 h2 he
-    rw [← (hrep_mem j1 h1).2, ← (hrep_mem j2 h2).2]
-    exact congrArg (jAt M l) he
-  set Rs := Img.image rep with hRs
+  have hrep : ∀ j : Img, ∃ ω ∈ H.val, jAt M l ω = j.val := fun j => mem_image.mp j.property
+  choose rep hmem heq using hrep
+  have hinj : Function.Injective rep := by
+    intro j1 j2 he
+    apply Subtype.ext
+    rw [← heq j1, ← heq j2, he]
+  set Rs := univ.image rep with hRs
   have hsum : ∑ j ∈ Img, rJ R l H j ^ q = ∑ ω ∈ Rs, R.rr (3 * l + 1) ω ^ q := by
-    rw [hRs, sum_image hinj]
-    refine sum_congr rfl fun j hj => ?_
-    conv_lhs => rw [← (hrep_mem j hj).2]
-    rw [rJ_jAt]
+    rw [hRs, sum_image hinj.injOn, ← Finset.sum_coe_sort Img]
+    refine sum_congr rfl fun j _ => ?_
+    rw [← heq j, rJ_jAt]
   have hRobs : ∀ ω' ∈ Rs, M.obs (3 * l) ω' = M.obs (3 * l) ω0 := by
     intro ω' hω'
-    obtain ⟨j, hj, rfl⟩ := mem_image.1 hω'
-    exact (mem_hAt M).1 (hrep_mem j hj).1
+    obtain ⟨j, _, rfl⟩ := mem_image.1 hω'
+    exact (mem_hAt M).1 (hmem j)
   have hRinj : Set.InjOn (M.obs (3 * l + 1)) Rs := by
     intro ω1 h1 ω2 h2 he
-    obtain ⟨j1, hj1, rfl⟩ := mem_image.1 h1
-    obtain ⟨j2, hj2, rfl⟩ := mem_image.1 h2
-    have : jAt M l (rep j1) = jAt M l (rep j2) := (jAt_eq_iff M).2 he
-    rw [(hrep_mem j1 hj1).2, (hrep_mem j2 hj2).2] at this
-    rw [this]
+    obtain ⟨j1, _, rfl⟩ := mem_image.1 h1
+    obtain ⟨j2, _, rfl⟩ := mem_image.1 h2
+    have h : jAt M l (rep j1) = jAt M l (rep j2) := (jAt_eq_iff M).2 he
+    rw [heq j1, heq j2] at h
+    exact congrArg rep (Subtype.ext h)
   have h51 := R.ang_eq5_1 l ω0 Rs hRobs hRinj
   rw [rI_hAt]
   linarith
@@ -258,19 +246,13 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
       ≤ ∑ ω, M.μ ω * ∑ l ∈ range Lm, Real.logb 2 (R.rr (3 * l) ω / R.rr (3 * l + 1) ω) := by
   have hp : ∀ ω, 0 ≤ M.μ ω := fun ω => M.nonneg ω
   have hp1 : ∑ ω, M.μ ω ≤ 1 := M.total.le
-  set F := hAt M with hF
+  set F := hCell M with hF
   set J := jAt M with hJ
   set Dl' := liftR Dl with hDl'
   set Oc' := liftP Oc with hOc'
   set good' := liftP good with hgood'
-  have hD0' : ∀ l h, 0 ≤ Dl' l h := by
-    intro l h; simp only [hDl', liftR]; split_ifs
-    · exact hD0 _ _
-    · exact le_rfl
-  have hDmax' : ∀ l h, Dl' l h ≤ Dmax := by
-    intro l h; simp only [hDl', liftR]; split_ifs
-    · exact hDmax _ _
-    · exact hDm0
+  have hD0' : ∀ l h, 0 ≤ Dl' l h := fun l h => hD0 l h.property.choose
+  have hDmax' : ∀ l h, Dl' l h ≤ Dmax := fun l h => hDmax l h.property.choose
   have hcellpt : ∀ l h, 0 < PH M.μ F l h → ∃ ω, 0 < M.μ ω ∧ F l ω = h := by
     intro l h hpos
     by_contra hcon
@@ -289,7 +271,7 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
       intro l
       have := sum_PH_mul M l (fun h => if Oc' l h ∧ ¬ good' l h then Dl' l h else 0)
       rw [show (∑ h, (if Oc' l h ∧ ¬ good' l h then PH M.μ F l h * Dl' l h else 0)) =
-          ∑ h, PH M.μ (hAt M) l h * (if Oc' l h ∧ ¬ good' l h then Dl' l h else 0) from
+          ∑ h, PH M.μ (hCell M) l h * (if Oc' l h ∧ ¬ good' l h then Dl' l h else 0) from
         sum_congr rfl fun h _ => by split_ifs <;> simp [hF], this]
       refine sum_congr rfl fun ω _ => ?_
       simp only [hOc', hgood', hDl', liftP_hAt hOmeas, liftP_hAt hgmeas, liftR_hAt hDmeas]
@@ -315,7 +297,7 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     unfold condP
     rw [PH_hAt]
     have : (F l ω' = F l ω) ↔ ω' ∈ hAt M l ω := by
-      rw [hF, hAt_eq_iff, mem_hAt]
+      rw [hF, hCell_eq_iff, mem_hAt]
     by_cases h : ω' ∈ hAt M l ω
     · rw [ite_eq_left (this.2 h), ite_eq_left h]
     · rw [ite_eq_right (fun h' => h (this.1 h')), ite_eq_right h]
@@ -330,7 +312,7 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     show DispHyp _ Fs Y α (C * Dl' l (F l ω) / 2)
     rw [show Dl' l (F l ω) = Dl l ω from liftR_hAt hDmeas l ω]
     exact hD
-  have hcs : ∀ l ω (G : Finset Ω → ℝ),
+  have hcs : ∀ l ω (G : ObsCell Ω → ℝ),
       ∑ ω' ∈ hAt M l ω, M.μ ω' * G (jAt M l ω') =
         M.toFilt.am (3 * l) ω * ∑ j, cpr M.μ F J l (F l ω) j * G j := by
     intro l ω G
@@ -338,7 +320,7 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     apply sum_congr _ (fun _ _ => rfl)
     ext ω'
     simp only [mem_filter, mem_univ, true_and, hF]
-    rw [hAt_eq_iff, mem_hAt]
+    rw [hCell_eq_iff, mem_hAt]
   have hL52 : ∀ l < Lm, ∀ h, 0 < PH M.μ F l h → good' l h →
       DispAt M.μ F α (fun l h => C * Dl' l h / 2) l h →
       ¬ Bc M.μ F J α c2 (fun l h => C * Dl' l h / 2) l h →
@@ -351,7 +333,7 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     rw [hDw]
     have hPpos : 0 < M.toFilt.am (3 * l) ω := by rw [← PH_hAt]; exact hpos
     have hFω : ∀ ω' ∈ hAt M l ω, F l ω = F l ω' := fun ω' hω' => by
-      rw [hF, hAt_eq_iff]; exact ((mem_hAt M).1 hω').symm
+      rw [hF, hCell_eq_iff]; exact ((mem_hAt M).1 hω').symm
     have h57 : (∑ ω' ∈ hAt M l ω with (2 : ℝ) ^ (-(c2 * (C * Dl l ω / 2))) < M.toFilt.cond (3 * l) ω',
         M.μ ω') ≤ α / 4 * M.toFilt.am (3 * l) ω := by
       unfold Bc at hB
@@ -397,19 +379,19 @@ theorem eq6_3_seg (hq : 0 < q) (hCq : 1 ≤ Cq) (Lm : ℕ) (c3 c5 α c2 C Dmax c
     hc2 hC hDm0 hctK hthr Dl' hD0' hDmax' Oc' good' eNG hNG' (fun l ω => M.al l ω) hR h10 hgood2
     hL52
   rw [hF, hJ, Etot_eq, AngCost_eq] at main
-  have eO : ∑ l ∈ range Lm, ∑ h, (if Oc' l h then PH M.μ (hAt M) l h * Dl' l h else 0) =
+  have eO : ∑ l ∈ range Lm, ∑ h, (if Oc' l h then PH M.μ (hCell M) l h * Dl' l h else 0) =
       ∑ ω, M.μ ω * ∑ l ∈ range Lm, (if Oc l ω then Dl l ω else 0) := by
-    have e : ∀ l, ∑ h, (if Oc' l h then PH M.μ (hAt M) l h * Dl' l h else 0) =
+    have e : ∀ l, ∑ h, (if Oc' l h then PH M.μ (hCell M) l h * Dl' l h else 0) =
         ∑ ω, M.μ ω * (if Oc l ω then Dl l ω else 0) := by
       intro l
-      rw [show (∑ h, (if Oc' l h then PH M.μ (hAt M) l h * Dl' l h else 0)) =
-          ∑ h, PH M.μ (hAt M) l h * (if Oc' l h then Dl' l h else 0) from
+      rw [show (∑ h, (if Oc' l h then PH M.μ (hCell M) l h * Dl' l h else 0)) =
+          ∑ h, PH M.μ (hCell M) l h * (if Oc' l h then Dl' l h else 0) from
         sum_congr rfl fun h _ => by split_ifs <;> simp, sum_PH_mul M l]
       refine sum_congr rfl fun ω _ => ?_
       simp only [hOc', hDl', liftP_hAt hOmeas, liftR_hAt hDmeas]
     rw [sum_congr rfl fun l _ => e l, sum_comm]
     exact sum_congr rfl fun ω _ => (mul_sum _ _ _).symm
-  have eT : ∑ ω, M.μ ω * ∑ l ∈ range Lm, max (M.al l ω - tinfo M.μ (hAt M) (jAt M) l ω) 0 =
+  have eT : ∑ ω, M.μ ω * ∑ l ∈ range Lm, max (M.al l ω - tinfo M.μ (hCell M) (jAt M) l ω) 0 =
       ∑ ω, M.μ ω * ∑ l ∈ range Lm, max (M.al l ω - M.tl l ω) 0 := by
     refine sum_congr rfl fun ω _ => ?_
     rw [sum_congr rfl fun l _ => by rw [tinfo_eq]]

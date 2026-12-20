@@ -1,6 +1,6 @@
 module
 
-public import Halving.Defs
+public import HalvingDefinitions
 
 @[expose] public section
 

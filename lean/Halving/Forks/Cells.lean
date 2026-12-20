@@ -1,13 +1,18 @@
 module
 
-public import HalvingDefinitions
 public import Halving.Forks.Steps
 
 @[expose] public section
 
-namespace Halving.Forks
+noncomputable section
 
 open Finset Real
+
+namespace Halving.Forks
+
+def cw (n : ℕ) : ℝ := 2 / 2 ^ n
+
+def cidx (θ : ℝ) (n : ℕ) (x : ℝ) : ℤ := ⌊(x - θ) / cw n⌋
 
 theorem cw_pos (n : ℕ) : 0 < cw n := by unfold cw; positivity
 

@@ -200,42 +200,33 @@ theorem actF_h_eq2_1 {q : ℝ} (hq : 1 / dExp < q) (κ : Type) (s : Finset κ) (
   set b := (St F x y).max' hSt0
   have hbT : b ≤ F.T := ((mem_St F).1 ((St F x y).max'_mem hSt0)).1
 
-  let blk : κ → ℕ × ℕ := fun i =>
-    if h : (St F (J i).1 (J i).2).Nonempty then
-      ((St F (J i).1 (J i).2).min' h, (St F (J i).1 (J i).2).max' h) else (0, 0)
-  have hblk : ∀ i ∈ s', ∃ h : (St F (J i).1 (J i).2).Nonempty,
-      blk i = ((St F (J i).1 (J i).2).min' h, (St F (J i).1 (J i).2).max' h) := by
-    intro i hi
-    have h := (mem_filter.1 hi).2
-    exact ⟨h, by simp only [blk, dite_eq_left h]⟩
-  have hblk_in : ∀ i ∈ s', a ≤ (blk i).1 ∧ (blk i).1 ≤ (blk i).2 ∧ (blk i).2 ≤ b := by
-    intro i hi
-    obtain ⟨h, hb⟩ := hblk i hi
-    rw [hb]
-    have hsub := St_mono F (hin i (mem_filter.1 hi).1).1 (hin i (mem_filter.1 hi).1).2.2
-    exact ⟨(St F x y).min'_le _ (hsub ((St F _ _).min'_mem h)), (St F _ _).min'_le_max' h,
-      (St F x y).le_max' _ (hsub ((St F _ _).max'_mem h))⟩
-  have hblk_d : ∀ i ∈ s', ∀ j ∈ s', i ≠ j → (blk i).2 ≤ (blk j).1 ∨ (blk j).2 ≤ (blk i).1 := by
-    intro i hi j hj hij
-    obtain ⟨h, hb⟩ := hblk i hi
-    obtain ⟨h', hb'⟩ := hblk j hj
-    rw [hb, hb']
-    have m1 := (mem_St F).1 ((St F _ _).max'_mem h)
-    have m2 := (mem_St F).1 ((St F _ _).min'_mem h')
-    have m3 := (mem_St F).1 ((St F _ _).max'_mem h')
-    have m4 := (mem_St F).1 ((St F _ _).min'_mem h)
-    rcases hd i (mem_filter.1 hi).1 j (mem_filter.1 hj).1 hij with h1 | h1
+  have hne : ∀ i : s', (St F (J i).1 (J i).2).Nonempty := fun i =>
+    (mem_filter.1 i.property).2
+  let blk : s' → ℕ × ℕ := fun i =>
+    ((St F (J i).1 (J i).2).min' (hne i), (St F (J i).1 (J i).2).max' (hne i))
+  have hblk_in : ∀ i : s', a ≤ (blk i).1 ∧ (blk i).1 ≤ (blk i).2 ∧ (blk i).2 ≤ b := by
+    intro i
+    have hi := hin i (mem_filter.1 i.property).1
+    have hsub := St_mono F hi.1 hi.2.2
+    exact ⟨(St F x y).min'_le _ (hsub ((St F _ _).min'_mem (hne i))),
+      (St F _ _).min'_le_max' (hne i), (St F x y).le_max' _ (hsub ((St F _ _).max'_mem (hne i)))⟩
+  have hblk_d : ∀ i j : s', i ≠ j → (blk i).2 ≤ (blk j).1 ∨ (blk j).2 ≤ (blk i).1 := by
+    intro i j hij
+    have m1 := (mem_St F).1 ((St F _ _).max'_mem (hne i))
+    have m2 := (mem_St F).1 ((St F _ _).min'_mem (hne j))
+    have m3 := (mem_St F).1 ((St F _ _).max'_mem (hne j))
+    have m4 := (mem_St F).1 ((St F _ _).min'_mem (hne i))
+    rcases hd i (mem_filter.1 i.property).1 j (mem_filter.1 j.property).1
+        (fun h => hij (Subtype.ext h)) with h1 | h1
     · left
       exact (σ_le_iff F m1.1 m2.1).1 (m1.2.2.trans (h1.trans m2.2.1))
     · right
       exact (σ_le_iff F m3.1 m4.1).1 (m3.2.2.trans (h1.trans m4.2.1))
-  have hact : ∀ i ∈ s', actF F (J i).1 (J i).2 =
+  have hact : ∀ i : s', actF F (J i).1 (J i).2 =
       (blockAct F.x F.y F.σ F.θ (blk i).1 (blk i).2 : ℝ) / N := by
-    intro i hi
-    obtain ⟨h, hb⟩ := hblk i hi
-    rw [hb]
+    intro i
     unfold actF
-    rw [actSet_card_eq F h]
+    rw [actSet_card_eq F (hne i)]
   have hpar : actF F x y = (blockAct F.x F.y F.σ F.θ a b : ℝ) / N := by
     unfold actF
     rw [actSet_card_eq F hSt0]
@@ -243,22 +234,20 @@ theorem actF_h_eq2_1 {q : ℝ} (hq : 1 / dExp < q) (κ : Type) (s : Finset κ) (
   set e := s'.equivFin
   let blk' : Fin s'.card → ℕ × ℕ := fun k => blk (e.symm k)
   have key := hP (Fin N) F.x F.y F.σ F.θ a b F.hx (isThr_sub F hbT) s'.card blk'
-    (fun k => hblk_in _ (e.symm k).2)
-    (fun k k' hkk => hblk_d _ (e.symm k).2 _ (e.symm k').2
-      (fun h => hkk (e.symm.injective (Subtype.ext h))))
+    (fun k => hblk_in (e.symm k))
+    (fun k k' hkk => hblk_d _ _ (e.symm.injective.ne hkk))
   have hN0 : (0 : ℝ) ≤ N := Nat.cast_nonneg _
   have hNq : (0 : ℝ) ≤ (N : ℝ) ^ q := Real.rpow_nonneg hN0 q
-  calc ∑ i ∈ s', actF F (J i).1 (J i).2 ^ q
-      = ∑ i ∈ s', (blockAct F.x F.y F.σ F.θ (blk i).1 (blk i).2 : ℝ) ^ q / (N : ℝ) ^ q := by
-        refine Finset.sum_congr rfl fun i hi => ?_
-        rw [hact i hi, Real.div_rpow (Nat.cast_nonneg _) hN0]
-    _ = (∑ i ∈ s', (blockAct F.x F.y F.σ F.θ (blk i).1 (blk i).2 : ℝ) ^ q) / (N : ℝ) ^ q :=
-        (Finset.sum_div _ _ _).symm
+  rw [← Finset.sum_coe_sort s']
+  calc ∑ i : s', actF F (J i).1 (J i).2 ^ q
+      = ∑ i : s', (blockAct F.x F.y F.σ F.θ (blk i).1 (blk i).2 : ℝ) ^ q / (N : ℝ) ^ q := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [hact i, Real.div_rpow (Nat.cast_nonneg _) hN0]
     _ = (∑ k, (blockAct F.x F.y F.σ F.θ (blk' k).1 (blk' k).2 : ℝ) ^ q) / (N : ℝ) ^ q := by
+        rw [← Finset.sum_div]
         congr 1
-        rw [← Finset.sum_coe_sort s']
         exact (Equiv.sum_comp e.symm
-          (fun i : s' => (blockAct F.x F.y F.σ F.θ (blk i.1).1 (blk i.1).2 : ℝ) ^ q)).symm
+          (fun i : s' => (blockAct F.x F.y F.σ F.θ (blk i).1 (blk i).2 : ℝ) ^ q)).symm
     _ ≤ (C * (blockAct F.x F.y F.σ F.θ a b : ℝ) ^ q) / (N : ℝ) ^ q :=
         div_le_div_of_nonneg_right key hNq
     _ = C * actF F x y ^ q := by

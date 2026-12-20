@@ -270,13 +270,7 @@ theorem kSets_upper (ε : ℝ) (hε : 0 < ε) :
   obtain ⟨K, hK, hb⟩ := card_transpositionSlopes_le ε hε
   refine ⟨2 * K + 2, by positivity, fun S hS k hk1 hkn => ?_⟩
   have hn : 0 < S.card := by omega
-  obtain ⟨P, hPinj, t, C, hSP, htB, hx, hy⟩ := exists_shear S ((kSets S k).image (sepSlope S k))
-  have ht : ∀ T ∈ kSets S k, t ≠ sepSlope S k T := by
-    intro T hT e
-    apply htB
-    rw [e]
-    exact mem_image_of_mem _ hT
-  have hle := kSets_card_le hS hPinj hSP hx hy ht
+  obtain ⟨C, hle⟩ := kSets_card_le hS k
   have h1 := hb C (a := k - 1) (r := k) (by omega) (by omega)
   have h2 := hb C (a := S.card - k - 1) (r := k) (by omega) (by omega)
   have hnk : (1 : ℝ) ≤ S.card * (k : ℝ) ^ ε :=

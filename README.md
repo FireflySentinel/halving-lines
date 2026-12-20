@@ -6,11 +6,19 @@
 
 ## Lean formalization
 
-The Lean 4 formalization is in `lean/`. To build it:
+The [challenge](lean/Challenge.lean) states all three theorems of the [paper](paper/halving_lines.tex) using the [geometric definitions](lean/HalvingDefinitions.lean).
+
+| Theorem | Lean declaration | Proof |
+| --- | --- | --- |
+| 1.2 · Halving lines | `Halving.h_exponent` | [Main.lean](lean/Halving/Main.lean) |
+| 1.3 · Planar $k$-sets | `Halving.kSets_upper` | [KSets.lean](lean/Halving/KSets.lean) |
+| 1.4 · Packing | `Halving.packing_theorem` | [PaperPacking.lean](lean/Halving/PaperPacking.lean) |
+
+Build the formalization and compare the proofs with the challenge by running the following commands.
 
 ```
 cd lean
-lake exe cache get && lake build
+lake exe cache get
+lake build
+lake comparator --config comparator.json
 ```
-
-The files in `lean/Halving/OAI/` are copied from `lean/OAI/Combinatorics/HalvingLines/` in https://github.com/openai/math (Apache License 2.0) and adapted to this toolchain; they give the comparison statements `halvingCount` and `switchCount` used in `Halving.halving_near_linear` and `Halving.switch_near_linear`.

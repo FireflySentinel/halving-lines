@@ -3,6 +3,7 @@ module
 public import Halving.Flags.Generic
 public import Halving.Flags.Perturb
 public import Halving.Flags.Num
+public import Halving.Sweep
 
 @[expose] public section
 

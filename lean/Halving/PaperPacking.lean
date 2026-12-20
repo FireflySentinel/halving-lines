@@ -9,20 +9,6 @@ namespace Halving
 
 open Finset Set
 
-namespace Sweep
-
-variable {ι : Type*} [Fintype ι] (X : Sweep ι)
-
-def ActiveOn (k : ℕ) (I : Set ℝ) (i : ι) : Prop :=
-  ∃ s t, s ∈ I ∧ t ∈ I ∧ X.Generic s ∧ X.Generic t ∧
-    i ∈ X.marked k s ∧ i ∉ X.marked k t
-
-open Classical in
-noncomputable def activityOn (k : ℕ) (I : Set ℝ) : ℝ :=
-  ((univ.filter (X.ActiveOn k I)).card : ℝ) / Fintype.card ι
-
-end Sweep
-
 private theorem active_endpoints {N : ℕ} (X : Sweep (Fin N)) (hN : 0 < N) (k : ℕ)
     (I : Set ℝ) (hI : ∃ i, X.ActiveOn k I i) :
     ∃ u v : ℝ, u ∈ I ∧ v ∈ I ∧ X.Generic u ∧ X.Generic v ∧ u < v ∧

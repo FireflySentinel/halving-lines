@@ -171,14 +171,13 @@ def dispCen {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) : Fin N :=
   π.centre (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) (π.P g) (Proc.good_of_flag hH l g)
 
 theorem class_tree (π : Proc N Φ C) (hH : π.Hyp) {l : ℕ} {g ω : Φ}
-    [Nonempty {q // q ∈ π.locOf l g}] (hO : Proc.Over hH l g)
+    (hO : Proc.Over hH l g)
     (hω : π.hist (l + 1) ω = π.hist (l + 1) g) (hp : π.P ω ∈ π.locOf l g) :
     (Proc.treeOf hH l g).mass ((Proc.treeOf hH l g).leafLevel (π.Dsc l g) ⟨π.P ω, hp⟩)
         ⟨π.P ω, hp⟩ < 2 ^ (-(π.Cc * π.Dsc l g)) ∧
       ((Proc.treeOf hH l g).cen (π.Dsc l g)
           ((Proc.treeOf hH l g).leafLevel (π.Dsc l g) ⟨π.P ω, hp⟩ - 1)
-          ((Proc.treeOf hH l g).cell
-            ((Proc.treeOf hH l g).leafLevel (π.Dsc l g) ⟨π.P ω, hp⟩ - 1) ⟨π.P ω, hp⟩)).1 =
+          ⟨π.P ω, hp⟩).1 =
         dispCen hH l g ∧
       π.farX l (π.hist l g) (π.cOf l g) (π.vOf l g)
           ((Proc.treeOf hH l g).leafLevel (π.Dsc l g) ⟨π.P ω, hp⟩ - 1) (π.P ω) =
@@ -224,7 +223,7 @@ def dispY {π : Proc N Φ C} (hH : π.Hyp) (l : ℕ) (g : Φ) (p : Fin N) : ℝ 
     (π.wc (π.cOf l g) * dispW hH l g p)
 
 theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
-    [Nonempty {q // q ∈ π.locOf l g}] (hO : Proc.Over hH l g)
+    (hO : Proc.Over hH l g)
     (hfarL : farLab (π.recOf l g).lab) (hω : π.hist (l + 1) ω = π.hist (l + 1) g)
     (hD0 : 0 ≤ π.Dsc l g) (hCD : 2 ≤ (π.Cc - 1) * π.Dsc l g) (hκ : 0 < π.κ) :
     π.P ω ∈ π.locOf l g ∧
@@ -235,7 +234,7 @@ theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
           (dispQ hH l g (π.P ω)) < 2 ^ (-(π.Cc * π.Dsc l g)) ∧
       (Proc.treeOf hH l g).Heavy (π.Dsc l g) (dispJ hH l g (π.P ω)) (dispQ hH l g (π.P ω)) ∧
       ((Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P ω))
-          ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P ω)) (dispQ hH l g (π.P ω)))).1 =
+          (dispQ hH l g (π.P ω))).1 =
         dispCen hH l g ∧
       π.κ ≤ max |dispX hH l g (π.P ω)| |dispY hH l g (π.P ω)| ∧
       |dispX hH l g (π.P ω)| < 1 ∧ |dispY hH l g (π.P ω)| < π.A := by
@@ -266,7 +265,7 @@ theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
   obtain ⟨hHeavy, hmem, hnmem⟩ := (Proc.treeOf hH l g).center_not_mem_leaf (π.Dsc l g)
     (π.Cc * π.Dsc l g) hCD' (dispJ hH l g (π.P ω)) (dispQ hH l g (π.P ω)) hlev hlight'
   have hcen' : ((Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P ω))
-      ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P ω)) (dispQ hH l g (π.P ω)))).1 =
+      (dispQ hH l g (π.P ω))).1 =
         dispCen hH l g := hcen
 
   have hfXY : π.farX l (π.hist l g) (π.cOf l g) (π.vOf l g) (Proc.leafDepth hH l g - 1) (π.P g)
@@ -286,7 +285,7 @@ theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
         (dispJ hH l g (π.P ω)) (π.P ω) := by
     calc _ = π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) (dispJ hH l g (π.P ω))
           ((Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P ω))
-            ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P ω)) (dispQ hH l g (π.P ω)))).1 := by
+            (dispQ hH l g (π.P ω))).1 := by
           rw [hcen']
       _ = π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) (dispJ hH l g (π.P ω))
           (dispQ hH l g (π.P ω)).1 := Rectangles.Tree.mem_node.1 hmem
@@ -299,7 +298,7 @@ theorem class_point {π : Proc N Φ C} (hH : π.Hyp) {l : ℕ} {g ω : Φ}
     apply Rectangles.Tree.mem_node.2
     show π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) (dispJ hH l g (π.P ω) + 1)
         ((Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P ω))
-          ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P ω)) (dispQ hH l g (π.P ω)))).1 =
+          (dispQ hH l g (π.P ω))).1 =
       π.cellAt l (π.hist l g) (π.cOf l g) (π.vOf l g) (dispJ hH l g (π.P ω) + 1)
         (dispQ hH l g (π.P ω)).1
     rw [hcen', hq1]
@@ -358,7 +357,6 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
   unfold HypDisp
   intro l g hμg hO hfarL hcl
   obtain ⟨hD0, hCD, hNC⟩ := hD l g
-  have : Nonempty {q // q ∈ π.locOf l g} := ⟨Proc.ptOf hH l g⟩
   have hs : π.selected l g := hO.1
   have hgat : g ∈ π.atom l g := Proc.self_mem_atom l g hs
   have hZ : 0 < ∑ g' ∈ π.atom l g, π.μ g' :=
@@ -518,7 +516,7 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
       exact mul_le_mul_of_nonneg_left hup hs0.le
 
   have hc0X : ((Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P g))
-      ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P g)) (dispQ hH l g (π.P g)))).1 =
+      (dispQ hH l g (π.P g))).1 =
         dispCen hH l g :=
     (class_point hH hO hfarL rfl hD0 hCD hκ).2.2.2.2.1
   have hleaf4 : ∀ j, ((Fs.filter fun ω => dispJ hH l g (π.P ω) = j).image
@@ -527,12 +525,12 @@ theorem hypDisp_holds (π : Proc N Φ C) (hH : π.Hyp) {α γ : ℝ} (hγ : 0 < 
     obtain ⟨B, hB4, hBdef⟩ : ∃ B : Finset {q // q ∈ π.locOf l g},
         (B.image ((Proc.treeOf hH l g).cell (j + 1))).card ≤ 4 ∧
         ∀ x, x ∈ B ↔ (Proc.treeOf hH l g).Heavy (π.Dsc l g) j x ∧
-          (Proc.treeOf hH l g).cen (π.Dsc l g) j ((Proc.treeOf hH l g).cell j x) =
+          (Proc.treeOf hH l g).cen (π.Dsc l g) j x =
             (Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P g))
-              ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P g)) (dispQ hH l g (π.P g))) :=
+              (dispQ hH l g (π.P g)) :=
       ⟨_, (Proc.treeOf hH l g).card_leaves_per_center_le (π.Dsc l g) j
           ((Proc.treeOf hH l g).cen (π.Dsc l g) (dispJ hH l g (π.P g))
-            ((Proc.treeOf hH l g).cell (dispJ hH l g (π.P g)) (dispQ hH l g (π.P g)))),
+            (dispQ hH l g (π.P g))),
         fun x => by simp only [mem_filter, mem_univ, true_and]⟩
     refine le_trans (card_le_card (t := (B.image ((Proc.treeOf hH l g).cell (j + 1))).image
       (fun a => univ.filter (fun y => (Proc.treeOf hH l g).cell (j + 1) y = a))) ?_)

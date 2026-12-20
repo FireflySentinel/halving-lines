@@ -101,12 +101,6 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
     ∑ k ∈ K, w * ((C.marked R (σ (a k)) \ C.marked R (σ (b k))).card : ℝ) ≤
       CL_lemma4_1 ξ b1 * (E.card : ℝ) ^ ξ * (w * Fintype.card ι) := by
   classical
-  have hRHS : 0 ≤ CL_lemma4_1 ξ b1 * (E.card : ℝ) ^ ξ * (w * Fintype.card ι) := by
-    have := CL_lemma4_1_nonneg ξ b1
-    positivity
-  rcases K.eq_empty_or_nonempty with hK | ⟨k0, hk0⟩
-  · rw [hK, Finset.sum_empty]
-    exact hRHS
   set e := E.orderEmbOfFin rfl with he
   have hmemE : ∀ t, e t ∈ E := fun t => Finset.orderEmbOfFin_mem E rfl t
   have hrange : ∀ x ∈ E, ∃ t, e t = x := by
@@ -115,7 +109,6 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
       rw [he, Finset.range_orderEmbOfFin]
       exact hx
     exact this
-  have hnpos : 0 < E.card := Finset.card_pos.2 ⟨a k0, ha k0 hk0⟩
   set sl : Fin E.card → ℝ := fun t => σ (e t) with hsl
   set T := rkSys C R w sl with hT
   have hv : T.Valid :=
@@ -149,19 +142,13 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
   rw [hT, rkSys_mass] at hL
   rw [Finset.card_univ] at hL
 
-  let idx : κ → Fin E.card := fun k =>
-    if h : ∃ t, e t = a k then h.choose else ⟨0, hnpos⟩
-  have hidx : ∀ k ∈ K, e (idx k) = a k := by
-    intro k hk
-    have h : ∃ t, e t = a k := hrange _ (ha k hk)
-    simp only [idx, dite_eq_left h]
-    exact h.choose_spec
-  have hsucc : ∀ k ∈ K, ∃ h : (idx k).val + 1 < E.card, e ⟨(idx k).val + 1, h⟩ = b k := by
-    intro k hk
-    obtain ⟨t', ht'⟩ := hrange _ (hb k hk)
+  choose idx hidx using fun k : K => hrange _ (ha k k.property)
+  have hsucc : ∀ k : K, ∃ h : (idx k).val + 1 < E.card, e ⟨(idx k).val + 1, h⟩ = b k := by
+    intro k
+    obtain ⟨t', ht'⟩ := hrange _ (hb k k.property)
     have hlt : idx k < t' := by
-      rw [← e.lt_iff_lt, hidx k hk, ht']
-      exact hab k hk
+      rw [← e.lt_iff_lt, hidx k, ht']
+      exact hab k k.property
     have heq : t'.val = (idx k).val + 1 := by
       by_contra hne'
       have h1 : (idx k).val + 1 < t'.val := by
@@ -170,9 +157,9 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
       have h2 : (idx k).val + 1 < E.card := lt_trans h1 t'.isLt
       have c1 : e (idx k) < e ⟨(idx k).val + 1, h2⟩ := e.strictMono (Fin.lt_def.2 (by simp))
       have c2 : e ⟨(idx k).val + 1, h2⟩ < e t' := e.strictMono (Fin.lt_def.2 (by simpa using h1))
-      rw [hidx k hk] at c1
+      rw [hidx k] at c1
       rw [ht'] at c2
-      exact hcons k hk _ (hmemE _) ⟨c1, c2⟩
+      exact hcons k k.property _ (hmemE _) ⟨c1, c2⟩
     have h2 : (idx k).val + 1 < E.card := by rw [← heq]; exact t'.isLt
     refine ⟨h2, ?_⟩
     rw [← ht']
@@ -187,21 +174,23 @@ theorem rk_bound {ξ : ℝ} (hξ : 0 < ξ) (b1 : ℕ) {ι : Type} [Fintype ι] [
     · exact Finset.sum_nonneg fun _ _ => hw
     · exact le_rfl
   have hadj : T.adjDistSum = ∑ t, g t := rfl
-  have hterm : ∀ k ∈ K, w * ((C.marked R (σ (a k)) \ C.marked R (σ (b k))).card : ℝ) =
+  have hterm : ∀ k : K, w * ((C.marked R (σ (a k)) \ C.marked R (σ (b k))).card : ℝ) =
       g (idx k) := by
-    intro k hk
-    obtain ⟨h2, hb'⟩ := hsucc k hk
+    intro k
+    obtain ⟨h2, hb'⟩ := hsucc k
     simp only [hg, dite_eq_left h2]
     unfold TSys.dist
     rw [hT, rkSys_markedSet, rkSys_markedSet, rkSys_mass]
-    simp only [hsl, hb', hidx k hk]
-  have hidx_inj : Set.InjOn idx K := by
-    intro k hk k' hk' h
-    apply hinj k hk k' hk'
-    rw [← hidx k hk, ← hidx k' hk', h]
-  calc ∑ k ∈ K, w * ((C.marked R (σ (a k)) \ C.marked R (σ (b k))).card : ℝ)
-      = ∑ k ∈ K, g (idx k) := Finset.sum_congr rfl hterm
-    _ = ∑ t ∈ K.image idx, g t := (Finset.sum_image hidx_inj).symm
+    simp only [hsl, hb', hidx k]
+  have hidx_inj : Function.Injective idx := by
+    intro k k' h
+    apply Subtype.ext
+    apply hinj k k.property k' k'.property
+    rw [← hidx k, ← hidx k', h]
+  rw [← Finset.sum_coe_sort K]
+  calc ∑ k : K, w * ((C.marked R (σ (a k)) \ C.marked R (σ (b k))).card : ℝ)
+      = ∑ k : K, g (idx k) := Finset.sum_congr rfl (fun k _ => hterm k)
+    _ = ∑ t ∈ univ.image idx, g t := (Finset.sum_image hidx_inj.injOn).symm
     _ ≤ ∑ t, g t := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
         (fun t _ _ => hg0 t)
     _ = T.adjDistSum := hadj.symm

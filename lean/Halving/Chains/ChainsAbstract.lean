@@ -220,29 +220,32 @@ theorem NxtSpec.card_cross_le [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) (
     (hQ : ∀ a b c, Q a → Q c → le a b → le b c → Q b) :
     (E.filter fun e => ¬ (Q (src e) ↔ Q (dst e))).card ≤
       2 * ((heads E nxt).filter fun h => ∃ P ∈ pts src dst nxt n h, Q P).card := by
-  have hr := hs.reach
-  let hd : ι → ι := fun e => if he : e ∈ E then (hr e he).choose else e
-  have hd_spec : ∀ e (he : e ∈ E), hd e ∈ heads E nxt ∧ ∃ i ≤ τ e, iter nxt i (hd e) = some e := by
-    intro e he
-    simp only [hd, dite_eq_left he]
-    exact (hr e he).choose_spec
+  let hd (e : ι) (he : e ∈ E) := (hs.reach e he).choose
+  have hd_spec (e : ι) (he : e ∈ E) :
+      hd e he ∈ heads E nxt ∧ ∃ i ≤ τ e, iter nxt i (hd e he) = some e :=
+    (hs.reach e he).choose_spec
   have hHE : ∀ h ∈ heads E nxt, h ∈ E := fun h hh => (mem_filter.1 hh).1
   set HQ := (heads E nxt).filter fun h => ∃ P ∈ pts src dst nxt n h, Q P
 
   have hIn : (E.filter fun e => ¬ Q (src e) ∧ Q (dst e)).card ≤ HQ.card := by
-    apply card_le_card_of_injOn hd
-    · intro e he
+    rw [← Finset.card_attach]
+    apply card_le_card_of_injOn (fun e => hd e.val (mem_filter.mp e.property).1)
+    · rintro ⟨e, he⟩ -
       have he' := (mem_filter.1 he)
       obtain ⟨hH, i, hi, hit⟩ := hd_spec e he'.1
       simp only [HQ, coe_filter, Set.mem_ofPred_eq]
       refine ⟨hH, dst e, ?_, he'.2.2⟩
       exact dst_mem_pts (iter_mem_follow i n _ e hit (le_trans hi (hn e he'.1)))
-    · intro e₁ he₁ e₂ he₂ heq
-      have h1 := mem_filter.1 he₁; have h2 := mem_filter.1 he₂
-      obtain ⟨hH1, i₁, -, hit1⟩ := hd_spec e₁ h1.1
-      obtain ⟨-, i₂, -, hit2⟩ := hd_spec e₂ h2.1
+    · rintro ⟨e₁, he₁⟩ - ⟨e₂, he₂⟩ - heq
+      apply Subtype.ext
+      change e₁ = e₂
+      have h1 := mem_filter.1 he₁
+      have h2 := mem_filter.1 he₂
+      change hd e₁ h1.1 = hd e₂ h2.1 at heq
+      obtain ⟨-, i₁, -, hit1⟩ := hd_spec e₁ h1.1
+      obtain ⟨hH2, i₂, -, hit2⟩ := hd_spec e₂ h2.1
       rw [heq] at hit1
-      have hhE := hHE _ ((hd_spec e₂ h2.1).1)
+      have hhE := hHE _ hH2
       rcases lt_trichotomy i₁ i₂ with hlt | rfl | hlt
       · exfalso
         have := hs.order_of_iter le hrefl htrans hle hhE hit1 hit2 hlt
@@ -252,19 +255,24 @@ theorem NxtSpec.card_cross_le [DecidableEq ι] (hs : NxtSpec E src dst τ nxt) (
         have := hs.order_of_iter le hrefl htrans hle hhE hit2 hit1 hlt
         exact h1.2.1 (hQ _ _ _ h2.2.2 h1.2.2 this (hle e₁ h1.1))
   have hOut : (E.filter fun e => Q (src e) ∧ ¬ Q (dst e)).card ≤ HQ.card := by
-    apply card_le_card_of_injOn hd
-    · intro e he
+    rw [← Finset.card_attach]
+    apply card_le_card_of_injOn (fun e => hd e.val (mem_filter.mp e.property).1)
+    · rintro ⟨e, he⟩ -
       have he' := (mem_filter.1 he)
       obtain ⟨hH, i, hi, hit⟩ := hd_spec e he'.1
       simp only [HQ, coe_filter, Set.mem_ofPred_eq]
       refine ⟨hH, src e, ?_, he'.2.1⟩
       exact hs.src_mem_pts n _ e (hHE _ hH) (iter_mem_follow i n _ e hit (le_trans hi (hn e he'.1)))
-    · intro e₁ he₁ e₂ he₂ heq
-      have h1 := mem_filter.1 he₁; have h2 := mem_filter.1 he₂
+    · rintro ⟨e₁, he₁⟩ - ⟨e₂, he₂⟩ - heq
+      apply Subtype.ext
+      change e₁ = e₂
+      have h1 := mem_filter.1 he₁
+      have h2 := mem_filter.1 he₂
+      change hd e₁ h1.1 = hd e₂ h2.1 at heq
       obtain ⟨-, i₁, -, hit1⟩ := hd_spec e₁ h1.1
-      obtain ⟨-, i₂, -, hit2⟩ := hd_spec e₂ h2.1
+      obtain ⟨hH2, i₂, -, hit2⟩ := hd_spec e₂ h2.1
       rw [heq] at hit1
-      have hhE := hHE _ ((hd_spec e₂ h2.1).1)
+      have hhE := hHE _ hH2
       rcases lt_trichotomy i₁ i₂ with hlt | rfl | hlt
       · exfalso
         have := hs.order_of_iter le hrefl htrans hle hhE hit1 hit2 hlt

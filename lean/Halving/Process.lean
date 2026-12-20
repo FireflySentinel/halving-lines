@@ -9,12 +9,52 @@ public import Halving.Rectangles.Rules
 
 noncomputable section
 
-open Classical
+open Finset Classical
 
 namespace Halving
 namespace Process
 
-open Finset
+inductive Lab (N : ℕ) where
+  | none : Lab N
+  | leaf (j : ℕ) (V : ℤ × ℤ) : Lab N
+  | heavy (ctr : Fin N) (farX farY : Bool) : Lab N
+  | single : Lab N
+
+structure SegRec (N : ℕ) where
+  v : ℤ
+  sel : Bool
+  lab : Lab N
+  U : Finset (Fin N)
+  X : ℝ × ℝ
+
+instance (N : ℕ) : DecidableEq (SegRec N) := Classical.decEq _
+
+def hcell {N : ℕ} (rs : List (SegRec N)) : ℝ × ℝ :=
+  match rs.getLast? with
+  | some r => r.X
+  | none => (0, 1)
+
+def Usp {N : ℕ} : List (SegRec N) → Finset (Fin N)
+  | [] => univ
+  | r :: rs => r.U ∩ Usp rs
+
+def hx0 {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := (hcell h.2).1
+
+def hρ {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := (hcell h.2).2
+
+def rootW {N : ℕ} {C : Type} (h : C × List (SegRec N)) : ℝ := 2 * hρ h
+
+def frac (J : ℕ) (a : Fin (2 ^ J)) (t : ℝ) : ℝ := ((a : ℕ) + Int.fract t) / 2 ^ J
+
+structure Params where
+  A : ℝ
+  Cc : ℝ
+  b0 : ℕ
+  δK : ℝ
+  nR : ℕ
+  J : ℕ
+  κ : ℝ
+  tail : ℕ → Fin 2 → ℝ
 
 @[simp] theorem hcell_nil {N : ℕ} : hcell ([] : List (SegRec N)) = (0, 1) := rfl
 @[simp] theorem hcell_concat {N : ℕ} (rs : List (SegRec N)) (r : SegRec N) :
@@ -274,9 +314,8 @@ def farY (l : ℕ) (h : C × List (SegRec N)) (c : C) (v : ℤ) (j : ℕ) (p : F
 
 def centre (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : Fin N :=
-  haveI : Nonempty {q // q ∈ π.locSet h c v} := ⟨⟨p, hg.1⟩⟩
   ((π.tree prev l h c v p hg).cen (π.scale l h) (π.lvl prev l h c v p hg - 1)
-    ((π.tree prev l h c v p hg).cell (π.lvl prev l h c v p hg - 1) ⟨p, hg.1⟩)).1
+    ⟨p, hg.1⟩).1
 
 def selRec (prev : Fin N → C → List (SegRec N)) (l : ℕ) (h : C × List (SegRec N)) (c : C)
     (v : ℤ) (p : Fin N) (hg : π.Good h c v p) : SegRec N :=
@@ -1050,9 +1089,9 @@ theorem card_leafPairs {X : Type*} [Fintype X] [DecidableEq X] (T : Rectangles.T
     _ = Ls.card * 4 ^ b := by rw [sum_const, nsmul_eq_mul]
     _ ≤ 2 ^ CD * 4 ^ b := mul_le_mul_of_nonneg_right hL (by positivity)
 
-theorem card_centres_lt {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
+theorem card_centres_lt {X : Type*} [Fintype X] [DecidableEq X]
     (T : Rectangles.Tree X (ℤ × ℤ)) (D : ℝ) (S : Finset X) (hS : ∀ x ∈ S, 1 ≤ T.leafLevel D x) :
-    ((S.image (fun x => T.cen D (T.leafLevel D x - 1) (T.cell (T.leafLevel D x - 1) x))).card : ℝ)
+    ((S.image (fun x => T.cen D (T.leafLevel D x - 1) x)).card : ℝ)
       < 2 ^ D := by
   apply T.card_centers_lt D
   intro c hc
@@ -1117,7 +1156,6 @@ theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb :
   set D := π.scale l (π.hist l g) with hD
   have hD0 : 0 ≤ D := π.Dsc_nonneg hδ l g
   let X := {q // q ∈ π.locSet (π.hist l g) (π.cOf l g) (π.vOf l g)}
-  have : Nonempty X := ⟨⟨π.P g, hg0.1⟩⟩
   let gq : ∀ q : X, π.Good (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 := fun q => ⟨q.2, hg0.2⟩
   let recq : X → SegRec N := fun q =>
     π.selRec (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 (gq q)
@@ -1157,7 +1195,7 @@ theorem card_records (hH : π.Hyp) (hδ : 0 ≤ π.δK) (hC : 1 ≤ π.Cc) (hb :
     ¬ π.Reg (π.RecF l) l (π.hist l g) (π.cOf l g) (π.vOf l g) q.1 (gq q) ∧
       T0.mass (lv q) q ≤ 2 ^ (-D)
   let pairq : X → ℕ × (ℤ × ℤ) := fun q => (lv q, T0.cell (lv q + π.b0) q)
-  let cenX : X → X := fun q => T0.cen D (lv q - 1) (T0.cell (lv q - 1) q)
+  let cenX : X → X := fun q => T0.cen D (lv q - 1) q
   let A' := (SReg.image pairq).image (π.recReg l (π.hist l g) (π.cOf l g) (π.vOf l g))
   let B' := ((SOver.image cenX) ×ˢ (univ : Finset (Bool × Bool))).image
     (fun a => π.recOver (π.hist l g) (π.cOf l g) (π.vOf l g) (a.1.1, a.2))
